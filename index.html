@@ -790,9 +790,13 @@ function migrate(){
   (S.stash||[]).forEach(fixL);for(const k in S.floors||{})for(const l of S.floors[k].loot||[]){if(l.it)fixL(l.it);(l.items||[]).forEach(fixL)}}
  for(const a of[...S.advs,...S.recruits])if(!a.path){a.path=pick(PATHS[a.cls]).id;a.cds={};a.buf={}}
  for(const a of[...S.advs,...S.recruits,...S.fallen])if(!TRAITS[a.trait])a.trait='Studious';   // Steady became Studious
+ const stall=!S.pros||S.pros.trader;
  if(!S.pros)S.pros=Object.fromEntries(Object.keys(PROS).map(k=>[k,1]));   // inns from before hiring keep everyone
  if(!S.tut)S.tut={id:'meet',f:{},seen:[],off:1};   // an inn from before the tutorial: Pell only offers
  if(!S.met){const died=(S.dead||[]).length>0||S.fallen.length>0;S.met={};if(died)S.met.necro=2;if(died||S.deepest>1||S.advs.some(a=>a.trips>0))S.met.healer=2}
+ // the trader used to be hired. Anyone who did keeps them, and an inn that has already been past B3 gets them now
+ if(stall)S.met.trader=S.met.trader||2;delete S.pros.trader;
+ if(!S.met.trader&&S.deepest>=3&&(S.deepest>3||!S.advs.some(a=>a.status==='dungeon'))){S.met.trader=1;S.shop=null;log(TRADERMSG,'fest','i')}
  for(const l of S.log||[])if(!l.w)l.w=/\bB\d+\b|cellar|descends|finds |recovers |reaches level|no heals|'s wolf|calls its servants/.test(l.msg)&&!/auto-delv|deliver/.test(l.msg)?'d':'i';   // messages from before the log had tabs
  if(!S.stats)S.stats={since:S.day,deaths:(S.dead||[]).length};
  if(!S.trophies){S.trophies={};for(const m of MON)if(!m.z&&(m.d<S.deepest||m.d===1))S.trophies[m.n]=1}
@@ -1530,6 +1534,7 @@ function closeRuns(){
  for(const id in S.runs||{}){
   const r=S.runs[id];if(S.advs.some(x=>x.status==='dungeon'?x.run===+id:x.status==='leaving'&&r.grp&&x.grp===r.grp))continue;
   r.t=S.tick-r.t0;r.day=S.day;delete S.runs[id];S.last=r;
+  if(r.deep>=3&&r.m.some(m=>!m.died)&&!hasMet('trader')){restock();newFace('trader',TRADERMSG)}
   if(!(r.auto&&S.sumOff)){sumDue=true;sumAt=performance.now()}
  }
 }
@@ -1600,15 +1605,17 @@ function dayInfo(){
  return{ph,dl,night:1-dl};
 }
 // townsfolk, staff and the cat live only in memory: they are scenery, not saved
-// the artisans and the trader have to be hired. Any order, but each one costs more than the last and wants to hear of a deeper delve
-const PROCOST=[40,150,400,1000,2500],PRODEEP=[1,3,6,10,15];
-const PROS={...Object.fromEntries(TRK.map(k=>[k,{who:TRADES[k].who,n:TRADES[k].n,c:TRADES[k].c,d:`Makes ${TRADES[k].makes}`}])),trader:{who:'Sabira',n:'Trader',c:'#ffd36a',d:'Sells gear picked for your party, and crafting materials'}};
+// the artisans have to be hired. Any order, but each one costs more than the last and wants to hear of a deeper delve
+const PROCOST=[40,150,400,1000],PRODEEP=[1,3,6,10];
+const PROS=Object.fromEntries(TRK.map(k=>[k,{who:TRADES[k].who,n:TRADES[k].n,c:TRADES[k].c,d:`Makes ${TRADES[k].makes}`}]));
 const hasPro=k=>!!(S.pros&&S.pros[k]),proLeft=()=>Object.keys(PROS).filter(k=>!hasPro(k)),proN=()=>Object.keys(PROS).length-proLeft().length,proCost=()=>PROCOST[proN()]||0,proDeep=()=>PRODEEP[proN()]||1,canHire=()=>proLeft().length>0&&S.advs.length>0&&S.gold>=proCost()&&S.deepest>=proDeep();
 // the steward builds beds and takes on staff
 const askWick=()=>'<div class="row"><button class="go" data-tab="steward">Talk to Wick, the steward</button></div>';
-// two people only turn up once they're needed: the healer after the first delve, the necromancer after the first death.
+// three people turn up on their own: the healer after the first delve, the necromancer after the first death,
+// and the trader once somebody has been to B3 or deeper and come home.
 // S.met[k] is 1 when they have just arrived (a mark shows over them) and 2 once you have spoken to them
-const LATER={healer:'heal',necro:'necro'},hasMet=k=>!!(S.met&&S.met[k]);
+const TRADERMSG='⚖ Word of what lies on B3 has reached the road. Sabira the trader pulls up her wagon and opens a stall outside. She sells gear to suit your party, and crafting materials.';
+const LATER={healer:'heal',necro:'necro',trader:'trade'},hasMet=k=>!!(S.met&&S.met[k]);
 const onStaff=n=>PROS[n.k]?hasPro(n.k):LATER[n.k]?hasMet(n.k):true;
 function newFace(k,msg){
  if(hasMet(k))return;
@@ -1618,8 +1625,7 @@ function newFace(k,msg){
 function proHire(k){
  const c=proCost();if(!PROS[k]||hasPro(k)||!canHire())return;
  S.gold-=c;S.pros[k]=1;const n=STAFF.find(n=>n.k===k),p=PROS[k];n.x=FRONT.x;n.y=FRONT.y;n.goal=null;n.wait=0;
- if(k==='trader')restock();
- log(`${p.who} the ${p.n.toLowerCase()} joins the inn${k==='trader'?' and sets up a stall outside':' and moves into the crafting hall'}.`,'fest');sfx('level');dirty=true;
+ log(`${p.who} the ${p.n.toLowerCase()} joins the inn and moves into the crafting hall.`,'fest');sfx('level');dirty=true;
 }
 const proRow=k=>{const p=PROS[k],c=proCost();return `<li class="pat"><img class="ic" src="${url(k)}" alt=""><div class="grow"><b style="color:${p.c}">${p.who}, ${p.n.toLowerCase()}</b><div class="sub">${p.d}</div></div><button class="go" data-act="hirepro" data-k="${k}" ${canHire()?'':'disabled'}>Hire for ${c}g</button></li>`};
 const proNote=()=>{const n=proN(),more=proLeft().length>1;return `<p class="sub">${!S.advs.length?'<b style="color:var(--bad)">Hire an adventurer before any staff.</b>':S.deepest<proDeep()?`<b style="color:var(--bad)">Reach B${proDeep()} to hire your next member of staff.</b> Word of your delves draws skilled people to the inn.`:more?'Choose whoever suits your party: you can hire in any order.':''}${more?` The hire after this costs ${PROCOST[n+1]}g and needs B${PRODEEP[n+1]}.`:''}</p>`};
@@ -1655,7 +1661,7 @@ function pickAct(a,t){
  const opts=[],seats=freeOf(SEATS,t),hearth=freeOf(HEARTHSPOTS,t);
  if(seats.length)opts.push(['sit',pick(seats)],['sit',pick(seats)],['sit',pick(seats)]);
  if(hearth.length)opts.push(['warm',pick(hearth)]);
- for(const[d,s]of[['train',DUMMYSPOT],['board',BOARDSPOT],['trophy',TROPHYSPOT],['stats',STATSPOT],['stash',STASHSPOT],...(hasPro('trader')?[['shop',SHOPSPOT]]:[])])if(!t.has(s.y*IW+s.x))opts.push([d,s]);
+ for(const[d,s]of[['train',DUMMYSPOT],['board',BOARDSPOT],['trophy',TROPHYSPOT],['stats',STATSPOT],['stash',STASHSPOT],...(hasMet('trader')?[['shop',SHOPSPOT]]:[])])if(!t.has(s.y*IW+s.x))opts.push([d,s]);
  {const b=freeOf(TRK.filter(hasPro).map(k=>({x:TRADES[k].bx,y:3})),t);if(b.length)opts.push(['browse',pick(b)])}
  for(let k=0;k<30;k++){const x=R(3,16),y=R(8,FY-1);if(walkI(x,y)&&innAt(x,y)!=='c'){opts.push(['wander',{x,y}]);break}}
  const[d,g]=pick(opts);a.doing=d;a.goal={x:g.x,y:g.y};a.wait=d==='wander'?R(10,40):R(60,180);t.add(g.y*IW+g.x);
@@ -1758,7 +1764,7 @@ function newDay(){
  }
  log(`Day ${S.day}. Paid ${up}g for board${meals?` and ${meals}g for food and drink`:''}. New faces on the recruiting board; the dungeon stirs.`,'sys');
  if(ev){log(`${ev.i} ${ev.n}! ${ev.d}`,'fest');sfx('level')}
- if(hasPro('trader')&&restockOn(S.day))log('Sabira the trader has fresh stock on her stall.','sys');
+ if(hasMet('trader')&&restockOn(S.day))log('Sabira the trader has fresh stock on her stall.','sys');
  if(hasMet('necro')&&raiseFree())log(`☥ Day of Returning! The necromancer raises the fallen for free today${S.fallen.length?` (${S.fallen.length} in the crypt)`:''}.`,'fest');
  else if((S.day+1)%5===0&&S.fallen.length)log('Tomorrow is the Day of Returning: raisings will be free.','sys');
  if(canHire())log(`You can afford to hire ${proLeft().length>1?'another pair of skilled hands':'the '+PROS[proLeft()[0]].n.toLowerCase()}. Talk to Wick, the steward.`,'sys');
@@ -2349,7 +2355,7 @@ function drawInn(now){
   if(c==='B'){if(bedN<S.beds)D(bedSpr(BLANK[bedN]),x,y);else{ctx.strokeStyle='rgba(255,220,180,.2)';ctx.setLineDash([2,2]);ctx.strokeRect(ox+x*T+2.5,oy+y*T+2.5,T-5,T-5);ctx.setLineDash([])}bedN++}
   else if(c==='F'||c==='A'||c==='S'||c==='K'||c==='c'||c==='>')D(FURN[c](),x,y);
   else if(c==='=')D(barSpr(hsh(x,y,9)>.55?1:0),x,y);
-  else if(INNP[c]&&(hasPro('trader')||!'QqZz'.includes(c)))D(INNP[c],x,y);
+  else if(INNP[c]&&(hasMet('trader')||!'QqZz'.includes(c)))D(INNP[c],x,y);
   if(c==='T'){
    if(sitting.has(y*IW+x-1)){px(x,y,2,6,2,3,'#c89040');px(x,y,2,6,2,1,'#f8f0e0')}
    if(sitting.has(y*IW+x+1)){px(x,y,12,6,2,3,'#c89040');px(x,y,12,6,2,1,'#f8f0e0');px(x,y,10,8,2,1,'#e8e0d0')}
@@ -2398,7 +2404,7 @@ function drawInn(now){
  if(nt>.05){
   for(const t of TABLES)G(t.x+.5,t.y+.25,2.2,`rgba(255,180,90,${.13*nt})`);
   for(const l of LAMPS)G(l.x+.5,l.y+.2,3,`rgba(255,200,110,${.22*nt})`);
-  if(hasPro('trader'))G(16.7,25,2.4,`rgba(255,200,110,${.24*nt})`);G(11.5,23.6,2.4,`rgba(255,200,110,${.2*nt})`);G(13.5,23.6,2.4,`rgba(255,200,110,${.2*nt})`);
+  if(hasMet('trader'))G(16.7,25,2.4,`rgba(255,200,110,${.24*nt})`);G(11.5,23.6,2.4,`rgba(255,200,110,${.2*nt})`);G(13.5,23.6,2.4,`rgba(255,200,110,${.2*nt})`);
   for(const wn of WINS)if(wn.ext)G(wn.x+.5,24.1,1.8,`rgba(255,180,90,${.14*nt})`);
  }
  if(Math.random()<.25)embers.push({x:11.4+Math.random()*2.2,y:12.85,vx:(Math.random()-.5)*.3,vy:-.25-Math.random()*.3,t:0});
@@ -2455,7 +2461,7 @@ innCv.addEventListener('pointermove',e=>{
  else if(dk==='chalk'){const ev=evOn(S.day);innHover=`Calendar · ${monthOf(S.day)}, day ${dayOfMonth(S.day)}${ev?' · today: '+ev.n:''}`}
  else if(dk==='stats')innHover=`Stats board · day ${S.day}, deepest B${S.deepest}`;
  else if(dk&&dk.startsWith('trophy')){const t=trophies()[+dk.slice(6)];innHover=t?`Trophy: ${t}, slain ${S.trophies[t]} time${S.trophies[t]>1?'s':''}`:'An empty trophy plaque'}
- else innHover=inIn(p.x,p.y)&&(hasPro('trader')||!'QqZz'.includes(c))?SPOTS[c]||null:null;
+ else innHover=inIn(p.x,p.y)&&(hasMet('trader')||!'QqZz'.includes(c))?SPOTS[c]||null:null;
  innHP=n&&n.tab?n.k:null;innHT=thing&&!a&&!n&&!o?p:null;
  innCv.style.cursor=a||innHP||innHT?'pointer':'default';
 });
@@ -2716,10 +2722,10 @@ function calHTML(){
   :`<div class="calnow quiet"><span class="cali">·</span><div><b>An ordinary day</b><div class="sub">${nx?`Next: <b style="color:${nx.e.c}">${nx.e.n}</b> in ${nx.in} day${nx.in>1?'s':''}.`:''}</div></div></div>`;
  h+=`</div><div class="calgrid">`;
  for(let i=0;i<MONTH;i++){const d=start+i,e=evOn(d),cls=d===S.day?'today':d<S.day?'past':'';
-  h+=`<div class="cday ${cls}${e?' ev':''}" style="${e?`--ec:${e.c}`:''}" title="${e?esc(e.n+' · '+e.d):'Day '+(i+1)}"><span class="cn">${i+1}</span>${e?`<span class="ci">${e.i}</span><span class="ce">${e.n}</span>`:''}${hasMet('necro')&&d%5===0?'<span class="cr" title="Day of Returning: free raisings">☥</span>':''}${hasPro('trader')&&restockOn(d)?`<img class="ct" src="${url('trader')}" alt="Trader restocks" title="The trader restocks">`:''}${d===S.day?`<span class="cbar"><i style="width:${(S.tick%DAY)/DAY*100}%"></i></span>`:''}</div>`}
+  h+=`<div class="cday ${cls}${e?' ev':''}" style="${e?`--ec:${e.c}`:''}" title="${e?esc(e.n+' · '+e.d):'Day '+(i+1)}"><span class="cn">${i+1}</span>${e?`<span class="ci">${e.i}</span><span class="ce">${e.n}</span>`:''}${hasMet('necro')&&d%5===0?'<span class="cr" title="Day of Returning: free raisings">☥</span>':''}${hasMet('trader')&&restockOn(d)?`<img class="ct" src="${url('trader')}" alt="Trader restocks" title="The trader restocks">`:''}${d===S.day?`<span class="cbar"><i style="width:${(S.tick%DAY)/DAY*100}%"></i></span>`:''}</div>`}
  h+=`</div><h3 class="ih">Every month</h3><div class="calist">`;
  if(hasMet('necro')){const n=(5-S.day%5)%5;h+=`<div class="cle" style="--ec:#b88aff"><span class="cali">☥</span><div><b>Day of Returning</b> <span class="sub">· every 5th day · ${n===0?'<b style="color:var(--good)">today</b>':`in ${n} day${n>1?'s':''}`}</span><div class="sub">The veil thins: the necromancer raises the fallen for free.</div></div></div>`}
- if(hasPro('trader')){const t=restockOn(S.day),n=restockIn();h+=`<div class="cle" style="--ec:#4ad8b8"><span class="cali"><img src="${url('trader')}" alt=""></span><div><b>Trader restocks</b> <span class="sub">· every 4th day · ${t?'<b style="color:var(--good)">today</b>':`in ${n} day${n>1?'s':''}`}</span><div class="sub">Sabira lays out new gear to suit your party's level, and fresh bundles of materials.</div></div></div>`}
+ if(hasMet('trader')){const t=restockOn(S.day),n=restockIn();h+=`<div class="cle" style="--ec:#4ad8b8"><span class="cali"><img src="${url('trader')}" alt=""></span><div><b>Trader restocks</b> <span class="sub">· every 4th day · ${t?'<b style="color:var(--good)">today</b>':`in ${n} day${n>1?'s':''}`}</span><div class="sub">Sabira lays out new gear to suit your party's level, and fresh bundles of materials.</div></div></div>`}
  for(const e of EVENTS){let n=(e.day-dm+MONTH)%MONTH;h+=`<div class="cle" style="--ec:${e.c}"><span class="cali">${e.i}</span><div><b>${e.n}</b> <span class="sub">· day ${e.day} · ${n===0?'<b style="color:var(--good)">today</b>':`in ${n} day${n>1?'s':''}`}</span><div class="sub">${e.d}</div></div></div>`}
  return h+'</div>';
 }
@@ -2810,7 +2816,7 @@ function rosterHTML(){
 }
 function stewardHTML(){
  const left=proLeft(),n=S.beds-S.advs.length;
- return `${recipeList('Beds',['bed'])||'<h3 class="ih">Beds</h3><p class="sub">The bedroom is full. There\'s no space for more.</p>'}<p class="sub">You have ${S.beds} of ${MAXADV} beds${S.beds?n>0?`, ${n} empty`:', all taken':''}.</p>${n>0?'<div class="row"><button data-tab="recruit">Go to the recruiting board</button></div>':''}<h3 class="ih">Staff</h3>${left.length?`${proNote()}<ul class="list">${left.map(proRow).join('')}</ul>`:'<p class="sub">Every workshop is busy and the stall is open. There\'s nobody left to hire.</p>'}`;
+ return `${recipeList('Beds',['bed'])||'<h3 class="ih">Beds</h3><p class="sub">The bedroom is full. There\'s no space for more.</p>'}<p class="sub">You have ${S.beds} of ${MAXADV} beds${S.beds?n>0?`, ${n} empty`:', all taken':''}.</p>${n>0?'<div class="row"><button data-tab="recruit">Go to the recruiting board</button></div>':''}<h3 class="ih">Staff</h3>${left.length?`${proNote()}<ul class="list">${left.map(proRow).join('')}</ul>`:'<p class="sub">Every workshop is busy. There\'s nobody left to hire.</p>'}`;
 }
 function recruitHTML(){
  const full=S.advs.length>=S.beds;
@@ -3003,7 +3009,7 @@ const costStr=(c,g)=>{const one=(n,have,k,nm)=>`<span class="pu${have>=n?'':' sh
 // the materials this window can use, listed down its right side by zone, deepest first. Gold stays in the header
 const purseHTML=tab=>TRADES[tab]||tab==='steward'||tab==='recruit'||tab==='heal'||tab==='trade'?`<span class="pu gold" title="Gold">${S.gold}<img src="${url(itemKey('gold'))}" alt="gold"></span>`:'';
 function matsHTML(tab){
- if((TRADES[tab]&&!hasPro(tab))||(tab==='trade'&&!hasPro('trader')))return'';
+ if((TRADES[tab]&&!hasPro(tab))||(tab==='trade'&&!hasMet('trader')))return'';
  const ks=new Set(),add=(c,all)=>{for(const k in c)if(all||S.mats[k])ks.add(k)},rec=RECIPES();
  if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p))add(p.cost);for(const r of rec)if(r.hall===tab||(r.id==='pack'&&tab==='leather'))add(r.cost,1)}
  else if(tab==='heal'){for(const r of rec)if(r.t!=null)add(r.cost,1)}
@@ -3020,7 +3026,7 @@ function recipeList(t,ids){
  return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(r=>`<li><span class="grow"><b>${r.n}</b><br><span class="sub">${r.d}</span><div class="sub">${costStr(r.cost,r.g)}</div></span><button class="go" data-act="craft" data-r="${r.id}" ${canPay(r)?'':'disabled'}>${r.t!=null?'Brew':r.id==='bed'?'Build':r.id==='pack'?'Make':'Upgrade'}</button></li>`).join('')}</ul>`:'';
 }
 function tradeHTML(){
- if(!hasPro('trader'))return `<p>Nobody runs the stall outside yet.</p>${askWick()}`;
+ if(!hasMet('trader'))return '<p>Nobody runs the stall outside yet. A trader will turn up once your party has been to B3 and made it home.</p>';
  const sh=shop(),tp=traderPat(),mk=evIs('market'),n=restockIn();
  let h=`<p class="sub"><b style="color:#ffd36a">Sabira</b> picks out gear to suit your party${S.advs.length?` (this stock matches B${sh.d})`:''}. Fresh stock ${n===1?'tomorrow':`in ${n} days`}.${mk?' <b style="color:var(--gold)">Market Day: gear is a fifth off.</b>':''}</p>`;
  if(tp)h+=`<div class="calnow" style="--ec:#ffd36a"><span class="cali">⚖</span><div class="grow"><b>Market Day pattern</b> <span class="sub">for the ${TRADES[tradeOf(tp)].n.toLowerCase()}</span><div class="sub"><b style="color:${tp.c}">${tp.n}</b> · ${patType(tp)} · ${sigStr(tp)}</div></div><button class="go" data-act="pbuy" ${S.gold>=traderCost(tp)?'':'disabled'}>Buy ${traderCost(tp)}g</button></div>`;
@@ -3153,11 +3159,11 @@ const TUT=[
  {id:'auto',t:'Let them run themselves',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor with + as they get stronger, and turn on Auto to send them down again and again.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Turn on Auto',()=>S.advs.some(a=>a.auto)]],glow:'#party .dock [data-v="1"],#party .dock [data-act=autod]',more:['On Auto, the party rests between trips and sets off again once everyone is ready.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
  {id:'kitchen',t:'Feed the party',say:'Hilde, the cook, serves one food and one drink to the whole party. Each gives a bonus for the day.',goals:[['Visit the kitchen',()=>tab==='kitchen']],at:'cook',tab:'kitchen',more:['A meal costs gold each day, so serve one once you can spare it.','New dishes open up as you reach new parts of the dungeon.']},
  {id:'staff',t:'Hire your first artisan',say:'The workshops in the crafting hall are empty. Wick can hire an artisan to fill one, and they make gear for your party.',goals:[['Hire someone from Wick',()=>proN()>=1]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Blacksmith: metal weapons and armor. Leatherworker: bows, leather and bigger packs. Tailor: cloth. Jeweler: rings and amulets.','Look at who is in your party, then hire whoever makes gear for them.','Each hire costs more than the last, and later ones wait until you have been deeper.']},
- {id:'craft',t:'Craft something',say:'Click your artisan and make a piece of gear. Better luck means better quality.',goals:[['Craft a piece of gear',()=>craftsN()>0]],at:()=>(TRK.find(hasPro)||'steward'),tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=pcraft]:not(:disabled)',more:['Crafting takes gold and materials from your delves. If you are short, send the party out again.','Grey is poor, then white, green, blue, purple and orange. The deeper you have been, the better it can get.','New patterns turn up in the dungeon.','If you hired the trader first, you will need an artisan for this.']},
+ {id:'craft',t:'Craft something',say:'Click your artisan and make a piece of gear. Better luck means better quality.',goals:[['Craft a piece of gear',()=>craftsN()>0]],at:()=>(TRK.find(hasPro)||'steward'),tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=pcraft]:not(:disabled)',more:['Crafting takes gold and materials from your delves. If you are short, send the party out again.','Grey is poor, then white, green, blue, purple and orange. The deeper you have been, the better it can get.','New patterns turn up in the dungeon.']},
  {id:'cal',t:'Check the calendar',say:'Some days are special: markets, feasts and stranger things. The calendar hangs in the adventurers\' room.',goals:[['Open the calendar',()=>tab==='cal']],at:[8,7],more:['Click today\'s event at the top of the screen to see what it does.','You are told the evening before, so you can plan around it.']},
  {id:'b5',t:'Reach B5',say:'Now push deeper. Raise the floor one step at a time, and keep their gear and potions topped up.',goals:[['Reach B5',()=>S.deepest>=5,()=>`B${Math.min(5,S.deepest)}/B5`]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['Open chests and beaten monsters give the best loot. Elites are tougher and worth more.','Traps hurt. A Rogue disarms the ones they spot.','When someone dies, what was in their pack stays where they fell. The gear they wore comes home with them.']},
  {id:'third',t:'Grow the party',say:'Two is a start, but bigger parties go deeper. Build another bed and fill the gap in your team.',goals:[['Have three adventurers',()=>S.advs.length>=3,()=>`${Math.min(3,S.advs.length)}/3`]],at:()=>S.beds>S.advs.length+S.fallen.length?[9,7]:'steward',more:['The board tells you which classes your party is missing.','A Warrior in front, a Cleric behind and someone who hits hard is a solid team.','You can have five in the end.']},
- {id:'staff2',t:'Hire a second hand',say:'Word of your delves is spreading, and more skilled people will work for you. See who Wick has found.',goals:[['Have two hired staff',()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Sabira the trader sells gear and materials from a stall outside, with new stock every fourth day.','Another artisan covers more of your party\'s gear instead. You will be able to hire all five in time.']},
+ {id:'staff2',t:'Hire a second hand',say:'Word of your delves is spreading, and more skilled people will work for you. See who Wick has found.',goals:[['Have two hired staff',()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Another artisan covers more of your party\'s gear. You will be able to hire all four in time.']},
  {id:'upgrade',t:'Upgrade a workshop',say:'A higher-level artisan makes stronger gear, and good quality comes up more often.',goals:[['Upgrade any artisan to level 2',()=>TRK.some(k=>stnOf(k)>=2)]],at:()=>TRK.find(k=>hasPro(k)&&RECIPES().some(r=>r.hall===k&&canPay(r)))||TRK.find(hasPro)||'steward',tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:['Upgrades need gold, materials and gems. Each artisan levels up separately.','The window shows how your chances will change before you pay.']},
  {id:'stats',t:'See how you are doing',say:'The stats board keeps count of everything, with each adventurer\'s record and your trophies.',goals:[['Open the stats board',()=>tab==='stats']],at:[15,7],more:['The plaques on the left side of that wall show your proudest kills.']},
  {id:'prep',t:'Prepare for the guardian',say:'A guardian waits on B10 and blocks the stairs. Get close, get stronger, and do not rush it.',goals:[['Reach B9',()=>S.deepest>=9,()=>`B${Math.min(9,S.deepest)}/B9`],['Average level 14',()=>lvAvg()>=14||S.bossKills>0,()=>`Lv ${Math.floor(Math.min(14,lvAvg()))}/14`]],more:['Fill all the beds you can afford, and have two potions ready for each person.','Equip your upgrades, and serve a meal that day.','A Warrior and a Cleric make this fight much easier.']},
@@ -3168,7 +3174,7 @@ const TUT=[
 const SIDE=[
  {id:'death',t:'Someone has fallen',when:()=>hasMet('necro')&&S.fallen.length>0,say:'It happens to every inn. Vesk, in the crypt by the cellar stairs, can bring them back, for a price.',goals:[['Talk to Vesk',()=>tab==='necro']],at:'necro',tab:'necro',more:['They come back with the gear they died in. You need a free bed for them.','Every fifth day is the Day of Returning, when it costs nothing.','You can also lay someone to rest and keep their gear.']},
  {id:'debt',t:'A little in the red',when:()=>S.gold<0,say:'Board cost more than you had. Nobody minds, but you cannot buy anything until the party brings more gold home.',goals:[],at:[21,13],more:['If the party is deep down with full packs, Recall gets their gold home sooner. Selling spare gear from the stash helps too.','Board is 2 gold for each adventurer every dawn, plus any food and drink you serve.','You can go back to plain fare in the kitchen to save money.']},
- {id:'shop',t:'The stall is open',when:()=>hasPro('trader'),say:'Sabira has set up outside the front door. Have a look at what she has brought.',goals:[['Visit the trader',()=>tab==='trade']],at:'trader',tab:'trade',more:['She brings new stock every fourth day. Once something is sold, it is gone until then.','Materials here can save you a trip when you are one short.']},
+ {id:'shop',t:'The stall is open',when:()=>hasMet('trader'),say:'Sabira heard how deep you have been, and has set up outside the front door. Have a look at what she has brought.',goals:[['Visit the trader',()=>tab==='trade']],at:'trader',tab:'trade',more:['She brings new stock every fourth day. Once something is sold, it is gone until then.','Materials here can save you a trip when you are one short.']},
 ];
 const tutOn=()=>!!(S.tut&&!S.tut.off&&!S.tut.end),lessonOf=id=>TUT.find(l=>l.id===id)||SIDE.find(l=>l.id===id);
 const tutNow=()=>tutOn()?lessonOf(S.tut.side||S.tut.id):null;
@@ -3281,7 +3287,7 @@ document.addEventListener('click',e=>{
  if(b.id==='playBtn'){speed=speed?0:fast?4:1;dirty=true;return}
  if(b.dataset.floor){S.view=+b.dataset.floor;const fa=S.advs.find(a=>a.id===S.focus);if(fa&&fa.floor!==S.view)S.focus=null;const fl=S.floors[S.view];cam.x=fl.up.x;cam.y=fl.up.y;dirty=true;return}
  const act=b.dataset.act;if(!act)return;tallyGold();
- if((act==='supbuy'||act==='shopbuy'||act==='pbuy')&&!hasPro('trader'))return;
+ if((act==='supbuy'||act==='shopbuy'||act==='pbuy')&&!hasMet('trader'))return;
  if(act==='tutnext'){tutNext();return}
  if(act==='tutoff'){S.tut.off=1;S.tut.side=null;if(tab==='bard')setTab(null);log('Pell goes back to playing. Click the bard any time to pick the tutorial up again.','sys');dirty=true;return}
  if(act==='tuton'){tutStart();return}
