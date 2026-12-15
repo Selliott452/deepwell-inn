@@ -3197,6 +3197,11 @@ function tutTick(){
  l.goals.forEach((g,i)=>{if(!T.f[i]&&g[1]())T.f[i]=1});
  const met=tutMet();
  if(fresh){tutKey=key;tutStale=met;tutAt=0}   // already done before we got here: wait for "Got it" so the advice is still seen
+ // already in the next lesson's window, such as the stash straight from the delve summary: move on now, so what they do there counts
+ if(met&&tab&&!T.side&&tutVal(l.tab)!==tab){
+  const i=TUT.indexOf(l);let j=i+1;while(TUT[j]&&TUT[j].goals.length&&tutVal(TUT[j].tab)!==tab&&TUT[j].goals.every(g=>g[1]()))j++;
+  if(TUT[j]&&tutVal(TUT[j].tab)===tab){for(let n=i;n<j;n++)tutNext();tutTick();tutStale=false;return}
+ }
  if(!met||tutStale)return;
  if(l.id==='meet'){tutNext();return}
  if(!tutAt)tutAt=performance.now();
