@@ -115,8 +115,6 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 #chips b{font-family:'Noto Sans Mono',monospace}
 .cvwrap{position:relative;flex:1;min-height:300px;display:flex}
 #dunCv{flex:1;height:auto;background:#000;cursor:grab}
-#focus{position:absolute;left:10px;bottom:10px;background:#0b0d0fe6;border:1px solid #ffffff22;border-radius:8px;padding:8px 10px;font-size:15px;max-width:min(330px,calc(100% - 20px));pointer-events:none}
-#focus:empty{display:none}
 #hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font:500 18px 'Alegreya Sans';font-variant-numeric:lining-nums;padding:20px;pointer-events:none}
 #log{list-style:none;margin:0;padding:8px 12px;height:150px;overflow:auto;background:#07080a;border-top:1px solid #ffffff14;font-size:15px}
 #log li{padding:1px 0;color:#cdbfa8}
@@ -302,7 +300,6 @@ body.shake{animation:cfxShake .45s}
   <div class="cvwrap">
    <canvas id="dunCv" aria-label="Dungeon map. Drag to look around, click an adventurer to follow them."></canvas>
    <div id="hint"></div>
-   <div id="focus"></div>
   </div>
   <ol id="log" aria-live="polite"></ol>
  </section>
@@ -3196,8 +3193,6 @@ function renderUI(){
  let fh='';for(let d=1;d<=maxF;d++){const n=S.advs.filter(a=>a.status==='dungeon'&&a.floor===d).length;const zz=ZONES[zoneOf(d)];fh+=`<button data-floor="${d}" class="${S.view===d?'on':''}" style="box-shadow:inset 0 -2px 0 ${zz.c}" title="${zz.n}${sealed(S.floors[d])?` · the ${bossOf(S.floors[d]).n} guards the stairs down`:''}">B${d}${sealed(S.floors[d])?' ☠':''}${S.floors[d]&&(portalTo(S.floors[d],true)||portalTo(S.floors[d],false))?' ◈':''}${n?' · '+n+' @':''}</button>`}
  $('#floors').innerHTML=fh;
  if(!pDown){const html=partyHTML();if(html!==lastParty){$('#party').innerHTML=html;lastParty=html}}
- const fa=S.advs.find(a=>a.id===S.focus&&a.status==='dungeon');
- $('#focus').innerHTML=fa?`<b style="color:${CL[fa.cls].c}">${esc(fa.name)}</b> <span class="sub">${fa.cls} Lv ${fa.lvl}</span><div class="st">${esc(statusText(fa))}${(()=>{const m=xpMul(fa.lvl,fa.floor);return m<1?` <span class="xpdr${m<=0?' none':''}">${m<=0?'no XP here':'XP ×'+Math.round(m*100)+'%'} · full XP from B${fullXpFloor(fa.lvl)}</span>`:''})()}</div><div class="bars"><span>HP ${fa.hp}/${fa.maxhp}${bar(fa.hp,fa.maxhp,'#ff5e4d')}</span><span>XP ${fa.xp}/${xpNeed(fa.lvl)}${bar(fa.xp,xpNeed(fa.lvl),'#ffd36a')}</span></div><div class="sub">${healMax(fa)?`Heals ${healsLeft(fa)}/${healMax(fa)} · `:''}Pack ${bagLoad(fa)}/${packN()} gear · ${fa.bag.gold}g · ${pN(fa)} potions</div>`:'';
  const fl=S.floors[S.view];
  $('#hint').textContent=fl&&fl.seen.some(Boolean)?'':S.advs.length?'Unexplored. Click the cellar stairs in the inn to send your party down.':S.beds?'Nobody to send down yet. Click the recruiting board in the inn to hire adventurers.':'Nobody to send down yet. Talk to Wick, the steward, in the inn to build a bed.';
  renderSheet();
