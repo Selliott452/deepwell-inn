@@ -116,7 +116,8 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .cvwrap{position:relative;flex:1;min-height:300px;display:flex}
 #dunCv{flex:1;height:auto;background:#000;cursor:grab}
 #hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font:500 18px 'Alegreya Sans';font-variant-numeric:lining-nums;padding:20px;pointer-events:none}
-#log{list-style:none;margin:0;padding:8px 12px;height:150px;overflow:auto;background:#07080a;border-top:1px solid #ffffff14;font-size:15px}
+#logTabs{display:flex;gap:4px;padding:6px 10px 0;background:#07080a;border-top:1px solid #ffffff14}#logTabs button{min-height:30px;padding:3px 12px;font-size:14px}#logTabs button.on{background:#f3e6cf;color:#1a0c08;font-weight:700}
+#log{list-style:none;margin:0;padding:6px 12px 8px;height:140px;overflow:auto;background:#07080a;font-size:15px}
 #log li{padding:1px 0;color:#cdbfa8}
 #log .good{color:var(--good)}#log .bad{color:var(--bad)}#log .sys{color:var(--gold)}#log .deep{color:#a9c4ff}
 .xpdr{display:inline-block;font-size:12px;font-weight:700;color:#ffb35c;margin-left:4px}.xpdr.none{color:#ff7a5a}.pf .abr{align-items:center}.pf .xpdr{margin-left:auto;padding:1px 6px;border-radius:4px;background:#ffb35c1f;white-space:nowrap}.pf .xpdr.none{background:#ff7a5a1f}#log .fest{color:#ffb35c;font-weight:700}
@@ -307,6 +308,7 @@ body.shake{animation:cfxShake .45s}
    <canvas id="dunCv" aria-label="Dungeon map. Drag to look around, click an adventurer to follow them."></canvas>
    <div id="hint"></div>
   </div>
+  <div id="logTabs" role="group" aria-label="Show messages from"><button data-log="">All</button><button data-log="d">Dungeon</button><button data-log="i">Inn</button></div>
   <ol id="log" aria-live="polite"></ol>
  </section>
  <aside id="party" aria-label="Your adventurers"></aside>
@@ -608,7 +610,10 @@ const bayAt=(x,y)=>y>=0&&y<=2?TRK.find(k=>x>=TRADES[k].x0&&x<=TRADES[k].x1)||nul
 let sumDue=false,sumAt=0;   // a finished delve waiting to be shown
 let S,dirty=true,speed=1,fast=false,tab=null,fxs=[],confirmDis=null;
 
-function log(msg,cls=''){S.log.unshift({d:S.day,msg,cls});if(S.log.length>120)S.log.pop();logDirty=true}
+// w: where it belongs, 'd' for the dungeon or 'i' for the inn. Anything said while the delvers and monsters take their turns is dungeon news.
+// Each side keeps its own last 100 messages, so a busy delve can't push out the inn's
+let inDeep=false;
+function log(msg,cls='',w=inDeep?'d':'i'){S.log.unshift({d:S.day,msg,cls,w});const same=S.log.filter(l=>l.w===w);if(same.length>100)S.log.splice(S.log.lastIndexOf(same[same.length-1]),1);logDirty=true}
 let logDirty=true;
 
 function uniqName(){const used=new Set([...S.advs,...S.recruits].map(a=>a.name));for(let i=0;i<50;i++){const n=pick(NAMES);if(!used.has(n))return n}return pick(NAMES)}
@@ -788,6 +793,7 @@ function migrate(){
  if(!S.pros)S.pros=Object.fromEntries(Object.keys(PROS).map(k=>[k,1]));   // inns from before hiring keep everyone
  if(!S.tut)S.tut={id:'meet',f:{},seen:[],off:1};   // an inn from before the tutorial: Pell only offers
  if(!S.met){const died=(S.dead||[]).length>0||S.fallen.length>0;S.met={};if(died)S.met.necro=2;if(died||S.deepest>1||S.advs.some(a=>a.trips>0))S.met.healer=2}
+ for(const l of S.log||[])if(!l.w)l.w=/\bB\d+\b|cellar|descends|finds |recovers |reaches level|no heals|'s wolf|calls its servants/.test(l.msg)&&!/auto-delv|deliver/.test(l.msg)?'d':'i';   // messages from before the log had tabs
  if(!S.stats)S.stats={since:S.day,deaths:(S.dead||[]).length};
  if(!S.trophies){S.trophies={};for(const m of MON)if(!m.z&&(m.d<S.deepest||m.d===1))S.trophies[m.n]=1}
  const fix=o=>{if(!o||o.tier!==undefined)return o;return mkItem(Math.max(1,Math.round((o.atk||o.def||2)/2)),0,o.slot==='weapon'?'main':'chest',{q:clamp(o.q??1,0,5)})};
@@ -1083,7 +1089,7 @@ function goHome(a,why){
  if(a.ret)return;a.ret=why;
  // a party leaves together: one member's full pack or bad wounds turn everyone round
  const w=mates(a).filter(b=>b.status==='dungeon'&&!b.ret);for(const b of w)b.ret='with the party';
- log(`${a.name} heads home: ${why}.${w.length?` ${andList(w.map(b=>b.name))} ${w.length>1?'go':'goes'} with them.`:''}`);
+ log(`${a.name} heads home: ${why}.${w.length?` ${andList(w.map(b=>b.name))} ${w.length>1?'go':'goes'} with them.`:''}`,'','d');
 }
 function partyAct(a,fl,here,pa){
  const L=leaderOf(a);
@@ -1491,7 +1497,7 @@ function die(a,fl,by){
  // the whole party is gone: the healer brings back whoever led them down
  if(!S.advs.length){const L=S.fallen.find(x=>x.id===S.runLead)||a;
   newFace('healer','✚ Sister Maren, a healer, hears of the disaster below and hurries to the inn. She can also brew healing potions from herbs.');
-  raise(L,'healer');log(`✚ Sister Maren will not let the party end like this: she brings ${L.name} back from the dead. ${L.name} wakes in the inn, weak but alive.`,'fest');sfx('holy')}
+  raise(L,'healer');log(`✚ Sister Maren will not let the party end like this: she brings ${L.name} back from the dead. ${L.name} wakes in the inn, weak but alive.`,'fest','i');sfx('holy')}
 }
 const raiseFree=()=>S.day%5===0;
 const raiseCost=a=>raiseFree()?0:Math.round(10*a.lvl+a.lvl*a.lvl/3);
@@ -1547,7 +1553,7 @@ function enterDungeon(a){
  resetNav(a);if(leaderOf(a)===a)S.runLead=a.id;
  const f1=getFloor(1);joinRun(a);a.status='dungeon';a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.burnH=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.diUsed=false;a.healed=0;a.cds={};a.buf={};mkPet(a);
  const p=Math.min(2,pN(S));packPots(a,p);
- log(`${a.name} ${a.autoGo?'heads back down':'descends into the Deepwell'}${p?` with ${p} potion${p>1?'s':''}`:''}${a.autoGo?`, auto-delving B${a.target}`:`, ordered to delve to B${a.target}`}.`);a.autoGo=0;
+ log(`${a.name} ${a.autoGo?'heads back down':'descends into the Deepwell'}${p?` with ${p} potion${p>1?'s':''}`:''}${a.autoGo?`, auto-delving B${a.target}`:`, ordered to delve to B${a.target}`}.`,'','d');a.autoGo=0;
  if(!S.focus){S.focus=a.id;S.view=1}
  dirty=true;
 }
@@ -1607,7 +1613,7 @@ const onStaff=n=>PROS[n.k]?hasPro(n.k):LATER[n.k]?hasMet(n.k):true;
 function newFace(k,msg){
  if(hasMet(k))return;
  S.met[k]=1;const n=STAFF.find(n=>n.k===k);n.x=FRONT.x;n.y=FRONT.y;n.goal=null;n.wait=0;
- log(msg,'fest');sfx('level');dirty=true;
+ log(msg,'fest','i');sfx('level');dirty=true;
 }
 function proHire(k){
  const c=proCost();if(!PROS[k]||hasPro(k)||!canHire())return;
@@ -1773,6 +1779,7 @@ function tick(){
  // the leader steps first, then whoever is nearest behind, so nobody waits on a tile that's about to clear; stragglers jog to catch up
  const lead=partyOf(1)[0],gap=a=>!lead||a===lead?0:a.floor===lead.floor?cheb(a,lead):99,jog=a=>a!==lead&&!a.ret&&a.foe==null&&lead&&lead.status==='dungeon'&&gap(a)>3?1.5:1;
  active.sort((p,q)=>gap(p)-gap(q)||(q===lead)-(p===lead));
+ inDeep=true;
  for(const a of active){a.en+=CL[a.cls].spd*quick*jog(a);while(a.en>=10&&a.status==='dungeon'){a.en-=10;actAdv(a);if(a.status==='dungeon')petAct(a,getFloor(a.floor))}}
  const floors=new Set(S.advs.filter(a=>a.status==='dungeon').map(a=>a.floor));
  for(const d of floors){
@@ -1782,6 +1789,7 @@ function tick(){
    while(m.en>=10){m.en-=10;const advs=S.advs.filter(a=>a.status==='dungeon'&&a.floor===d);if(!advs.length)break;actMon(m,fl,advs)}
   }
  }
+ inDeep=false;
  innTick();closeRuns();
  if(S.tick%120===0)save();
 }
@@ -3254,13 +3262,15 @@ function renderUI(){
  renderTut();
  dirty=false;
 }
-function renderLog(){$('#log').innerHTML=S.log.slice(0,80).map(l=>`<li class="${l.cls}"><small>D${l.d}</small>${esc(l.msg)}</li>`).join('');logDirty=false}
+function renderLog(){const w=S.logTab||'',l=S.log.filter(l=>!w||l.w===w);document.querySelectorAll('[data-log]').forEach(b=>{const on=b.dataset.log===w;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ $('#log').innerHTML=l.slice(0,80).map(l=>`<li class="${l.cls}"><small>D${l.d}</small>${esc(l.msg)}</li>`).join('')||'<li>Nothing from the dungeon yet.</li>';logDirty=false}
 
 // a secret: right-click Pause/Play to switch 4x speed on and off
 $('#playBtn').addEventListener('contextmenu',e=>{e.preventDefault();fast=!fast;speed=fast?4:1;dirty=true});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){setTab(b.dataset.tab);return}
+ if(b.dataset.log!==undefined){S.logTab=b.dataset.log;renderLog();$('#log').scrollTop=0;return}
  if(b.dataset.zoom){setZoom(zoom+ +b.dataset.zoom);return}
  if(b.id==='playBtn'){speed=speed?0:fast?4:1;dirty=true;return}
  if(b.dataset.floor){S.view=+b.dataset.floor;const fa=S.advs.find(a=>a.id===S.focus);if(fa&&fa.floor!==S.view)S.focus=null;const fl=S.floors[S.view];cam.x=fl.up.x;cam.y=fl.up.y;dirty=true;return}
@@ -3307,7 +3317,7 @@ document.addEventListener('click',e=>{
  else if(act==='sendall'){for(const x of S.advs)if(x.status==='inn'){x.status='leaving';x.goal=STAIRS}}
  else if(act==='autoall'){const on=!(S.advs.length&&S.advs.every(x=>x.auto));for(const x of S.advs){x.auto=on;x.autoRest=0}log(on?'Everyone will keep delving on their own.':'Auto-delve is off for everyone; they stop after their current trip.')}
  else if(act==='autod'&&a){const c=crewOf(a),on=!a.auto,nm=c.length>1?pname(a.grp):a.name;for(const x of c){x.auto=on;x.autoRest=0}log(on?`${nm} will keep delving to B${a.target} on their own.`:`${nm} will stop auto-delving after this trip.`);if(a.auto&&a.status==='inn'&&a.hp<a.maxhp)log(`${a.name} rests up first.`)}
- else if(act==='recall'&&a){const c=crewOf(a);if(c.some(x=>x.auto)){for(const x of c)x.auto=false;log(`${c.length>1?pname(a.grp):a.name} is called home; auto-delve is off.`)}const d=c.find(x=>x.status==='dungeon'&&!x.ret);if(d)goHome(d,'recalled by the innkeeper')}
+ else if(act==='recall'&&a){const c=crewOf(a);if(c.some(x=>x.auto)){for(const x of c)x.auto=false;log(`${c.length>1?pname(a.grp):a.name} is called home; auto-delve is off.`,'','d')}const d=c.find(x=>x.status==='dungeon'&&!x.ret);if(d)goHome(d,'recalled by the innkeeper')}
  else if(act==='follow'&&a){S.focus=a.id;S.sel=a.id;S.view=a.floor}
  else if(act==='dis'&&a){if(confirmDis!==a.id)confirmDis=a.id;else{S.stash.push(...G(a));S.advs=S.advs.filter(x=>x!==a);log(`${a.name} packs up and leaves the inn.`);confirmDis=null}}
  else if(act==='supbuy'){const z=+b.dataset.z,r=b.dataset.r,c=supPrice(z,r)*SUPN;const k=zm(z,r),sm=shop().mats;if(supZ().includes(z)&&ROLES.includes(r)&&sm[k]>0&&S.gold>=c){S.gold-=c;sm[k]--;S.mats[k]=(S.mats[k]||0)+SUPN}}
