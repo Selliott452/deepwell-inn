@@ -961,7 +961,8 @@ const MON_HP=2.7,MON_ATK=.5,DEPTH_SC=.17;
 // xp: how much slower levels come, and climb: how much slower again once past the first few · pack: most extra monsters in a pack · roam, every: how crowded a hunted floor gets, and how many ticks between new arrivals · noise: arrivals it takes for packs to grow by one while a party stays on a floor, up to crowd · flank: defence lost for each extra monster alongside · dxp: share of normal XP those drawn monsters give · elite: odds an elite drops gear · drop: odds a kill leaves something, so more kills don't mean more gold
 // back: health share at which a seasoned hero with no potions turns for home · bback: the same in a guardian's hall
 // bhp, be: guardian health and how steeply it grows with depth · waves, serv, smin: servant waves, how many come in each for every adventurer there, and the least share of that the deep floors fall to · mend: share of its health a guardian left alone regains each tick
-const BAL={xp:1.45,climb:2.5,pack:3,roam:2,every:15,noise:1,crowd:25,flank:.14,dxp:.3,drop:.22,elite:.4,back:.2,bback:.35,bhp:27000,be:.7,waves:5,serv:2,smin:.5,mend:.004};
+// full: monsters on the party's heels, for each adventurer there, that hold back the next pack
+const BAL={xp:1.45,climb:2.5,pack:3,roam:2,every:15,noise:1,crowd:25,full:5,flank:.14,dxp:.3,drop:.22,elite:.4,back:.25,bback:.35,bhp:27000,be:.7,waves:5,serv:2,smin:.5,mend:.004};
 const servN=(d,n)=>Math.max(2,Math.round(BAL.serv*n*Math.max(BAL.smin,1-zoneOf(d)*.5)*(d>=MAXD?1.5:1)));   // deeper zones' monsters are far stronger one by one, so fewer answer the call
 // newcomers turn back early; the more seasoned they are, the further they push their luck
 const backAt=a=>clamp(.42-a.lvl*.02,BAL.back,.4);
@@ -1200,6 +1201,8 @@ function actAdv(a){
   const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=(lb?6:5)&&b.hp<b.maxhp*(lb?.7:.6)).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
   if(t){const h=lb?Math.round((8+a.lvl*3)*rv(a,'mend')/100):6+a.lvl*2;t.hp=Math.min(t.maxhp,t.hp+h);a.cd=lb?11:18;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
  }
+ // out of potions and badly hurt: turn for home even mid-fight, or a steady stream of monsters would never leave a moment to decide
+ if(!a.ret&&!nearBoss&&pN(a)===0&&a.hp<a.maxhp*backAt(a))goHome(a,'badly wounded');
  // nearest visible monster, remembered for a few turns after it drops out of sight
  if(a.ign)for(const k in a.ign)if(--a.ign[k]<=0)delete a.ign[k];
  const r=vision(a);let m=null,md=1e9;
@@ -1296,6 +1299,7 @@ function stirFloor(fl,advs){
  if(S.tick%(BAL.every+(fl.d<4?25:fl.d<7?10:0))||!L||!L.auto||L.ret||L.floor!==fl.d||!(fl.d===L.target||sealed(fl))||!(fl.noise||L.hunting))return;
  fl.noise=(fl.noise||0)+1;if(fl.noise===8)log(`The sounds of battle carry through B${fl.d}. Bigger and bigger packs are on their way.`,'bad','d');
  if(fl.mons.length>=(4+fl.d)*BAL.roam+noisy(fl)*2)return;
+ if(fl.mons.filter(m=>m.drawn||advs.some(b=>cheb(b,m)<=8)).length>=BAL.full*advs.length)return;   // the party has its hands full: the next pack waits until they have thinned this one
  for(let k=0;k<12;k++){const p=randTile(fl,0);if(!p||!fl.seen[p.y*W+p.x]||advs.some(b=>cheb(b,p)<10))continue;
   const n=fl.mons.length;spawnMon(fl,null,p);for(const o of fl.mons.slice(n)){o.drawn=1;o.xp=Math.max(1,Math.round(o.xp*BAL.dxp))}break}
 }
