@@ -173,7 +173,7 @@ img.empty{opacity:.28}
  #dunSide{border-left:0;border-top:3px solid #000}
  #party{flex-direction:row;overflow-x:auto;border-left:0;border-top:3px solid #000;order:-1}
  #party h2{display:none}
- .pf{width:210px}
+ .pf{width:210px}.pf.insb::after,.pf.insa::after{left:auto;right:auto;top:-2px;bottom:-2px;width:4px;height:auto}.pf.insb::after{left:-7px}.pf.insa::after{right:-7px}
  .dock{order:-1;position:static;margin:0;width:210px;border:2px solid #ffffff24;border-radius:8px;justify-content:center}
  #innCv{flex:none;height:auto;aspect-ratio:24/29}
  .cvwrap{height:62vh}
@@ -202,7 +202,7 @@ select.grp{font:inherit;font-size:12px;color:inherit;background:#2a1f1a;border:1
 .pname{background:none;border:0;padding:2px 4px;margin:-2px -4px;border-radius:6px;font:inherit;color:inherit;cursor:pointer}.pname b{color:#8ae05a}.pname span{color:#ffffff59;font-size:12px}.pname:hover{background:#ffffff12}.pname:hover span{color:#8ae05a}
 input.pren{font:inherit;font-weight:700;color:#dfffd8;background:#0d1a10;border:1px solid #6fd36a;border-radius:6px;padding:3px 6px;width:150px}
 .lead{color:#ffd36a;font-size:12px;font-weight:700;white-space:nowrap;padding:0 4px}
-.pblock .drow.insb{box-shadow:0 -3px 0 #8ae05a}.pblock .drow.insa{box-shadow:0 3px 0 #8ae05a}.pblock.dover.at0 .phead{box-shadow:0 3px 0 #8ae05a;border-radius:4px}
+.plist{display:contents}.pf{position:relative}.pf[data-drag]{cursor:pointer}.pf .grip{position:absolute;top:1px;right:1px;width:26px;height:28px;border-radius:5px;padding:0;display:grid;place-items:center;font-size:18px;color:#ffffff73;cursor:grab}.pf:hover .grip{color:#ffd36a}.pf .grip~.nm{padding-right:22px}@media(pointer:coarse){.pf .grip{width:38px;height:38px;font-size:22px}.pf .grip~.nm,.pf .grip~.loc{padding-right:34px}}.crown{color:#ffd36a}.drag-on #party{outline:2px dashed #ffffff2e;outline-offset:-3px}.pf.dghost{position:fixed;background:#2a1d18}.pf.insb::after,.pf.insa::after{content:'';position:absolute;left:-2px;right:-2px;height:4px;border-radius:2px;background:#8ae05a}.pf.insb::after{top:-7px}.pf.insa::after{bottom:-7px}.pblock .drow.insb{box-shadow:0 -3px 0 #8ae05a}.pblock .drow.insa{box-shadow:0 3px 0 #8ae05a}.pblock.dover.at0 .phead{box-shadow:0 3px 0 #8ae05a;border-radius:4px}
 .retday{background:#2a1a3a;border:1px solid #9a5aff66;border-radius:8px;padding:8px 10px;color:#e0ccff}
 .cday{position:relative}.cday .cr{position:absolute;right:3px;top:1px;color:#b88aff;font-size:12px}
 .pblock.pc2{border-color:#6fb8ff59;background:#121a2433}.pc2 .pname b{color:#7fc4ff}.ptag.p2{color:#7fc4ff}
@@ -2935,10 +2935,10 @@ function rosterHTML(){
  // the party panel shows health, gear and abilities; this tab is just for giving orders
  let h=`<div class="drows">`;
  const who=a=>{const inn=a.status==='inn',dc=a.ret?'ret':a.status==='dungeon'?'dun':a.status==='leaving'?'go':'inn';
-  const up=inn&&S.stash.some(i=>fits(a,i)&&(!a.gear[i.slot]||score(i)>score(a.gear[i.slot])));
+  const up=inn&&S.stash.some(i=>better(a,i));
   return `<button class="dwho" data-act="sheet" data-id="${a.id}" title="Open ${esc(a.name)}'s equipment and abilities"><img class="ic" src="${url(advKey(a))}" alt=""><span><b>${esc(a.name)}</b> <small>${a.cls} ${a.lvl}</small>${up?' <small class="up" title="Upgrades in the stash">▲</small>':''}<br><span class="sub"><i class="dot ${dc}"></i>${esc(statusText(a))}</span></span></button>`};
- const grip=a=>a.status==='inn'?`<span class="grip" title="Drag ${esc(a.name)} up or down to change the marching order; whoever is on top leads" aria-hidden="true">⠿</span>`:`<span class="grip off" title="Party changes wait until ${esc(a.name)} is back at the inn" aria-hidden="true">⠿</span>`;
- const row=(a,inner)=>`<div class="drow${S.sel===a.id?' sel':''}"${a.status==='inn'?` data-drag="${a.id}"`:''}>${grip(a)}${inner}</div>`;
+ const grip=a=>`<span class="grip" title="Drag ${esc(a.name)} up or down to change the marching order; whoever is on top leads" aria-hidden="true">⠿</span>`;
+ const row=(a,inner)=>`<div class="drow${S.sel===a.id?' sel':''}" data-drag="${a.id}">${grip(a)}${inner}</div>`;
  for(const g of PGS){const crew=partyOf(g);if(!crew.length)continue;const L=crew[0];
   h+=`<div class="pblock pc${g}" data-drop="${g}"><div class="phead">${renG===g?`<input class="pren" data-g="${g}" value="${esc(pname(g))}" maxlength="24" aria-label="Party name" placeholder="Party ${g}">`:`<button class="pname" data-act="pren" data-g="${g}" title="Rename this party"><b>⚑ ${esc(pname(g))}</b> <span aria-hidden="true">✎</span></button>`}<span class="sub">${crew.length>1?'led by '+esc(L.name):'hire more adventurers to grow the party'}</span>${delveCtl(L,crew)}</div>`;
   for(const a of crew)h+=row(a,who(a)+(a===L&&crew.length>1?'<span class="lead" title="The party follows their leader: they choose the route, the stairs and what to hunt. Drag members up or down to reorder; whoever is on top leads.">♛ Leader</span>':''));
@@ -3280,13 +3280,14 @@ function mealBar(){
 }
 function partyHTML(){
  const below=S.advs.filter(a=>a.status==='dungeon').length;
- const pf=S.advs.map(a=>{
+ const order=crewAll(),many=order.length>1;
+ const pf=order.map((a,i)=>{
   const dun=a.status==='dungeon',dc=a.ret?'ret':dun?'dun':a.status==='leaving'?'go':'inn';
   const loc=dun||a.status==='leaving'?statusText(a):'Inn · '+statusText(a);
-  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}" title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}"><img src="${url(advKey(a))}" alt=""><span class="nm">${esc(a.name)} <small title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</small>${false?` <small class="ptag p${a.grp}" title="${esc(pname(a.grp))}">⚑${a.grp}</small>`:''}${a.auto?` <small class="autotag" title="Auto-delving B${a.target}">↻ B${a.target}</small>`:''}</span><span class="loc"><i class="dot ${dc}"></i>${esc(loc)}</span><span class="abr">${traitChip(a)}${abRow(a)}${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:''})()}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span>${dun?`<span class="pkit"><span class="${pN(a)?'':'out'}" title="${pN(a)?potStr(a):'No potions left'}">⚗ ${pN(a)} potion${pN(a)===1?'':'s'}</span>${healMax(a)?`<span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span title="Gold carried">${a.bag.gold}g</span></span>`:''}</button>`;
+  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}"><img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}${esc(a.name)} <small title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</small>${false?` <small class="ptag p${a.grp}" title="${esc(pname(a.grp))}">⚑${a.grp}</small>`:''}${a.auto?` <small class="autotag" title="Auto-delving B${a.target}">↻ B${a.target}</small>`:''}</span><span class="loc"><i class="dot ${dc}"></i>${esc(loc)}</span><span class="abr">${traitChip(a)}${abRow(a)}${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:''})()}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span>${dun?`<span class="pkit"><span class="${pN(a)?'':'out'}" title="${pN(a)?potStr(a):'No potions left'}">⚗ ${pN(a)} potion${pN(a)===1?'':'s'}</span>${healMax(a)?`<span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span title="Gold carried">${a.bag.gold}g</span></span>`:''}</button>`;
  });
  for(let i=S.advs.length;i<MAXADV;i++)pf.push(i<S.beds?'<button class="pf empty" data-tab="recruit">Empty bed · hire someone</button>':'<button class="pf empty" data-tab="steward">No bed yet · build one</button>');
- return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+pf.join('')+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
+ return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+`<div class="plist" data-drop="1">${pf.join('')}</div>`+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
 }
 let pDown=false,lastPanel='',lastParty='';
 $('#party').addEventListener('pointerdown',()=>pDown=true);
@@ -3308,6 +3309,7 @@ const TUT=[
  {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at Class & abilities',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Abilities unlock at levels 1, 3 and 6, then keep growing stronger. They are used automatically.']},
  {id:'send',t:'Send the party down',say:'Time to see the Deepwell. The cellar stairs lead down to it. Click them to give the party their orders.',goals:[['Click the cellar stairs',()=>tab==='roster'||S.advs.some(a=>a.status!=='inn'||a.trips>0)],['Send the party to B1',()=>S.advs.some(a=>a.status!=='inn'||a.trips>0)]],at:()=>[STAIRS.x,STAIRS.y],tab:'roster',glow:'#panel [data-act=send],#panel [data-act=sendall]',more:['They explore, fight and loot on their own. You choose how deep they go.','They pack up to two potions each from the stash before leaving.']},
  {id:'watch',t:'Watch them work',say:'Click an adventurer in the party list to follow them through the dungeon. You can pause at the top of the screen whenever you need a moment.',goals:[['Follow someone in the dungeon',()=>!!S.tut.f.fol||S.advs.some(a=>a.trips>0)]],glow:'#party .pf:not(.empty)',more:['Drag the dungeon map to look around, and use + and − to zoom.','Someone badly hurt drinks a potion. If they have none left, the whole party turns back.']},
+ {id:'lead',t:'Choose who leads',say:'Whoever is at the top of the party list leads: they walk in front and the rest follow. Drag someone else to the top and watch the party fall in behind them.',goals:[['Drag a new leader to the top',()=>!!S.tut.f.lead||S.advs.length<2]],glow:'#party .pf .grip',more:['The leader wears a small gold crown ♛ in the list.','Drag anywhere on a card with a mouse, or by the dots ⠿ on a touchscreen. On a phone the list runs sideways, and the first card leads. On a keyboard, hold Alt and press an arrow key.','Someone sturdy is a good choice: a Warrior at the front meets trouble first.','You can change the order at any time, even while they are in the dungeon.']},
  {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
  {id:'stash',t:'Sort the loot',say:'Everything they found is in the stash chests. A green ▲ marks something better than what somebody is wearing.',goals:[['Open the stash',()=>tab==='stash'],['Equip any ▲ upgrades',()=>!!S.tut.f.eq||!S.stash.some(i=>upFor(i).length)]],at:[21,13],tab:'stash',glow:'#pop .inv:has(.upm)',more:['Select an item to compare it with what each person wears. You can only swap gear while they are at the inn.','A character sheet also has "Equip best from stash", which does it in one click.','"Sell non-upgrades" clears out whatever nobody needs.']},
  {id:'healer',t:'Stock up on potions',say:'Sister Maren has moved in. She brews potions from herbs, and can do it without being asked.',goals:[['Talk to Sister Maren',()=>tab==='heal'],['Turn on auto-brew',()=>!!S.autoPot]],at:'healer',tab:'heal',glow:'#pop [data-act=autopot][data-v="1"]',more:['Potions are the main thing keeping a party alive: Clerics only have so many heals per delve.','Auto-brew keeps enough ready for everyone, as long as you have the herbs.','Each person carries one potion. The tailor can sew belts that hold more.','If everyone falls, Maren brings the party\'s leader back for free.']},
@@ -3534,9 +3536,10 @@ function savePname(ip,keep){
 $('#panel').addEventListener('keydown',e=>{const ip=e.target.closest('input.pren');if(!ip)return;if(e.key==='Enter'){e.preventDefault();savePname(ip,true)}else if(e.key==='Escape')savePname(ip,false)});
 $('#panel').addEventListener('focusout',e=>{const ip=e.target.closest('input.pren');if(ip)savePname(ip,true)});
 function setParty(a,g,at){
- if(!a||a.status!=='inn'||!PGS.includes(g))return;
+ if(!a||!PGS.includes(g))return;
  const old=a.grp||0;
  if(g===old){if(g&&at!=null)placeAt(a,g,at);return}
+ if(a.status!=='inn')return;
  const prev=partyOf(g)[0];a.grp=g;dirty=true;
  if(old&&!partyOf(old).length&&S.pnames)delete S.pnames[old];
  placeAt(a,g,at??1e9,true);
@@ -3548,40 +3551,64 @@ function setParty(a,g,at){
 function placeAt(a,g,i,quiet){
  const was=partyOf(g)[0],l=partyOf(g).filter(b=>b!==a);
  l.splice(Math.max(0,Math.min(i,l.length)),0,a);l.forEach((b,k)=>b.pord=k);dirty=true;
- if(!quiet&&l[0]!==was)log(`${l[0].name} now leads ${pname(g)}.`);
+ if(l[0]===was)return;
+ // a change of leader below takes effect at once: everyone falls in behind them
+ for(const b of l)if(b.status==='dungeon'){resetNav(b);b.waitP=0}
+ if(l[0].status==='dungeon')S.runLead=l[0].id;
+ if(!quiet){log(`${l[0].name} now leads ${S.pnames&&S.pnames[g]||'the party'}.`);if(S.tut)S.tut.f.lead=1}
 }
-// drag adventurers between party boxes (pointer events, so it works with mouse and touch)
+// drag adventurers into a new order, in the party list or the stairs window (pointer events, so it works with mouse and touch).
+// On a touchscreen only the dots start a drag, so a swipe still scrolls
 let pdrag=null,eatClick=false;
-$('#panel').addEventListener('pointerdown',e=>{
+for(const s of ['#panel','#party'])$(s).addEventListener('pointerdown',e=>{
  const r=e.target.closest('[data-drag]');if(!r||e.button>0||e.target.closest('.step,.dact'))return;
- pdrag={id:+r.dataset.drag,row:r,x:e.clientX,y:e.clientY,on:false,ghost:null,over:null};
+ if(e.pointerType!=='mouse'&&!e.target.closest('.grip'))return;
+ pdrag={id:+r.dataset.drag,row:r,x:e.clientX,y:e.clientY,on:false,ghost:null,over:null,list:s==='#party'};
+});
+// the party list runs sideways on narrow screens
+const listAcross=()=>getComputedStyle($('#party')).flexDirection==='row';
+// keep the list moving while something is held at its edge
+function dragScroll(){
+ if(!pdrag||!pdrag.on||!pdrag.list)return;const p=$('#party'),b=p.getBoundingClientRect(),x=listAcross(),v=x?pdrag.px-b.left:pdrag.py-b.top,n=x?b.width:b.height,c=[...p.querySelectorAll('[data-drag]')].map(r=>r.getBoundingClientRect()),lo=x?c[0].left-b.left:c[0].top-b.top,hi=x?c[c.length-1].right-b.left:c[c.length-1].bottom-b.top,d=v<36&&lo<8?-6:v>n-36&&hi>n-8?6:0;
+ if(d){const was=x?p.scrollLeft:p.scrollTop;if(x)p.scrollLeft+=d;else p.scrollTop+=d;if((x?p.scrollLeft:p.scrollTop)!==was)dragOver(pdrag.px,pdrag.py)}
+ requestAnimationFrame(dragScroll);
+}
+// Alt and an arrow key does the same from the keyboard
+$('#party').addEventListener('keydown',e=>{
+ const up=e.key==='ArrowUp'||e.key==='ArrowLeft',r=e.target.closest('[data-drag]');if(!e.altKey||!r||!(up||e.key==='ArrowDown'||e.key==='ArrowRight'))return;
+ e.preventDefault();const a=S.advs.find(x=>x.id===+r.dataset.drag);if(!a||!a.grp)return;
+ const i=partyOf(a.grp).indexOf(a)+(up?-1:1);if(i<0||i>=partyOf(a.grp).length)return;
+ placeAt(a,a.grp,i);lastParty=partyHTML();$('#party').innerHTML=lastParty;$(`#party [data-drag="${a.id}"]`)?.focus();
 });
 addEventListener('pointermove',e=>{
  if(!pdrag)return;
  if(!pdrag.on){
   if(Math.hypot(e.clientX-pdrag.x,e.clientY-pdrag.y)<6)return;
   pdrag.on=true;const g=pdrag.row.cloneNode(true);g.classList.add('dghost');g.style.width=pdrag.row.offsetWidth+'px';document.body.appendChild(g);pdrag.ghost=g;
-  pdrag.row.classList.add('dsrc');document.body.classList.add('drag-on');
+  pdrag.row.classList.add('dsrc');document.body.classList.add('drag-on');pdrag.px=e.clientX;pdrag.py=e.clientY;dragScroll();
  }
  pdrag.ghost.style.left=e.clientX+10+'px';pdrag.ghost.style.top=e.clientY-18+'px';
- const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');
+ pdrag.px=e.clientX;pdrag.py=e.clientY;dragOver(e.clientX,e.clientY);
+});
+function dragOver(x,y){
+ const el=document.elementFromPoint(x,y),z=pdrag.list?el?.closest('#party')?$('#party .plist'):null:el?.closest('[data-drop]');
  if(z!==pdrag.over){pdrag.over?.classList.remove('dover','at0');pdrag.over=z||null;z?.classList.add('dover')}
  // inside a party box, work out which slot the drop lands in and draw a line there
  document.querySelectorAll('.insb,.insa').forEach(r=>r.classList.remove('insb','insa'));pdrag.at=null;
- if(z&&z.classList.contains('pblock')&&!z.classList.contains('pnew')){
-  const rows=[...z.querySelectorAll('.drow')].filter(r=>r!==pdrag.row);
-  const at=rows.filter(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2<e.clientY}).length;pdrag.at=at;
+ if(z&&!z.classList.contains('pnew')){
+  const rows=[...z.querySelectorAll('[data-drag]')].filter(r=>r!==pdrag.row),side=pdrag.list&&listAcross();
+  const at=rows.filter(r=>{const b=r.getBoundingClientRect();return side?b.left+b.width/2<x:b.top+b.height/2<y}).length;pdrag.at=at;
   z.classList.toggle('at0',at===0&&!rows.length);
   if(at<rows.length)rows[at].classList.add('insb');else if(rows.length)rows[rows.length-1].classList.add('insa');
  }
-});
+}
 function endDrag(drop){
  if(!pdrag)return;const d=pdrag;pdrag=null;if(!d.on)return;
  d.ghost.remove();d.row.classList.remove('dsrc');document.body.classList.remove('drag-on');d.over?.classList.remove('dover');
  eatClick=true;setTimeout(()=>eatClick=false,60);
  document.querySelectorAll('.insb,.insa').forEach(r=>r.classList.remove('insb','insa'));d.over?.classList.remove('at0');
  if(drop&&d.over)setParty(S.advs.find(x=>x.id===d.id),+d.over.dataset.drop,d.at);
- lastPanel='';dirty=true;
+ lastPanel=lastParty='';dirty=true;
 }
 addEventListener('pointerup',()=>endDrag(true));
 addEventListener('pointercancel',()=>{endDrag(false);pDown=false});
