@@ -334,7 +334,7 @@ const CL={
  Rogue:{c:'#c6f05a',hp:22,atk:5,def:1,range:1,spd:12,vis:7,role:'Scout',sum:'Fast melee fighter who keeps the party safe from traps and brings home more gold.',good:['Disarms traps they spot nearby','Picks up 50% more gold','Acts 20% faster and lands critical hits far more often','Usually dodges a boss\'s crushing blow'],bad:'Light on defence for a front-line fighter'},
  Mage:{c:'#7fb2ff',hp:16,atk:7,def:0,range:5,spd:10,vis:6,role:'Damage',sum:'Hits hardest, from a safe distance.',good:['Highest attack of any class','Strikes from 5 tiles away, and steps back when a fighter is there to cover them'],bad:'Least health and no natural defence, so keep a fighter in front'},
  Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',sum:'Keeps the party on its feet.',good:[`Heals themself and nearby allies, ${HEALS.base} times a delve (${HEALS.mend} as a Lightbringer)`,'Halves the damage of a boss\'s dread pulse for everyone'],bad:'Lowest attack, and their weapon only reaches foes right next to them'},
- Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',sum:'Picks foes off before they get close.',good:['Longest range: shoots from 6 tiles away','Sees farther than anyone, so the party spots trouble sooner','Sturdier than a Mage'],bad:'Hits softer than a Mage, and bows leave no hand for an off-hand item'},
+ Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',sum:'Picks foes off before they get close.',good:['Longest range: shoots from 6 tiles away','Sees farther than anyone, so the party spots trouble sooner','Sturdier than a Mage'],bad:'Hits softer than a Mage'},
 };
 // ---------- paths & abilities ----------
 // every class has two paths; abilities unlock at levels 1, 3 and 6 and trigger on their own in the dungeon
@@ -504,21 +504,22 @@ const QB=[-1,0,1,2,4,6];
 const AFFIX=[['of Embers','atk'],['of the Mountain','def'],['of Vigor','hp'],['of Precision','crit']];
 const PIECE={head:['Hood','Cap','Coif','Helm'],chest:['Robe','Jerkin','Brigandine','Platebody'],legs:['Trousers','Leggings','Chaps','Platelegs'],feet:['Shoes','Boots','Boots','Sabatons'],hands:['Gloves','Gloves','Bracers','Gauntlets'],off:['Buckler','Buckler','Targe','Kiteshield']};
 // ---------- class gear ----------
-// armor comes in cloth, leather and plate; off hands are shields, tomes or parrying daggers
+// armor comes in cloth, leather and plate; off hands are shields, tomes, parrying daggers or quivers.
+// every class can fight with one hand and an off hand, or with a two-handed weapon
 const ARMS=new Set(['head','chest','legs','feet','hands']);
 const ARMT={
  cloth:{mult:.65,mats:[['Linen','#c8bca0'],['Wool','#a89a80'],['Cotton','#d8d0c0'],['Silk','#c890c8'],['Mageweave','#7a6ad0'],['Runecloth','#3e8ad8'],['Moonweave','#b8c8f0'],['Starweave','#e0e8ff'],['Voidsilk','#6a3a9a'],['Dragonsilk','#d8402a']],pc:{head:'Hood',chest:'Robe',legs:'Trousers',feet:'Slippers',hands:'Gloves'}},
  leather:{mult:.85,mats:[['Rawhide','#a8845a'],['Leather','#8a5a32'],['Hardened','#7a4a28'],['Studded','#6e5034'],['Thick','#5a3a22'],['Scaled','#4a6a4a'],['Shadowhide','#3a3a4a'],['Wyrmhide','#5a8a5a'],['Nightstalker','#2a2a3a'],['Dragonhide','#a83a2a']],pc:{head:'Cap',chest:'Jerkin',legs:'Leggings',feet:'Boots',hands:'Gloves'}},
  plate:{mult:1.3,mats:[['Copper','#c87a4a'],['Bronze','#b8743a'],['Iron','#8a8e94'],['Steel','#c4ccd4'],['Black iron','#4a4a52'],['Mithril','#5a6ad0'],['Adamant','#3e9a5a'],['Rune','#3ec8d8'],['Obsidian','#2a2030'],['Dragon','#d8402a']],pc:{head:'Helm',chest:'Platebody',legs:'Platelegs',feet:'Sabatons',hands:'Gauntlets'}},
 };
-const OFFT={shield:'Shield',tome:'Tome',knife:'Parrying dagger'};
+const OFFT={shield:'Shield',tome:'Tome',knife:'Parrying dagger',quiver:'Quiver'};
 const TOMES=[['Tattered','#8a6a4a'],['Scholar’s','#6a4a2a'],['Arcane','#3a4a9a'],['Runed','#2a6a8a'],['Eldritch','#5a2a7a'],['Astral','#c8d8ff']];
 const CUSE={
- Warrior:{w:['sword','axe','mace','spear'],a:['plate'],o:['shield']},
- Rogue:{w:['dagger','sword'],a:['leather'],o:['knife']},
- Mage:{w:['staff'],a:['cloth'],o:['tome']},
+ Warrior:{w:['sword','axe','mace','spear','great'],a:['plate'],o:['shield']},
+ Rogue:{w:['dagger','sword','twin'],a:['leather'],o:['knife']},
+ Mage:{w:['staff','wand'],a:['cloth'],o:['tome']},
  Cleric:{w:['mace','staff'],a:['cloth','plate'],o:['shield','tome']},
- Ranger:{w:['bow'],a:['leather'],o:[]},
+ Ranger:{w:['bow','xbow'],a:['leather'],o:['quiver']},
 };
 function fits(a,i){if(!i||i.legacy)return true;const u=CUSE[a.cls];if(!u)return true;
  if(i.slot==='main')return u.w.includes(i.kind);if(i.slot==='off')return u.o.includes(i.ok||'shield');if(ARMS.has(i.slot))return u.a.includes(i.arm||'plate');return true}
@@ -526,8 +527,9 @@ const whoUses=i=>Object.keys(CUSE).filter(c=>fits({cls:c},i));
 const cap1=t=>t[0].toUpperCase()+t.slice(1);
 function typeName(i){if(i.slot==='main')return WKIND[i.kind]||'Weapon';if(i.slot==='off')return OFFT[i.ok||'shield'];if(ARMS.has(i.slot))return cap1(i.arm||'plate');return'Any class'}
 function usersText(i){if(i.legacy)return'Old gear · anyone';const u=whoUses(i);return u.length===5?'Any class':u.join(', ')}
-const WKIND={sword:'Longsword',axe:'Battleaxe',mace:'Mace',dagger:'Dagger',spear:'Spear',staff:'Staff',bow:'Shortbow'};
-const TWO=['staff','bow'];
+const WKIND={sword:'Longsword',axe:'Battleaxe',mace:'Mace',dagger:'Dagger',spear:'Spear',staff:'Staff',bow:'Shortbow',great:'Greatsword',twin:'Twin blades',wand:'Wand',xbow:'Hand crossbow'};
+// two-handed weapons and how hard they hit next to a longsword; wands and hand crossbows hit softer and lean on their off hand
+const TWOM={staff:1.3,bow:1.3,great:1.36,twin:1.34},TWO=Object.keys(TWOM),WOODEN=['staff','bow','wand','xbow'];
 const SMULT={chest:1,legs:.6,head:.5,off:.6,feet:.3,hands:.3};
 const SWEIGHT=[['main',20],['chest',13],['head',10],['legs',10],['feet',8],['hands',8],['off',8],['back',6],['neck',6],['ring',6]];
 const STATN={atk:'atk',def:'def',hp:'HP',crit:'crit'};
@@ -603,8 +605,8 @@ const SPOTTAB={N:'recruit',S:'stash','>':'roster'};
 // the crafting hall: four artisans, each with a bay (x0 to x1) and a bench (bx,by) they stand behind
 const TRADES={
  smith:{who:'Garrick',n:'Blacksmith',makes:'metal weapons, plate and shields',role:'ore',x0:1,x1:5,bx:3,by:2,c:'#ffb35c',good:'The forge sings!',fx:'#ffd36a'},
- leather:{who:'Tove',n:'Leatherworker',makes:'bows, leather armor and fur cloaks',role:'hide',x0:7,x1:11,bx:9,by:2,c:'#d89a5a',good:'Not a stitch out of place!',fx:'#d8a870'},
- tailor:{who:'Linnet',n:'Tailor',makes:'cloth armor, capes, staves and tomes',role:'herb',x0:13,x1:17,bx:15,by:2,c:'#8ab0ff',good:'The cloth shimmers!',fx:'#c8d8ff'},
+ leather:{who:'Tove',n:'Leatherworker',makes:'bows, crossbows, quivers, leather armor and fur cloaks',role:'hide',x0:7,x1:11,bx:9,by:2,c:'#d89a5a',good:'Not a stitch out of place!',fx:'#d8a870'},
+ tailor:{who:'Linnet',n:'Tailor',makes:'cloth armor, capes, staves, wands and tomes',role:'herb',x0:13,x1:17,bx:15,by:2,c:'#8ab0ff',good:'The cloth shimmers!',fx:'#c8d8ff'},
  jewel:{who:'Ozric',n:'Jeweler',makes:'rings and amulets',role:'gem',x0:19,x1:22,bx:21,by:2,c:'#e8a0ff',good:'The stone blazes!',fx:'#e8c0ff'},
 };
 const TRK=Object.keys(TRADES);
@@ -694,13 +696,35 @@ function equip(a,it){
  wear(a,it);for(const b of back)if(b)S.stash.push(b);dirty=true;
 }
 function unequip(a,slot){const it=strip(a,slot);if(it)S.stash.push(it);dirty=true}
+// main and off hand are judged together: a two-handed weapon against a one-hander plus the best off hand to go with it
+const HANDS=new Set(['main','off']),topOf=l=>l.reduce((b,i)=>!b||score(i)>score(b)?i:b,null);
+const handsNow=a=>(a.gear.main?score(a.gear.main):0)+(a.gear.off?score(a.gear.off):0);
+const handPool=(a,s)=>[a.gear[s],...S.stash].filter(i=>i&&i.slot===s&&fits(a,i));
+function better(a,i){
+ if(!fits(a,i))return false;const cur=a.gear[i.slot];
+ if(!HANDS.has(i.slot))return !cur||score(i)>score(cur);
+ const mate=i.two?null:i.slot==='main'?topOf(handPool(a,'off')):topOf(handPool(a,'main').filter(m=>!m.two));
+ if(i.slot==='off'&&!mate&&a.gear.main)return false;
+ return score(i)+(mate?score(mate):0)>handsNow(a);
+}
+function autoHands(a){
+ const one=topOf(handPool(a,'main').filter(i=>!i.two)),off=topOf(handPool(a,'off')),two=topOf(handPool(a,'main').filter(i=>i.two));
+ const v1=!one&&two?-1:(one?score(one):0)+(off?score(off):0),v2=two?score(two):0;
+ if(Math.max(v1,v2)<=handsNow(a))return 0;
+ let n=0;for(const i of v2>v1?[two]:[one,off])if(i&&a.gear[i.slot]!==i){equip(a,i);n++}
+ return n;
+}
+// what a piece would replace, for comparing: a two-handed weapon frees both hands, and an off hand displaces a two-handed weapon
+function swapOf(a,i){
+ const g=a.gear,out=i.two?[g.main,g.off]:i.slot==='off'&&g.main&&g.main.two?[g.main]:[g[i.slot]],o={};
+ for(const x of out)if(x)for(const k in STATN)o[k]=(o[k]||0)+(x[k]||0);return o;
+}
 function autoEquip(a){
- let n=0;
+ let n=autoHands(a);
  for(const[s]of SLOTS){
-  if(s==='off'&&a.gear.main&&a.gear.main.two)continue;
+  if(HANDS.has(s))continue;
   const best=S.stash.filter(i=>i.slot===s&&fits(a,i)).sort((p,q)=>score(q)-score(p))[0],cur=a.gear[s];
   if(!best||(cur&&score(best)<=score(cur)))continue;
-  if(best.two&&a.gear.off&&score(a.gear.off)+(cur?score(cur):0)>=score(best))continue;
   equip(a,best);n++;
  }
  return n;
@@ -837,15 +861,17 @@ function mkItem(d,bonus=0,slot,o={}){
  const forCls=o.cls||(S.advs&&S.advs.length&&Math.random()<.65?pick(S.advs).cls:null);
  if(slot==='main'){
   const k=o.kind||(forCls?pick(CUSE[forCls].w):pick(Object.keys(WKIND)));it.kind=k;
-  const m=TWO.includes(k)?WOODS[tier]:MAT[clamp(3+Math.floor(tier*.7),3,9)];
+  const m=WOODEN.includes(k)?WOODS[tier]:MAT[clamp(3+Math.floor(tier*.7),3,9)];
   it.col=m[1];nm=m[0]+' '+WKIND[k].toLowerCase();it.atk=base;
-  if(TWO.includes(k)){it.atk=Math.round(base*1.3);it.two=1}
+  if(TWO.includes(k)){it.atk=Math.round(base*TWOM[k]);it.two=1}
   if(k==='dagger'){it.atk=Math.max(1,Math.round(base*.8));it.crit=5}
   if(k==='axe')it.atk+=1;if(k==='mace')it.def=1;if(k==='spear')it.def=Math.round(base*.2);if(k==='staff')it.hp=4+P;
+  if(k==='twin')it.crit=6;if(k==='wand'||k==='xbow')it.atk=Math.max(1,Math.round(base*(k==='wand'?.7:.75)));if(k==='wand')it.hp=2+(P>>1);if(k==='xbow')it.crit=4;
  }else if(slot==='off'){
   const ok=o.ok||(forCls&&CUSE[forCls].o.length?pick(CUSE[forCls].o):pick(Object.keys(OFFT)));it.ok=ok;
   if(ok==='shield'){const m=ARMT.plate.mats[tier];it.col=m[1];nm=m[0]+(tier<2?' buckler':' shield');it.def=Math.max(1,Math.round(Math.max(1,1+DV+QB[q])*.75))}
   else if(ok==='tome'){const m=TOMES[Math.min(5,tier>>1)];it.col=m[1];nm=m[0]+' tome';it.atk=Math.max(1,Math.round(base*.45));it.hp=2+P}
+  else if(ok==='quiver'){const m=ARMT.leather.mats[tier];it.col=m[1];nm=m[0]+' quiver';it.atk=Math.max(1,Math.round(base*.35));it.crit=3+(tier>>2)}
   else{const m=MAT[clamp(3+Math.floor(tier*.7),3,9)];it.col=m[1];nm=m[0]+' parrying dagger';it.atk=Math.max(1,Math.round(base*.35));it.crit=3+(tier>>2)}
  }else if(ARMS.has(slot)){
   const at=o.arm||(forCls?pick(CUSE[forCls].a):pick(['cloth','leather','plate']));it.arm=at;
@@ -1956,6 +1982,7 @@ function url(key){let u=urls.get(key);if(!u){u=cache.get(key).toDataURL();urls.s
 
 function human(o){return p=>{
  const sk=o.skin,sd=shade(sk,-.25),b=o.body,bd=shade(b,-.32),bl=shade(b,.18),eye=o.eyes||'#1a1010';
+ if(o.offk==='quiver'){p(o.offc,2,5,3,7);p(shade(o.offc,-.3),2,11,3,1);p('#e8e0c8',2,3,1,2);p('#ff6a5a',4,3,1,2);p('#e8e0c8',3,4)}
  if(o.cape){p(o.cape,4,7,9,8);p(shade(o.cape,-.3),4,14,9,1);p(shade(o.cape,-.15),3,9,1,5);p(shade(o.cape,-.15),13,9,1,5)}
  if(o.robe){p(b,5,7,7,7);p(b,4,12,9,3);p(bl,5,7,1,6);p(bd,11,7,1,6);p(bd,4,14,9,1);if(o.trim){p(o.trim,8,8,1,5);p(o.trim,4,13,9,1)}}
  else{const l=o.legs,ld=shade(l,-.4);const bt=o.boots||ld;p(l,6,12,2,2);p(l,9,12,2,2);p(bt,6,14,2,1);p(bt,9,14,2,1);if(o.boots){p(bt,6,13,2,1);p(bt,9,13,2,1)}p(b,5,7,7,5);p(bl,5,7,1,5);p(bd,11,7,1,5);if(o.belt)p(o.belt,5,10,7,1)}
@@ -1973,8 +2000,14 @@ function human(o){return p=>{
  if(o.hat==='hood'){const h=o.hood,hd=shade(h,-.3);p(h,5,1,7,2);p(h,5,3,1,4);p(hd,11,3,1,4);p(h,6,3);p(h,10,3);p(shade(h,.2),6,1,4,1)}
  if(o.hat==='wizard'){const h=o.hatc;p(h,4,3,9,1);p(h,6,1,5,2);p(h,7,0,3,1);p(shade(h,.3),6,1,1,2);p(o.trim||'#d8c050',6,2,5,1)}
  if(o.horns){p(o.horns,5,0,1,2);p(o.horns,4,0);p(o.horns,11,0,1,2);p(o.horns,12,0)}
- const w=o.weapon,wooden=w==='staff'||w==='bow',wood=wooden&&o.wcol?o.wcol:'#7a5230',steel=o.wcol&&!wooden?shade(o.wcol,.15):'#e2e8ee';
- if(w==='sword'){p(steel,13,2,1,8);p('#9aa4ae',13,9);p('#d8a830',12,10,3,1);p(wood,13,11,1,2)}
+ const w=o.weapon,wooden=WOODEN.includes(w),wood=wooden&&o.wcol?o.wcol:'#7a5230',steel=o.wcol&&!wooden?shade(o.wcol,.15):'#e2e8ee';
+ if(o.offk==='tome'){p(shade(o.offc,-.3),1,9,4,4);p(o.offc,1,9,3,4);p('#efe4c8',2,12,3,1);p('#d8b040',2,10)}
+ else if(o.offk==='knife'||w==='twin'){const c=o.offk==='knife'?o.offc:steel;p(c,3,w==='twin'?5:7,1,w==='twin'?5:3);p('#d8a830',2,10,3,1);p('#7a5230',3,11)}
+ if(w==='twin'){p(steel,13,5,1,5);p('#d8a830',12,10,3,1);p(wood,13,11)}
+ else if(w==='great'){p(steel,13,0,2,10);p(shade(steel,.4),13,0,1,9);p('#d8a830',11,10,5,1);p(wood,13,11,1,4)}
+ else if(w==='wand'){p(wood,13,7,1,5);p(o.orb,13,5,1,2);p('#ffffff',13,5)}
+ else if(w==='xbow'){p(wood,12,10,3,1);p(wood,14,7,1,1);p(wood,15,8,1,5);p(wood,14,13,1,1);p('#e8e0c8',13,8,1,5);p('#d8dce0',13,10,3,1)}
+ else if(w==='sword'){p(steel,13,2,1,8);p('#9aa4ae',13,9);p('#d8a830',12,10,3,1);p(wood,13,11,1,2)}
  else if(w==='dagger'){p(steel,13,7,1,3);p('#d8a830',12,10,3,1);p(wood,13,11)}
  else if(w==='staff'){p(wood,13,3,1,12);p(o.orb,12,0,3,3);p('#ffffff',12,0)}
  else if(w==='mace'){p(wood,13,6,1,7);p(steel,12,3,3,3);p(shade(steel,.4),12,3)}
@@ -2029,11 +2062,11 @@ function lookOf(a){
  else if(a.cls==='Mage'){o.hat='wizard';o.hatc='#2c4290'}
  if(g.back)o.cape=g.back.col;if(g.neck)o.amulet=g.neck.col;
  if(g.main){o.weapon=g.main.kind;o.wcol=g.main.col;o.orb='#9fe8ff'}
- if(g.off&&(g.off.ok||'shield')==='shield')o.shield=g.off.col;
+ if(g.off&&(g.off.ok||'shield')==='shield')o.shield=g.off.col;else if(g.off){o.offk=g.off.ok;o.offc=g.off.col}
  return o;
 }
 function advKey(a){
- const g=a.gear||{},k='adv'+a.id+a.cls+SLOTS.map(([s])=>g[s]?(g[s].kind||'')+g[s].col+g[s].tier:'-').join('');
+ const g=a.gear||{},k='adv'+a.id+a.cls+SLOTS.map(([s])=>g[s]?(g[s].kind||g[s].ok||'')+g[s].col+g[s].tier:'-').join('');
  if(!cache.has(k))spr(k,human(lookOf(a)),1);return k;
 }
 const MLOOK={
@@ -2096,6 +2129,11 @@ const ITEMDRAW={
  spear:(p,c)=>{for(let i=0;i<10;i++)p('#7a5230',2+i,14-i);p(c,12,2,2,2);p(c,14,1);p(c,11,4);p(shade(c,.4),13,2)},
  staff:(p,c)=>{for(let i=0;i<10;i++)p(c,3+i,14-i);p(shade(c,-.3),4,14);p('#9fe8ff',12,1,3,3);p('#ffffff',12,1)},
  bow:(p,c)=>{p(c,6,1,2,1);p(c,8,2,1,2);p(c,9,4,1,8);p(c,8,12,1,2);p(c,6,14,2,1);p(shade(c,.3),9,5,1,3);p('#e8e0c8',6,2,1,12)},
+ great:(p,c)=>{for(let i=0;i<9;i++)p(c,5+i,9-i,2,2);for(let i=0;i<8;i++)p(shade(c,.45),5+i,9-i);p('#d8a830',3,8,2,1);p('#d8a830',4,9);p('#d8a830',6,11);p('#d8a830',7,12,1,2);p('#5a3a1e',4,11,2,1);p('#5a3a1e',3,12,2,1);p('#d8a830',2,13,2,2)},
+ twin:(p,c)=>{const l=shade(c,.45),d=shade(c,-.25);for(let i=0;i<7;i++)p(d,3+i,2+i);for(let i=0;i<7;i++)p(c,12-i,2+i);p(l,3,2);p(l,12,2);p('#d8a830',4,9,3,1);p('#d8a830',9,9,3,1);p('#5a3a1e',5,10);p('#5a3a1e',4,11);p('#5a3a1e',10,10);p('#5a3a1e',11,11);p('#d8a830',3,12);p('#d8a830',12,12)},
+ wand:(p,c)=>{for(let i=0;i<6;i++)p(c,4+i,12-i);p(shade(c,-.3),4,12);p('#d8a830',9,6,2,1);p('#9fe8ff',10,4,2,2);p('#ffffff',11,4);p('#d8f4ff',13,2);p('#d8f4ff',8,3);p('#d8f4ff',13,7)},
+ xbow:(p,c)=>{const d=shade(c,-.3);for(let i=0;i<8;i++)p(c,4+i,12-i);p(d,3,12,2,2);p(d,7,11,1,2);p(shade(c,.25),5,3,4,1);p(shade(c,.25),4,4);p(shade(c,.25),12,7,1,4);p(shade(c,.25),11,11);p(c,9,4,2,1);p(c,11,5,1,2);for(let i=0;i<6;i++)p('#e8e0c8',5+i,5+i);p('#d8dce0',12,3);p('#d8dce0',13,2)},
+ quiver:(p,c)=>{const d=shade(c,-.3);p('#e8e0c8',5,1,1,4);p('#ff6a5a',7,1,1,4);p('#e8e0c8',9,1,1,4);p('#7a5230',6,3,1,2);p('#7a5230',8,2,1,3);p(c,4,5,7,9);p(shade(c,.3),4,5,7,1);p(d,10,6,1,8);p(d,4,13,7,1);p('#d8b040',4,7,7,1);p(d,12,4,1,8);p(d,11,12)},
  potion:(p,c)=>{c=c==='#d8e0ea'?'#ff6ac8':c;p('#8a5a2a',7,4,2,1);p('#c8d8e0',7,5,2,2);p('#c8d8e0',5,7,6,1);p(c,5,8,6,4);p(shade(c,.45),6,8,1,2);p(shade(c,-.3),5,11,6,1)},
  glowcap:p=>{p('#e8e0c8',7,9,2,5);p('#3ac8a0',4,6,8,3);p('#8af0d0',6,5,4,1);p('#c8ffe8',5,6);p('#c8ffe8',9,7);p('#2a8a70',4,8,8,1)},
  pearl:p=>{p('#8a7a6a',3,10,10,3);p('#5a4a3a',3,12,10,1);p('#e8f0ff',6,7,4,4);p('#ffffff',7,7,1,1);p('#c8d0e8',6,10,4,1)},
@@ -2112,7 +2150,7 @@ const ITEMDRAW={
 };
 for(const k of MATK)if(!ITEMDRAW[k])ITEMDRAW[k]=p=>ITEMDRAW[MATS[k].r+'C'](p,MATS[k].c);
 function itemKey(kind,c=''){const k='it'+kind+c;if(!cache.has(k))spr(k,p=>ITEMDRAW[kind](p,c||'#d8e0ea'),1);return k}
-const itemIcon=i=>itemKey(i.slot==='main'?i.kind:i.slot==='chest'?'torso':i.slot==='off'?(i.ok==='tome'?'tome':i.ok==='knife'?'knife':'off'):i.slot,i.col);
+const itemIcon=i=>itemKey(i.slot==='main'?i.kind:i.slot==='chest'?'torso':i.slot==='off'?(!i.ok||i.ok==='shield'?'off':i.ok):i.slot,i.col);
 const emptyIcon=s=>itemKey(s==='main'?'sword':s==='chest'?'torso':s,'#8a8a8a');
 function lootKey(l){return l.k==='mat'?itemKey(l.m):l.k==='item'?itemIcon(l.it):itemKey(l.k)}
 
@@ -2932,10 +2970,10 @@ const INVF=[['all','All'],['weapon','Weapons'],['armor','Armor'],['jewel','Jewel
 const INVS=[['rarity','Rarity'],['value','Value'],['slot','Slot']];
 const invKind=i=>i.slot==='main'?'weapon':i.slot==='neck'||i.slot==='ring'?'jewel':'armor';
 const SLOTI=Object.fromEntries(SLOTS.map(([s],i)=>[s,i]));
-const upFor=i=>S.advs.filter(a=>fits(a,i)&&(!a.gear[i.slot]||score(i)>score(a.gear[i.slot])));
+const upFor=i=>S.advs.filter(a=>better(a,i));
 const MATUSE={ore:'Forged into metal weapons and armor by the blacksmith.',hide:'Worked into bows, leather and furs by the leatherworker.',herb:'Brewed into potions by the healer, and spun and dyed by the tailor.',gem:'Cut into amulets and rings by the jeweler, and used to upgrade the crafting stations.'};
 // gear nobody can use or that beats nothing they wear. The fallen count too, since they can be raised
-const spares=()=>S.advs.length?S.stash.filter(i=>!upFor(i).length&&!S.fallen.some(a=>fits(a,i)&&(!a.gear[i.slot]||score(i)>score(a.gear[i.slot])))):[];
+const spares=()=>S.advs.length?S.stash.filter(i=>!upFor(i).length&&!S.fallen.some(a=>better(a,i))):[];
 let spareOk='';const spareKey=l=>l.map(i=>i.id).join();   // a second click is needed when rare or better gear would go
 function stashHTML(){
  const items=S.stash.filter(i=>invFilter==='all'||invFilter===invKind(i));
@@ -2967,7 +3005,7 @@ function invDetail(){
  const it=S.stash.find(i=>'i:'+i.id===invSel);if(!it)return'';
  const r=RAR[it.q];
  return `<div class="ihead"><img src="${url(itemIcon(it))}" alt="" style="border-color:${r[1]}"><div><b style="color:${r[1]}">${esc(it.n)}</b><div class="sub">${r[2]} · ${SLOTN[it.slot]} · ${typeName(it)}${it.two?' · two-handed':''}</div><div class="sub">Usable by: <b>${usersText(it)}</b></div><div>${statStr(it)}</div></div><button class="sellb" data-act="sell" data-id="${it.id}">Sell ${sellV(it)}g</button></div>
- <h3 class="ih">Compare</h3>${S.advs.length?`<ul class="list">${S.advs.map(a=>{const cur=a.gear[it.slot],inn=a.status==='inn';return `<li><img class="ic" src="${url(advKey(a))}" alt=""><div class="grow"><b>${esc(a.name)}</b> <span class="sub">${a.cls} · ${cur?`wearing ${esc(cur.n)}`:'nothing equipped'}</span><div class="delta">${fits(a,it)?delta(it,cur):`<span class="sub">${a.cls}s can't use ${typeName(it).toLowerCase()}</span>`}</div></div>${fits(a,it)?`<button class="${upFor(it).includes(a)?'go':''}" data-act="ieq" data-id="${a.id}" data-item="${it.id}" ${inn?'':'disabled'} title="${inn?'':'Away in the dungeon'}">${inn?'Equip':'Away'}</button>`:`<button disabled title="${a.cls}s can't use ${typeName(it).toLowerCase()}">Can't use</button>`}</li>`}).join('')}</ul>`:'<p class="sub">No adventurers to equip it.</p>'}`;
+ <h3 class="ih">Compare</h3>${S.advs.length?`<ul class="list">${S.advs.map(a=>{const cur=a.gear[it.slot],inn=a.status==='inn';return `<li><img class="ic" src="${url(advKey(a))}" alt=""><div class="grow"><b>${esc(a.name)}</b> <span class="sub">${a.cls} · ${cur?`wearing ${esc(cur.n)}`:'nothing equipped'}</span><div class="delta">${fits(a,it)?delta(it,swapOf(a,it)):`<span class="sub">${a.cls}s can't use ${typeName(it).toLowerCase()}</span>`}</div></div>${fits(a,it)?`<button class="${upFor(it).includes(a)?'go':''}" data-act="ieq" data-id="${a.id}" data-item="${it.id}" ${inn?'':'disabled'} title="${inn?'':'Away in the dungeon'}">${inn?'Equip':'Away'}</button>`:`<button disabled title="${a.cls}s can't use ${typeName(it).toLowerCase()}">Can't use</button>`}</li>`}).join('')}</ul>`:'<p class="sub">No adventurers to equip it.</p>'}`;
 }
 // ---- patterns: each makes one specific item. Some are known from the start; the rest are found in the dungeon,
 // bought from Market Day traders, or carried by the bosses
@@ -2977,10 +3015,17 @@ const PATS=[
  {id:'knife',n:'Skinning Knife',slot:'main',o:{kind:'dagger'},c:'#d8d8c8',cost:{ore:3},g:8,base:1},
  {id:'bow',n:'Hunting Bow',slot:'main',o:{kind:'bow'},c:'#a87a48',cost:{hide:3,ore:1},g:10,base:1},
  {id:'staff',n:'Oak Staff',slot:'main',o:{kind:'staff'},c:'#8a6a3a',cost:{herb:3,ore:1},g:10,base:1},
+ {id:'claymore',n:'Iron Greatsword',slot:'main',o:{kind:'great'},c:'#b8c0c8',cost:{ore:6},g:15,base:1},
+ {id:'twins',n:'Twin Cutlasses',slot:'main',o:{kind:'twin'},c:'#d0d4c8',cost:{ore:5},g:12,base:1},
+ {id:'wand',n:'Hazel Wand',slot:'main',o:{kind:'wand'},c:'#a8804a',cost:{herb:2,ore:1},g:8,base:1},
+ {id:'xbow',n:'Hand Crossbow',slot:'main',o:{kind:'xbow'},c:'#8a6238',cost:{hide:2,ore:1},g:8,base:1},
  {id:'cuirass',n:'Iron Cuirass',slot:'chest',o:{arm:'plate'},c:'#a8b0b8',cost:{ore:5},g:15,base:1},
  {id:'jerkin',n:'Leather Jerkin',slot:'chest',o:{arm:'leather'},c:'#9a6a3a',cost:{hide:4},g:5,base:1},
  {id:'robe',n:'Linen Robe',slot:'chest',o:{arm:'cloth'},c:'#d8d0b8',cost:{herb:3,hide:1},g:8,base:1},
  {id:'buckler',n:'Round Shield',slot:'off',o:{ok:'shield'},c:'#9a7a4a',cost:{ore:4,hide:1},g:10,base:1},
+ {id:'parry',n:'Parrying Dagger',slot:'off',o:{ok:'knife'},c:'#c0c8d0',cost:{ore:3},g:8,base:1},
+ {id:'primer',n:'Apprentice Tome',slot:'off',o:{ok:'tome'},c:'#7a5a9a',cost:{herb:3},g:8,base:1},
+ {id:'quiver',n:'Hide Quiver',slot:'off',o:{ok:'quiver'},c:'#9a6a3a',cost:{hide:3},g:8,base:1},
  {id:'band',n:'Copper Band',slot:'ring',o:{},c:'#d88a4a',cost:{gem:2},g:20,base:1},
  {id:'hood',n:'Nightstalker Hood',slot:'head',o:{arm:'leather'},c:'#4a4a6a',sig:{crit:3},cost:{hide:5,gem:1},g:25,d:2},
  {id:'helm',n:'Warden Helm',slot:'head',o:{arm:'plate'},c:'#c8b070',sig:{def:2,hp:10},cost:{ore:6},g:25,d:2},
@@ -2989,10 +3034,15 @@ const PATS=[
  {id:'cape',n:'Hearthguard Cape',slot:'back',o:{},c:'#ffb35c',sig:{hp:25,def:1},cost:{hide:3,herb:2},g:30,d:4},
  {id:'kris',n:'Serpent Kris',slot:'main',o:{kind:'dagger'},c:'#6ad86a',sig:{crit:6},cost:{ore:4,gem:2},g:40,d:5},
  {id:'longbow',n:'Yew Longbow',slot:'main',o:{kind:'bow'},c:'#c89a58',sig:{atk:3,crit:2},cost:{hide:5,ore:2,gem:1},g:40,d:5},
+ {id:'emberwand',n:'Cinderwood Wand',slot:'main',o:{kind:'wand'},c:'#d8643a',sig:{atk:3,crit:2},cost:{herb:4,gem:2},g:40,d:5},
+ {id:'fang',n:'Duelist Twinblades',slot:'main',o:{kind:'twin'},c:'#ffb0a0',sig:{atk:4,crit:4},cost:{ore:6,gem:2},g:50,d:6},
+ {id:'fletcher',n:'Falconer Quiver',slot:'off',o:{ok:'quiver'},c:'#c86a3a',sig:{atk:2,crit:4},cost:{hide:5,gem:1},g:40,d:6},
+ {id:'repeater',n:'Gatewatch Crossbow',slot:'main',o:{kind:'xbow'},c:'#b0844a',sig:{atk:4,crit:2},cost:{hide:4,ore:3},g:45,d:7},
  {id:'grimoire',n:'Grimoire of Embers',slot:'off',o:{ok:'tome'},c:'#ff6a3a',sig:{atk:4},cost:{herb:5,gem:2},g:40,d:6},
  {id:'tower',n:'Tower Shield',slot:'off',o:{ok:'shield'},c:'#8a98a8',sig:{def:3,hp:20},cost:{ore:8},g:40,d:6},
  {id:'heart',n:'Heartstone Amulet',slot:'neck',o:{},c:'#ff4a6a',sig:{hp:30},cost:{gem:4},g:50,d:7},
  {id:'axe',n:'Bearded Axe',slot:'main',o:{kind:'axe'},c:'#b8c0c8',sig:{atk:4},cost:{ore:7,hide:1},g:50,d:7},
+ {id:'oathblade',n:'Oathkeeper Greatsword',slot:'main',o:{kind:'great'},c:'#e0d8b0',sig:{atk:6,hp:15},cost:{ore:9,gem:1},g:60,d:8},
  {id:'bulwark',n:'Bulwark Plate',slot:'chest',o:{arm:'plate'},c:'#d8c890',sig:{def:3,hp:25},cost:{ore:9,gem:1},g:60,d:8},
  {id:'mantle',n:'Archmage Mantle',slot:'chest',o:{arm:'cloth'},c:'#5a7aff',sig:{atk:5,def:1},cost:{herb:7,gem:3},g:60,d:9},
  {id:'signet',n:'Barrow Signet',slot:'ring',o:{},c:'#7affe0',sig:{atk:5,crit:4},cost:{gem:5,ore:4},g:120,boss:'Barrow King'},
@@ -3004,7 +3054,7 @@ const PATS=[
  {id:'pearlpend',n:'Pearl Pendant',slot:'neck',o:{},c:'#e8f0ff',sig:{hp:55,crit:3},cost:{gem:4,herb:1},g:90,z:2},
  {id:'bonebow',n:'Ghostbone Bow',slot:'main',o:{kind:'bow'},c:'#c8b8e8',sig:{atk:6,crit:4},cost:{hide:5,ore:1},g:120,z:3},
  {id:'graveshield',n:'Gravewarden Shield',slot:'off',o:{ok:'shield'},c:'#a89ac8',sig:{def:5,hp:45},cost:{ore:5,hide:2},g:120,z:3},
- {id:'embaxe',n:'Emberite Greataxe',slot:'main',o:{kind:'axe'},c:'#ff8a3a',sig:{atk:9},cost:{ore:6,hide:1},g:150,z:4},
+ {id:'embaxe',n:'Emberite Waraxe',slot:'main',o:{kind:'axe'},c:'#ff8a3a',sig:{atk:9},cost:{ore:6,hide:1},g:150,z:4},
  {id:'forgegaunt',n:'Forgeheart Gauntlets',slot:'hands',o:{arm:'plate'},c:'#c86a2a',sig:{atk:3,def:4},cost:{ore:4,gem:1},g:150,z:4},
  {id:'frostcloak',n:'Frostward Cloak',slot:'back',o:{},c:'#bfe8ff',sig:{hp:60,def:2},res:'freeze',cost:{hide:5,gem:2},g:180,z:5},
  {id:'rimesword',n:'Rimesteel Sword',slot:'main',o:{kind:'sword'},c:'#9fe8ff',sig:{atk:9,crit:2},cost:{ore:5,gem:2},g:180,z:5},
@@ -3028,8 +3078,8 @@ const PAT=id=>PATS.find(p=>p.id===id);
 const FURS=['gore','frostcloak'];
 function tradeOf(p){
  if(p.slot==='ring'||p.slot==='neck')return'jewel';
- if(p.o.kind==='bow'||p.o.arm==='leather'||FURS.includes(p.id))return'leather';
- if(p.slot==='back'||p.o.arm==='cloth'||p.o.kind==='staff'||p.o.ok==='tome')return'tailor';
+ if(p.o.kind==='bow'||p.o.kind==='xbow'||p.o.ok==='quiver'||p.o.arm==='leather'||FURS.includes(p.id))return'leather';
+ if(p.slot==='back'||p.o.arm==='cloth'||p.o.kind==='staff'||p.o.kind==='wand'||p.o.ok==='tome')return'tailor';
  return'smith';
 }
 const roleTrade=r=>TRK.find(k=>TRADES[k].role===r)||'smith';
@@ -3179,9 +3229,9 @@ function craftHTML(trade){
  h+=`<p class="sub"><b style="color:${T.c}">${T.who}</b> makes ${T.makes}. The station is <b>level ${stnOf(trade)}</b>: it makes gear for B${stnD(trade)} and works <b style="color:${ZONES[stnZ(trade)].c}">${ZONES[stnZ(trade)].n.replace('The ','')} materials</b>.</p>`;
  h+=recipeList('Upgrade',['up_'+trade,...(trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:[])]);
  if(trade==='jewel'&&S.stone)h+=`<p class="sub"><b style="color:#e8a0ff">Homeward stones</b> · ${stoneReady()?'<b class="up">ready</b>':`recharging, ready in ${S.stoneAt-S.tick<DAY?'under a day':daysN(Math.ceil((S.stoneAt-S.tick)/DAY))}`}. They teleport the party home once they turn back and no monsters are near${stoneDays()?'':', with no recharge'}.</p>`;
- h+=({smith:()=>grp('Weapons',p=>!p.z&&p.slot==='main')+grp('Plate and shields',p=>!p.z&&p.slot!=='main'),
-  leather:()=>grp('Bows',p=>!p.z&&p.slot==='main')+grp('Leather and furs',p=>!p.z&&p.slot!=='main'),
-  tailor:()=>grp('Cloth and capes',p=>!p.z&&(ARMS.has(p.slot)||p.slot==='back'))+grp('Staves and tomes',p=>!p.z&&(p.slot==='main'||p.slot==='off')),
+ h+=({smith:()=>grp('Weapons',p=>!p.z&&p.slot==='main')+grp('Plate and off hands',p=>!p.z&&p.slot!=='main'),
+  leather:()=>grp('Bows and quivers',p=>!p.z&&HANDS.has(p.slot))+grp('Leather and furs',p=>!p.z&&!HANDS.has(p.slot)),
+  tailor:()=>grp('Cloth and capes',p=>!p.z&&(ARMS.has(p.slot)||p.slot==='back'))+grp('Staves, wands and tomes',p=>!p.z&&(p.slot==='main'||p.slot==='off')),
   jewel:()=>grp('Rings',p=>!p.z&&p.slot==='ring')+grp('Amulets',p=>!p.z&&p.slot==='neck')})[trade]()+ZONES.map((Z,z)=>z?grp(`${Z.n} gear`,p=>p.z===z):'').join('');
  h+=`<div class="cfoot"><span>Patterns known <b>${known.length}/${mine.length}</b></span><span class="odds" title="Chance of each rarity at this station's level. Upgrading it improves them. Patterns found in the dungeon are always at least Uncommon.">${craftOdds(stnOf(trade)).map((w,q)=>w?`<span style="color:${RAR[q+1][1]}">${RAR[q+1][2]} <b>${w}%</b></span>`:'').join('')}</span></div>`;
  return h;
@@ -3200,9 +3250,9 @@ function sheetHTML(){
  const inn=a.status==='inn';let pk='';
  if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div>';
  if(sheetSlot){
-  const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?uses.w.map(k=>WKIND[k].toLowerCase()).join(', '):sheetSlot==='off'?(uses.o.length?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or '):'no off hand, since their bows need both hands'):ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';
-  pk=`<div class="pick"><h3>${SLOTN[sheetSlot]}</h3>${canNote?`<p class="sub">${a.cls}s use ${canNote}.${nope?` ${nope} item${nope>1?'s':''} in the stash ${nope>1?'are':'is'} for other classes.`:''}</p>`:''}${cur?`<div class="itm"><img class="ic" src="${url(itemIcon(cur))}" alt=""><div class="grow"><b style="color:${RAR[cur.q][1]}">${esc(cur.n)}</b><div class="sub">${RAR[cur.q][2]} · ${typeName(cur)} · ${statStr(cur)}${cur.two?' · two-handed':''}</div></div>${inn?`<button data-act="uneq" data-s="${sheetSlot}">Unequip</button>`:''}</div>`:'<p class="sub">Nothing equipped here.</p>'}
-  ${inn?(cands.length?`<ul class="list">${cands.map(i=>`<li><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow"><b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}${i.two?' · two-handed, removes off hand':''}${i.slot==='off'&&a.gear.main&&a.gear.main.two?' · removes two-handed weapon':''}</div><div class="delta">${delta(i,cur)}</div></div><button class="go" data-act="eq" data-item="${i.id}">Equip</button></li>`).join('')}</ul>`:'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
+  const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?[0,1].map(t=>(t?'two-handed (':'one-handed (')+uses.w.filter(k=>TWO.includes(k)==!!t).map(k=>WKIND[k].toLowerCase()).join(', ')+')').join(' or ')+' weapons':sheetSlot==='off'?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or ')+' with a one-handed weapon':ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';
+  pk=`<div class="pick"><h3>${SLOTN[sheetSlot]}</h3>${canNote?`<p class="sub">${a.cls}s use ${canNote}.${nope?` ${nope} item${nope>1?'s':''} in the stash ${nope>1?'are':'is'} for other classes.`:''}</p>`:''}${cur?`<div class="itm"><img class="ic" src="${url(itemIcon(cur))}" alt=""><div class="grow"><b style="color:${RAR[cur.q][1]}">${esc(cur.n)}</b><div class="sub">${RAR[cur.q][2]} · ${typeName(cur)} · ${statStr(cur)}${cur.two?' · two-handed':''}</div></div>${inn?`<button data-act="uneq" data-s="${sheetSlot}">Unequip</button>`:''}</div>`:`<p class="sub">${sheetSlot==='off'&&a.gear.main&&a.gear.main.two?'Their two-handed weapon takes up this hand too.':'Nothing equipped here.'}</p>`}
+  ${inn?(cands.length?`<ul class="list">${cands.map(i=>`<li><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow"><b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}${i.two?' · two-handed'+(a.gear.off?', removes off hand':''):''}${i.slot==='off'&&a.gear.main&&a.gear.main.two?' · removes two-handed weapon':''}</div><div class="delta">${delta(i,swapOf(a,i))}</div></div><button class="go" data-act="eq" data-item="${i.id}">Equip</button></li>`).join('')}</ul>`:'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
  }
  const st=[['HP',a.maxhp],['Attack',atkOf(a)],['Defence',defOf(a)],['Crit',Math.round(critOf(a)*100)+'%'],['Range',rangeOf(a)],['Level',a.lvl]];
  return `${sheetHead(a)}${traitBox(a)}
