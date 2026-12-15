@@ -1014,15 +1014,14 @@ function spawnMon(fl,near,at){
 // ---------- bosses: one guards the stairs down on every 10th floor ----------
 // a warrior can hold its attention and brace its crushing blows; a cleric nearby wards against its dread pulse.
 // neither is required, but a guardian left alone soon heals, so it has to be beaten in one go: come back stronger rather than sooner.
-const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace'}];
-const hallOf=b=>([...BOSSES,FINAL].find(o=>o.n===b.n)||{hall:'the guardian\'s hall'}).hall;
+const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace'},{n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell'}];   // one per ten floors; the last waits on B100
+const hallOf=b=>(BOSSES.find(o=>o.n===b.n)||{hall:'the guardian\'s hall'}).hall;
 function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} waits on its throne before the stairs down.`,'deep')}}
 const isBossFloor=d=>d>0&&d%10===0;
 const bossOf=fl=>fl&&fl.mons.find(m=>m.boss);
 const sealed=fl=>!!(fl&&isBossFloor(fl.d)&&bossOf(fl));
-const FINAL={n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell'};
 function spawnBoss(fl){
- const d=fl.d,b=d>=MAXD?FINAL:BOSSES[(d/10-1)%BOSSES.length],sc=(1+(d-10)*DEPTH_SC*1.2)*deepMul(d),p=fl.arena?{x:fl.arena.tx,y:fl.arena.cy}:adjFree(fl,fl.down)||fl.down,hp=Math.round(BAL.bhp*sc**BAL.be);
+ const d=fl.d,b=BOSSES[(d/10-1)%BOSSES.length],sc=(1+(d-10)*DEPTH_SC*1.2)*deepMul(d),p=fl.arena?{x:fl.arena.tx,y:fl.arena.cy}:adjFree(fl,fl.down)||fl.down,hp=Math.round(BAL.bhp*sc**BAL.be);
  fl.mons.push({id:S.nextId++,n:b.n,g:'B',c:b.c,hp,maxhp:hp,atk:Math.round(BOSS_ATK*(1+(d-10)*DEPTH_SC*.8)*deepMul(d)*(d>=MAXD?1.15:1)),def:8+Math.floor((d-10)/5),xp:Math.round(900*sc),spd:10,en:0,x:p.x,y:p.y,boss:1,v:3,hx:p.x,hy:p.y,bt:0,adds:0});
 }
 const BOSS_ATK=28;
