@@ -704,11 +704,11 @@ function autoEquip(a){
 }
 function levelUp(a,quiet){
  a.lvl++;const c=CL[a.cls];
- {const g=Math.ceil(c.hp*.25)*trHp(a);a.maxhp+=Math.round(g*a.lvl)-Math.round(g*(a.lvl-1))}a.hp=a.maxhp;a.atk+=1+(a.lvl%2);if(a.lvl%3===0)a.def++;
+ {const g=Math.ceil(c.hp*.25)*trHp(a);const up=Math.round(g*a.lvl)-Math.round(g*(a.lvl-1));a.maxhp+=up;a.hp=quiet?a.maxhp:a.hp+up}a.atk+=1+(a.lvl%2);if(a.lvl%3===0)a.def++;
  if(!quiet){const up=pathOf(a).ab.find(b=>rankAt(a.lvl,b.id)>rankAt(a.lvl-1,b.id)),r=up?rankOf(a,up.id):0;log(`${a.name} reaches level ${a.lvl}!${up?r===1?` New ability: ${up.n}.`:` ${up.n} is now rank ${ROM[r]}.`:''}`,'good');if(up&&a.status==='dungeon')fx(a.floor,a.x,a.y-.8,`${up.n} ${r>1?ROM[r]:'learned'}`,up.c)}
 }
-// levels come slower past 15, so heroes grow with the dungeon rather than racing ahead of it
-const xpNeed=l=>Math.round(20*l*(1+Math.max(0,l-15)/20));
+// levels come slower past 6 and again past 15, so heroes grow with the dungeon rather than racing ahead of it
+const xpNeed=l=>Math.round(20*BAL.xp*l*(1+Math.min(BAL.climb,Math.max(0,l-6)/5)+Math.max(0,l-15)/20));
 // every floor has a level; heroes more than 5 levels above it learn less, and nothing at 15 above
 const floorLvl=d=>Math.round(d<=10?2+d*1.6:18+(d-10)*1.5);
 const xpMul=(l,d)=>{const g=l-floorLvl(d);return g<=5?1:g>=15?0:1-(g-5)/10};
@@ -775,6 +775,8 @@ function newGame(){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='vis'?undefined:v))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1&&s.advs){S=s;migrate();S.beds=Math.min(S.beds,MAXADV);return true}}catch(e){}return false}
 function migrate(){
+ // guardians from before they learned to heal and call more servants: give them their new strength
+ for(const d in S.floors){const fl=S.floors[d],b=isBossFloor(+d)&&bossOf(fl);if(b&&!b.v){fl.mons.splice(fl.mons.indexOf(b),1);spawnBoss(fl)}}
  if(!S.fallen)S.fallen=[];
  // the crafting hall used to share one level: every station starts from it
  if(!S.halls){S.halls={};for(const k of TRK)S.halls[k]=S.forge||1}delete S.forge;
@@ -953,6 +955,17 @@ function randTile(fl,minUp=0){
 // difficulty: monsters are a bit tougher than their base stats, small ones come in packs, and some are elites
 // fights last longer: monsters have more health but each blow hurts a little less, so overall danger stays about the same
 const MON_HP=2.7,MON_ATK=.5,DEPTH_SC=.17;
+// danger comes from numbers, not from harder hits: packs grow with depth, and guardians call waves of servants.
+// xp: how much slower levels come, and climb: how much slower again once past the first few · pack: most extra monsters in a pack · roam, every: how crowded a hunted floor gets, and how many ticks between new arrivals · noise: arrivals it takes for packs to grow by one while a party stays on a floor, up to crowd · flank: defence lost for each extra monster alongside · dxp: share of normal XP those drawn monsters give · elite: odds an elite drops gear · drop: odds a kill leaves something, so more kills don't mean more gold
+// back: health share at which a seasoned hero with no potions turns for home · bback: the same in a guardian's hall
+// bhp, be: guardian health and how steeply it grows with depth · waves, serv: servant waves, and how many come in each for every adventurer there · mend: share of its health a guardian left alone regains each tick
+const BAL={xp:1.45,climb:2.5,pack:3,roam:2,every:15,noise:1,crowd:25,flank:.14,dxp:.3,drop:.22,elite:.4,back:.2,bback:.35,bhp:27000,be:.08,waves:5,serv:2,mend:.004};
+const servN=(d,n)=>Math.max(2,Math.round(BAL.serv*n*Math.max(.25,1-zoneOf(d)*.5)));   // deeper zones' monsters are far stronger one by one, so fewer answer the call
+// newcomers turn back early; the more seasoned they are, the further they push their luck
+const backAt=a=>clamp(.42-a.lvl*.02,BAL.back,.4);
+// the crowd is sized to the challenge: gentle on the first floors, and far smaller for one or two heroes than for a full party
+const noisy=fl=>{const n=S.advs.filter(a=>a.status==='dungeon'&&a.floor===fl.d).length;return Math.floor(Math.min(BAL.crowd,fl.d*2-2,(fl.noise||0)/BAL.noise)*Math.min(1.2,(n/4)**1.5))};
+const packMore=d=>d<2?0:d<4?R(0,1):R(1,BAL.pack);
 const deepMul=d=>1+Math.max(0,d-10)*.009;   // past the first guardian, everything below gets tougher faster
 function adjFree(fl,p){const o=DIRS.map(([dx,dy])=>({x:p.x+dx,y:p.y+dy})).filter(q=>fl.t[q.y*W+q.x]===1&&!fl.mons.some(m=>m.x===q.x&&m.y===q.y));return o.length?pick(o):null}
 function spawnMon(fl,near,at){
@@ -963,13 +976,13 @@ function spawnMon(fl,near,at){
  if(el)m.elite=1;
  fl.mons.push(m);
  // most monsters come in groups: same-kind packs or mixed bands, clustered together
- if(!near){const n=el?R(1,2):Math.random()<.8?R(1,2+(d>=4?1:0)+(b.hp<=12?1:0)):0;let q=p;
+ if(!near){const n=(el?R(1,2):Math.random()<.8?R(1,2+(d>=4?1:0)+(b.hp<=12?1:0)):0)+packMore(d)+noisy(fl);let q=p;
   for(let i=0;i<n;i++){const before=fl.mons.length;spawnMon(fl,{b:Math.random()<.55?b:pick(pool),p:q});if(fl.mons.length>before)q=fl.mons[fl.mons.length-1]}}
 }
 
 // ---------- bosses: one guards the stairs down on every 10th floor ----------
 // a warrior can hold its attention and brace its crushing blows; a cleric nearby wards against its dread pulse.
-// neither is required: it barely recovers between fights, so any party can wear it down over a few trips.
+// neither is required, but a guardian left alone soon heals, so it has to be beaten in one go: come back stronger rather than sooner.
 const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace'}];
 const hallOf=b=>([...BOSSES,FINAL].find(o=>o.n===b.n)||{hall:'the guardian\'s hall'}).hall;
 function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} waits on its throne before the stairs down.`,'deep')}}
@@ -978,15 +991,15 @@ const bossOf=fl=>fl&&fl.mons.find(m=>m.boss);
 const sealed=fl=>!!(fl&&isBossFloor(fl.d)&&bossOf(fl));
 const FINAL={n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell'};
 function spawnBoss(fl){
- const d=fl.d,b=d>=MAXD?FINAL:BOSSES[(d/10-1)%BOSSES.length],sc=(1+(d-10)*DEPTH_SC*1.2)*deepMul(d)*(d>=MAXD?.85:1),p=fl.arena?{x:fl.arena.tx,y:fl.arena.cy}:adjFree(fl,fl.down)||fl.down,hp=Math.round(BOSS_HP*sc);
- fl.mons.push({id:S.nextId++,n:b.n,g:'B',c:b.c,hp,maxhp:hp,atk:Math.round(BOSS_ATK*(1+(d-10)*DEPTH_SC*.8)*deepMul(d)*(d>=MAXD?1.15:1)),def:8+Math.floor((d-10)/5),xp:Math.round(900*sc),spd:10,en:0,x:p.x,y:p.y,boss:1,hx:p.x,hy:p.y,bt:0,adds:0});
+ const d=fl.d,b=d>=MAXD?FINAL:BOSSES[(d/10-1)%BOSSES.length],sc=(1+(d-10)*DEPTH_SC*1.2)*deepMul(d)*(d>=MAXD?.85:1),p=fl.arena?{x:fl.arena.tx,y:fl.arena.cy}:adjFree(fl,fl.down)||fl.down,hp=Math.round(BAL.bhp*sc**BAL.be);
+ fl.mons.push({id:S.nextId++,n:b.n,g:'B',c:b.c,hp,maxhp:hp,atk:Math.round(BOSS_ATK*(1+(d-10)*DEPTH_SC*.8)*deepMul(d)*(d>=MAXD?1.15:1)),def:8+Math.floor((d-10)/5),xp:Math.round(900*sc),spd:10,en:0,x:p.x,y:p.y,boss:1,v:2,hx:p.x,hy:p.y,bt:0,adds:0});
 }
-const BOSS_HP=12000,BOSS_ATK=28;
+const BOSS_ATK=28;
 function bossAct(m,fl,advs,t,td){
  if(!m.met){m.met=1;log(`The ${m.n} rises to guard the stairs down on B${fl.d}! A warrior can hold its attention and brace its crushing blows; a cleric nearby wards against its dread pulse.`,'deep');kick(fl.d,6,120)}
  const f=m.hp/m.maxhp;
- if(m.adds<2&&f<(m.adds?.34:.67)){m.adds++;const bz=zoneOf(fl.d);let pool=bz?MON.filter(o=>o.z===bz&&o.hp<=100):MON.filter(o=>!o.z&&o.d<=fl.d-4&&o.d>=fl.d-6);if(!pool.length)pool=MON.slice(8,11);
-  for(let i=0;i<2;i++)spawnMon(fl,{b:pick(pool),p:m});aoe(fl.d,m.x,m.y,2,m.c,'blast');burst(fl.d,m.x,m.y,m.c,16);fx(fl.d,m.x,m.y-.5,'calls for aid!',m.c);log(`The ${m.n} calls its servants to its side!`,'bad');return true}
+ if(m.adds<BAL.waves&&f<1-(m.adds+1)/(BAL.waves+1)){m.adds++;const bz=zoneOf(fl.d);let pool=bz?MON.filter(o=>o.z===bz&&o.hp<=100):MON.filter(o=>!o.z&&o.d<=fl.d-4&&o.d>=fl.d-6);if(!pool.length)pool=MON.slice(8,11);
+  for(let i=0,q=m;i<servN(fl.d,advs.length);i++){const k=fl.mons.length;spawnMon(fl,{b:pick(pool),p:q});if(fl.mons.length>k)q=Math.random()<.4?m:fl.mons[fl.mons.length-1]}aoe(fl.d,m.x,m.y,2,m.c,'blast');burst(fl.d,m.x,m.y,m.c,16);fx(fl.d,m.x,m.y-.5,'calls for aid!',m.c);log(`The ${m.n} calls its servants to its side!`,'bad');return true}
  if(!m.rage&&f<.25){m.rage=1;m.atk=Math.round(m.atk*1.3);fx(fl.d,m.x,m.y-.5,'enraged!','#ff3a2a');burst(fl.d,m.x,m.y,'#ff3a2a',18);kick(fl.d,6,120);return true}
  m.bt++;
  // the crushing blow is telegraphed a turn ahead; a warrior braces and takes it on the shield
@@ -1159,7 +1172,7 @@ function actAdv(a){
  if(a.frz>0){a.frz--;a.act=zoneOf(fl.d)===7?'stuck in a web':'frozen solid';return}
  const nearBoss=sealed(fl)&&cheb(a,bossOf(fl))<=8;
  // near a boss, someone badly hurt with no potions left breaks off mid-fight and the party falls back
- if(nearBoss&&!a.ret&&pN(a)===0&&a.hp<a.maxhp*.5)goHome(a,'badly wounded by the '+bossOf(fl).n);
+ if(nearBoss&&!a.ret&&pN(a)===0&&a.hp<a.maxhp*BAL.bback)goHome(a,'badly wounded by the '+bossOf(fl).n);
  if(a.hp<a.maxhp*(nearBoss?.5:.4)&&pN(a)>0){const t=bestPot(a);a.pots[t]--;stat('drunk');const h=Math.round(POTS[t].h*(1+mealBuf('pot')/100));a.hp=Math.min(a.maxhp,a.hp+h);fx(fl.d,a.x,a.y,'+'+h,'#97d96f');sfx('chime',fl.d);a.act='drinking a potion';return}
  if(CL[a.cls].heal&&a.cd<=0&&healsLeft(a)>0){
   const lb=has(a,'mend');
@@ -1194,7 +1207,7 @@ function actAdv(a){
   (a.ign||(a.ign={}))[m.id]=80;a.foe=null;
  }
  if(!a.ret){
-  const lim=nearBoss?.5:.4;
+  const lim=nearBoss?BAL.bback:backAt(a);
   if(a.hp<a.maxhp*lim&&pN(a)===0)goHome(a,'badly wounded');
   else if(bagFull(a)&&a.floor>=a.target)goHome(a,a.grp?'everyone\'s pack is full':'pack is full');
  }
@@ -1235,7 +1248,7 @@ const progLv=d=>Math.max(1,floorLvl(d)-2),crewLv=c=>c.reduce((t,b)=>t+b.lvl,0)/c
 const progOk=(a,c,d)=>S.prog&&a.auto&&leaderOf(a)===a&&d<=MAXD&&!guarded(a.target)&&!guarded(d)&&crewLv(c)>=progLv(d);
 function progTo(c,d,msg){
  for(const b of c)b.target=d;
- log(`${msg}${guarded(d+1)?` Auto progress stops there: the guardian of B${d+1} is next. Set the floor to B${d+1} when you want to fight it.`:''}`,'deep','d');dirty=true;
+ log(`${msg}${guarded(d+1)?` Auto progress stops there: the guardian of B${d+1} is next. Level ${floorLvl(d+1)} or higher and good gear are wise. Set the floor to B${d+1} when you want to fight it.`:''}`,'deep','d');dirty=true;
 }
 function progTry(a,fl){
  // judged on whoever is down there: somebody resting at the inn doesn't hold the others up, unless that's most of the party
@@ -1252,14 +1265,20 @@ function progNote(a,crew){
  const d=a.target+1;
  if(guarded(a.target))return `Beat the B${a.target} guardian to go on`;
  if(d>MAXD)return 'This is the deepest floor';
- if(guarded(d))return `Holding here: B${d} has a guardian`;
+ if(guarded(d))return `Holding here: the B${d} guardian is best fought at level ${floorLvl(d)} or higher`;
  const w=crew.filter(b=>b.status==='dungeon'),n=progLv(d),v=crewLv(w.length?w:crew);return v<n?`B${d} at average level ${n} (now ${Math.floor(v)})`:`B${d} is next`;
 }
+// a party that stays to hunt draws company. Packs keep arriving, fight or no fight, each bigger than the last, until the party leaves (closeRuns quiets the floors again)
+function stirFloor(fl,advs){
+ const L=partyOf(1)[0];
+ if(S.tick%(BAL.every+(fl.d<4?25:fl.d<7?10:0))||!L||!L.auto||L.ret||L.floor!==fl.d||!(fl.d===L.target||sealed(fl))||!(fl.noise||L.hunting))return;
+ fl.noise=(fl.noise||0)+1;if(fl.noise===8)log(`The sounds of battle carry through B${fl.d}. Bigger and bigger packs are on their way.`,'bad','d');
+ if(fl.mons.length>=(4+fl.d)*BAL.roam+noisy(fl)*2)return;
+ for(let k=0;k<12;k++){const p=randTile(fl,0);if(!p||!fl.seen[p.y*W+p.x]||advs.some(b=>cheb(b,p)<10))continue;
+  const n=fl.mons.length;spawnMon(fl,null,p);for(const o of fl.mons.slice(n)){o.drawn=1;o.xp=Math.max(1,Math.round(o.xp*BAL.dxp))}break}
+}
 function huntAct(a,fl,pa){
- const advs=S.advs.filter(b=>b.status==='dungeon'&&b.floor===fl.d);
- if(S.tick%40===0&&fl.mons.length<4+fl.d){
-  for(let k=0;k<12;k++){const p=randTile(fl,0);if(p&&fl.seen[p.y*W+p.x]&&advs.every(b=>cheb(b,p)>=10)){spawnMon(fl,null,p);break}}
- }
+ a.hunting=1;
  const near=n=>{const x=n%W,y=(n/W)|0;return fl.mons.some(m=>Math.max(Math.abs(m.x-x),Math.abs(m.y-y))<=1)};
  if(near(a.y*W+a.x)){a.act='hunting';return}
  const h=a.calm>0?null:seek(a,fl,'hunt',near,pa);
@@ -1330,8 +1349,9 @@ function killMon(a,m,fl){
  corpse(fl.d,m);stain(fl.d,m.x,m.y,'#5a0a0a',4);impact(fl.d,m.x,m.y,m.c,true);kick(fl.d,m.xp>=28?9:4,m.xp>=28?130:55);sfx('kill',fl.d);
  const tr=S.trophies||(S.trophies={});tr[m.n]=(tr[m.n]||0)+1;
  if(!m.boss){
-  if(m.elite?Math.random()<.6:Math.random()<.025)fl.loot.push({x:m.x,y:m.y,k:'item',it:mkItem(fl.d,m.elite?2:0)});
-  else if(Math.random()<.12){const z=zoneOf(fl.d);fl.loot.push({x:m.x,y:m.y,k:'mat',m:zm(z,pick(fl.d>=3?ROLES:['ore','herb','hide'])),n:R(1,2)})}
+  const lean=m.drawn?.25:1;   // monsters drawn by the noise carry little worth taking
+  if(m.elite?Math.random()<BAL.elite*lean:Math.random()<.025*lean)fl.loot.push({x:m.x,y:m.y,k:'item',it:mkItem(fl.d,m.elite?2:0)});
+  else if(Math.random()<.12*lean){const z=zoneOf(fl.d);fl.loot.push({x:m.x,y:m.y,k:'mat',m:zm(z,pick(fl.d>=3?ROLES:['ore','herb','hide'])),n:R(1,2)})}
  }
  if(m.boss)bossDown(a,m,fl);
  else if(zoneOf(fl.d)===3&&!m.risen&&Math.random()<.2){const r={...m,id:S.nextId++,hp:Math.round(m.maxhp*.5),maxhp:Math.round(m.maxhp*.5),xp:Math.round(m.xp*.5),risen:1,stun:1,burn:0,poison:0};fl.mons.push(r);fx(fl.d,m.x,m.y-.5,'rises again!','#c8b8e8');burst(fl.d,m.x,m.y,'#c8b8e8',12)}
@@ -1339,7 +1359,7 @@ function killMon(a,m,fl){
   // party members on the same floor learn from the fight too, so healers and support keep up
   for(const b of mates(a))if(b.status==='dungeon'&&b.floor===fl.d&&cheb(a,b)<=10)gainXp(b,Math.max(1,Math.round(m.xp*.7)));
  if(m.elite)log(`${a.name} slays an elite ${m.n} on B${fl.d}!`,'good');else if(m.xp>=28&&!m.boss)log(`${a.name} slays ${an(m.n)} on B${fl.d}!`,'good')}
- if(Math.random()<.45&&!lootAt(fl,m.y*W+m.x))fl.loot.push(Math.random()<.6?{x:m.x,y:m.y,k:'gold',n:thin(R(2,6)*fl.d,fl.d)}:{x:m.x,y:m.y,k:'mat',m:zm(zoneOf(fl.d),pick(['hide','hide','ore','herb',fl.d>=3?'gem':'hide'])),n:R(1,2)});
+ if(Math.random()<BAL.drop*(m.drawn?.25:1)&&!lootAt(fl,m.y*W+m.x))fl.loot.push(Math.random()<.6?{x:m.x,y:m.y,k:'gold',n:thin(R(2,6)*fl.d,fl.d)}:{x:m.x,y:m.y,k:'mat',m:zm(zoneOf(fl.d),pick(['hide','hide','ore','herb',fl.d>=3?'gem':'hide'])),n:R(1,2)});
 }
 function dmgMon(m,d,fl,a,col,txt,dir){
  if(!fl.mons.includes(m))return;
@@ -1529,6 +1549,8 @@ function die(a,fl,by){
  log(`${a.name} the ${a.cls} was killed by ${by} on B${fl.d}. Their pack lies where they fell; their body is ${hasMet('necro')?'carried to the necromancer':'carried home'}.`,'bad');
  newFace('necro','☥ A hooded stranger has followed the body home. Vesk, a necromancer, settles into the crypt beside the cellar stairs. For a price, he can bring back the dead.');
  dirty=true;
+ // nobody hunts on after losing a friend: the survivors make for home
+ {const b=S.advs.find(x=>x.status==='dungeon'&&x.grp===a.grp&&!x.ret);if(b)goHome(b,`${a.name} has fallen`)}
  // the whole party is gone: the healer brings back whoever led them down
  if(!S.advs.length){const L=S.fallen.find(x=>x.id===S.runLead)||a;
   newFace('healer','✚ Sister Maren, a healer, hears of the disaster below and hurries to the inn. She can also brew healing potions from herbs.');
@@ -1564,7 +1586,7 @@ function leaveRun(a,died){
 function closeRuns(){
  for(const id in S.runs||{}){
   const r=S.runs[id];if(S.advs.some(x=>x.status==='dungeon'?x.run===+id:x.status==='leaving'&&r.grp&&x.grp===r.grp))continue;
-  r.t=S.tick-r.t0;r.day=S.day;delete S.runs[id];S.last=r;
+  r.t=S.tick-r.t0;r.day=S.day;delete S.runs[id];S.last=r;for(const d in S.floors)delete S.floors[d].noise;
   if(r.deep>=3&&r.m.some(m=>!m.died)&&!hasMet('trader')){restock();newFace('trader',TRADERMSG)}
   if(!(r.auto&&S.sumOff)){sumDue=true;sumAt=performance.now()}
  }
@@ -1587,7 +1609,7 @@ function arrive(a){
 function enterDungeon(a){
  if(!S.advs.some(x=>x.status==='dungeon')){stat('runs');S.stats.t0=S.tick;S.stats.haul=0}
  resetNav(a);if(leaderOf(a)===a)S.runLead=a.id;
- const f1=getFloor(1);joinRun(a);a.status='dungeon';a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.burnH=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.diUsed=false;a.healed=0;a.cds={};a.buf={};mkPet(a);
+ const f1=getFloor(1);joinRun(a);a.status='dungeon';a.hunting=0;a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.burnH=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.diUsed=false;a.healed=0;a.cds={};a.buf={};mkPet(a);
  const p=Math.min(2,pN(S));packPots(a,p);
  log(`${a.name} ${a.autoGo?'heads back down':'descends into the Deepwell'}${p?` with ${p} potion${p>1?'s':''}`:''}${a.autoGo?`, auto-delving B${a.target}`:`, ordered to delve to B${a.target}`}.`,'','d');a.autoGo=0;
  if(!S.focus){S.focus=a.id;S.view=1}
@@ -1612,16 +1634,32 @@ function actMon(m,fl,advs){
  if(m.boss&&t&&(t.ret||cheb(t,{x:m.hx,y:m.hy})>7))t=null;
  if(t&&t.id!=null){m.tg=t.id;m.tgT=6}
  else if(!t){if(m.tgT>0)m.tgT--;
-  const al=fl.mons.find(o=>o!==m&&o.tgT>0&&cheb(o,m)<=5);
+  const al=!m.boss&&fl.mons.find(o=>o!==m&&o.tgT>0&&cheb(o,m)<=5);   // a guardian never leaves its hall to answer a call
   if(al){const c=advs.find(a=>a.id===al.tg);if(c&&cheb(m,c)<=12){if(!(m.tgT>0))fx(fl.d,m.x,m.y,'!','#ff5e4d');t=c;td=cheb(m,c);m.tg=c.id;m.tgT=4}}}
- if(!t&&m.boss){m.wind=0;if(m.hp<m.maxhp)m.hp=Math.min(m.maxhp,m.hp+Math.ceil(m.maxhp*.0005));if(m.x!==m.hx||m.y!==m.hy){let best=null,bd=cheb(m,{x:m.hx,y:m.hy});for(const[dx,dy]of DIRS){const nx=m.x+dx,ny=m.y+dy;if(!walkM(fl,nx,ny,occ))continue;const d=cheb({x:nx,y:ny},{x:m.hx,y:m.hy});if(d<bd){bd=d;best=[nx,ny]}}if(best){m.x=best[0];m.y=best[1]}}return}
+ if(!t&&m.boss){m.wind=0;if(m.hp<m.maxhp){m.hp=Math.min(m.maxhp,m.hp+Math.ceil(m.maxhp*BAL.mend));if(m.hp===m.maxhp){m.adds=0;if(m.rage){m.rage=0;m.atk=Math.round(m.atk/1.3)}}}if(m.x!==m.hx||m.y!==m.hy){let best=null,bd=cheb(m,{x:m.hx,y:m.hy});for(const[dx,dy]of DIRS){const nx=m.x+dx,ny=m.y+dy;if(!walkM(fl,nx,ny,occ))continue;const d=cheb({x:nx,y:ny},{x:m.hx,y:m.hy});if(d<bd){bd=d;best=[nx,ny]}}if(!best){const g=m.hy*W+m.hx,p=bfs(W,H,m.x,m.y,n=>n===g,n=>walkM(fl,n%W,(n/W)|0,occ));if(p)best=[p.step%W,(p.step/W)|0]}if(best){m.x=best[0];m.y=best[1]}}return}
+ if(!t&&m.drawn&&advs.length){const n=towards(fl,advs,m);if(n>=0&&walkM(fl,n%W,(n/W)|0,occ)){m.x=n%W;m.y=(n/W)|0}return}
  if(!t){if(Math.random()<.15){const[dx,dy]=pick(DIRS);if(walkM(fl,m.x+dx,m.y+dy,occ)){m.x+=dx;m.y+=dy}}return}
  if(m.boss&&t.id!=null&&bossAct(m,fl,advs,t,td))return;
  const away=m.fear>0;if(away)m.fear--;
- if(!away&&td<=1){let d=hit(m.atk,defOf(t),monK(fl.d));if(zoneOf(fl.d)===6&&Math.random()<.12){d*=2;fx(fl.d,m.x,m.y-.5,'crit!','#5ee6ec')}lunge('dm'+m.id,t.x-m.x,t.y-m.y);takeHit(t,d,fl,m);return}
+ if(!away&&td<=1){let d=hit(m.atk,defOf(t)*guardOf(fl,t),monK(fl.d));if(zoneOf(fl.d)===6&&Math.random()<.12){d*=2;fx(fl.d,m.x,m.y-.5,'crit!','#5ee6ec')}lunge('dm'+m.id,t.x-m.x,t.y-m.y);takeHit(t,d,fl,m);return}
  let best=null,bd=Math.hypot(m.x-t.x,m.y-t.y);
  for(const[dx,dy]of DIRS){const nx=m.x+dx,ny=m.y+dy;if(!walkM(fl,nx,ny,occ))continue;const d=Math.hypot(nx-t.x,ny-t.y);if(away?d>bd:d<bd){bd=d;best=[nx,ny]}}
  if(best){m.x=best[0];m.y=best[1]}
+}
+// packs drawn by the noise make their way to the party from anywhere on the floor: one map of distances a floor, redrawn every few ticks and shared by them all
+// no single monster hits harder than before, but nobody can guard every side at once: each extra monster next to a hero wears their defence down
+const guardOf=(fl,t)=>{let k=0;for(const o of fl.mons)if(Math.abs(o.x-t.x)<=1&&Math.abs(o.y-t.y)<=1)k++;return Math.max(.15,1-BAL.flank*Math.max(0,k-1))};
+const trail={};
+function towards(fl,advs,m){
+ let f=trail[fl.d];
+ if(!f||f.fl!==fl||S.tick-f.at>=5||S.tick<f.at){
+  const D=new Int16Array(W*H).fill(-1),q=[];for(const a of advs){const n=a.y*W+a.x;if(D[n]<0){D[n]=0;q.push(n)}}
+  for(let h=0;h<q.length;h++){const c=q[h],cx=c%W,cy=(c/W)|0;for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy;if(nx<1||ny<1||nx>=W-1||ny>=H-1)continue;const n=ny*W+nx,t=fl.t[n];if(D[n]>=0||t===0||t===5||t===3)continue;D[n]=D[c]+1;q.push(n)}}
+  f=trail[fl.d]={fl,at:S.tick,D};
+ }
+ let best=-1,bd=f.D[m.y*W+m.x];if(bd<0)return -1;
+ for(const[dx,dy]of DIRS){const n=(m.y+dy)*W+m.x+dx,d=f.D[n];if(d>=0&&d<bd&&!fl.mons.some(o=>o!==m&&o.y*W+o.x===n)){bd=d;best=n}}
+ return best;
 }
 function walkM(fl,x,y,advs){
  if(x<1||y<1||x>=W-1||y>=H-1)return false;const tt=fl.t[y*W+x];
@@ -1821,6 +1859,7 @@ function tick(){
  const floors=new Set(S.advs.filter(a=>a.status==='dungeon').map(a=>a.floor));
  for(const d of floors){
   const fl=S.floors[d];
+  stirFloor(fl,S.advs.filter(a=>a.status==='dungeon'&&a.floor===d));
   for(const m of [...fl.mons]){
    if(!fl.mons.includes(m))continue;m.en+=m.spd;
    while(m.en>=10){m.en-=10;const advs=S.advs.filter(a=>a.status==='dungeon'&&a.floor===d);if(!advs.length)break;actMon(m,fl,advs)}
@@ -3189,7 +3228,7 @@ const TUT=[
  {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
  {id:'stash',t:'Sort the loot',say:'Everything they found is in the stash chests. A green ▲ marks something better than what somebody is wearing.',goals:[['Open the stash',()=>tab==='stash'],['Equip any ▲ upgrades',()=>!!S.tut.f.eq||!S.stash.some(i=>upFor(i).length)]],at:[21,13],tab:'stash',glow:'#pop .inv:has(.upm)',more:['Select an item to compare it with what each person wears. You can only swap gear while they are at the inn.','A character sheet also has "Equip best from stash", which does it in one click.','"Sell non-upgrades" clears out whatever nobody needs.']},
  {id:'healer',t:'Stock up on potions',say:'Sister Maren has moved in. She brews potions from herbs, and can do it without being asked.',goals:[['Talk to Sister Maren',()=>tab==='heal'],['Turn on auto-brew',()=>!!S.autoPot]],at:'healer',tab:'heal',glow:'#pop [data-act=autopot][data-v="1"]',more:['Potions are the main thing keeping a party alive: Clerics only have so many heals per delve.','Auto-brew keeps two potions ready for each person, as long as you have the herbs.','If everyone falls, Maren brings the party\'s leader back for free.']},
- {id:'auto',t:'Let them run themselves',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor with + as they get stronger, and turn on Auto to send them down again and again.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Turn on Auto',()=>S.advs.some(a=>a.auto)]],glow:'#party .dock [data-v="1"],#party .dock [data-act=autod]',more:['On Auto, the party rests between trips and sets off again once everyone is ready.','Tick Auto progress under the button and they go a floor deeper on their own whenever they are ready. They stop before each guardian.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
+ {id:'auto',t:'Let them run themselves',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor with + as they get stronger, and turn on Auto to send them down again and again.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Turn on Auto',()=>S.advs.some(a=>a.auto)]],glow:'#party .dock [data-v="1"],#party .dock [data-act=autod]',more:['On Auto, the party rests between trips and sets off again once everyone is ready.','The longer they stay on a floor, the bigger the packs that come for them. Most trips end when somebody is badly hurt.','Tick Auto progress under the button and they go a floor deeper on their own whenever they are ready. They stop before each guardian.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
  {id:'kitchen',t:'Feed the party',say:'Hilde, the cook, serves one food and one drink to the whole party. Each gives a bonus for the day.',goals:[['Visit the kitchen',()=>tab==='kitchen']],at:'cook',tab:'kitchen',more:['A meal costs gold each day, so serve one once you can spare it.','New dishes open up as you reach new parts of the dungeon.']},
  {id:'staff',t:'Hire your first artisan',say:'The workshops in the crafting hall are empty. Wick can hire an artisan to fill one, and they make gear for your party.',goals:[['Hire someone from Wick',()=>proN()>=1]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Blacksmith: metal weapons and armor. Leatherworker: bows, leather and bigger packs. Tailor: cloth. Jeweler: rings and amulets.','Look at who is in your party, then hire whoever makes gear for them.','Each hire costs more than the last, and later ones wait until you have been deeper.']},
  {id:'craft',t:'Craft something',say:'Click your artisan and make a piece of gear. Better luck means better quality.',goals:[['Craft a piece of gear',()=>craftsN()>0]],at:()=>(TRK.find(hasPro)||'steward'),tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=pcraft]:not(:disabled)',more:['Crafting takes gold and materials from your delves. If you are short, send the party out again.','Grey is poor, then white, green, blue, purple and orange. The deeper you have been, the better it can get.','New patterns turn up in the dungeon.']},
@@ -3199,8 +3238,8 @@ const TUT=[
  {id:'staff2',t:'Hire a second hand',say:'Word of your delves is spreading, and more skilled people will work for you. See who Wick has found.',goals:[['Have two hired staff',()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Another artisan covers more of your party\'s gear. You will be able to hire all four in time.']},
  {id:'upgrade',t:'Upgrade a workshop',say:'A higher-level artisan makes stronger gear, and good quality comes up more often.',goals:[['Upgrade any artisan to level 2',()=>TRK.some(k=>stnOf(k)>=2)]],at:()=>TRK.find(k=>hasPro(k)&&RECIPES().some(r=>r.hall===k&&canPay(r)))||TRK.find(hasPro)||'steward',tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:['Upgrades need gold, materials and gems. Each artisan levels up separately.','The window shows how your chances will change before you pay.']},
  {id:'stats',t:'See how you are doing',say:'The stats board keeps count of everything, with each adventurer\'s record and your trophies.',goals:[['Open the stats board',()=>tab==='stats']],at:[15,7],more:['The plaques on the left side of that wall show your proudest kills.']},
- {id:'prep',t:'Prepare for the guardian',say:'A guardian waits on B10 and blocks the stairs. Get close, get stronger, and do not rush it.',goals:[['Reach B9',()=>S.deepest>=9,()=>`B${Math.min(9,S.deepest)}/B9`],['Average level 14',()=>lvAvg()>=14||S.bossKills>0,()=>`Lv ${Math.floor(Math.min(14,lvAvg()))}/14`]],more:['Fill all the beds you can afford, and have two potions ready for each person.','Equip your upgrades, and serve a meal that day.','A Warrior and a Cleric make this fight much easier.']},
- {id:'boss',t:'Defeat the guardian of B10',say:'Set the floor to B10 and let them at it. When it winds up, a crushing blow is coming.',goals:[['Defeat the B10 guardian',()=>S.bossKills>0]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['Warriors brace against the crushing blow. Others try to dodge it.','Its dread pulse hits everyone nearby. A Cleric halves it.','It barely recovers between fights, so you can wear it down over a few trips. Falling back is fine.']},
+ {id:'prep',t:'Prepare for the guardian',say:'A guardian waits on B10 and blocks the stairs. It is far tougher than anything above it, so spend a few days levelling up and finding better gear first.',goals:[['Reach B9',()=>S.deepest>=9,()=>`B${Math.min(9,S.deepest)}/B9`],['Have a party of four',()=>S.advs.length>=4||S.bossKills>0,()=>`${Math.min(4,S.advs.length)}/4`],['Average level 17',()=>lvAvg()>=17||S.bossKills>0,()=>`Lv ${Math.floor(Math.min(17,lvAvg()))}/17`]],more:['Fill all the beds you can afford, and have two potions ready for each person.','Equip your upgrades, and serve a meal that day.','A Warrior and a Cleric make this fight much easier. Without either, expect to be driven off.']},
+ {id:'boss',t:'Defeat the guardian of B10',say:'Set the floor to B10 and let them at it. When it winds up, a crushing blow is coming.',goals:[['Defeat the B10 guardian',()=>S.bossKills>0]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['Warriors brace against the crushing blow. Others try to dodge it.','Its dread pulse hits everyone nearby. A Cleric halves it.','It calls waves of servants as it weakens, so bring a full party.','It heals once you leave, so it has to fall in one go. If they are driven off, level up and improve their gear before trying again.']},
  {id:'end',t:'The Deepwell is yours',say:'You did it! The Deepwell goes down 100 floors, with a guardian on every tenth. Beat one and a portal opens past the floors you have cleared, into a new part of the dungeon with its own resources.',goals:[],more:['Portals: beating the B10 guardian links B1 straight to B11. The B20 guardian links B11 to B21, and so on down. The party uses these waystones on their own, both going down and coming home.','Resources: every ten floors has its own ore, herb, hide and gem, found nowhere else. They make stronger gear and potions, and let you upgrade your workshops further.','Dangers: each part has new monsters and a twist of its own, such as freezing cold or webs. A banner tells you when the party arrives.','Rare gear starts to appear now, epic from B20 and legendary from B30.','The last guardian waits on B100. Come and ask me if you want to hear any of this again.']},
 ];
 // lessons that wait for something to happen, and then go first
