@@ -6,7 +6,7 @@ Things that help the whole party rather than one person.
 
 Sister Maren brews healing potions from herbs. She arrives after your first delve. There are no potions lying in the dungeon, so a trip lasts about as long as what you packed.
 
-|  | Potion | Heals | Herbs | Gold | Unlocked by reaching |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Potion | Heals | Herbs | Gold | Unlocked by reaching |
 | :-: | --- | --: | --- | --: | --- |
 | <img src="img/potion-0.png" width="32" alt=""> | Healing potion | 45 | 2 herbs | – | From the start |
 | <img src="img/potion-1.png" width="32" alt=""> | Glowcap tonic | 100 | 3 glowcaps | 10 | B11 |

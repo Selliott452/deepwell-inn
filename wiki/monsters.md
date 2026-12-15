@@ -22,7 +22,7 @@ Most monsters come in groups, either all one kind or mixed from the same zone. G
 
 B1–B10. Old stone, rats and restless bones.
 
-|  | Monster | Found on | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Found on | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-rat.png" width="32" alt=""> | **Rat** | B1–B4 | 14–20 | 1–2 | 0 | 2–3 | Normal |
 | <img src="img/monster-bat.png" width="32" alt=""> | **Bat** | B1–B4 | 11–16 | 1–2 | 0 | 2–3 | Fast |
@@ -41,7 +41,7 @@ B1–B10. Old stone, rats and restless bones.
 
 B11–B20. Glowcaps light the caves: everyone sees farther.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-sporeling.png" width="32" alt=""> | **Sporeling** | Pack hunter | 159–397 | 7–18 | 5 | 47–108 | Fast |
 | <img src="img/monster-myconid.png" width="32" alt=""> | **Myconid** | Steady fighter | 319–795 | 9–24 | 6 | 88–203 | Normal |
@@ -52,7 +52,7 @@ B11–B20. Glowcaps light the caves: everyone sees farther.
 
 B21–B30. Fire sputters out: burns do half damage. The drowned are undead.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-brine-ooze.png" width="32" alt=""> | **Brine ooze** | Pack hunter | 426–701 | 19–31 | 5 | 115–176 | Fast |
 | <img src="img/monster-drowned.png" width="32" alt=""> | **Drowned** † | Steady fighter | 852–1,402 | 25–42 | 6 | 215–330 | Normal |
@@ -63,7 +63,7 @@ B21–B30. Fire sputters out: burns do half damage. The drowned are undead.
 
 B31–B40. Everything here is undead, and 1 in 5 of the fallen rise again.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-bone-bat.png" width="32" alt=""> | **Bone bat** † | Pack hunter | 734–1,046 | 33–46 | 5 | 183–244 | Fast |
 | <img src="img/monster-ghast.png" width="32" alt=""> | **Ghast** † | Steady fighter | 1,467–2,092 | 43–62 | 6 | 343–458 | Normal |
@@ -74,7 +74,7 @@ B31–B40. Everything here is undead, and 1 in 5 of the fallen rise again.
 
 B41–B50. Forge-plated foes: tougher armour, less health. Big hits shine.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-slag-imp.png" width="32" alt=""> | **Slag imp** | Pack hunter | 866–1,146 | 48–64 | 10 | 251–312 | Fast |
 | <img src="img/monster-duergar.png" width="32" alt=""> | **Duergar** | Steady fighter | 1,732–2,291 | 64–85 | 11 | 470–585 | Normal |
@@ -87,7 +87,7 @@ The zone's extra defence and lower health are already included.
 
 B51–B60. Bitter cold: a blow can freeze a hero solid for a moment.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-frostling.png" width="32" alt=""> | **Frostling** | Pack hunter | 1,473–1,860 | 65–83 | 5 | 319–380 | Fast |
 | <img src="img/monster-ice-wraith.png" width="32" alt=""> | **Ice wraith** | Steady fighter | 2,946–3,719 | 87–110 | 6 | 598–713 | Normal |
@@ -98,7 +98,7 @@ B51–B60. Bitter cold: a blow can freeze a hero solid for a moment.
 
 B61–B70. Crystal light sharpens every strike: more critical hits, for everyone.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-shardling.png" width="32" alt=""> | **Shardling** | Pack hunter | 1,905–2,328 | 85–103 | 5 | 387–448 | Fast |
 | <img src="img/monster-prism-beetle.png" width="32" alt=""> | **Prism beetle** | Steady fighter | 3,809–4,657 | 113–138 | 10 | 725–840 | Normal |
@@ -109,7 +109,7 @@ B61–B70. Crystal light sharpens every strike: more critical hits, for everyone
 
 B71–B80. Sight is short, and webs catch heroes who walk into them.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-broodling.png" width="32" alt=""> | **Broodling** | Pack hunter | 2,378–2,839 | 106–126 | 5 | 455–516 | Fast |
 | <img src="img/monster-cocooned-dead.png" width="32" alt=""> | **Cocooned dead** † | Steady fighter | 4,755–5,677 | 141–168 | 6 | 853–968 | Normal |
@@ -120,7 +120,7 @@ B71–B80. Sight is short, and webs catch heroes who walk into them.
 
 B81–B90. Burning ground: monster blows set heroes alight.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-fire-imp.png" width="32" alt=""> | **Fire imp** | Pack hunter | 2,892–3,390 | 129–151 | 5 | 523–584 | Fast |
 | <img src="img/monster-cinder-fiend.png" width="32" alt=""> | **Cinder fiend** | Steady fighter | 5,784–6,780 | 171–201 | 6 | 980–1,095 | Normal |
@@ -131,7 +131,7 @@ B81–B90. Burning ground: monster blows set heroes alight.
 
 B91–B100. The void hungers: monsters heal from the wounds they deal.
 
-|  | Monster | Kind | Health | Attack | Defence | Experience | Speed |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
 | :-: | --- | --- | --: | --: | --: | --: | --- |
 | <img src="img/monster-void-wisp.png" width="32" alt=""> | **Void wisp** | Pack hunter | 3,448–3,983 | 153–177 | 5 | 591–652 | Fast |
 | <img src="img/monster-nightmare-knight.png" width="32" alt=""> | **Nightmare knight** | Steady fighter | 6,895–7,966 | 204–236 | 9 | 1,108–1,223 | Normal |

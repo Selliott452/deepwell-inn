@@ -46,7 +46,7 @@ Monsters drawn by [noise](dungeon.md#noise) give 30% of the normal amount.
 
 Everyone has one, with a perk and a catch.
 
-|  | Trait | Perk | Catch | Helps |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Trait | Perk | Catch | Helps |
 | :-: | --- | --- | --- | --- |
 | <img src="img/trait-bold.png" width="32" alt=""> | **Bold** | +15% attack | Takes 10% more damage from foes | Themself |
 | <img src="img/trait-cautious.png" width="32" alt=""> | **Cautious** | Takes 15% less damage from foes | −10% attack | Themself |

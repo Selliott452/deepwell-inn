@@ -2,7 +2,7 @@
 
 A guardian waits on every tenth floor and **blocks the stairs down** until it is dead. It is far tougher than anything above it. Expect to spend some days levelling and gearing up first.
 
-|  | Guardian | Floor | Hall | Best at level | Health | Attack | Defence | Experience |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Guardian | Floor | Hall | Best at level | Health | Attack | Defence | Experience |
 | :-: | --- | --: | --- | --: | --: | --: | --: | --: |
 | <img src="img/guardian-barrow-king.png" width="40" alt=""> | **Barrow King** | B10 | The Barrow Throne | 18+ | 27,000 | 28 | 8 | 900 |
 | <img src="img/guardian-sporemother.png" width="40" alt=""> | **Sporemother** | B20 | The Rotting Garden | 33+ | 62,456 | 72 | 10 | 2,982 |

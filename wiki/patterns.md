@@ -10,7 +10,7 @@ A pattern lets an artisan make one particular item. There are 57. The stats boar
 
 You know these 17 from the beginning. They have no special bonus.
 
-|  | Pattern | Type | Made by | Gold | Materials |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Pattern | Type | Made by | Gold | Materials |
 | :-: | --- | --- | --- | --: | --- |
 | <img src="img/pattern-sword.png" width="32" alt=""> | Arming Sword | Main hand<br>Longsword<br>Warrior, Rogue | Blacksmith | 10 | 4 ore |
 | <img src="img/pattern-mace.png" width="32" alt=""> | Iron Mace | Main hand<br>Mace<br>Warrior, Cleric | Blacksmith | 10 | 4 ore |
@@ -34,7 +34,7 @@ You know these 17 from the beginning. They have no special bonus.
 
 There are 18 of these. Each can turn up on the floor shown or any deeper one: 3% of the loot lying on floors from B2 down, and 15% of chests. Sabira also sells one on Market Day, for 40 gold plus 25 for every floor in the "From" column.
 
-|  | Pattern | Type | Bonus | Made by | From | Gold | Materials |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Pattern | Type | Bonus | Made by | From | Gold | Materials |
 | :-: | --- | --- | --- | --- | --: | --: | --- |
 | <img src="img/pattern-hood.png" width="32" alt=""> | Nightstalker Hood | Head<br>Leather<br>Rogue, Ranger | +3% crit | Leatherworker | B2 | 25 | 5 hide, 1 gem |
 | <img src="img/pattern-helm.png" width="32" alt=""> | Warden Helm | Head<br>Plate<br>Warrior, Cleric | +2 defence, +10 health | Blacksmith | B2 | 25 | 6 ore |
@@ -59,7 +59,7 @@ There are 18 of these. Each can turn up on the floor shown or any deeper one: 3%
 
 Four guardians drop one each when you beat them.
 
-|  | Pattern | Type | Bonus | Made by | Guardian | Gold | Materials |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Pattern | Type | Bonus | Made by | Guardian | Gold | Materials |
 | :-: | --- | --- | --- | --- | --- | --: | --- |
 | <img src="img/pattern-signet.png" width="32" alt=""> | Barrow Signet | Ring<br>Any class | +5 attack, +4% crit | Jeweler | [Barrow King](guardians.md) (B10) | 120 | 5 gems, 4 ore |
 | <img src="img/pattern-locket.png" width="32" alt=""> | Matron’s Locket | Neck<br>Any class | +60 health, +3% crit | Jeweler | [Hollow Matron](guardians.md) (B40) | 180 | 8 gems, 6 herbs |
@@ -70,7 +70,7 @@ Four guardians drop one each when you beat them.
 
 Your artisans learn two of these each time you first reach a new zone. They always use that zone's own materials, in the exact amounts shown. Only the gold changes with station level.
 
-|  | Pattern | Zone | Type | Bonus | Made by | Gold | Materials |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Pattern | Zone | Type | Bonus | Made by | Gold | Materials |
 | :-: | --- | --- | --- | --- | --- | --: | --- |
 | <img src="img/pattern-sporerobe.png" width="32" alt=""> | Sporeweave Robe | Fungal Warrens<br>(from B11) | Chest<br>Cloth<br>Mage, Cleric | +5 attack, +25 health | Tailor | 60 | 12 glowcaps, 6 mossback hide |
 | <img src="img/pattern-mycoband.png" width="32" alt=""> | Mycelium Band | Fungal Warrens<br>(from B11) | Ring<br>Any class | +45 health, +2% crit | Jeweler | 60 | 9 amberspore, 3 sporeiron |

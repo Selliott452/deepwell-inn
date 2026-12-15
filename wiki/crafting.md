@@ -2,7 +2,7 @@
 
 Four artisans make gear from gold and materials. Wick hires them. See [Artisans](the-inn.md#artisans).
 
-|  | Artisan | Makes | Main material |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Artisan | Makes | Main material |
 | :-: | --- | --- | --- |
 | <img src="img/staff-smith.png" width="32" alt=""> | **Garrick**, blacksmith | Metal weapons, plate and shields | Ore |
 | <img src="img/staff-leather.png" width="32" alt=""> | **Tove**, leatherworker | Bows, crossbows, quivers, leather armor and fur cloaks | Hide |

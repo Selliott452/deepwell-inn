@@ -4,7 +4,7 @@ Hilde serves **one food and one drink** to the whole party. The effects last all
 
 ## Food
 
-|  | Dish | Effect | Per person a day | Unlocked by reaching |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Dish | Effect | Per person a day | Unlocked by reaching |
 | :-: | --- | --- | --: | --- |
 | <img src="img/meal-pie.png" width="32" alt=""> | Onion pie | +4% attack | 4 gold | From the start |
 | <img src="img/meal-pottage.png" width="32" alt=""> | Barley pottage | 5% less damage taken | 4 gold | From the start |
@@ -19,7 +19,7 @@ Hilde serves **one food and one drink** to the whole party. The effects last all
 
 ## Drinks
 
-|  | Drink | Effect | Per person a day | Unlocked by reaching |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Drink | Effect | Per person a day | Unlocked by reaching |
 | :-: | --- | --- | --: | --- |
 | <img src="img/meal-beer.png" width="32" alt=""> | Small beer | 10% chance to double materials found | 4 gold | From the start |
 | <img src="img/meal-tea.png" width="32" alt=""> | Nettle tea | Rest 25% faster | 4 gold | From the start |

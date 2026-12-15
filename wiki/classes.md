@@ -2,7 +2,7 @@
 
 There are five classes. Each has **two paths**, and you can switch between them whenever that person is at the inn. Abilities are used automatically.
 
-|  | Class | Role | Health | Attack | Defence | Range | Sight |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Class | Role | Health | Attack | Defence | Range | Sight |
 | :-: | --- | --- | --: | --: | --: | --: | --: |
 | <img src="img/class-warrior.png" width="32" alt=""> | [Warrior](#warrior) | Tank | 32 | 5 | 3 | 1 | 6 |
 | <img src="img/class-rogue.png" width="32" alt=""> | [Rogue](#rogue) | Scout | 22 | 5 | 1 | 1 | 7 |
@@ -38,7 +38,7 @@ In the tables below, "recharge" is in turns, and passive abilities are always on
 
 A wall of steel that keeps the party alive.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-wall.png" width="32" alt=""> | **Shield Wall** | 1 | Below half health with a foe in reach, takes **50 / 54 / 58 / 62 / 66**% less damage for 8 turns. | 30 |
 | <img src="img/ability-taunt.png" width="32" alt=""> | **Taunt** | 3 | Bellows a challenge: nearby monsters attack only them for **10 / 12 / 14 / 16 / 18** turns. | 24 |
@@ -48,7 +48,7 @@ A wall of steel that keeps the party alive.
 
 Wades into crowds and feeds on the fight.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-cleave.png" width="32" alt=""> | **Cleave** | 1 | Every swing also hits all other adjacent foes for **65 / 71 / 77 / 83 / 89**% damage. | Passive |
 | <img src="img/ability-bloodlust.png" width="32" alt=""> | **Bloodlust** | 3 | Heals for **15 / 17 / 19 / 21 / 23**% of melee damage dealt. | Passive |
@@ -70,7 +70,7 @@ A Guardian uses Taunt when a teammate is nearby or two or more foes are close.
 
 Strikes first, strikes hard, strikes from the shadows.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-backstab.png" width="32" alt=""> | **Backstab** | 1 | The first hit on an unhurt foe deals **2.5 / 2.75 / 3 / 3.25 / 3.5**× damage. | Passive |
 | <img src="img/ability-poison.png" width="32" alt=""> | **Poisoned Blade** | 3 | Melee hits poison the target for 5 turns, dealing **30 / 33 / 36 / 39 / 42**% of attack each turn. Poison stacks up to 3 times. | Passive |
@@ -80,7 +80,7 @@ Strikes first, strikes hard, strikes from the shadows.
 
 In it for the coin, and good at getting out alive.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-pickpocket.png" width="32" alt=""> | **Pickpocket** | 1 | Hits have a **30 / 35 / 40 / 45 / 50**% chance to lift some gold. | Passive |
 | <img src="img/ability-smoke.png" width="32" alt=""> | **Smoke Bomb** | 3 | Below 40% health, stuns every foe within 3 tiles for **4 / 5 / 6 / 7 / 8** turns. | 40 |
@@ -100,7 +100,7 @@ In it for the coin, and good at getting out alive.
 
 Fire, and lots of it.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-fireball.png" width="32" alt=""> | **Fireball** | 1 | A fireball hits the target for **150 / 165 / 180 / 195 / 210**% damage, scorches everything next to it and sets them all alight. | 6 |
 | <img src="img/ability-ignite.png" width="32" alt=""> | **Ignite** | 3 | Ordinary bolts set foes burning for 4 turns, dealing **40 / 45 / 50 / 55 / 60**% of attack each turn. | Passive |
@@ -110,7 +110,7 @@ Fire, and lots of it.
 
 Slows the fight down until nothing can reach them.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-chill.png" width="32" alt=""> | **Frostbolt** | 1 | Bolts chill the target for **4 / 5 / 6 / 7 / 8** turns: it acts half as often and takes 25% more damage from everyone. | Passive |
 | <img src="img/ability-icearmor.png" width="32" alt=""> | **Ice Armor** | 3 | When a foe gets close, takes **40 / 44 / 48 / 52 / 56**% less damage for 10 turns. | 30 |
@@ -132,7 +132,7 @@ Fireball does 40 percentage points less damage to the foes beside its target. Fo
 
 The party healer, devoted to keeping everyone breathing.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-mend.png" width="32" alt=""> | **Greater Mend** | 1 | Heals allies sooner, for more (**100 / 110 / 120 / 130 / 140**% strength), and up to 12 times a delve instead of 8. | 11 between heals |
 | <img src="img/ability-bless.png" width="32" alt=""> | **Blessing** | 3 | When a fight begins, blesses nearby allies with +**3 / 5 / 7 / 9 / 11** defence for 20 turns. | 45 |
@@ -142,7 +142,7 @@ The party healer, devoted to keeping everyone breathing.
 
 A battle priest who burns the restless dead.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-smite.png" width="32" alt=""> | **Smite** | 1 | Calls down holy light on a foe within 4 tiles for **140 / 155 / 170 / 185 / 200**% damage. Double damage to undead. | 5 |
 | <img src="img/ability-turn.png" width="32" alt=""> | **Turn Undead** | 3 | Undead within 5 tiles are seared for **100 / 120 / 140 / 160 / 180**% damage and flee in terror for 8 turns. | 25 |
@@ -164,7 +164,7 @@ A Lightbringer heals anyone below 70% health within 6 tiles. Each heal restores 
 
 Every arrow counts, from as far away as possible.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-aimed.png" width="32" alt=""> | **Aimed Shot** | 1 | Against a foe 3 or more tiles away, a careful shot for **220 / 240 / 260 / 280 / 300**% damage. | 6 |
 | <img src="img/ability-multishot.png" width="32" alt=""> | **Multishot** | 3 | Looses arrows at up to 3 foes in range at once, for **110 / 120 / 130 / 140 / 150**% damage each. | 8 |
@@ -174,7 +174,7 @@ Every arrow counts, from as far away as possible.
 
 Never hunts alone: a loyal wolf fights at their side.
 
-|  | Ability | Level | What it does | Recharge |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Recharge |
 | :-: | --- | --: | --- | --- |
 | <img src="img/ability-wolf.png" width="32" alt=""> | **Wolf Companion** | 1 | A wolf at **100 / 110 / 120 / 130 / 140**% strength follows them down and fights beside them, sometimes tripping foes. If it falls, it limps home and comes back next trip. | Passive |
 | <img src="img/ability-snare.png" width="32" alt=""> | **Snare** | 3 | Pins an approaching foe in place for 4 turns. | 14 / 13 / 12 / 11 / 10 |
