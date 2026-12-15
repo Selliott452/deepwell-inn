@@ -274,7 +274,7 @@ body.shake{animation:cfxShake .45s}
 .trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.tr{display:flex;align-items:center;gap:8px;background:#00000030;border-radius:6px;padding:4px 10px 4px 6px}.tr img{width:32px;height:32px;image-rendering:pixelated}.tr span{flex:1;min-width:0}.tr.boss{outline:1px solid #ffd36a66}.vacant img{filter:grayscale(1) brightness(.6)}.abrew{background:#00000030;border-radius:6px;padding:10px}
 @media(prefers-reduced-motion:reduce){#pop,.popbox{animation:none}}
 .sup li{flex-wrap:wrap;gap:6px}.sup button{font-size:13px;padding:4px 8px}
-#tut{flex:none;margin:8px;display:flex;gap:10px;align-items:flex-start;background:#1a0a0cf2;border:2px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.35;z-index:2}#tut[hidden],#popTip[hidden]{display:none}#tut>img{width:44px;height:44px;image-rendering:pixelated;flex:none}.tb{flex:1;min-width:0}.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.th b{color:var(--gold);font-size:17px}.th span{color:var(--dim);font-size:13px;white-space:nowrap}#tut p,.tnow p{margin:2px 0 6px}#tut .row{margin-top:6px;gap:8px}#tut button{padding:5px 12px}
+#tut{flex:none;box-sizing:border-box;min-height:140px;display:flex;gap:10px;align-items:flex-start;background:#07080a;padding:8px 12px 10px;font-size:15px;line-height:1.35}#tut .tb{display:flex;flex-wrap:wrap;gap:4px 20px}#tut .tx{flex:1 1 300px;min-width:0}#tut .td{flex:1 1 230px;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}#tut .tgoals{flex:1 1 190px}#tut .td .row{margin:0}#log[hidden],#logTabs button[hidden]{display:none}#logTabs .new:not(.on){border-color:var(--gold);color:var(--gold)}#logTabs .new:not(.on)::after{content:'';display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--gold)}#tut[hidden],#popTip[hidden]{display:none}#tut>img{width:44px;height:44px;image-rendering:pixelated;flex:none}.tb{flex:1;min-width:0}.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.th b{color:var(--gold);font-size:17px}.th span{color:var(--dim);font-size:13px;white-space:nowrap}#tut p,.tnow p{margin:2px 0 6px}#tut .row{margin-top:6px;gap:8px}#tut button{padding:5px 12px}
 .tgoals{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-weight:700}.tgoals li{display:flex;gap:8px;align-items:center}.tgoals i{width:18px;height:18px;flex:none;border:2px solid #ffffff55;border-radius:4px;font:700 13px/14px sans-serif;text-align:center;color:#12240c}.tgoals .ok i{background:var(--good);border-color:var(--good)}.tgoals .ok{color:var(--good)}.tgoals b{color:var(--gold)}
 #popTip{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 14px;background:#ffd36a1f;border-bottom:1px solid #ffd36a55;font-size:15px}#popTip img{width:32px;height:32px;image-rendering:pixelated}
 .tnow{background:#00000038;border-left:3px solid var(--gold);border-radius:4px;padding:10px 12px;line-height:1.4}.tmore{margin:8px 0;padding-left:20px;display:grid;gap:4px}.tlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}.tlist button{width:100%;text-align:left;display:flex;gap:8px}.tlist button span{width:14px;color:var(--dim)}.tlist button .ok{color:var(--good)}.tans{padding:6px 12px 4px 30px;line-height:1.4}.tans p{margin:0}
@@ -301,7 +301,6 @@ body.shake{animation:cfxShake .45s}
   <canvas id="innCv" aria-label="Map of the inn. Click the cellar stairs, recruiting board, stash chests, the four artisans in the crafting hall, the cook, the trader, the healer, the necromancer, the steward, the bard or the calendar to open them."></canvas>
  </section>
  <section id="dunSide" aria-label="The dungeon">
-  <div id="tut" role="region" aria-label="Tutorial" aria-live="polite" hidden></div>
   <div class="dhead">
    <div class="row"><div class="tabs" id="floors" aria-label="Dungeon floors"></div><div class="zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div></div>
   </div>
@@ -309,7 +308,8 @@ body.shake{animation:cfxShake .45s}
    <canvas id="dunCv" aria-label="Dungeon map. Drag to look around, click an adventurer to follow them."></canvas>
    <div id="hint"></div>
   </div>
-  <div id="logTabs" role="group" aria-label="Show messages from"><button data-log="">All</button><button data-log="d">Dungeon</button><button data-log="i">Inn</button></div>
+  <div id="logTabs" role="group" aria-label="Show"><button data-log="t" hidden>Tutorial</button><button data-log="">All</button><button data-log="d">Dungeon</button><button data-log="i">Inn</button></div>
+  <div id="tut" role="region" aria-label="Tutorial" aria-live="polite" hidden></div>
   <ol id="log" aria-live="polite"></ol>
  </section>
  <aside id="party" aria-label="Your adventurers"></aside>
@@ -765,7 +765,7 @@ function rollRecruits(){
 }
 function newGame(){
  sumDue=false;logStick=true;
- S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},stv:2,pros:{},met:{},tut:{id:'meet',f:{},seen:[]},deepest:1,floors:{},advs:[],recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
+ S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},stv:2,pros:{},met:{},tut:{id:'meet',f:{},seen:[],tb:1},logTab:'t',deepest:1,floors:{},advs:[],recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
  // the starting gold covers two beds and any two of the first faces on the board: three beginners, one of them always a Warrior
  const trs=['Bold','Cautious','Studious','Hearty'].sort(()=>Math.random()-.5);   // no pricey traits on day 1
  S.recruits=['Warrior',...Object.keys(CL).filter(c=>c!=='Warrior').sort(()=>Math.random()-.5).slice(0,2)].map((c,i)=>{const a=mkAdv(c,1,trs[i]);a.cost=R(38,46);return a});getFloor(1);
@@ -797,6 +797,7 @@ function migrate(){
  const stall=!S.pros||S.pros.trader;
  if(!S.pros)S.pros=Object.fromEntries(Object.keys(PROS).map(k=>[k,1]));   // inns from before hiring keep everyone
  if(!S.tut)S.tut={id:'meet',f:{},seen:[],off:1};   // an inn from before the tutorial: Pell only offers
+ if(!S.tut.tb){S.tut.tb=1;if(tutOn())S.logTab='t'}   // the lesson used to sit above the dungeon: open its tab once so nobody loses it
  if(!S.met){const died=(S.dead||[]).length>0||S.fallen.length>0;S.met={};if(died)S.met.necro=2;if(died||S.deepest>1||S.advs.some(a=>a.trips>0))S.met.healer=2}
  // the trader used to be hired. Anyone who did keeps them, and an inn that has already been past B3 gets them now
  if(stall)S.met.trader=S.met.trader||2;delete S.pros.trader;
@@ -3305,11 +3306,20 @@ function tutTick(){
 }
 const tutGoals=l=>l.goals.length?`<ul class="tgoals">${l.goals.map((g,i)=>`<li class="${S.tut.f[i]?'ok':''}"><i aria-hidden="true">${S.tut.f[i]?'✓':''}</i>${g[0]}${g[2]&&!S.tut.f[i]?` <b>${g[2]()}</b>`:''}</li>`).join('')}</ul>`:'';
 const tutCount=l=>S.tut.side?'A quick word':`Lesson ${TUT.indexOf(l)+1} of ${TUT.length}`;
+// the lesson has its own tab beside the messages. A new lesson marks the tab instead of pulling anyone away from what they are reading
+function logPane(){
+ const l=tutNow();if(!l&&S.logTab==='t'){S.logTab='';logStick=logDirty=true}
+ const on=S.logTab==='t',id=l&&l.id;if(on)S.tut.saw=id;
+ $('#tut').hidden=!on;$('#log').hidden=on;
+ document.querySelectorAll('[data-log]').forEach(b=>{const t=b.dataset.log==='t',o=b.dataset.log===(S.logTab||'');b.classList.toggle('on',o);b.setAttribute('aria-pressed',o);
+  if(t){const n=!!l&&S.tut.saw!==id;b.hidden=!l;b.classList.toggle('new',n);b.title=n&&!o?'New lesson: '+l.t:''}});
+}
 function renderTut(){
  tutTick();
  const l=tutNow(),box=$('#tut'),tip=$('#popTip');
- const html=l?`<img src="${url('bard')}" alt=""><div class="tb"><div class="th"><b>${l.t}</b><span>${tutCount(l)}</span></div><p>${l.say}</p>${tutGoals(l)}<div class="row">${tutMet()&&(tutStale||!l.goals.length)?'<button class="go" data-act="tutnext">Got it</button>':''}${l.id==='meet'?'<button data-act="tutoff">Skip the tutorial</button>':'<button data-tab="bard">Tell me more</button>'}</div></div>`:'';
- if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html;box.hidden=!html}
+ const html=l?`<img src="${url('bard')}" alt=""><div class="tb"><div class="tx"><div class="th"><b>${l.t}</b><span>${tutCount(l)}</span></div><p>${l.say}</p></div><div class="td">${tutGoals(l)}<div class="row">${tutMet()&&(tutStale||!l.goals.length)?'<button class="go" data-act="tutnext">Got it</button>':''}${l.id==='meet'?'<button data-act="tutoff">Skip the tutorial</button>':'<button data-tab="bard">Tell me more</button>'}</div></div></div>`:'';
+ if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}
+ logPane();
  const here=l&&tab&&tab!=='bard'&&(tutVal(l.tab)===tab||tutMet()&&!tutStale),th=here?`<img src="${url('bard')}" alt=""><div>${tutGoals(l)}</div>${tutMet()?'<span class="sub">Done! Close this window to go on.</span>':''}`:'';
  if(tip.dataset.h!==th){tip.innerHTML=th;tip.dataset.h=th;tip.hidden=!th}
  const css=l&&l.glow&&!tutMet()?`${l.glow.split(',').map(s=>s+(s.startsWith('#party')&&!/\.pf/.test(s)?':not(:disabled)':'')).join(',')}{outline:2px solid #ffd36a;outline-offset:1px;animation:tutg .8s ease-in-out infinite alternate}`:'';
@@ -3336,7 +3346,7 @@ function bardHTML(){
 // starting late skips whatever this inn has already done
 function tutStart(){const T=S.tut;T.off=0;T.end=0;T.side=null;T.f={};tutKey='';T.seen=T.seen||[];
  const n=TUT.find(l=>l.id!=='meet'&&!T.seen.includes(l.id)&&!(l.goals.length&&l.goals.every(g=>g[1]())))||TUT[TUT.length-1];
- for(const l of TUT){if(l===n)break;if(!T.seen.includes(l.id))T.seen.push(l.id)}T.id=n.id;dirty=true}
+ for(const l of TUT){if(l===n)break;if(!T.seen.includes(l.id))T.seen.push(l.id)}T.id=n.id;S.logTab='t';dirty=true}
 function renderUI(){
  ensureParties();
  // the summary waits its turn: never on top of another window, or in the middle of a click
@@ -3373,9 +3383,9 @@ function renderUI(){
 let logStick=true,logRows=[];
 $('#log').addEventListener('scroll',e=>{const o=e.target;logStick=o.scrollHeight-o.scrollTop-o.clientHeight<20});
 addEventListener('resize',()=>{logDirty=true});if(document.fonts)document.fonts.ready.then(()=>{logDirty=true});
-function renderLog(){const o=$('#log'),at=o.scrollTop,
+function renderLog(){logPane();if(S.logTab==='t'){logDirty=false;return}const o=$('#log'),at=o.scrollTop,
   k=logStick?-1:[...o.children].findIndex(c=>c.offsetTop-o.offsetTop+c.offsetHeight>at),mark=logRows[k],gap=mark?o.children[k].offsetTop-at:0;   // what you were reading stays put, even as old messages drop off the top
- const w=S.logTab||'',l=S.log.filter(l=>!w||l.w===w);document.querySelectorAll('[data-log]').forEach(b=>{const on=b.dataset.log===w;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ const w=S.logTab||'',l=S.log.filter(l=>!w||l.w===w);
  logRows=l.slice().reverse();o.innerHTML=logRows.map(l=>`<li class="${l.cls}"><small>D${l.d}</small>${esc(l.msg)}</li>`).join('')||'<li>Nothing from the dungeon yet.</li>';{const i=mark?logRows.indexOf(mark):-1;o.scrollTop=logStick?o.scrollHeight:i<0?0:o.children[i].offsetTop-gap}logDirty=false}
 
 // a secret: right-click Pause/Play to switch 4x speed on and off
