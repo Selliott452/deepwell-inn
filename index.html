@@ -637,11 +637,11 @@ const MENU={
  food:[
   {id:'pie',n:'Onion pie',z:0,c:'#d8a050',sh:'pie',b:{atk:4}},
   {id:'pottage',n:'Barley pottage',z:0,c:'#c8a868',sh:'bowl',b:{tough:5}},
-  {id:'glowstew',n:'Glowcap stew',z:1,c:'#3ac8a0',sh:'bowl',b:{tough:7,mend:1}},
+  {id:'glowstew',n:'Glowcap stew',z:1,c:'#3ac8a0',sh:'bowl',b:{tough:7}},
   {id:'trout',n:'Trout in kelp',z:2,c:'#4a9ae8',sh:'plate',b:{atk:8,crit:3}},
   {id:'marrow',n:'Marrow broth',z:3,c:'#d8c8e8',sh:'bowl',b:{tough:14}},
   {id:'boar',n:'Ember-roast boar',z:4,c:'#ff8a3a',sh:'plate',b:{atk:14}},
-  {id:'pudding',n:'Frostberry pudding',z:5,c:'#9fd8ff',sh:'pie',b:{tough:12,mend:2}},
+  {id:'pudding',n:'Frostberry pudding',z:5,c:'#9fd8ff',sh:'pie',b:{tough:16}},
   {id:'loaf',n:'Crystal-sugar loaf',z:6,c:'#f0a8ff',sh:'pie',b:{atk:13,crit:8}},
   {id:'haunch',n:'Firepepper haunch',z:8,c:'#ff4a2a',sh:'plate',b:{atk:20,tough:8}},
   {id:'feast',n:'Feast of the Abyss',z:9,c:'#c84aff',sh:'plate',b:{atk:22,tough:18}},
@@ -659,7 +659,7 @@ const MENU={
   {id:'stout',n:'Void stout',z:9,c:'#8a4ac8',sh:'mug',b:{spd:10,xp:20}},
  ],
 };
-const KSTAT={atk:v=>`+${v}% attack`,tough:v=>`${v}% less damage taken`,crit:v=>`+${v}% crit`,mend:v=>`mend ${v}% health every few steps in the dungeon`,mats:v=>`${v}% chance to double materials found`,rest:v=>`rest ${v}% faster`,xp:v=>`+${v}% XP`,pot:v=>`potions heal ${v}% more`,spd:v=>`act ${v}% faster`};
+const KSTAT={atk:v=>`+${v}% attack`,tough:v=>`${v}% less damage taken`,crit:v=>`+${v}% crit`,mats:v=>`${v}% chance to double materials found`,rest:v=>`rest ${v}% faster`,xp:v=>`+${v}% XP`,pot:v=>`potions heal ${v}% more`,spd:v=>`act ${v}% faster`};
 const menuOf=k=>{const id=S.menu&&S.menu[k];return id?MENU[k].find(m=>m.id===id)||null:null};
 const mealOpen=m=>!m.z||S.deepest>m.z*10;
 const mealCost=m=>Math.round(MEALC[m.z]*heads()*(evIs('feast')?.5:1));
@@ -1871,7 +1871,6 @@ function tick(){
  if(S.tick%10===0)autoBrew();
  for(const k in S.floors)S.floors[k].vis=null;
  const active=S.advs.filter(a=>a.status==='dungeon');
- {const mend=mealBuf('mend');if(mend&&S.tick%20===0)for(const a of active)if(a.hp<a.maxhp)a.hp=Math.min(a.maxhp,a.hp+Math.max(1,Math.round(a.maxhp*mend/100)))}
  const quick=1+mealBuf('spd')/100;
  // the leader steps first, then whoever is nearest behind, so nobody waits on a tile that's about to clear; stragglers jog to catch up
  const lead=partyOf(1)[0],gap=a=>!lead||a===lead?0:a.floor===lead.floor?cheb(a,lead):99,jog=a=>a!==lead&&!a.ret&&a.foe==null&&lead&&lead.status==='dungeon'&&gap(a)>3?1.5:1;
@@ -3214,7 +3213,7 @@ function renderSheet(){
   if(!pDown){const html=sheetHTML();if(html!==lastSheet){const c=sh.firstElementChild,st=c?c.scrollTop:0;sh.innerHTML=html;lastSheet=html;if(sh.firstElementChild)sh.firstElementChild.scrollTop=st}}
  }else{sh.hidden=true;sheet=null;lastSheet=''}
 }
-const KSHORT={atk:v=>`+${v}% atk`,tough:v=>`−${v}% damage`,crit:v=>`+${v}% crit`,mend:()=>'mending',mats:v=>`+${v}% mats`,rest:v=>`+${v}% rest`,xp:v=>`+${v}% XP`,pot:v=>`+${v}% potions`,spd:v=>`+${v}% speed`};
+const KSHORT={atk:v=>`+${v}% atk`,tough:v=>`−${v}% damage`,crit:v=>`+${v}% crit`,mats:v=>`+${v}% mats`,rest:v=>`+${v}% rest`,xp:v=>`+${v}% XP`,pot:v=>`+${v}% potions`,spd:v=>`+${v}% speed`};
 function mealBar(){
  if(!S.advs.length)return'';
  const l=['food','drink'].map(k=>[k,menuOf(k)]),on=l.filter(([,m])=>m).map(([,m])=>m);
