@@ -762,7 +762,7 @@ function rollRecruits(){
  if(!S.advs.length&&!S.fallen.length){const a=S.recruits.reduce((x,y)=>y.cost<x.cost?y:x);a.cost=Math.min(a.cost,Math.max(0,S.gold-(S.beds?0:20)))}
 }
 function newGame(){
- sumDue=false;
+ sumDue=false;logStick=true;
  S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},stv:2,pros:{},met:{},tut:{id:'meet',f:{},seen:[]},deepest:1,floors:{},advs:[],recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
  // the starting gold covers two beds and any two of the first faces on the board: three beginners, one of them always a Warrior
  const trs=['Bold','Cautious','Studious','Hearty'].sort(()=>Math.random()-.5);   // no pricey traits on day 1
@@ -3262,15 +3262,21 @@ function renderUI(){
  renderTut();
  dirty=false;
 }
-function renderLog(){const w=S.logTab||'',l=S.log.filter(l=>!w||l.w===w);document.querySelectorAll('[data-log]').forEach(b=>{const on=b.dataset.log===w;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- $('#log').innerHTML=l.slice(0,80).map(l=>`<li class="${l.cls}"><small>D${l.d}</small>${esc(l.msg)}</li>`).join('')||'<li>Nothing from the dungeon yet.</li>';logDirty=false}
+// newest at the bottom: the log follows along, unless you have scrolled up to read something
+let logStick=true,logRows=[];
+$('#log').addEventListener('scroll',e=>{const o=e.target;logStick=o.scrollHeight-o.scrollTop-o.clientHeight<20});
+addEventListener('resize',()=>{logDirty=true});if(document.fonts)document.fonts.ready.then(()=>{logDirty=true});
+function renderLog(){const o=$('#log'),at=o.scrollTop,
+  k=logStick?-1:[...o.children].findIndex(c=>c.offsetTop-o.offsetTop+c.offsetHeight>at),mark=logRows[k],gap=mark?o.children[k].offsetTop-at:0;   // what you were reading stays put, even as old messages drop off the top
+ const w=S.logTab||'',l=S.log.filter(l=>!w||l.w===w);document.querySelectorAll('[data-log]').forEach(b=>{const on=b.dataset.log===w;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ logRows=l.slice().reverse();o.innerHTML=logRows.map(l=>`<li class="${l.cls}"><small>D${l.d}</small>${esc(l.msg)}</li>`).join('')||'<li>Nothing from the dungeon yet.</li>';{const i=mark?logRows.indexOf(mark):-1;o.scrollTop=logStick?o.scrollHeight:i<0?0:o.children[i].offsetTop-gap}logDirty=false}
 
 // a secret: right-click Pause/Play to switch 4x speed on and off
 $('#playBtn').addEventListener('contextmenu',e=>{e.preventDefault();fast=!fast;speed=fast?4:1;dirty=true});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){setTab(b.dataset.tab);return}
- if(b.dataset.log!==undefined){S.logTab=b.dataset.log;renderLog();$('#log').scrollTop=0;return}
+ if(b.dataset.log!==undefined){S.logTab=b.dataset.log;logStick=true;renderLog();return}
  if(b.dataset.zoom){setZoom(zoom+ +b.dataset.zoom);return}
  if(b.id==='playBtn'){speed=speed?0:fast?4:1;dirty=true;return}
  if(b.dataset.floor){S.view=+b.dataset.floor;const fa=S.advs.find(a=>a.id===S.focus);if(fa&&fa.floor!==S.view)S.focus=null;const fl=S.floors[S.view];cam.x=fl.up.x;cam.y=fl.up.y;dirty=true;return}
