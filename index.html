@@ -262,6 +262,12 @@ body.shake{animation:cfxShake .45s}
 .popx{width:34px;height:34px;padding:0;font-size:16px;line-height:1}
 #popBody{overflow:auto;padding:12px 14px 14px}
 .stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 18px}.stl{margin:0;background:#00000030;border-radius:6px;padding:4px 10px}.stl>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #ffffff12}.stl>div:last-child{border-bottom:0}.stl dt{color:var(--dim)}.stl dd{margin:0;text-align:right;font-weight:700}.stl small,.tr small,.stt small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.smh{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.smh b{font-size:21px;color:var(--good)}.smh.bad b{color:var(--bad)}
+.smt{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin-top:10px}.smt>div{background:#00000038;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column}.smt b{font-size:22px;line-height:1.1;font-variant-numeric:lining-nums}.smt span{font-size:14px;color:var(--dim)}
+.smn{list-style:none;margin:8px 0 0;padding:0;color:var(--gold);font-weight:700}.smn li{padding:2px 0}.smn i{font-style:normal;display:inline-block;width:22px}
+.smup{color:var(--good);font-size:14px;font-weight:700;white-space:nowrap}
+.smp{display:grid;gap:4px}.smp>div{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;background:#00000030;border-radius:6px;padding:5px 10px}.smp img{width:36px;height:36px;image-rendering:pixelated}.smp .dead{background:#ff5e4d1c}.smp .dead img{filter:grayscale(1);opacity:.7}.smx{font-weight:700;white-space:nowrap;font-variant-numeric:lining-nums}
+.sml{display:flex;flex-wrap:wrap;gap:5px}.sml .inv{width:48px}.smf{margin-top:14px;flex-wrap:wrap}
 .stw{overflow-x:auto;margin-top:12px}.stt{width:100%;border-collapse:collapse}.stt th{font-size:13px;color:var(--dim);font-weight:500;text-align:right;padding:4px 8px}.stt td{text-align:right;padding:6px 8px;border-top:1px solid #ffffff14;font-variant-numeric:tabular-nums}.stt th:first-child,.stt td:first-child{text-align:left}.stt td:first-child{display:flex;align-items:center;gap:6px}.stt img{width:32px;height:32px;image-rendering:pixelated}
 .trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.tr{display:flex;align-items:center;gap:8px;background:#00000030;border-radius:6px;padding:4px 10px 4px 6px}.tr img{width:32px;height:32px;image-rendering:pixelated}.tr span{flex:1;min-width:0}.tr.boss{outline:1px solid #ffd36a66}.vacant img{filter:grayscale(1) brightness(.6)}.abrew{background:#00000030;border-radius:6px;padding:10px}
 @media(prefers-reduced-motion:reduce){#pop,.popbox{animation:none}}
@@ -599,6 +605,7 @@ const TRK=Object.keys(TRADES);
 const bayAt=(x,y)=>y>=0&&y<=2?TRK.find(k=>x>=TRADES[k].x0&&x<=TRADES[k].x1)||null:null;
 
 // ---------- state ----------
+let sumDue=false,sumAt=0;   // a finished delve waiting to be shown
 let S,dirty=true,speed=1,fast=false,tab=null,fxs=[],confirmDis=null;
 
 function log(msg,cls=''){S.log.unshift({d:S.day,msg,cls});if(S.log.length>120)S.log.pop();logDirty=true}
@@ -704,6 +711,7 @@ function gainXp(a,x){if(evIs('moon'))x=Math.round(x*1.5);x=Math.round(x*(1+mealB
  if(a.status==='dungeon'){const m=xpMul(a.lvl,a.floor);x=Math.round(x*m);
   if(m<=0&&!a.xpWarn){a.xpWarn=1;log(`${a.name} is too strong to learn anything on B${a.floor}: full XP from B${fullXpFloor(a.lvl)} down.`,'sys')}}
  {const w=a.status==='dungeon'&&x>0&&perkOn('Studious');if(w){const b=Math.floor(x*.1+Math.random());x+=b;trVal(w,b);w.tacc=(w.tacc||0)+b;if(w.tacc>0&&!(S.tick-(w.tshow||-1e9)<120)){fx(w.floor,w.x,w.y-.7,'Studious +'+w.tacc+' XP',TRAITS.Studious.c);w.tacc=0;w.tshow=S.tick}}}
+ {const m=runMate(a);if(m)m.xp+=x}
  a.xp+=x;while(a.xp>=xpNeed(a.lvl)){a.xp-=xpNeed(a.lvl);levelUp(a);if(a.status==='dungeon'){fx(a.floor,a.x,a.y,'LEVEL UP','#ffd36a');sfx('level',a.floor);impact(a.floor,a.x,a.y,'#ffd36a',true)}}}
 // ---- the calendar: 20-day months, each with the same festivals on the same days
 const MONTH=20,MONTHS=['Thawmoon','Bloomtide','Highsun','Harvest','Emberfall','Deepfrost'];
@@ -749,6 +757,7 @@ function rollRecruits(){
  if(!S.advs.length&&!S.fallen.length){const a=S.recruits.reduce((x,y)=>y.cost<x.cost?y:x);a.cost=Math.min(a.cost,Math.max(0,S.gold-(S.beds?0:20)))}
 }
 function newGame(){
+ sumDue=false;
  S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},stv:2,pros:{},met:{},tut:{id:'meet',f:{},seen:[]},deepest:1,floors:{},advs:[],recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
  // the starting gold covers two beds and any two of the first faces on the board: three beginners, one of them always a Warrior
  const trs=['Bold','Cautious','Studious','Hearty'].sort(()=>Math.random()-.5);   // no pricey traits on day 1
@@ -979,6 +988,7 @@ function bossAct(m,fl,advs,t,td){
  return false;
 }
 function bossDown(a,m,fl){
+ for(const r of new Set(S.advs.filter(x=>x.status==='dungeon'&&x.floor===fl.d).map(runRec)))if(r)r.boss.push(m.n);
  fl.bossDone=1;S.bossKills=(S.bossKills||0)+1;
  if(fl.d>=MAXD&&!S.won){S.won=S.day;log(`★ The Deepwell Heart is still. On day ${S.day} your adventurers have conquered the Deepwell, all ${MAXD} floors of it!`,'fest');bossBanner={d:fl.d,t:performance.now(),n:m.n,hall:'The Deepwell is conquered!',c:'#ffd36a',sub:`Day ${S.day}${a?` · ${a.name} struck the final blow`:''}`};sfx('level',fl.d)}
  const spots=DIRS.map(([dx,dy])=>({x:m.x+dx,y:m.y+dy})).filter(p=>fl.t[p.y*W+p.x]===1&&!lootAt(fl,p.y*W+p.x));
@@ -1454,7 +1464,7 @@ function springTrap(a,fl,n){
  if(a.hp<=0){die(a,fl,an(nm));return false}
  return true;
 }
-function reachDepth(a){bossArrive(a);if(a.floor>S.deepest){S.deepest=a.floor;const z=zoneOf(a.floor);if(a.floor>1&&(a.floor-1)%10===0)log(`${a.name} breaks through into ${ZONES[z].n} (${zoneSpan(z)}). ${ZONES[z].q} Its own ${ROLES.map(r=>MATS[zm(z,r)].n).join(', ')} unlock new gear, forge work and the ${POTS[z].n.toLowerCase()}.${(l=>l.length?` Hilde can now serve ${l.join(' and ')}.`:'')([...MENU.food,...MENU.drink].filter(m=>m.z===z).map(m=>m.n.toLowerCase()))}`,'deep');else log(`${a.name} is the first to reach B${a.floor}.`,'deep')}}
+function reachDepth(a){bossArrive(a);{const r=runRec(a);if(r)r.deep=Math.max(r.deep,a.floor)}if(a.floor>S.deepest){S.deepest=a.floor;const z=zoneOf(a.floor);if(a.floor>1&&(a.floor-1)%10===0)log(`${a.name} breaks through into ${ZONES[z].n} (${zoneSpan(z)}). ${ZONES[z].q} Its own ${ROLES.map(r=>MATS[zm(z,r)].n).join(', ')} unlock new gear, forge work and the ${POTS[z].n.toLowerCase()}.${(l=>l.length?` Hilde can now serve ${l.join(' and ')}.`:'')([...MENU.food,...MENU.drink].filter(m=>m.z===z).map(m=>m.n.toLowerCase()))}`,'deep');else log(`${a.name} is the first to reach B${a.floor}.`,'deep')}}
 function descend(a){
  if(a.floor>=MAXD)return;
  resetNav(a);
@@ -1472,7 +1482,7 @@ function die(a,fl,by){
  fl.loot.push({x:a.x,y:a.y,k:'pile',gold:a.bag.gold,mats:{...a.bag.mats},items:[...a.bag.items],pot:[...a.pots],who:a.name});
  a.bag=newBag();a.pots=noPots();stat('deaths');a.deaths=(a.deaths||0)+1;
  S.dead.unshift({id:a.id,name:a.name,cls:a.cls,lvl:a.lvl,d:fl.d,by,day:S.day});
- S.advs=S.advs.filter(x=>x!==a);a.status='dead';a.diedBy=by;a.diedD=fl.d;a.diedDay=S.day;S.fallen.unshift(a);
+ S.advs=S.advs.filter(x=>x!==a);a.status='dead';leaveRun(a,{by,d:fl.d});a.diedBy=by;a.diedD=fl.d;a.diedDay=S.day;S.fallen.unshift(a);
  if(S.focus===a.id)S.focus=null;
  fx(fl.d,a.x,a.y,'†','#ff5e4d');burst(fl.d,a.x,a.y,'#d83a2a',18);kick(fl.d,12,180);sfx('death',fl.d);stain(fl.d,a.x,a.y,'#5a0a0a',6);
  log(`${a.name} the ${a.cls} was killed by ${by} on B${fl.d}. Their pack lies where they fell; their body is ${hasMet('necro')?'carried to the necromancer':'carried home'}.`,'bad');
@@ -1494,8 +1504,32 @@ function raise(a,how){
  const m=S.dead.find(d=>d.id===a.id&&!d.raised);if(m)m.raised=how;
  innFx(a,how==='healer'?'revived':'risen',how==='healer'?'#ffe9a8':'#b88aff');burst('inn',a.ix,a.iy,how==='healer'?'#ffe9a8':'#b88aff',18);dirty=true;
 }
+// ---- each delve keeps a record from the first one down the stairs to the last one out, for the summary window
+const runRec=a=>a&&a.run&&S.runs?S.runs[a.run]:null;
+const runMate=a=>{const r=runRec(a);return r&&r.m.filter(m=>m.id===a.id).pop()};
+function joinRun(a){
+ S.runs=S.runs||{};a.run=+Object.keys(S.runs).find(k=>a.grp&&S.runs[k].grp===a.grp)||S.nextId++;
+ const r=S.runs[a.run]||(S.runs[a.run]={t0:S.tick,grp:a.grp||0,deep:1,was:S.deepest,gold:0,mats:{},items:[],boss:[],pats:[],m:[]});
+ r.m.push({id:a.id,n:a.name,cls:a.cls,l0:a.lvl,l1:a.lvl,xp:0,k:a.kills||0,dd:a.dealt||0,dt:a.taken||0,h:0});
+}
+// someone came home or fell
+function leaveRun(a,died){
+ const r=runRec(a),m=runMate(a);delete a.run;if(!r)return;
+ m.l1=a.lvl;m.k=(a.kills||0)-m.k;m.dd=(a.dealt||0)-m.dd;m.dt=(a.taken||0)-m.dt;m.h=a.healed||0;if(died)m.died=died;
+ if(!died&&a.ret&&a.ret!=='with the party')r.why=a.ret;
+ if(a.auto)r.auto=1;
+}
+// a delve is over once nobody from it is below, or still on the way down to join it
+function closeRuns(){
+ for(const id in S.runs||{}){
+  const r=S.runs[id];if(S.advs.some(x=>x.status==='dungeon'?x.run===+id:x.status==='leaving'&&r.grp&&x.grp===r.grp))continue;
+  r.t=S.tick-r.t0;r.day=S.day;delete S.runs[id];S.last=r;
+  if(!(r.auto&&S.sumOff)){sumDue=true;sumAt=performance.now()}
+ }
+}
 function arrive(a){
  const b=a.bag,parts=[];
+ {const r=runRec(a);if(r){r.gold+=b.gold;for(const k in b.mats)if(b.mats[k])r.mats[k]=(r.mats[k]||0)+b.mats[k];r.items.push(...b.items.map(({id,n,q,slot,kind,ok,col})=>({id,n,q,slot,kind,ok,col})));leaveRun(a)}}
  S.gold+=b.gold;if(b.gold)parts.push(b.gold+'g');
  stat('found',b.items.length);stat('mined',b.gold);stat('matsIn',Object.values(b.mats).reduce((t,v)=>t+v,0));S.stats.haul=(S.stats.haul||0)+b.gold;
  for(const k in b.mats)if(b.mats[k]){S.mats[k]=(S.mats[k]||0)+b.mats[k];parts.push(b.mats[k]+' '+MATS[k].n)}
@@ -1511,7 +1545,7 @@ function arrive(a){
 function enterDungeon(a){
  if(!S.advs.some(x=>x.status==='dungeon')){stat('runs');S.stats.t0=S.tick;S.stats.haul=0}
  resetNav(a);if(leaderOf(a)===a)S.runLead=a.id;
- const f1=getFloor(1);a.status='dungeon';a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.burnH=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.diUsed=false;a.healed=0;a.cds={};a.buf={};mkPet(a);
+ const f1=getFloor(1);joinRun(a);a.status='dungeon';a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.burnH=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.diUsed=false;a.healed=0;a.cds={};a.buf={};mkPet(a);
  const p=Math.min(2,pN(S));packPots(a,p);
  log(`${a.name} ${a.autoGo?'heads back down':'descends into the Deepwell'}${p?` with ${p} potion${p>1?'s':''}`:''}${a.autoGo?`, auto-delving B${a.target}`:`, ordered to delve to B${a.target}`}.`);a.autoGo=0;
  if(!S.focus){S.focus=a.id;S.view=1}
@@ -1748,7 +1782,7 @@ function tick(){
    while(m.en>=10){m.en-=10;const advs=S.advs.filter(a=>a.status==='dungeon'&&a.floor===d);if(!advs.length)break;actMon(m,fl,advs)}
   }
  }
- innTick();
+ innTick();closeRuns();
  if(S.tick%120===0)save();
 }
 
@@ -2682,10 +2716,29 @@ function calHTML(){
  return h+'</div>';
 }
 let statTab='all';
+// how long a delve took, in inn time: a day is 24 hours
+const spanStr=t=>{const h=Math.max(1,Math.round(t/DAY*24)),d=Math.floor(h/24),u=(n,w)=>n+' '+w+(n===1?'':'s');return [d&&u(d,'day'),h%24&&u(h%24,'hour')].filter(Boolean).join(' ')};
+function sumHTML(){
+ const r=S.last;if(!r)return '<p class="sub">Nobody has finished a delve yet. The summary appears here when the party comes home.</p>';
+ const N=v=>Math.round(v||0).toLocaleString('en-US'),dead=r.m.filter(m=>m.died),all=dead.length===r.m.length,mk=MATK.filter(k=>r.mats[k]),mn=mk.reduce((t,k)=>t+r.mats[k],0),kills=r.m.reduce((t,m)=>t+m.k,0);
+ const head=all?(r.m.length>1?'The party fell below':`${esc(r.m[0].n)} fell below`):dead.length?`Home, but without ${esc(andList(dead.map(m=>m.n)))}`:r.m.length>1?'Everyone made it home':`${esc(r.m[0].n)} made it home`;
+ const tile=(v,l,c)=>`<div><b${c?` style="color:${c}"`:''}>${v}</b><span>${l}</span></div>`;
+ const notes=[...r.boss.map(n=>['☠',`Defeated the ${esc(n)}, a guardian of the Deepwell`]),...(r.deep>r.was?[['▼',`New deepest floor: B${r.deep}`]]:[]),...r.pats.map(n=>['✎',`Learned the ${esc(n)} pattern`])];
+ let h=`<div class="smh${dead.length?' bad':''}"><b>${head}</b><span class="sub">Day ${r.day} · ${spanStr(r.t)} below${r.why&&!all?' · '+esc(cap1(r.why)):''}</span></div>
+ <div class="smt">${tile('B'+r.deep,'deepest floor')}${tile(N(kills),kills===1?'monster slain':'monsters slain')}${tile(N(r.gold),'gold','var(--gold)')}${tile(r.items.length,r.items.length===1?'piece of gear':'pieces of gear')}${tile(N(mn),'materials')}</div>`;
+ if(notes.length)h+=`<ul class="smn">${notes.map(([i,t])=>`<li><i aria-hidden="true">${i}</i>${t}</li>`).join('')}</ul>`;
+ h+=`<h3 class="ih">The party</h3><div class="smp">${r.m.map(m=>{const a=[...S.advs,...S.fallen].find(a=>a.id===m.id);return `<div class="${m.died?'dead':''}">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b style="color:${CL[m.cls].c}">${esc(m.n)}</b> <span class="sub">${m.cls}</span>${m.l1>m.l0?` <span class="smup">▲ Level ${m.l1}</span>`:''}<div class="sub">${m.died?`Killed by ${esc(m.died.by)} on B${m.died.d}${((S.floors[m.died.d]||{}).loot||[]).some(l=>l.k==='pile'&&l.who===m.n)?'. Their pack still lies there':''}`:`${N(m.k)} slain · ${N(m.dd)} damage dealt · ${N(m.dt)} taken${m.h?` · ${N(m.h)} heal${m.h===1?'':'s'}`:''}`}</div></div><span class="smx">+${N(m.xp)} XP</span></div>`}).join('')}</div>`;
+ const up=i=>{const it=S.stash.find(x=>x.id===i.id);return it&&upFor(it).length},ups=r.items.filter(up).length;
+ const cell=(ic,c,t,n,u)=>`<span class="inv" role="img" style="--rc:${c}" title="${esc(t)}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
+ h+=`<h3 class="ih">Brought home${ups?` <span class="smup">▲ ${ups} upgrade${ups===1?'':'s'} in the stash</span>`:''}</h3>`;
+ h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i))).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k])).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
+ return h+`<div class="row smf">${r.items.length?'<button class="go" data-tab="stash">Open the stash</button>':''}<button data-act="sumoff" aria-pressed="${!S.sumOff}" title="Summaries of Auto delves can stay on the stats board instead">Show after Auto delves: ${S.sumOff?'off':'on'}</button></div>`;
+}
 function statsHTML(){
  const t=S.stats||{},k=S.trophies||{},N=v=>Math.round(v||0).toLocaleString('en-US'),sum=l=>l.reduce((a,m)=>a+(k[m.n]||0),0);
- let h=`<div class="chips" role="group" aria-label="Statistics">${[['all','Overview'],['party','Adventurers'],['trophies','Trophies']].map(([v,n])=>`<button data-act="stattab" data-v="${v}" class="${statTab===v?'on':''}" aria-pressed="${statTab===v}">${n}</button>`).join('')}</div>`;
+ let h=`<div class="chips" role="group" aria-label="Statistics">${[['all','Overview'],['last','Last delve'],['party','Adventurers'],['trophies','Trophies']].map(([v,n])=>`<button data-act="stattab" data-v="${v}" class="${statTab===v?'on':''}" aria-pressed="${statTab===v}">${n}</button>`).join('')}</div>`;
  const box=(n,l)=>`<section><h3 class="ih">${n}</h3><dl class="stl">${l.map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}${c?`<small>${c}</small>`:''}</dd></div>`).join('')}</dl></section>`;
+ if(statTab==='last')return h+sumHTML();
  if(statTab==='party'){
   const l=[...S.advs,...S.fallen].sort((a,b)=>b.kills-a.kills);
   h+=`<div class="stw"><table class="stt"><thead><tr><th>Name</th><th>Level</th><th>Kills</th><th>Damage dealt</th><th>Damage taken</th><th>Trips</th><th>Deaths</th></tr></thead><tbody>${l.map(a=>`<tr><td><img src="${url(advKey(a))}" alt=""><span><b style="color:${CL[a.cls].c}">${esc(a.name)}</b><small>${a.cls}${S.fallen.includes(a)?' · in the crypt':''}</small></span></td><td>${a.lvl}</td><td>${N(a.kills)}</td><td>${N(a.dealt)}</td><td>${N(a.taken)}</td><td>${N(a.trips)}</td><td>${N(a.deaths)}</td></tr>`).join('')}</tbody></table></div>`;
@@ -2706,7 +2759,7 @@ function statsHTML(){
  }
  return h;
 }
-const POPT={bard:'Pell the bard',necro:'The necromancer',roster:'Delve',recruit:'Recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
+const POPT={bard:'Pell the bard',necro:'The necromancer',roster:'Delve',recruit:'Recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
 let popFrom=null,lastPop='',lastPopTab=null;
 // 'roster' (or null) closes the popup; anything else opens that popup over the game
 function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.met[k]=2;const n=POPT[t]?t:null;if(n&&!tab)popFrom=document.activeElement;tab=n;dirty=true;if(!n&&popFrom&&popFrom.focus){try{popFrom.focus({preventScroll:true})}catch(e){}popFrom=null}}
@@ -2873,7 +2926,7 @@ const RESN={freeze:'can\'t be frozen',web:'never caught in webs',burn:'can\'t be
 const sigStr=p=>(p.sig?Object.entries(p.sig).map(([k,v])=>{const n=Math.round(v*sigMul(p));return k==='crit'?`+${n}% crit`:`+${n} ${STATN[k]}`}).join(' · '):'')+(p.res?` · ${RESN[p.res]}`:'');
 const patType=p=>{const f={slot:p.slot,kind:p.o.kind,ok:p.o.ok,arm:p.o.arm};return ['back','neck','ring'].includes(p.slot)?`${SLOTN[p.slot]} · any class`:`${SLOTN[p.slot]} · ${typeName(f)} · ${usersText(f)}`};
 const patIcon=p=>itemIcon({slot:p.slot,kind:p.o.kind,ok:p.o.ok,col:p.c});
-function learnPat(p,who){if(!p||knows(p))return false;S.pats=S.pats||[];S.pats.push(p.id);log(`${who?who+' finds':'You learn'} the ${p.n} pattern! The ${TRADES[tradeOf(p)].n.toLowerCase()} can now make it.`,'fest');sfx('level');return true}
+function learnPat(p,who){if(!p||knows(p))return false;S.pats=S.pats||[];S.pats.push(p.id);{const r=who&&runRec(S.advs.find(a=>a.name===who&&a.status==='dungeon'));if(r)r.pats.push(p.n)}log(`${who?who+' finds':'You learn'} the ${p.n} pattern! The ${TRADES[tradeOf(p)].n.toLowerCase()} can now make it.`,'fest');sfx('level');return true}
 // a pattern scroll that can turn up at depth d: one you don't know yet, if any
 function dropPat(d){const c=PATS.filter(p=>!p.base&&!p.boss&&!p.z&&p.d<=d&&!knows(p));return c.length?pick(c).id:null}
 function traderPat(){if(!evIs('market'))return null;if(!S.trader||S.trader.day!==S.day){const c=PATS.filter(p=>!p.base&&!p.boss&&!p.z&&p.d<=S.deepest+1&&!knows(p));S.trader={day:S.day,id:c.length?pick(c).id:null}}const p=S.trader.id&&PAT(S.trader.id);return p&&!knows(p)?p:null}
@@ -3071,7 +3124,7 @@ $('#party').addEventListener('pointerdown',()=>pDown=true);
 $('#panel').addEventListener('pointerdown',()=>pDown=true);
 $('#sheet').addEventListener('pointerdown',()=>pDown=true);
 $('#pop').addEventListener('pointerdown',()=>pDown=true);
-$('#pop').addEventListener('click',e=>{if(e.target.id==='pop'||e.target.closest('.popx'))setTab(null)});
+$('#pop').addEventListener('click',e=>{if(tab==='delve'&&e.target.id==='pop'&&performance.now()-sumAt<500)return;if(e.target.id==='pop'||e.target.closest('.popx'))setTab(null)});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){sheet=null;dirty=true}});
 addEventListener('pointerup',()=>setTimeout(()=>pDown=false,0));
 // a click means the press is over: clear the flag now so the very next frame shows what the click changed
@@ -3086,7 +3139,7 @@ const TUT=[
  {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at Class & abilities',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Abilities unlock at levels 1, 3 and 6, then keep growing stronger. They are used automatically.']},
  {id:'send',t:'Send the party down',say:'Time to see the Deepwell. The cellar stairs lead down to it. Click them to give the party their orders.',goals:[['Click the cellar stairs',()=>tab==='roster'||S.advs.some(a=>a.status!=='inn'||a.trips>0)],['Send the party to B1',()=>S.advs.some(a=>a.status!=='inn'||a.trips>0)]],at:()=>[STAIRS.x,STAIRS.y],tab:'roster',glow:'#panel [data-act=send],#panel [data-act=sendall]',more:['They explore, fight and loot on their own. You choose how deep they go.','They pack up to two potions each from the stash before leaving.']},
  {id:'watch',t:'Watch them work',say:'Click an adventurer in the party list to follow them through the dungeon. You can pause at the top of the screen whenever you need a moment.',goals:[['Follow someone in the dungeon',()=>!!S.tut.f.fol||S.advs.some(a=>a.trips>0)]],glow:'#party .pf:not(.empty)',more:['Drag the dungeon map to look around, and use + and − to zoom.','Someone badly hurt drinks a potion. If they have none left, the whole party turns back.']},
- {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
+ {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
  {id:'stash',t:'Sort the loot',say:'Everything they found is in the stash chests. A green ▲ marks something better than what somebody is wearing.',goals:[['Open the stash',()=>tab==='stash'],['Equip any ▲ upgrades',()=>!!S.tut.f.eq||!S.stash.some(i=>upFor(i).length)]],at:[21,13],tab:'stash',glow:'#pop .inv:has(.upm)',more:['Select an item to compare it with what each person wears. You can only swap gear while they are at the inn.','A character sheet also has "Equip best from stash", which does it in one click.','"Sell non-upgrades" clears out whatever nobody needs.']},
  {id:'healer',t:'Stock up on potions',say:'Sister Maren has moved in. She brews potions from herbs, and can do it without being asked.',goals:[['Talk to Sister Maren',()=>tab==='heal'],['Turn on auto-brew',()=>!!S.autoPot]],at:'healer',tab:'heal',glow:'#pop [data-act=autopot][data-v="1"]',more:['Potions are the main thing keeping a party alive: Clerics only have so many heals per delve.','Auto-brew keeps two potions ready for each person, as long as you have the herbs.','If everyone falls, Maren brings the party\'s leader back for free.']},
  {id:'auto',t:'Let them run themselves',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor with + as they get stronger, and turn on Auto to send them down again and again.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Turn on Auto',()=>S.advs.some(a=>a.auto)]],glow:'#party .dock [data-v="1"],#party .dock [data-act=autod]',more:['On Auto, the party rests between trips and sets off again once everyone is ready.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
@@ -3171,6 +3224,8 @@ function tutStart(){const T=S.tut;T.off=0;T.end=0;T.side=null;T.f={};tutKey='';T
  for(const l of TUT){if(l===n)break;if(!T.seen.includes(l.id))T.seen.push(l.id)}T.id=n.id;dirty=true}
 function renderUI(){
  ensureParties();
+ // the summary waits its turn: never on top of another window, or in the middle of a click
+ if(sumDue&&!tab&&!sheet&&!pDown&&performance.now()-sumAt>700&&!document.querySelector('body>.dlg:not([hidden]),.cfx')){sumDue=false;sumAt=performance.now();setTab('delve')}
  {const e=evOn(S.day);$('#day').innerHTML=`Day <b>${S.day}</b><span class="daybar"><i style="width:${(S.tick%DAY)/DAY*100}%"></i></span>${e?`<button class="evchip" data-tab="cal" style="--ec:${e.c}" title="${esc(e.d)}">${e.i} ${e.n}</button>`:''}${hasMet('necro')&&raiseFree()?`<button class="evchip" data-tab="necro" style="--ec:#b88aff" title="The necromancer raises the fallen for free today">☥ Day of Returning</button>`:''}`}
  $('#gold').innerHTML=`<b style="${S.gold<0?'color:var(--bad)':''}">${S.gold}</b> gold`;
  $('#deep').innerHTML=`Deepest <b>B${S.deepest}</b>`;
@@ -3186,7 +3241,7 @@ function renderUI(){
    if(opening){pop.hidden=false;lastPop='';pb.scrollTop=0;p.scrollTop=0}
    {const t=POPT[tab]+(tab==='recruit'?` (${S.recruits.length})`:tab==='stash'&&S.stash.length?` (${S.stash.length})`:'');if($('#popT').textContent!==t)$('#popT').textContent=t;const h=purseHTML(tab),ph=$('#popHave');if(ph.dataset.h!==h){ph.innerHTML=h;ph.dataset.h=h}const m=matsHTML(tab),pm=$('#popMats');if(pm.dataset.h!==m){pm.innerHTML=m;pm.dataset.h=m;pm.hidden=!m;pm.closest('.popbox').classList.toggle('wide',!!m)}if(opening)pm.scrollTop=pm.scrollLeft=0}
    if(!pDown&&!(pb.contains(document.activeElement)&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName))){
-    const html=tab==='roster'?'':tab==='necro'?necroHTML():tab==='bard'?bardHTML():tab==='recruit'?recruitHTML():tab==='steward'?stewardHTML():tab==='stash'?stashHTML():tab==='cal'?calHTML():tab==='stats'?statsHTML():tab==='heal'?healHTML():tab==='trade'?tradeHTML():tab==='kitchen'?kitchenHTML():craftHTML(tab);
+    const html=tab==='roster'?'':tab==='necro'?necroHTML():tab==='bard'?bardHTML():tab==='recruit'?recruitHTML():tab==='steward'?stewardHTML():tab==='stash'?stashHTML():tab==='cal'?calHTML():tab==='stats'?statsHTML():tab==='delve'?sumHTML():tab==='heal'?healHTML():tab==='trade'?tradeHTML():tab==='kitchen'?kitchenHTML():craftHTML(tab);
     if(html!==lastPop){const st=pb.scrollTop;pb.innerHTML=html;pb.scrollTop=opening?0:st;lastPop=html}}
    if(opening){lastPopTab=tab;$('.popx').focus({preventScroll:true})}}}
  const maxF=Math.max(...Object.keys(S.floors).map(Number));
@@ -3215,6 +3270,7 @@ document.addEventListener('click',e=>{
  if(act==='tutoff'){S.tut.off=1;S.tut.side=null;if(tab==='bard')setTab(null);log('Pell goes back to playing. Click the bard any time to pick the tutorial up again.','sys');dirty=true;return}
  if(act==='tuton'){tutStart();return}
  if(act==='tutopen'){tutOpen=tutOpen===b.dataset.l?null:b.dataset.l;dirty=true;return}
+ if(act==='sumoff'){S.sumOff=S.sumOff?0:1;dirty=true;return}
  if(act==='stattab'){statTab=b.dataset.v;dirty=true;return}
  if(act==='mute'){muted=!muted;try{localStorage.setItem('deepwell-mute',muted?'1':'0')}catch(e){}if(!muted){initAudio();if(actx)actx.resume()}setMuteUI();return}
  const sa=S.advs.find(x=>x.id===sheet);
