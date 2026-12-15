@@ -1,0 +1,64 @@
+# Controls and screens
+
+## Mouse and touch
+
+| Do this | To |
+| --- | --- |
+| Click anything outlined in blue in the inn | Open it, or talk to them |
+| Click someone in the party list | Pick them out, or follow them in the dungeon |
+| Click them again | Open their character sheet |
+| Drag a card in the party list | Change the order. On a touchscreen, drag by the dots ⠿ |
+| Drag the dungeon map | Look around |
+| Scroll on the map, or use **+** and **−** | Zoom |
+| Click the small map in its corner | Jump to that spot |
+| Click an adventurer on the map | Follow them |
+| Click a floor button | Look at that floor |
+
+On a phone, the party list runs sideways and the first card leads.
+
+## Keyboard
+
+| Key | Does |
+| --- | --- |
+| Escape | Closes the open window |
+| Alt + an arrow key, on a party card | Moves that person up or down the order |
+| Tab and Enter | Reach and press buttons |
+
+## Top of the screen
+
+The bar shows the day, your gold and your deepest floor, with three buttons:
+
+- **Pause** or **Play**
+- **Sound: on** or **off**
+- **New game**, which asks first and then erases your inn for good
+
+## Windows
+
+| Window | What's in it |
+| --- | --- |
+| Character sheet | What they wear, with a way to swap it, and **Class & abilities** for both paths and the next rank |
+| Stash | Everything you own, with filters, sorting and comparisons |
+| Stats board | **Overview**, **Last delve**, **Adventurers** and **Trophies** |
+| Calendar | The month, with today marked |
+| Message log | **All**, **Dungeon** or **Inn**, plus **Tutorial** while it is running |
+
+## Saving
+
+The game saves by itself while you play, and whenever you leave the tab. The save lives in **this browser on this device**. Clearing your browser data erases it, and it doesn't follow you to another device.
+
+Nothing happens while the tab is hidden or closed, so your party is safe while you are away.
+
+## Marks and colours
+
+| Mark | Meaning |
+| --- | --- |
+| ♛ | Party leader |
+| ▲ | An upgrade for someone |
+| ☠ | A guardian still stands on that floor |
+| ◈ | A working waystone |
+| ☥ | Day of Returning |
+| Grey, white, green, blue, purple, orange | Rarity, from Poor to Legendary. See [Rarity](gear.md#rarity) |
+
+---
+
+[Wiki home](README.md) · Previous: [Death and revival](death.md)

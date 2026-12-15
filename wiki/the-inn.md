@@ -1,0 +1,84 @@
+# The inn and its people
+
+<img src="img/inn.png" width="520" alt="The inn seen from above">
+
+Anyone or anything with a blue outline can be clicked.
+
+## People
+
+|  | Name | Role | Arrives | What they do |
+| :-: | --- | --- | --- | --- |
+| <img src="img/staff-steward.png" width="32" alt=""> | Wick | Steward | From the start | Builds beds and hires artisans |
+| <img src="img/staff-keeper.png" width="32" alt=""> | Old Brannoc | Innkeeper | From the start | Opens the recruiting board |
+| <img src="img/staff-cook.png" width="32" alt=""> | Hilde | Cook | From the start | Serves one food and one drink to the party |
+| <img src="img/staff-bard.png" width="32" alt=""> | Pell | Bard | From the start | Runs the tutorial and explains everything |
+| <img src="img/staff-healer.png" width="32" alt=""> | Sister Maren | Healer | After your first delve | Brews potions, and revives the party leader if everyone falls |
+| <img src="img/staff-trader.png" width="32" alt=""> | Sabira | Trader | After a party reaches B3 and comes home | Sells gear and materials from a stall outside |
+| <img src="img/staff-necro.png" width="32" alt=""> | Vesk | Necromancer | After your first death | Raises the fallen for a price |
+
+Ember, the inn cat, also lives here, and mostly naps by the hearth.
+
+### Artisans
+
+The four workshops at the top of the inn start empty. Wick hires artisans **in any order you like**. Each hire costs more than the last and needs a deeper delve.
+
+| Hire | Cost | Deepest floor reached |
+| --- | --: | :-: |
+| First | 40 gold | B1 |
+| Second | 150 gold | B3 |
+| Third | 400 gold | B6 |
+| Fourth | 1,000 gold | B10 |
+
+You need at least one adventurer before you can hire an artisan.
+
+|  | Artisan | Trade | Makes |
+| :-: | --- | --- | --- |
+| <img src="img/staff-smith.png" width="32" alt=""> | Garrick | Blacksmith | Metal weapons, plate and shields |
+| <img src="img/staff-leather.png" width="32" alt=""> | Tove | Leatherworker | Bows, crossbows, quivers, leather armor and fur cloaks |
+| <img src="img/staff-tailor.png" width="32" alt=""> | Linnet | Tailor | Cloth armor, capes, staves, wands and tomes |
+| <img src="img/staff-jewel.png" width="32" alt=""> | Ozric | Jeweler | Rings and amulets |
+
+See [Crafting and stations](crafting.md) for station levels and upgrades.
+
+## Beds
+
+One bed houses one adventurer, up to five.
+
+| Bed | 1st | 2nd | 3rd | 4th | 5th |
+| --- | --: | --: | --: | --: | --: |
+| Gold | 20 | 20 | 40 | 80 | 120 |
+
+From the third bed on, the beds you have must be full first. People waiting in the crypt count as filling a bed.
+
+Adventurers rest in their own bed when hurt. In bed they recover 1 health every 2 turns. Elsewhere in the inn it is 1 every 6 turns. A Hearty adventurer recovers 1 more each time, and some [drinks](kitchen.md#drinks) speed up rest.
+
+## Places to click
+
+| Place | What it opens |
+| --- | --- |
+| Cellar stairs | Orders for the party |
+| Recruiting board | New adventurers to hire, fresh every dawn |
+| Stash chests | Everything you own: gear, materials and potions |
+| Calendar, on the wall of the adventurers' room | The month and its festivals |
+| Stats board | Totals for your inn, the last delve, each adventurer's record, and trophies |
+| Workshops, kitchen, crypt and stall | Click the person who works there |
+
+The ten plaques on the wall of the adventurers' room show your proudest kills, guardians first.
+
+## Running costs
+
+| Cost | Amount |
+| --- | --- |
+| Board | 2 gold per adventurer each dawn |
+| Board on Landlord's Due (day 20) | 6 gold per adventurer |
+| Food and drink | Depends on the dish. See [The kitchen](kitchen.md) |
+
+A Hearty adventurer counts as two people for both.
+
+## Time
+
+A day is 900 turns, about two minutes of play. The light in the inn follows the time of day, and the common room fills with villagers in the evening. New recruits, board and festivals all happen at dawn. The game pauses when you press **Pause** or when its browser tab is hidden.
+
+---
+
+[Wiki home](README.md) · Previous: [Getting started](getting-started.md) · Next: [The party and delving](party-and-delving.md)
