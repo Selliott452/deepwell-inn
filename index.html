@@ -1074,6 +1074,22 @@ function innFx(a,txt,c){fxs.push({f:'inn',x:a.ix,y:a.iy,txt,c,t:0})}
 // ---------- adventurers in the dungeon ----------
 // a pack holds packN() pieces of gear, more once the leatherworker has made bigger ones; gold, potions and materials weigh nothing. The party shares the load, so packs are only full when everyone's is.
 const PACKUP=[{n:8},{n:10,g:150,hide:4,d:5},{n:12,g:800,hide:6,d:12},{n:14,g:4000,hide:8,d:25},{n:16,g:20000,hide:10,d:40},{n:18,g:70000,hide:12,d:60}];
+// the jeweler's homeward stones: once a party has turned back, a few quiet turns with no monster close by carry everyone on that floor home together.
+// they keep walking meanwhile, and anything chasing them breaks the spell, so a bad fight still has to be escaped first
+// each use leaves them spent for some days; better cuts recharge faster, and the last needs no rest at all
+const STONE={quiet:8,near:6},STONEUP=[null,{days:5,g:800,gem:6,d:5},{days:3,g:2500,gem:6,d:12},{days:2,g:8000,gem:8,d:25},{days:1,g:25000,gem:10,d:40},{days:0,g:70000,gem:12,d:60}];
+const stoneDays=()=>STONEUP[S.stone||1].days,stoneReady=()=>!S.stoneAt||S.tick>=S.stoneAt;
+const daysN=n=>n===1?'1 day':n+' days',recharge=n=>n?`${daysN(n)} to recharge after each use`:'no recharge needed';
+function stoneHome(a,fl){
+ if(!S.stone||!(stoneReady()||(a.run!=null&&a.run===S.stoneRun)))return false;
+ const crew=onFloor(a).filter(b=>b.ret);
+ if(fl.mons.some(m=>crew.some(b=>cheb(b,m)<=STONE.near))){for(const b of crew)b.glow=0;return false}
+ if((a.glow=(a.glow||0)+1)<STONE.quiet||crew.some(b=>b!==a&&b.act==='grabbing loot')){if(a.glow===1)fx(fl.d,a.x,a.y-.5,'the stone glows','#e8a0ff');return false}
+ if(stoneReady()){S.stoneRun=a.run;S.stoneAt=stoneDays()?S.tick+stoneDays()*DAY:0}
+ log(`The homeward stones flare on B${fl.d}, and ${andList(crew.map(b=>b.name))} ${crew.length>1?'are':'is'} carried home.`,'deep','d');sfx('level',fl.d);
+ for(const b of crew){burst(fl.d,b.x,b.y,'#e8a0ff',18);b.glow=0;resetNav(b);arrive(b,true)}
+ return true;
+}
 const packN=()=>PACKUP[S.pack||0].n,bagLoad=a=>a.bag.items.length,onFloor=a=>S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&(b===a||(a.grp&&b.grp===a.grp)));
 const bagFull=a=>onFloor(a).every(b=>bagLoad(b)>=packN());
 // nothing gets left behind: a full pack passes the piece to a teammate, and when nobody has room the worst piece is scrapped for gold.
@@ -1217,6 +1233,7 @@ function actAdv(a){
   if(!(a.calm>0)&&a.hp>a.maxhp*.5){const rd=8,keep=a.dk==='gl'&&a.dest!=null?a.dest:-1,p=seek(a,fl,'gl',n=>fl.seen[n]&&lootAt(fl,n)&&!spoken(a,n),pa);
    // only a short walk out of the way, measured when they set off
    if(p&&(p.goal===keep||p.len<=rd)){a.act='grabbing loot';move(a,fl,p.step);return}if(p)a.dest=null}
+  if(stoneHome(a,fl))return;
   if(viaPortal(a,fl,here,pa,portalTo(fl,false),'heading for the waystone home'))return;
   const ui=fl.up.y*W+fl.up.x;a.act='climbing back up';
   if(here===ui){ascend(a);return}
@@ -1591,7 +1608,7 @@ function closeRuns(){
   if(!(r.auto&&S.sumOff)){sumDue=true;sumAt=performance.now()}
  }
 }
-function arrive(a){
+function arrive(a,stone){
  const b=a.bag,parts=[];
  {const r=runRec(a);if(r){r.gold+=b.gold;for(const k in b.mats)if(b.mats[k])r.mats[k]=(r.mats[k]||0)+b.mats[k];r.items.push(...b.items.map(({id,n,q,slot,kind,ok,col})=>({id,n,q,slot,kind,ok,col})));leaveRun(a)}}
  S.gold+=b.gold;if(b.gold)parts.push(b.gold+'g');
@@ -1601,7 +1618,7 @@ function arrive(a){
  a.pots.forEach((v,t)=>S.pots[t]+=v);a.pots=noPots();a.bag=newBag();a.status='inn';a.trips++;a.ret=null;a.act='';
  if(!S.advs.some(x=>x.status==='dungeon')){best('bestHaul',S.stats.haul);S.stats.haul=0;if(S.stats.t0!==undefined){best('longest',S.tick-S.stats.t0);delete S.stats.t0}}
  a.ix=STAIRS.x;a.iy=STAIRS.y;a.goal=null;a.wait=6;a.pt=null;if(a.auto)a.autoRest=AUTO_BREAK;
- log(`${a.name} climbs out of the cellar${parts.length?' with '+parts.join(', '):' empty-handed'}.`,'good');
+ log(`${a.name} ${stone?'appears at the cellar stairs':'climbs out of the cellar'}${parts.length?' with '+parts.join(', '):' empty-handed'}.`,'good');
  innFx(a,b.gold?'+'+b.gold+'g':'home','#ffd36a');
  if(!S.advs.some(x=>x.status==='dungeon'))newFace('healer','✚ Word of your first delve has spread. Sister Maren, a healer, moves into the inn. She brews healing potions from the herbs your party brings home.');
  if(S.focus===a.id)S.focus=null;dirty=true;
@@ -1609,7 +1626,7 @@ function arrive(a){
 function enterDungeon(a){
  if(!S.advs.some(x=>x.status==='dungeon')){stat('runs');S.stats.t0=S.tick;S.stats.haul=0}
  resetNav(a);if(leaderOf(a)===a)S.runLead=a.id;
- const f1=getFloor(1);joinRun(a);a.status='dungeon';a.hunting=0;a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.burnH=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.diUsed=false;a.healed=0;a.cds={};a.buf={};mkPet(a);
+ const f1=getFloor(1);joinRun(a);a.status='dungeon';a.hunting=0;a.glow=0;a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.burnH=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.diUsed=false;a.healed=0;a.cds={};a.buf={};mkPet(a);
  const p=Math.min(2,pN(S));packPots(a,p);
  log(`${a.name} ${a.autoGo?'heads back down':'descends into the Deepwell'}${p?` with ${p} potion${p>1?'s':''}`:''}${a.autoGo?`, auto-delving B${a.target}`:`, ordered to delve to B${a.target}`}.`,'','d');a.autoGo=0;
  if(!S.focus){S.focus=a.id;S.view=1}
@@ -1845,6 +1862,7 @@ function newDay(){
 // ---------- tick ----------
 function tick(){
  S.tick++;tallyGold();
+ if(S.stoneAt&&S.tick>=S.stoneAt){S.stoneAt=0;log('The homeward stones glow again, ready to bring the party home.','good');dirty=true}
  if(S.tick%DAY===0)newDay();
  if(S.tick%10===0)autoBrew();
  for(const k in S.floors)S.floors[k].vis=null;
@@ -3065,6 +3083,7 @@ function craftPat(p){
 }
 const RECIPES=()=>[
  ...(hasPro('leather')&&PACKUP[(S.pack||0)+1]?[(u=>({id:'pack',n:`Stitch bigger packs: ${u.n} pieces of gear each`,d:S.deepest>=u.d?`For the whole party. They carry ${packN()} each now. Gold, potions and materials don't take up space`:`Tove needs better hide for this: reach B${u.d}`,cost:roleCost({hide:u.hide},zoneOf(u.d)),g:u.g,need:u.d}))(PACKUP[(S.pack||0)+1])]:[]),
+ ...(hasPro('jewel')&&STONEUP[(S.stone||0)+1]?[(u=>({id:'stone',n:S.stone?`Recut the homeward stones: ${u.days?`recharge in ${daysN(u.days)}`:'no recharge at all'}`:'Cut homeward stones',d:S.deepest<u.d?`Ozric needs better gems for this: reach B${u.d}`:S.stone?`They take ${daysN(stoneDays())} to recharge now`:`For the whole party. Once they turn back from a delve, the stones teleport them home as soon as no monsters are near. ${cap1(recharge(u.days))}`,cost:roleCost({gem:u.gem},zoneOf(u.d)),g:u.g,need:u.d}))(STONEUP[(S.stone||0)+1])]:[]),
  ...POTS.map((p,t)=>({id:'pot'+t,n:`Brew ${p.n.toLowerCase()}`,d:`Heals ${p.h} HP`,cost:t?{[zm(t,'herb')]:3}:{herb:2},g:t*10,t})).filter(r=>!r.t||S.deepest>r.t*10).slice(-3),
  ...TRK.filter(k=>hasPro(k)&&stnOf(k)<FORGE_D.length).map(k=>{const L=stnOf(k),to=FORGE_D[L],z=zoneOf(to),T=TRADES[k],more=Math.ceil(L/2),shut=z&&S.deepest<=z*10,need=z?z*10+1:to,lo=craftOdds(L+1)[2]?2:1,odds=n=>craftOdds(n).slice(lo).reduce((t,v)=>t+v,0);
   return {id:'up_'+k,hall:k,n:`Upgrade the ${T.n.toLowerCase()} to level ${L+1}`,d:shut?`Needs materials from ${ZONES[z].n.replace('The ','the ')}: beat the B${z*10} boss to get there`:S.deepest<need?`Reach B${need} first`:`Gear matches B${to}, pattern bonuses grow, and ${RAR[lo+1][2]} or better goes from ${odds(L)}% to ${odds(L+1)}%. Each craft costs more gold`,cost:roleCost(k==='jewel'?{gem:1+more,ore:2}:{[T.role]:2+more,gem:1},z),g:40*L,need}}),
@@ -3083,7 +3102,7 @@ const purseHTML=tab=>TRADES[tab]||tab==='steward'||tab==='recruit'||tab==='heal'
 function matsHTML(tab){
  if((TRADES[tab]&&!hasPro(tab))||(tab==='trade'&&!hasMet('trader')))return'';
  const ks=new Set(),add=(c,all)=>{for(const k in c)if(all||S.mats[k])ks.add(k)},rec=RECIPES();
- if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p))add(p.cost);for(const r of rec)if(r.hall===tab||(r.id==='pack'&&tab==='leather'))add(r.cost,1)}
+ if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p))add(p.cost);for(const r of rec)if(r.hall===tab||(r.id==='pack'&&tab==='leather')||(r.id==='stone'&&tab==='jewel'))add(r.cost,1)}
  else if(tab==='heal'){for(const r of rec)if(r.t!=null)add(r.cost,1)}
  else if(tab==='trade'){const m=shop().mats;for(const k in m)if(m[k]>0)ks.add(k)}
  else return'';
@@ -3095,7 +3114,7 @@ function matsHTML(tab){
 // things other than gear: potions at the healer, beds at the steward, station upgrades at each artisan
 function recipeList(t,ids){
  const l=RECIPES().filter(r=>ids.includes(r.t!=null?'pot':r.id));
- return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(r=>`<li><span class="grow"><b>${r.n}</b><br><span class="sub">${r.d}</span><div class="sub">${costStr(r.cost,r.g)}</div></span><button class="go" data-act="craft" data-r="${r.id}" ${canPay(r)?'':'disabled'}>${r.t!=null?'Brew':r.id==='bed'?'Build':r.id==='pack'?'Make':'Upgrade'}</button></li>`).join('')}</ul>`:'';
+ return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(r=>`<li><span class="grow"><b>${r.n}</b><br><span class="sub">${r.d}</span><div class="sub">${costStr(r.cost,r.g)}</div></span><button class="go" data-act="craft" data-r="${r.id}" ${canPay(r)?'':'disabled'}>${r.t!=null?'Brew':r.id==='bed'?'Build':r.id==='pack'||r.id==='stone'?'Make':'Upgrade'}</button></li>`).join('')}</ul>`:'';
 }
 function tradeHTML(){
  if(!hasMet('trader'))return '<p>Nobody runs the stall outside yet. A trader will turn up once your party has been to B3 and made it home.</p>';
@@ -3145,7 +3164,8 @@ function craftHTML(trade){
  let h=`<div class="trades" role="group" aria-label="Artisans">${TRK.map(k=>`<button data-tab="${k}" class="${k===trade?'on':''}${hasPro(k)?'':' vacant'}" ${k===trade?'aria-current="true"':''}><img src="${url(k)}" alt=""><span>${TRADES[k].n}<small>${hasPro(k)?`Level ${stnOf(k)}`:'Not hired'}${ups.some(r=>r.hall===k&&canPay(r))?' <b title="Upgrade available">▲</b>':''}</small></span></button>`).join('')}</div>`;
  if(!hasPro(trade))return h+`<p>This workshop stands empty.</p>${askWick()}`;
  h+=`<p class="sub"><b style="color:${T.c}">${T.who}</b> makes ${T.makes}. The station is <b>level ${stnOf(trade)}</b>: it makes gear for B${stnD(trade)} and works <b style="color:${ZONES[stnZ(trade)].c}">${ZONES[stnZ(trade)].n.replace('The ','')} materials</b>.</p>`;
- h+=recipeList('Upgrade',['up_'+trade,...(trade==='leather'?['pack']:[])]);
+ h+=recipeList('Upgrade',['up_'+trade,...(trade==='leather'?['pack']:trade==='jewel'?['stone']:[])]);
+ if(trade==='jewel'&&S.stone)h+=`<p class="sub"><b style="color:#e8a0ff">Homeward stones</b> · ${stoneReady()?'<b class="up">ready</b>':`recharging, ready in ${S.stoneAt-S.tick<DAY?'under a day':daysN(Math.ceil((S.stoneAt-S.tick)/DAY))}`}. They teleport the party home once they turn back and no monsters are near${stoneDays()?'':', with no recharge'}.</p>`;
  h+=({smith:()=>grp('Weapons',p=>!p.z&&p.slot==='main')+grp('Plate and shields',p=>!p.z&&p.slot!=='main'),
   leather:()=>grp('Bows',p=>!p.z&&p.slot==='main')+grp('Leather and furs',p=>!p.z&&p.slot!=='main'),
   tailor:()=>grp('Cloth and capes',p=>!p.z&&(ARMS.has(p.slot)||p.slot==='back'))+grp('Staves and tomes',p=>!p.z&&(p.slot==='main'||p.slot==='off')),
@@ -3427,6 +3447,8 @@ document.addEventListener('click',e=>{
  else if(act==='craft'){const r=RECIPES().find(x=>x.id===b.dataset.r);if(r&&canPay(r)){S.gold-=r.g;for(const k in r.cost)S.mats[k]-=r.cost[k];
   if(r.t!=null){S.pots[r.t]++;stat('brewed')}
   else if(r.hall){S.halls[r.hall]=stnOf(r.hall)+1;const T=TRADES[r.hall];log(`${T.who} the ${T.n.toLowerCase()} is now level ${stnOf(r.hall)}.`,'good');sfx('level');burst('inn',T.bx,T.by,T.c,16)}
+  else if(r.id==='stone'){S.stone=(S.stone||0)+1;const n=stoneDays();if(S.stoneAt)S.stoneAt=n?Math.min(S.stoneAt,S.tick+n*DAY):0;
+   log(S.stone===1?`Ozric cuts a homeward stone for everyone. When the party turns back, the stones carry them home as soon as no monsters are near. They take ${daysN(n)} to recharge.`:n?`Ozric recuts the homeward stones. They now recharge in ${daysN(n)}.`:'Ozric finishes the homeward stones. They never need to recharge again.','good');sfx('level')}
   else if(r.id==='pack'){S.pack=(S.pack||0)+1;log(`Tove stitches bigger packs for everyone: room for ${packN()} pieces of gear each.`,'good');sfx('level')}
   else if(r.id==='bed'){S.beds++;log('A new bed is built upstairs.','good')}}}
  dirty=true;
