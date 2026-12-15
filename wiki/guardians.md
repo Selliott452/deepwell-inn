@@ -13,7 +13,7 @@ A guardian waits on every tenth floor and **blocks the stairs down** until it is
 | <img src="img/guardian-prismatic-warden.png" width="40" alt=""> | **Prismatic Warden** | B70 | The Prism Hall | 108+ | 222,818 | 395 | 20 | 18,351 |
 | <img src="img/guardian-brood-queen.png" width="40" alt=""> | **Brood Queen** | B80 | The Silk Cathedral | 123+ | 256,319 | 480 | 22 | 22,416 |
 | <img src="img/guardian-ashen-wyrm.png" width="40" alt=""> | **Ashen Wyrm** | B90 | The Ash Furnace | 138+ | 290,548 | 572 | 24 | 26,811 |
-|  | **Deepwell Heart** | B100 | The Bottom of the Deepwell | 153+ | 325,516 | 772 | 26 | 31,537 |
+| <img src="img/guardian-deepwell-heart.png" width="40" alt=""> | **Deepwell Heart** | B100 | The Bottom of the Deepwell | 153+ | 325,516 | 772 | 26 | 31,537 |
 
 ## What they do
 
