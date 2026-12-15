@@ -433,7 +433,9 @@ const MATS={ore:{g:'*',c:'#aab6c2',n:'ore'},herb:{g:'♣',c:'#6fd36a',n:'herbs'}
 const MATK=Object.keys(MATS),ROLES=['ore','herb','hide','gem'];
 // a zone's material for a role: the Cellars use plain ore, herbs, hide and gems
 const zm=(z,r)=>z?MATK.find(k=>MATS[k].z===z&&MATS[k].r===r):r;
-const roleCost=(c,z)=>Object.fromEntries(Object.entries(c).map(([r,v])=>[zm(z,r),v]));
+const roleCost=(c,z,k=1)=>Object.fromEntries(Object.entries(c).map(([r,v])=>[zm(z,r),Math.round(v*k)]));
+// parties haul far more out of the deeper floors, so work that matches those floors uses more. Early on every scrap counts, and costs stay as written
+const matK=d=>d<5?1:d<8?1.5:d<11?2.5:3;
 const noMats=()=>Object.fromEntries(MATK.map(k=>[k,0]));
 // ---------- potions: each tier heals a flat amount; deeper zones' resources brew stronger ones ----------
 // one potion mends somewhere near half of a hero who belongs at that depth: carrying more of them comes from the tailor's belts
@@ -3020,7 +3022,7 @@ const PATS=[
 const stnOf=k=>S.halls[k]||1,stnD=k=>FORGE_D[stnOf(k)-1],stnZ=k=>zoneOf(stnD(k)),topHall=()=>TRK.reduce((b,k)=>stnOf(k)>stnOf(b)?k:b);
 // the gold for a craft goes up with the artisan's level: a quarter over the list price at level 1, and half the list price more for each level after
 const craftG=p=>Math.round(p.lg*(1.25+(stnOf(tradeOf(p))-1)*.5));
-for(const p of PATS){p.rc=p.cost;p.lg=p.g;Object.defineProperty(p,'g',{get(){return craftG(p)}});Object.defineProperty(p,'cost',{get(){return roleCost(p.rc,p.z||stnZ(tradeOf(p)))}})}
+for(const p of PATS){p.rc=p.cost;p.lg=p.g;Object.defineProperty(p,'g',{get(){return craftG(p)}});Object.defineProperty(p,'cost',{get(){return roleCost(p.rc,p.z||stnZ(tradeOf(p)),matK(p.z?p.z*10+1:stnD(tradeOf(p))))}})}
 const PAT=id=>PATS.find(p=>p.id===id);
 // who makes what
 const FURS=['gore','frostcloak'];
@@ -3086,18 +3088,18 @@ function craftPat(p){
  it.pat=p.id;it.col=p.c;if(p.res)it.res=p.res;
  if(p.sig){const m=sigMul(p);for(const k in p.sig)it[k]=(it[k]||0)+Math.round(p.sig[k]*m)}
  it.n=(RAR[it.q][0]?RAR[it.q][0]+' ':'')+p.n;
- // a smith's piece fetches little second-hand: never more than a third of what its materials and labour cost
- const worth=p.g+Object.entries(p.cost).reduce((t,[k,v])=>t+v*supPrice(MATS[k].z||0,MATS[k].r||k),0);
+ // a smith's piece fetches little second-hand: never more than a third of what its materials and labour would cost at the base rate, so spare materials are no gold mine
+ const worth=p.g+Object.entries(roleCost(p.rc,p.z||stnZ(tradeOf(p)))).reduce((t,[k,v])=>t+v*supPrice(MATS[k].z||0,MATS[k].r||k),0);
  it.v=Math.min(Math.round(score(it)**2*.7+6+it.q*10),Math.round(worth/3));
  return it;
 }
 const RECIPES=()=>[
- ...(hasPro('leather')&&PACKUP[(S.pack||0)+1]?[(u=>({id:'pack',n:`Stitch bigger packs: ${u.n} pieces of gear each`,d:S.deepest>=u.d?`For the whole party. They carry ${packN()} each now. Gold, potions and materials don't take up space`:`Tove needs better hide for this: reach B${u.d}`,cost:roleCost({hide:u.hide},zoneOf(u.d)),g:u.g,need:u.d}))(PACKUP[(S.pack||0)+1])]:[]),
- ...(hasPro('jewel')&&STONEUP[(S.stone||0)+1]?[(u=>({id:'stone',n:S.stone?`Recut the homeward stones: ${u.days?`recharge in ${daysN(u.days)}`:'no recharge at all'}`:'Cut homeward stones',d:S.deepest<u.d?`Ozric needs better gems for this: reach B${u.d}`:S.stone?`They take ${daysN(stoneDays())} to recharge now`:`For the whole party. Once they turn back from a delve, the stones teleport them home as soon as no monsters are near. ${cap1(recharge(u.days))}`,cost:roleCost({gem:u.gem},zoneOf(u.d)),g:u.g,need:u.d}))(STONEUP[(S.stone||0)+1])]:[]),
- ...(hasPro('tailor')&&BELTUP[(S.belt||0)+1]?[(u=>({id:'belt',n:`Sew potion belts: ${potsN(u.n)} each`,d:S.deepest>=u.d?`For the whole party. They carry ${potsN(beltN())} each now`:`Linnet needs better cloth for this: reach B${u.d}`,cost:roleCost({herb:u.herb},zoneOf(u.d)),g:u.g,need:u.d}))(BELTUP[(S.belt||0)+1])]:[]),
+ ...(hasPro('leather')&&PACKUP[(S.pack||0)+1]?[(u=>({id:'pack',n:`Stitch bigger packs: ${u.n} pieces of gear each`,d:S.deepest>=u.d?`For the whole party. They carry ${packN()} each now. Gold, potions and materials don't take up space`:`Tove needs better hide for this: reach B${u.d}`,cost:roleCost({hide:u.hide},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(PACKUP[(S.pack||0)+1])]:[]),
+ ...(hasPro('jewel')&&STONEUP[(S.stone||0)+1]?[(u=>({id:'stone',n:S.stone?`Recut the homeward stones: ${u.days?`recharge in ${daysN(u.days)}`:'no recharge at all'}`:'Cut homeward stones',d:S.deepest<u.d?`Ozric needs better gems for this: reach B${u.d}`:S.stone?`They take ${daysN(stoneDays())} to recharge now`:`For the whole party. Once they turn back from a delve, the stones teleport them home as soon as no monsters are near. ${cap1(recharge(u.days))}`,cost:roleCost({gem:u.gem},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(STONEUP[(S.stone||0)+1])]:[]),
+ ...(hasPro('tailor')&&BELTUP[(S.belt||0)+1]?[(u=>({id:'belt',n:`Sew potion belts: ${potsN(u.n)} each`,d:S.deepest>=u.d?`For the whole party. They carry ${potsN(beltN())} each now`:`Linnet needs better cloth for this: reach B${u.d}`,cost:roleCost({herb:u.herb},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(BELTUP[(S.belt||0)+1])]:[]),
  ...POTS.map((p,t)=>({id:'pot'+t,n:`Brew ${p.n.toLowerCase()}`,d:`Heals ${p.h} HP`,cost:t?{[zm(t,'herb')]:3}:{herb:2},g:t*10,t})).filter(r=>!r.t||S.deepest>r.t*10).slice(-3),
  ...TRK.filter(k=>hasPro(k)&&stnOf(k)<FORGE_D.length).map(k=>{const L=stnOf(k),to=FORGE_D[L],z=zoneOf(to),T=TRADES[k],more=Math.ceil(L/2),shut=z&&S.deepest<=z*10,need=z?z*10+1:to,lo=craftOdds(L+1)[2]?2:1,odds=n=>craftOdds(n).slice(lo).reduce((t,v)=>t+v,0);
-  return {id:'up_'+k,hall:k,n:`Upgrade the ${T.n.toLowerCase()} to level ${L+1}`,d:shut?`Needs materials from ${ZONES[z].n.replace('The ','the ')}: beat the B${z*10} boss to get there`:S.deepest<need?`Reach B${need} first`:`Gear matches B${to}, pattern bonuses grow, and ${RAR[lo+1][2]} or better goes from ${odds(L)}% to ${odds(L+1)}%. Each craft costs more gold`,cost:roleCost(k==='jewel'?{gem:1+more,ore:2}:{[T.role]:2+more,gem:1},z),g:40*L,need}}),
+  return {id:'up_'+k,hall:k,n:`Upgrade the ${T.n.toLowerCase()} to level ${L+1}`,d:shut?`Needs materials from ${ZONES[z].n.replace('The ','the ')}: beat the B${z*10} boss to get there`:S.deepest<need?`Reach B${need} first`:`Gear matches B${to}, pattern bonuses grow, and ${RAR[lo+1][2]} or better goes from ${odds(L)}% to ${odds(L+1)}%. Each craft costs more gold`,cost:roleCost(k==='jewel'?{gem:1+more,ore:2}:{[T.role]:2+more,gem:1},z,matK(to)),g:40*L,need}}),
  ...(S.beds<MAXADV?[{id:'bed',n:S.beds?'Build another bed':'Build a bed',d:bedWait()?'Fill the beds you have first':`Room for ${S.beds+1} adventurer${S.beds?'s':''}`,cost:{},g:S.beds?BEDCOST[S.beds]:Math.min(BEDCOST[0],S.gold),shut:bedWait()}]:[]),
 ];
 const supZ=()=>ZONES.map((Z,z)=>z).filter(z=>!z||S.deepest>z*10);
