@@ -752,7 +752,7 @@ function restock(){
  S.shop={day:S.day,d,items,mats};
 }
 const shop=()=>{if(!S.shop)restock();return S.shop};
-const shopCost=it=>{const d=shop().d;return Math.round((it.v*3*(1+d/40)+d*d-1)*(evIs('market')?.8:1))};   // dearer the deeper it comes from, since gold piles up
+const shopCost=it=>{const d=shop().d;return Math.round((it.v*3*(1+d/40)+d*d-1)*1.3*(evIs('market')?.8:1))};   // dearer the deeper it comes from, since gold piles up
 const potCost=()=>evIs('market')?6:12,sellV=it=>Math.round(it.v*(evIs('market')?1.5:1));
 function nextEvent(from){for(let i=1;i<=MONTH;i++){const e=evOn(from+i);if(e)return {e,in:i}}return null}
 function rollRecruits(){
