@@ -436,8 +436,9 @@ const zm=(z,r)=>z?MATK.find(k=>MATS[k].z===z&&MATS[k].r===r):r;
 const roleCost=(c,z)=>Object.fromEntries(Object.entries(c).map(([r,v])=>[zm(z,r),v]));
 const noMats=()=>Object.fromEntries(MATK.map(k=>[k,0]));
 // ---------- potions: each tier heals a flat amount; deeper zones' resources brew stronger ones ----------
-const POTS=[{n:'Healing potion',h:60,c:'#ff6ac8'},{n:'Glowcap tonic',h:180,c:'#3ac8a0'},{n:'Kelp draught',h:350,c:'#5ab8a0'},{n:'Gravebloom elixir',h:550,c:'#c8b8e8'},{n:'Ashroot philter',h:800,c:'#ff8a3a'},
- {n:'Frostbloom potion',h:1050,c:'#9fe8ff'},{n:'Crystal moss elixir',h:1350,c:'#6ae8c8'},{n:'Nightshade draught',h:1650,c:'#b88ae8'},{n:'Cinderleaf tonic',h:2000,c:'#ff7a2a'},{n:'Nightbloom elixir',h:2400,c:'#c84aff'}];
+// one potion mends somewhere near half of a hero who belongs at that depth: carrying more of them comes from the tailor's belts
+const POTS=[{n:'Healing potion',h:45,c:'#ff6ac8'},{n:'Glowcap tonic',h:100,c:'#3ac8a0'},{n:'Kelp draught',h:155,c:'#5ab8a0'},{n:'Gravebloom elixir',h:210,c:'#c8b8e8'},{n:'Ashroot philter',h:265,c:'#ff8a3a'},
+ {n:'Frostbloom potion',h:320,c:'#9fe8ff'},{n:'Crystal moss elixir',h:375,c:'#6ae8c8'},{n:'Nightshade draught',h:430,c:'#b88ae8'},{n:'Cinderleaf tonic',h:490,c:'#ff7a2a'},{n:'Nightbloom elixir',h:550,c:'#c84aff'}];
 const noPots=()=>POTS.map(()=>0);
 const pN=o=>(o.pots||[]).reduce((s,v)=>s+v,0);
 const potStr=o=>POTS.map((p,t)=>o.pots[t]?`${o.pots[t]}× ${p.n}`:'').filter(Boolean).join(', ');
@@ -1072,6 +1073,9 @@ function bolt(f,a,b,c){fxs.push({f,bolt:1,x:a.x,y:a.y,x1:b.x,y1:b.y,c,t:0})}
 function innFx(a,txt,c){fxs.push({f:'inn',x:a.ix,y:a.iy,txt,c,t:0})}
 
 // ---------- adventurers in the dungeon ----------
+// everyone carries one potion until the tailor sews belts with more loops
+const BELTUP=[{n:1},{n:2,g:200,herb:4,d:4},{n:3,g:1200,herb:6,d:11},{n:4,g:5000,herb:8,d:22},{n:5,g:20000,herb:10,d:37},{n:6,g:70000,herb:12,d:55}];
+const beltN=()=>BELTUP[S.belt||0].n,potsN=n=>`${n} potion${n===1?'':'s'}`;
 // a pack holds packN() pieces of gear, more once the leatherworker has made bigger ones; gold, potions and materials weigh nothing. The party shares the load, so packs are only full when everyone's is.
 const PACKUP=[{n:8},{n:10,g:150,hide:4,d:5},{n:12,g:800,hide:6,d:12},{n:14,g:4000,hide:8,d:25},{n:16,g:20000,hide:10,d:40},{n:18,g:70000,hide:12,d:60}];
 // the jeweler's homeward stones: once a party has turned back, a few quiet turns with no monster close by carry everyone on that floor home together.
@@ -1627,7 +1631,7 @@ function enterDungeon(a){
  if(!S.advs.some(x=>x.status==='dungeon')){stat('runs');S.stats.t0=S.tick;S.stats.haul=0}
  resetNav(a);if(leaderOf(a)===a)S.runLead=a.id;
  const f1=getFloor(1);joinRun(a);a.status='dungeon';a.hunting=0;a.glow=0;a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.burnH=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.diUsed=false;a.healed=0;a.cds={};a.buf={};mkPet(a);
- const p=Math.min(2,pN(S));packPots(a,p);
+ const p=Math.min(beltN(),pN(S));packPots(a,p);
  log(`${a.name} ${a.autoGo?'heads back down':'descends into the Deepwell'}${p?` with ${p} potion${p>1?'s':''}`:''}${a.autoGo?`, auto-delving B${a.target}`:`, ordered to delve to B${a.target}`}.`,'','d');a.autoGo=0;
  if(!S.focus){S.focus=a.id;S.view=1}
  dirty=true;
@@ -2950,7 +2954,7 @@ function invDetail(){
  if(!invSel)return `<p class="sub">Select something to inspect it. Items marked <span class="up">▲</span> are an upgrade for one of your adventurers.</p>`;
  if(invSel.startsWith('m:')){const k=invSel.slice(2),m=MATS[k];
   return `<div class="ihead"><img src="${url(itemKey(k))}" alt=""><div><b style="color:${m.c}">${m.n[0].toUpperCase()+m.n.slice(1)}</b> <span class="sub">× ${S.mats[k]}</span><div class="sub">${m.z?`Found only in ${ZONES[m.z].n} (${zoneSpan(m.z)}). That zone's ${m.r==='herb'?'herb, brewed into the '+POTS[m.z].n.toLowerCase()+' and used for its cloth gear':m.r==='ore'?'ore, for its metal gear and blacksmith upgrades':m.r==='hide'?'hide, for its leatherwork and capes':'gem, for its jewellery and station upgrades'}. The crafting stations also use it once they work ${ZONES[m.z].n.replace('The ','')} materials.`:'Crafting material. '+MATUSE[k]}</div></div></div><div class="row"><button data-tab="${roleTrade(m.r||k)}">Visit the ${TRADES[roleTrade(m.r||k)].n.toLowerCase()}</button></div>`}
- if(invSel.startsWith('potion:')){const t=+invSel.slice(7),p=POTS[t];return `<div class="ihead"><img src="${url(itemKey('potion',p.c))}" alt=""><div><b style="color:${p.c}">${p.n}</b> <span class="sub">× ${S.pots[t]}</span><div class="sub">Heals ${p.h} HP. Each adventurer takes up to 2 potions when they go down, strongest first, and drinks the smallest one that covers their wounds.</div></div></div>
+ if(invSel.startsWith('potion:')){const t=+invSel.slice(7),p=POTS[t];return `<div class="ihead"><img src="${url(itemKey('potion',p.c))}" alt=""><div><b style="color:${p.c}">${p.n}</b> <span class="sub">× ${S.pots[t]}</span><div class="sub">Heals ${p.h} HP. Each adventurer takes up to ${potsN(beltN())} when they go down, strongest first, and drinks the smallest one that covers their wounds.</div></div></div>
   ${t===0?`<div class="row"><button data-act="buypot" ${S.gold<potCost()?'disabled':''}>Buy another for ${potCost()}g</button></div>`:''}`}
  const it=S.stash.find(i=>'i:'+i.id===invSel);if(!it)return'';
  const r=RAR[it.q];
@@ -3084,6 +3088,7 @@ function craftPat(p){
 const RECIPES=()=>[
  ...(hasPro('leather')&&PACKUP[(S.pack||0)+1]?[(u=>({id:'pack',n:`Stitch bigger packs: ${u.n} pieces of gear each`,d:S.deepest>=u.d?`For the whole party. They carry ${packN()} each now. Gold, potions and materials don't take up space`:`Tove needs better hide for this: reach B${u.d}`,cost:roleCost({hide:u.hide},zoneOf(u.d)),g:u.g,need:u.d}))(PACKUP[(S.pack||0)+1])]:[]),
  ...(hasPro('jewel')&&STONEUP[(S.stone||0)+1]?[(u=>({id:'stone',n:S.stone?`Recut the homeward stones: ${u.days?`recharge in ${daysN(u.days)}`:'no recharge at all'}`:'Cut homeward stones',d:S.deepest<u.d?`Ozric needs better gems for this: reach B${u.d}`:S.stone?`They take ${daysN(stoneDays())} to recharge now`:`For the whole party. Once they turn back from a delve, the stones teleport them home as soon as no monsters are near. ${cap1(recharge(u.days))}`,cost:roleCost({gem:u.gem},zoneOf(u.d)),g:u.g,need:u.d}))(STONEUP[(S.stone||0)+1])]:[]),
+ ...(hasPro('tailor')&&BELTUP[(S.belt||0)+1]?[(u=>({id:'belt',n:`Sew potion belts: ${potsN(u.n)} each`,d:S.deepest>=u.d?`For the whole party. They carry ${potsN(beltN())} each now`:`Linnet needs better cloth for this: reach B${u.d}`,cost:roleCost({herb:u.herb},zoneOf(u.d)),g:u.g,need:u.d}))(BELTUP[(S.belt||0)+1])]:[]),
  ...POTS.map((p,t)=>({id:'pot'+t,n:`Brew ${p.n.toLowerCase()}`,d:`Heals ${p.h} HP`,cost:t?{[zm(t,'herb')]:3}:{herb:2},g:t*10,t})).filter(r=>!r.t||S.deepest>r.t*10).slice(-3),
  ...TRK.filter(k=>hasPro(k)&&stnOf(k)<FORGE_D.length).map(k=>{const L=stnOf(k),to=FORGE_D[L],z=zoneOf(to),T=TRADES[k],more=Math.ceil(L/2),shut=z&&S.deepest<=z*10,need=z?z*10+1:to,lo=craftOdds(L+1)[2]?2:1,odds=n=>craftOdds(n).slice(lo).reduce((t,v)=>t+v,0);
   return {id:'up_'+k,hall:k,n:`Upgrade the ${T.n.toLowerCase()} to level ${L+1}`,d:shut?`Needs materials from ${ZONES[z].n.replace('The ','the ')}: beat the B${z*10} boss to get there`:S.deepest<need?`Reach B${need} first`:`Gear matches B${to}, pattern bonuses grow, and ${RAR[lo+1][2]} or better goes from ${odds(L)}% to ${odds(L+1)}%. Each craft costs more gold`,cost:roleCost(k==='jewel'?{gem:1+more,ore:2}:{[T.role]:2+more,gem:1},z),g:40*L,need}}),
@@ -3102,7 +3107,7 @@ const purseHTML=tab=>TRADES[tab]||tab==='steward'||tab==='recruit'||tab==='heal'
 function matsHTML(tab){
  if((TRADES[tab]&&!hasPro(tab))||(tab==='trade'&&!hasMet('trader')))return'';
  const ks=new Set(),add=(c,all)=>{for(const k in c)if(all||S.mats[k])ks.add(k)},rec=RECIPES();
- if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p))add(p.cost);for(const r of rec)if(r.hall===tab||(r.id==='pack'&&tab==='leather')||(r.id==='stone'&&tab==='jewel'))add(r.cost,1)}
+ if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p))add(p.cost);for(const r of rec)if(r.hall===tab||(r.id==='pack'&&tab==='leather')||(r.id==='stone'&&tab==='jewel')||(r.id==='belt'&&tab==='tailor'))add(r.cost,1)}
  else if(tab==='heal'){for(const r of rec)if(r.t!=null)add(r.cost,1)}
  else if(tab==='trade'){const m=shop().mats;for(const k in m)if(m[k]>0)ks.add(k)}
  else return'';
@@ -3114,7 +3119,7 @@ function matsHTML(tab){
 // things other than gear: potions at the healer, beds at the steward, station upgrades at each artisan
 function recipeList(t,ids){
  const l=RECIPES().filter(r=>ids.includes(r.t!=null?'pot':r.id));
- return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(r=>`<li><span class="grow"><b>${r.n}</b><br><span class="sub">${r.d}</span><div class="sub">${costStr(r.cost,r.g)}</div></span><button class="go" data-act="craft" data-r="${r.id}" ${canPay(r)?'':'disabled'}>${r.t!=null?'Brew':r.id==='bed'?'Build':r.id==='pack'||r.id==='stone'?'Make':'Upgrade'}</button></li>`).join('')}</ul>`:'';
+ return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(r=>`<li><span class="grow"><b>${r.n}</b><br><span class="sub">${r.d}</span><div class="sub">${costStr(r.cost,r.g)}</div></span><button class="go" data-act="craft" data-r="${r.id}" ${canPay(r)?'':'disabled'}>${r.t!=null?'Brew':r.id==='bed'?'Build':r.id==='pack'||r.id==='stone'||r.id==='belt'?'Make':'Upgrade'}</button></li>`).join('')}</ul>`:'';
 }
 function tradeHTML(){
  if(!hasMet('trader'))return '<p>Nobody runs the stall outside yet. A trader will turn up once your party has been to B3 and made it home.</p>';
@@ -3134,10 +3139,10 @@ function kitchenHTML(){
  return `<p class="sub"><b style="color:#ffd36a">Hilde</b> serves one food and one drink to the whole party, wherever they are. You pay for today when you choose, then again each dawn. If you can't afford it, she goes back to plain fare.${feast?' <b style="color:var(--good)">Pilgrims’ Feast: half price today.</b>':''}</p>
  <div class="mealbill"><span>Board <b>${boardCost()}g</b></span><span>Food and drink <b>${meals}g</b></span><span>Total a day <b style="color:var(--gold)">${boardCost()+meals}g</b></span><span>You have <b style="color:var(--gold)">${S.gold}g</b></span></div>${sec('food','Food')}${sec('drink','Drink')}`;
 }
-// auto-brew: Maren keeps enough potions in the stash for the next trip while S.autoPot is on, two for each person, strongest brew first.
+// auto-brew: Maren keeps enough potions in the stash for the next trip while S.autoPot is on, as many as everyone can carry, strongest brew first.
 // Only the brews on her list count as stock, so old weak potions never stop her making better ones.
 const brewable=()=>RECIPES().filter(r=>r.t!=null).reverse();
-const potGoal=()=>S.autoPot?S.advs.length*2:0;
+const potGoal=()=>S.autoPot?S.advs.length*beltN():0;
 const potReady=l=>l.reduce((t,r)=>t+(S.pots[r.t]||0),0);
 function autoBrew(){
  if(!S.autoPot||!hasMet('healer'))return;
@@ -3151,7 +3156,7 @@ function brewBox(){
  const say=!on?'Maren can brew on her own whenever you have the herbs, so nobody goes down without potions.'
   :!goal?'She starts once you have someone to brew for.'
   :`${have} of ${goal} ready. `+(have>=goal?'The stash is stocked.':broke?'Waiting for more gold.':`Waiting for more ${l.map(r=>MATS[Object.keys(r.cost)[0]].n).join(' or ')}.`);
- return `<h3 class="ih">Auto-brew</h3><div class="abrew"><div class="chips" role="group" aria-label="Auto-brew">${['Off','On'].map((t,i)=>`<button data-act="autopot" data-v="${i}" class="${on===i?'on':''}" aria-pressed="${on===i}">${t}</button>`).join('')}</div><div class="sub" style="margin-top:6px">${say}${on?' That is 2 for each person, strongest first.':''}</div></div>`;
+ return `<h3 class="ih">Auto-brew</h3><div class="abrew"><div class="chips" role="group" aria-label="Auto-brew">${['Off','On'].map((t,i)=>`<button data-act="autopot" data-v="${i}" class="${on===i?'on':''}" aria-pressed="${on===i}">${t}</button>`).join('')}</div><div class="sub" style="margin-top:6px">${say}${on?` That is ${beltN()} for each person, strongest first.`:''}</div></div>`;
 }
 function healHTML(){
  return `<p class="sub">Sister Maren brews healing potions from herbs. If the whole party falls, she also brings back its leader, free of charge.</p>${brewBox()}${recipeList('Potions',['pot'])}`;
@@ -3164,7 +3169,7 @@ function craftHTML(trade){
  let h=`<div class="trades" role="group" aria-label="Artisans">${TRK.map(k=>`<button data-tab="${k}" class="${k===trade?'on':''}${hasPro(k)?'':' vacant'}" ${k===trade?'aria-current="true"':''}><img src="${url(k)}" alt=""><span>${TRADES[k].n}<small>${hasPro(k)?`Level ${stnOf(k)}`:'Not hired'}${ups.some(r=>r.hall===k&&canPay(r))?' <b title="Upgrade available">▲</b>':''}</small></span></button>`).join('')}</div>`;
  if(!hasPro(trade))return h+`<p>This workshop stands empty.</p>${askWick()}`;
  h+=`<p class="sub"><b style="color:${T.c}">${T.who}</b> makes ${T.makes}. The station is <b>level ${stnOf(trade)}</b>: it makes gear for B${stnD(trade)} and works <b style="color:${ZONES[stnZ(trade)].c}">${ZONES[stnZ(trade)].n.replace('The ','')} materials</b>.</p>`;
- h+=recipeList('Upgrade',['up_'+trade,...(trade==='leather'?['pack']:trade==='jewel'?['stone']:[])]);
+ h+=recipeList('Upgrade',['up_'+trade,...(trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:[])]);
  if(trade==='jewel'&&S.stone)h+=`<p class="sub"><b style="color:#e8a0ff">Homeward stones</b> · ${stoneReady()?'<b class="up">ready</b>':`recharging, ready in ${S.stoneAt-S.tick<DAY?'under a day':daysN(Math.ceil((S.stoneAt-S.tick)/DAY))}`}. They teleport the party home once they turn back and no monsters are near${stoneDays()?'':', with no recharge'}.</p>`;
  h+=({smith:()=>grp('Weapons',p=>!p.z&&p.slot==='main')+grp('Plate and shields',p=>!p.z&&p.slot!=='main'),
   leather:()=>grp('Bows',p=>!p.z&&p.slot==='main')+grp('Leather and furs',p=>!p.z&&p.slot!=='main'),
@@ -3247,7 +3252,7 @@ const TUT=[
  {id:'watch',t:'Watch them work',say:'Click an adventurer in the party list to follow them through the dungeon. You can pause at the top of the screen whenever you need a moment.',goals:[['Follow someone in the dungeon',()=>!!S.tut.f.fol||S.advs.some(a=>a.trips>0)]],glow:'#party .pf:not(.empty)',more:['Drag the dungeon map to look around, and use + and − to zoom.','Someone badly hurt drinks a potion. If they have none left, the whole party turns back.']},
  {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
  {id:'stash',t:'Sort the loot',say:'Everything they found is in the stash chests. A green ▲ marks something better than what somebody is wearing.',goals:[['Open the stash',()=>tab==='stash'],['Equip any ▲ upgrades',()=>!!S.tut.f.eq||!S.stash.some(i=>upFor(i).length)]],at:[21,13],tab:'stash',glow:'#pop .inv:has(.upm)',more:['Select an item to compare it with what each person wears. You can only swap gear while they are at the inn.','A character sheet also has "Equip best from stash", which does it in one click.','"Sell non-upgrades" clears out whatever nobody needs.']},
- {id:'healer',t:'Stock up on potions',say:'Sister Maren has moved in. She brews potions from herbs, and can do it without being asked.',goals:[['Talk to Sister Maren',()=>tab==='heal'],['Turn on auto-brew',()=>!!S.autoPot]],at:'healer',tab:'heal',glow:'#pop [data-act=autopot][data-v="1"]',more:['Potions are the main thing keeping a party alive: Clerics only have so many heals per delve.','Auto-brew keeps two potions ready for each person, as long as you have the herbs.','If everyone falls, Maren brings the party\'s leader back for free.']},
+ {id:'healer',t:'Stock up on potions',say:'Sister Maren has moved in. She brews potions from herbs, and can do it without being asked.',goals:[['Talk to Sister Maren',()=>tab==='heal'],['Turn on auto-brew',()=>!!S.autoPot]],at:'healer',tab:'heal',glow:'#pop [data-act=autopot][data-v="1"]',more:['Potions are the main thing keeping a party alive: Clerics only have so many heals per delve.','Auto-brew keeps enough ready for everyone, as long as you have the herbs.','Each person carries one potion. The tailor can sew belts that hold more.','If everyone falls, Maren brings the party\'s leader back for free.']},
  {id:'auto',t:'Let them run themselves',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor with + as they get stronger, and turn on Auto to send them down again and again.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Turn on Auto',()=>S.advs.some(a=>a.auto)]],glow:'#party .dock [data-v="1"],#party .dock [data-act=autod]',more:['On Auto, the party rests between trips and sets off again once everyone is ready.','The longer they stay on a floor, the bigger the packs that come for them. Most trips end when somebody is badly hurt.','Tick Auto progress under the button and they go a floor deeper on their own whenever they are ready. They stop before each guardian.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
  {id:'kitchen',t:'Feed the party',say:'Hilde, the cook, serves one food and one drink to the whole party. Each gives a bonus for the day.',goals:[['Visit the kitchen',()=>tab==='kitchen']],at:'cook',tab:'kitchen',more:['A meal costs gold each day, so serve one once you can spare it.','New dishes open up as you reach new parts of the dungeon.']},
  {id:'staff',t:'Hire your first artisan',say:'The workshops in the crafting hall are empty. Wick can hire an artisan to fill one, and they make gear for your party.',goals:[['Hire someone from Wick',()=>proN()>=1]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Blacksmith: metal weapons and armor. Leatherworker: bows, leather and bigger packs. Tailor: cloth. Jeweler: rings and amulets.','Look at who is in your party, then hire whoever makes gear for them.','Each hire costs more than the last, and later ones wait until you have been deeper.']},
@@ -3258,7 +3263,7 @@ const TUT=[
  {id:'staff2',t:'Hire a second hand',say:'Word of your delves is spreading, and more skilled people will work for you. See who Wick has found.',goals:[['Have two hired staff',()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Another artisan covers more of your party\'s gear. You will be able to hire all four in time.']},
  {id:'upgrade',t:'Upgrade a workshop',say:'A higher-level artisan makes stronger gear, and good quality comes up more often.',goals:[['Upgrade any artisan to level 2',()=>TRK.some(k=>stnOf(k)>=2)]],at:()=>TRK.find(k=>hasPro(k)&&RECIPES().some(r=>r.hall===k&&canPay(r)))||TRK.find(hasPro)||'steward',tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:['Upgrades need gold, materials and gems. Each artisan levels up separately.','The window shows how your chances will change before you pay.']},
  {id:'stats',t:'See how you are doing',say:'The stats board keeps count of everything, with each adventurer\'s record and your trophies.',goals:[['Open the stats board',()=>tab==='stats']],at:[15,7],more:['The plaques on the left side of that wall show your proudest kills.']},
- {id:'prep',t:'Prepare for the guardian',say:'A guardian waits on B10 and blocks the stairs. It is far tougher than anything above it, so spend a few days levelling up and finding better gear first.',goals:[['Reach B9',()=>S.deepest>=9,()=>`B${Math.min(9,S.deepest)}/B9`],['Have a party of four',()=>S.advs.length>=4||S.bossKills>0,()=>`${Math.min(4,S.advs.length)}/4`],['Average level 17',()=>lvAvg()>=17||S.bossKills>0,()=>`Lv ${Math.floor(Math.min(17,lvAvg()))}/17`]],more:['Fill all the beds you can afford, and have two potions ready for each person.','Equip your upgrades, and serve a meal that day.','A Warrior and a Cleric make this fight much easier. Without either, expect to be driven off.']},
+ {id:'prep',t:'Prepare for the guardian',say:'A guardian waits on B10 and blocks the stairs. It is far tougher than anything above it, so spend a few days levelling up and finding better gear first.',goals:[['Reach B9',()=>S.deepest>=9,()=>`B${Math.min(9,S.deepest)}/B9`],['Have a party of four',()=>S.advs.length>=4||S.bossKills>0,()=>`${Math.min(4,S.advs.length)}/4`],['Average level 17',()=>lvAvg()>=17||S.bossKills>0,()=>`Lv ${Math.floor(Math.min(17,lvAvg()))}/17`]],more:['Fill all the beds you can afford, and have potions ready for everyone. The tailor can sew belts that hold more.','Equip your upgrades, and serve a meal that day.','A Warrior and a Cleric make this fight much easier. Without either, expect to be driven off.']},
  {id:'boss',t:'Defeat the guardian of B10',say:'Set the floor to B10 and let them at it. When it winds up, a crushing blow is coming.',goals:[['Defeat the B10 guardian',()=>S.bossKills>0]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['Warriors brace against the crushing blow. Others try to dodge it.','Its dread pulse hits everyone nearby. A Cleric halves it.','It calls waves of servants as it weakens, so bring a full party.','It heals once you leave, so it has to fall in one go. If they are driven off, level up and improve their gear before trying again.']},
  {id:'end',t:'The Deepwell is yours',say:'You did it! The Deepwell goes down 100 floors, with a guardian on every tenth. Beat one and a portal opens past the floors you have cleared, into a new part of the dungeon with its own resources.',goals:[],more:['Portals: beating the B10 guardian links B1 straight to B11. The B20 guardian links B11 to B21, and so on down. The party uses these waystones on their own, both going down and coming home.','Resources: every ten floors has its own ore, herb, hide and gem, found nowhere else. They make stronger gear and potions, and let you upgrade your workshops further.','Dangers: each part has new monsters and a twist of its own, such as freezing cold or webs. A banner tells you when the party arrives.','Rare gear starts to appear now, epic from B20 and legendary from B30.','The last guardian waits on B100. Come and ask me if you want to hear any of this again.']},
 ];
@@ -3449,6 +3454,7 @@ document.addEventListener('click',e=>{
   else if(r.hall){S.halls[r.hall]=stnOf(r.hall)+1;const T=TRADES[r.hall];log(`${T.who} the ${T.n.toLowerCase()} is now level ${stnOf(r.hall)}.`,'good');sfx('level');burst('inn',T.bx,T.by,T.c,16)}
   else if(r.id==='stone'){S.stone=(S.stone||0)+1;const n=stoneDays();if(S.stoneAt)S.stoneAt=n?Math.min(S.stoneAt,S.tick+n*DAY):0;
    log(S.stone===1?`Ozric cuts a homeward stone for everyone. When the party turns back, the stones carry them home as soon as no monsters are near. They take ${daysN(n)} to recharge.`:n?`Ozric recuts the homeward stones. They now recharge in ${daysN(n)}.`:'Ozric finishes the homeward stones. They never need to recharge again.','good');sfx('level')}
+  else if(r.id==='belt'){S.belt=(S.belt||0)+1;log(`Linnet sews potion belts for everyone: room for ${potsN(beltN())} each.`,'good');sfx('level')}
   else if(r.id==='pack'){S.pack=(S.pack||0)+1;log(`Tove stitches bigger packs for everyone: room for ${packN()} pieces of gear each.`,'good');sfx('level')}
   else if(r.id==='bed'){S.beds++;log('A new bed is built upstairs.','good')}}}
  dirty=true;
