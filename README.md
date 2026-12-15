@@ -6,7 +6,7 @@ Run an inn above a hundred-floor dungeon. Build beds, hire adventurers, gear the
 
 New to it? Click Pell the bard in the common room for a guided start that runs up to the first guardian on B10.
 
-**[Read the wiki](wiki/README.md)** for every class, item, pattern, monster and guardian, and how everything works.
+**[Read the wiki](https://github.com/Selliott452/deepwell-inn/wiki)** for every class, item, pattern, monster and guardian, and how everything works.
 
 ## Good to know
 
