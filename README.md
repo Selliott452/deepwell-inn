@@ -12,3 +12,10 @@ New to it? Click Pell the bard in the common room for a guided start that runs u
 
 - The game saves in your browser on its own. Clearing your browser data also clears your inn.
 - Everything is in one file, `index.html`. There is nothing to install or build: open it in a browser to play.
+
+## Branches and releases
+
+- `main` is the work in progress. Changes here don't reach players.
+- `live` is what the public site runs. It updates about a minute after `live` changes.
+
+To release everything on `main`, [open a pull request from `main` to `live`](https://github.com/Selliott452/deepwell-inn/compare/live...main) and merge it. That page also lists what players haven't got yet.
