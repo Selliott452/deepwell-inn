@@ -176,6 +176,7 @@ img.empty{opacity:.28}
 .pick h3{font:700 18px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;margin:2px 0 8px}
 .itm{display:flex;gap:10px;align-items:center;background:#0005;border-radius:6px;padding:6px 8px;margin-bottom:8px}
 .delta{font-size:14px;display:flex;flex-wrap:wrap;gap:2px 8px}.up{color:var(--good)}.dn{color:var(--bad)}
+.eqb{display:flex;justify-content:flex-end}.eqb button{font-size:14px;padding:5px 11px;min-height:0}
 @media(max-width:540px){.doll{grid-template-columns:1fr 1fr}.fig{grid-column:1/-1;order:-1}}
 @media(max-width:899px){
  main{grid-template-columns:minmax(0,1fr);height:auto}
@@ -4007,8 +4008,7 @@ function sheetHTML(){
    <div class="fig"><img src="${url(advKey(a))}" alt="${esc(a.name)} wearing their gear"><dl class="sts">${st.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="sub dstop">Defence stops ${stopPc(a)}% of each hit</p></div>
    <div class="col">${SLOTS.slice(5).map(([s,l])=>slotCell(a,s,l)).join('')}</div>
   </div>
-  ${inn?`<div class="row"><button class="go" data-act="auto">Equip best from stash</button><span class="sub">Or pick a slot to compare and swap gear.</span></div>`:''}
-  ${pk||'<p class="sub">Pick a slot to see what\'s equipped and what\'s in the stash.</p>'}
+  ${inn?'<div class="eqb"><button class="go" data-act="auto">Equip best from stash</button></div>':''}${pk}
  </div></div>`;
 }
 function renderSheet(){
