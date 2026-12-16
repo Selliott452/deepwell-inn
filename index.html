@@ -139,8 +139,10 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .cday .ct{position:absolute;right:3px;bottom:3px;width:20px;height:20px;image-rendering:pixelated}.cali img{width:26px;height:26px;image-rendering:pixelated;display:block}.shopgo{margin:0 0 10px}.mealbill{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 12px;margin:8px 0;border-radius:8px;background:#00000038;font-size:14px}.list li.served{outline:2px solid var(--good);outline-offset:-2px}.srv{color:var(--good);font-weight:700;padding:0 8px;white-space:nowrap}.list .psig{color:var(--good);font-size:14px;font-weight:700}
 .trades button{text-align:left}.trades span{line-height:1.2}.cfoot{position:sticky;bottom:-14px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;margin:12px -14px -14px;padding:8px 14px;background:#1c0a10;border-top:1px solid #ffffff1f;font-size:14px;color:var(--dim)}.odds{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:flex-end;margin-left:auto}
 .trades small{display:block;font-size:12px;opacity:.8}.trades small b{color:var(--good)}.trades .on small b{color:inherit}
-.mtabs{display:flex;gap:6px;margin:0 0 12px}.mtabs button{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;padding:5px 6px;text-align:left;border-bottom:3px solid transparent}.mtabs button.on{background:color-mix(in srgb,var(--cc) 20%,transparent);border-color:var(--cc);color:#fff}.mtabs img{width:30px;height:30px;image-rendering:pixelated;flex:none}.mtabs span{min-width:0;overflow:hidden}.mtabs b,.mtabs small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}.mtabs small{font-size:12px;color:var(--cc)}
-@media (max-width:560px){.mtabs{gap:4px}.mtabs button{flex-direction:column;gap:2px;padding:4px 2px;text-align:center}.mtabs span{max-width:100%}.mtabs b{font-size:13px}.mtabs small{display:none}}
+.swrap{display:flex;align-items:flex-start;justify-content:center;max-width:calc(100vw - 20px)}.dlg>.swrap{background:none;border:0;border-radius:0;padding:0;max-width:none}
+.mtabs{display:flex;flex-direction:column;gap:6px;width:136px;flex:none;margin:14px -1px 0 0;position:relative;z-index:1}.mtabs button{min-width:0;display:flex;align-items:center;gap:7px;padding:6px 8px;text-align:left;background:#2a1216;border:1px solid #ffffff33;border-right-color:transparent;border-left:4px solid color-mix(in srgb,var(--cc) 45%,transparent);border-radius:10px 0 0 10px;margin-left:10px}.mtabs button:hover{background:#34161b}.mtabs button.on{margin-left:0;background:#3d1a1f;border-left-color:var(--cc);color:#fff}.mtabs img{width:30px;height:30px;image-rendering:pixelated;flex:none}.mtabs span{min-width:0;overflow:hidden}.mtabs b,.mtabs small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}.mtabs small{font-size:12px;color:var(--cc)}
+@media (max-width:779px){.swrap{flex-direction:column;align-items:center}.mtabs{flex-direction:row;gap:4px;width:min(584px,calc(100vw - 36px));margin:0 0 -1px}.mtabs button{flex:1 1 0;margin:6px 0 0;border:1px solid #ffffff33;border-bottom-color:transparent;border-top:3px solid color-mix(in srgb,var(--cc) 45%,transparent);border-radius:8px 8px 0 0}.mtabs button.on{margin:0;border-top-color:var(--cc);border-left-color:#ffffff33}.mtabs+.sheet{max-height:calc(100dvh - 88px)!important}}
+@media (max-width:560px){.mtabs button{flex-direction:column;gap:2px;padding:4px 2px;text-align:center}.mtabs span{max-width:100%}.mtabs b{font-size:13px}.mtabs small{display:none}}
 .mealbar{display:flex;align-items:center;gap:6px;padding:4px 8px;text-align:left;font-size:13px;line-height:1.25;flex:none;background:#ffffff0a;border:2px solid #ffffff1a;border-radius:8px}.mealbar img{width:26px;height:26px;image-rendering:pixelated;flex:none}.mealbar span{color:var(--dim)}.mealbar.fed span{color:var(--good)}
 .calnow .grow{flex:1}
 .cday.ev{background:color-mix(in srgb,var(--ec) 14%,#00000038);border-color:color-mix(in srgb,var(--ec) 45%,transparent)}
@@ -159,7 +161,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .gs img{width:24px;height:24px;image-rendering:pixelated}
 img.empty{opacity:.28}
 .gl{margin-left:auto;font-weight:700;color:var(--gold);font-size:14px;padding-left:6px}
-#sheet>.sheet{max-width:none;width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(#3d1a1f,#2a1014)}
+#sheet .sheet{border:1px solid #ffffff33;border-radius:10px;width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(#3d1a1f,#2a1014)}
 .sh{display:flex;gap:10px;align-items:center}.sh h2{margin:0}.sh .grow{flex:1;min-width:0}.sh button{flex:none}.sh .disb{margin-right:0}
 .doll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
 .col{display:flex;flex-direction:column;gap:6px}
@@ -3982,16 +3984,16 @@ function craftHTML(trade){
 function gearIcons(a){return SLOTS.map(([s,l])=>{const it=a.gear[s];return `<span class="gs" style="${it?`border-color:${RAR[it.q][1]}`:''}" title="${l}${it?': '+esc(it.n):': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"></span>`}).join('')}
 let sheet=null,sheetSlot=null,lastSheet='',sheetTab='gear';
 const crewAll=()=>{const p=partyOf(1);return p.concat(S.advs.filter(b=>!p.includes(b)))};
-const sheetHead=a=>`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
+const sheetHead=a=>`<div class="swrap" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
   ${S.advs.length>1?`<div class="mtabs" role="tablist" aria-label="Party members">${crewAll().map(b=>`<button role="tab" aria-selected="${b===a}" class="${b===a?'on':''}" style="--cc:${CL[b.cls].c}" data-act="smember" data-id="${b.id}" title="${esc(b.name)} · ${b.cls} Lv ${b.lvl}"><img src="${url(advKey(b))}" alt=""><span><b>${esc(b.name)}</b><small>${b.cls} ${b.lvl}</small></span></button>`).join('')}</div>`:''}
-  <div class="sh"><img class="pt" src="${url(advKey(a))}" alt=""><div class="grow"><h2>${esc(a.name)}</h2><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>${a.status==='inn'?`<button class="disb" data-act="dis" data-id="${a.id}" title="Send them away for good; their gear goes to the stash">${confirmDis===a.id?'Confirm dismiss':'Dismiss'}</button>`:''}<button data-act="close" aria-label="Close">✕</button></div>
+  <div class="sheet"><div class="sh"><img class="pt" src="${url(advKey(a))}" alt=""><div class="grow"><h2>${esc(a.name)}</h2><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>${a.status==='inn'?`<button class="disb" data-act="dis" data-id="${a.id}" title="Send them away for good; their gear goes to the stash">${confirmDis===a.id?'Confirm dismiss':'Dismiss'}</button>`:''}<button data-act="close" aria-label="Close">✕</button></div>
   <div class="stabs" role="tablist"><button role="tab" aria-selected="${sheetTab==='gear'}" class="${sheetTab==='gear'?'on':''}" data-act="stab" data-st="gear">Equipment</button><button role="tab" aria-selected="${sheetTab==='path'}" class="${sheetTab==='path'?'on':''}" data-act="stab" data-st="path">Class &amp; abilities</button></div>`;
 function delta(i,cur){const out=Object.keys(STATN).map(k=>{const d=(i[k]||0)-((cur&&cur[k])||0);return d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}${k==='crit'?'%':''} ${STATN[k]}</span>`:''}).filter(Boolean);return out.length?out.join(''):'<span class="sub">Same stats</span>'}
 function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" title="${it?esc(it.n+' · '+statStr(it)):l+': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span></button>`}
 function sheetHTML(){
  const a=S.advs.find(x=>x.id===sheet);if(!a)return'';
  const inn=a.status==='inn';let pk='';
- if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div>';
+ if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div></div>';
  if(sheetSlot){
   const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?[0,1].map(t=>(t?'two-handed (':'one-handed (')+uses.w.filter(k=>TWO.includes(k)==!!t).map(k=>WKIND[k].toLowerCase()).join(', ')+')').join(' or ')+' weapons':sheetSlot==='off'?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or ')+' with a one-handed weapon':ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';
   pk=`<div class="pick"><h3>${SLOTN[sheetSlot]}</h3>${canNote?`<p class="sub">${a.cls}s use ${canNote}.${nope?` ${nope} item${nope>1?'s':''} in the stash ${nope>1?'are':'is'} for other classes.`:''}</p>`:''}${cur?`<div class="itm"><img class="ic" src="${url(itemIcon(cur))}" alt=""><div class="grow"><b style="color:${RAR[cur.q][1]}">${esc(cur.n)}</b><div class="sub">${RAR[cur.q][2]} · ${typeName(cur)} · ${statStr(cur)}${cur.two?' · two-handed':''}</div></div>${inn?`<button data-act="uneq" data-s="${sheetSlot}">Unequip</button>`:''}</div>`:`<p class="sub">${sheetSlot==='off'&&a.gear.main&&a.gear.main.two?'Their two-handed weapon takes up this hand too.':'Nothing equipped here.'}</p>`}
@@ -4006,13 +4008,13 @@ function sheetHTML(){
   </div>
   ${inn?`<div class="row"><button class="go" data-act="auto">Equip best from stash</button><span class="sub">Or pick a slot to compare and swap gear.</span></div>`:''}
   ${pk||'<p class="sub">Pick a slot to see what\'s equipped and what\'s in the stash.</p>'}
- </div>`;
+ </div></div>`;
 }
 function renderSheet(){
  const sh=$('#sheet');
  if(sheet&&S.advs.some(x=>x.id===sheet)){
   sh.hidden=false;
-  if(!pDown&&!(sh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){const html=sheetHTML();if(html!==lastSheet){const c=sh.firstElementChild,st=c?c.scrollTop:0;sh.innerHTML=html;lastSheet=html;if(sh.firstElementChild)sh.firstElementChild.scrollTop=st}}
+  if(!pDown&&!(sh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){const html=sheetHTML();if(html!==lastSheet){const st=(sh.querySelector('.sheet')||{}).scrollTop||0;sh.innerHTML=html;lastSheet=html;const c=sh.querySelector('.sheet');if(c)c.scrollTop=st}}
  }else{sh.hidden=true;sheet=null;lastSheet=''}
 }
 const KSHORT={atk:v=>`+${v}% atk`,tough:v=>`−${v}% damage`,crit:v=>`+${v}% crit`,mats:v=>`+${v}% mats`,rest:v=>`+${v}% rest`,xp:v=>`+${v}% XP`,pot:v=>`+${v}% potions`,spd:v=>`+${v}% speed`};
@@ -4048,7 +4050,7 @@ $('#panel').addEventListener('pointerdown',()=>pDown=true);
 $('#sheet').addEventListener('pointerdown',()=>pDown=true);
 $('#pop').addEventListener('pointerdown',()=>pDown=true);
 $('#pop').addEventListener('click',e=>{if(tab==='delve'&&e.target.id==='pop'&&performance.now()-sumAt<500)return;if(e.target.id==='pop'||e.target.closest('.popx'))setTab(null)});
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){sheet=null;dirty=true}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.matches('.swrap,.mtabs')){sheet=null;dirty=true}});
 addEventListener('pointerup',()=>setTimeout(()=>pDown=false,0));
 // a click means the press is over: clear the flag now so the very next frame shows what the click changed
 addEventListener('click',()=>{pDown=false},true);
