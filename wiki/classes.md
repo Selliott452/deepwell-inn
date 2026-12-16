@@ -193,7 +193,7 @@ Never hunts alone: a loyal wolf fights at their side, with its own health and bi
 
 ## Tactics
 
-Open someone's character sheet and choose **Class & abilities**. It shows what each ability does in numbers, for that person in the gear they have on, as you would see them in a fight before the monster's armour. Each tactic sits under the ability it controls.
+Open someone's character sheet and choose **Specialization**. It shows what each ability does in numbers, for that person in the gear they have on, as you would see them in a fight before the monster's armour. Each tactic sits under the ability it controls.
 
 You can change tactics at any time, even in the middle of a fight, and each path remembers its own. Click the other path to look it over first. Switching has to wait until they are at the inn.
 

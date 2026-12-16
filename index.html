@@ -53,7 +53,7 @@ img.abi.cd{opacity:.35;filter:grayscale(.7)}
 .trait{display:inline-flex;align-items:center;gap:3px;padding:0 7px 0 3px;height:22px;border-radius:4px;font-size:13px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);white-space:nowrap}.trait img{width:18px;height:18px;grid-row:auto;background:none;border-radius:0;image-rendering:pixelated}
 .clsbox{border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 9%,transparent);padding:8px 10px;font-size:15px;line-height:1.35}.clsbox b{color:var(--tc);font-size:17px}.clsbox p{margin:2px 0 4px}.clsbox ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}.clsbox li{padding-left:18px;position:relative}.clsbox li::before{position:absolute;left:1px;font-weight:700}.clsbox li.up{color:inherit}.clsbox li.dn{color:#ffb3a6}.clsbox li.up::before{content:'+';color:var(--good)}.clsbox li.dn::before{content:'−';color:#ff9a8a}.rolet{margin-left:8px;padding:1px 8px;border-radius:4px;background:var(--tc);color:#1a0d10;font-size:13px;font-weight:700}.newcls{color:var(--good);font-size:14px}
 .traitbox{display:flex;gap:10px;align-items:center;padding:6px 10px;margin:8px 0;border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 10%,transparent);font-size:15px;line-height:1.35}.traitbox>img{width:32px;height:32px;image-rendering:pixelated;flex:none}.traitbox b{color:var(--tc)}.tup{color:var(--good);margin-right:8px}.tdn{color:#ff9a8a}
-.stabs{display:flex;gap:6px;border-bottom:1px solid #ffffff22}.stabs button{border-radius:6px 6px 0 0;border-bottom:none}.stabs button.on{background:var(--acc);color:#1a0c08;font-weight:700}
+.sheet .traitbox{margin:0}.stabs{display:flex;gap:6px;border-bottom:1px solid #ffffff22}.stabs button{border-radius:6px 6px 0 0;border-bottom:none}.stabs button.on{background:var(--acc);color:#1a0c08;font-weight:700}
 .tag{font-size:12px;font-weight:700;color:var(--acc)}
 .abl{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.abl li{display:flex;gap:8px;align-items:flex-start}.abl li.lock{opacity:.5}
 .pips{display:inline-flex;gap:3px}.pips i{width:9px;height:9px;border-radius:2px;background:#ffffff22}.pips i.on{background:var(--acc)}
@@ -158,7 +158,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .gs img{width:24px;height:24px;image-rendering:pixelated}
 img.empty{opacity:.28}
 .gl{margin-left:auto;font-weight:700;color:var(--gold);font-size:14px;padding-left:6px}
-#sheet .sheet{border:1px solid #ffffff33;border-radius:10px;width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(#3d1a1f,#2a1014)}
+#sheet{place-items:start center;padding-top:max(10px,5dvh)}@media (max-width:779px){#sheet{padding-top:10px}}#sheet .sheet{border:1px solid #ffffff33;border-radius:10px;width:min(600px,calc(100vw - 20px));max-height:calc(95dvh - 12px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(#3d1a1f,#2a1014)}
 .sh{display:flex;gap:10px;align-items:center}.sh h2{margin:0}.sh .grow{flex:1;min-width:0}.sh button{flex:none}.sh .disb{margin-right:0}
 .doll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
 .col{display:flex;flex-direction:column;gap:6px}
@@ -2919,6 +2919,8 @@ function tickKits(dt){
 }
 // what a class is for, in plain words
 const classBox=a=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div><p>${c.sum}</p><ul>${c.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${c.bad}</li></ul></div>`};
+// the same for the path somebody is on, where the second path of a class has its own
+const pathBox=a=>{const k=kitOf(a);if(!k.sum)return classBox(a);return`<div class="clsbox" style="--tc:${k.c}"><div><b>${a.cls}</b><span class="rolet">${k.role}</span></div><p>${k.sum}</p><ul>${k.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${k.bad}</li></ul></div>`};
 // each setting with what the chosen option does: keep in step with what the engine follows
 const tacRow=(a,r)=>r.o?`<label class="tac1"><span>${r.k==='t'?'Attacks':'Use'}</span><select id="tac-${r.k}" data-tac="${r.k}" aria-label="${esc(r.h)}" aria-describedby="tacd-${r.k}">${Object.entries(r.o).map(([v,[n]])=>`<option value="${v}"${tacOf(a)[r.k]===v?' selected':''}>${n}</option>`).join('')}</select></label><p class="tacd" id="tacd-${r.k}">${r.o[tacOf(a)[r.k]][1]}</p>`:`<p class="tacd">${r.d}</p>`;
 // what each ability does, in numbers. d: damage at so many times their strength, h: healing, t: seconds, which ranks stretch
@@ -3186,7 +3188,7 @@ innCv.addEventListener('pointermove',e=>{
 innCv.addEventListener('pointerleave',()=>{innHover=null;innHT=null;innHP=null});
 innCv.addEventListener('click',e=>{
  const{a,n,thing}=innPick(e);
- if(a){S.sel=sheet=a.id;sheetSlot=null;sheetTab='gear';dirty=true;return}
+ if(a){S.sel=sheet=a.id;sheetSlot=null;pathView=null;dirty=true;return}
  if(thing==='stats'&&!(n&&n.tab))statTab='all';
  setTab(n&&n.tab||thing);
 });
@@ -4026,18 +4028,18 @@ function craftHTML(trade){
  return h;
 }
 function gearIcons(a){return SLOTS.map(([s,l])=>{const it=a.gear[s];return `<span class="gs" style="${it?`border-color:${RAR[it.q][1]}`:''}" title="${l}${it?': '+esc(it.n):': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"></span>`}).join('')}
-let sheet=null,sheetSlot=null,lastSheet='',sheetTab='gear';
+let sheet=null,sheetSlot=null,lastSheet='',sheetTab='sum';   // the sheet opens on whichever tab was used last
 const crewAll=()=>{const p=partyOf(1);return p.concat(S.advs.filter(b=>!p.includes(b)))};
 const sheetHead=a=>`<div class="swrap" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
   ${S.advs.length>1?`<div class="mtabs" role="tablist" aria-label="Party members">${crewAll().map(b=>`<button role="tab" aria-selected="${b===a}" class="${b===a?'on':''}" style="--cc:${CL[b.cls].c}" data-act="smember" data-id="${b.id}" title="${esc(b.name)} · ${b.cls} Lv ${b.lvl}"><img src="${url(advKey(b))}" alt=""><span><b>${esc(b.name)}</b><small>${b.cls} ${b.lvl}</small></span></button>`).join('')}</div>`:''}
   <div class="sheet"><div class="sh"><img class="pt" src="${url(advKey(a))}" alt=""><div class="grow"><h2>${esc(a.name)}</h2><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div><button data-act="close" aria-label="Close">✕</button></div>
-  ${rarBox(a)}${traitBox(a)}
-  <div class="stabs" role="tablist"><button role="tab" aria-selected="${sheetTab==='gear'}" class="${sheetTab==='gear'?'on':''}" data-act="stab" data-st="gear">Equipment</button><button role="tab" aria-selected="${sheetTab==='path'}" class="${sheetTab==='path'?'on':''}" data-act="stab" data-st="path">Class &amp; abilities</button></div>`;
+  <div class="stabs" role="tablist">${[['sum','Summary'],['gear','Equipment'],['path','Specialization']].map(([k,n])=>`<button role="tab" aria-selected="${sheetTab===k}" class="${sheetTab===k?'on':''}" data-act="stab" data-st="${k}">${n}</button>`).join('')}</div>`;
 function delta(i,cur){const out=Object.keys(STATN).map(k=>{const d=(i[k]||0)-((cur&&cur[k])||0);return d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}${k==='crit'?'%':''} ${STATN[k]}</span>`:''}).filter(Boolean);return out.length?out.join(''):'<span class="sub">Same stats</span>'}
 function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" title="${it?esc(it.n+' · '+statStr(it)):l+': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span></button>`}
 function sheetHTML(){
  const a=S.advs.find(x=>x.id===sheet);if(!a)return'';
  const inn=a.status==='inn';let pk='';
+ if(sheetTab==='sum')return sheetHead(a)+rarBox(a)+traitBox(a)+pathBox(a)+'</div></div>';
  if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div></div>';
  if(sheetSlot){
   const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?[0,1].map(t=>(t?'two-handed (':'one-handed (')+uses.w.filter(k=>TWO.includes(k)==!!t).map(k=>WKIND[k].toLowerCase()).join(', ')+')').join(' or ')+' weapons':sheetSlot==='off'?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or ')+' with a one-handed weapon':ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';
@@ -4105,7 +4107,7 @@ const TUT=[
  {id:'meet',t:'Meet the bard',say:'New to innkeeping? Pell the bard knows every song about this place, and how it all works.',goals:[['Click Pell in the common room',()=>tab==='bard']],at:'bard',more:['Anyone or anything in the inn with a blue outline can be clicked.']},
  {id:'beds',t:'Build two beds',say:'Nobody stays at an inn without beds. Wick, the steward, builds them for gold.',goals:[['Build two beds',()=>S.beds>=2,()=>`${Math.min(2,S.beds)}/2`]],at:'steward',tab:'steward',glow:'#pop [data-r=bed]',more:['Each bed houses one adventurer, up to five.']},
  {id:'hire',t:'Hire two adventurers',say:'Adventurers pin their notes to the recruiting board. A Warrior and a Cleric are looking for work: one takes the hits, the other heals them. Hire both.',goals:[['Hire two adventurers',()=>S.advs.length>=2,()=>`${Math.min(2,S.advs.length)}/2`]],at:[9,7],tab:'recruit',glow:'#pop [data-act=hire]:not(:disabled)',more:['Warriors and Rogues fight at the front. Mages and Rangers strike from behind them. Clerics heal.','The coloured box shows their personality: one perk and one drawback.','These two wait until you hire them. After that, new faces arrive every morning, and they get stronger as you go deeper.']},
- {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at Class & abilities',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Abilities unlock at levels 1, 3 and 6, then keep growing stronger. They are used automatically.','Tactics decide who they attack and when they use their best abilities. You can change them at any time, even in a fight.']},
+ {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at their Specialization',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Abilities unlock at levels 1, 3 and 6, then keep growing stronger. They are used automatically.','Tactics decide who they attack and when they use their best abilities. You can change them at any time, even in a fight.']},
  {id:'send',t:'Send the party down',say:'Time to see the Deepwell. The cellar stairs lead down to it. Click them to give the party their orders.',goals:[['Click the cellar stairs',()=>tab==='roster'||S.advs.some(a=>a.status!=='inn'||a.trips>0)],['Send the party to B1',()=>S.advs.some(a=>a.status!=='inn'||a.trips>0)]],at:()=>[STAIRS.x,STAIRS.y],tab:'roster',glow:'#panel [data-act=send],#panel [data-act=sendall]',more:['They explore, fight and loot on their own. You choose how deep they go.','Each of them takes one potion from the stash before leaving. The tailor can sew belts that hold more.']},
  {id:'lead',t:'Choose who leads',say:'Whoever is at the top of the party list leads: they walk in front and the rest follow. Drag someone else to the top and watch the party fall in behind them.',goals:[['Drag a new leader to the top',()=>!!S.tut.f.lead||S.advs.length<2]],glow:'#party .pf .grip',more:['The leader wears a small gold crown ♛ in the list.','Drag anywhere on a card with a mouse, or by the dots ⠿ on a touchscreen. On a phone the list runs sideways, and the first card leads. On a keyboard, hold Alt and press an arrow key.','Someone sturdy is a good choice: a Warrior at the front meets trouble first.','You can change the order at any time, even while they are in the dungeon.']},
  {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Drag the dungeon map to look around, and use + and − to zoom.','Someone badly hurt drinks a potion. If the party comes out of a fight in bad shape with none left, it turns back.','Monsters wait in bands. When a monster\'s bar fills, something nasty follows: red ground means a blow is coming.','After a fight, Fight report at the top of the screen shows what went well, what went badly and what to try.','Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
@@ -4275,7 +4277,7 @@ document.addEventListener('click',e=>{
  // party panel: first click focuses (follows them below, or picks them out at the inn); a second click opens their sheet
  if(act==='pf'){const p=S.advs.find(x=>x.id===+b.dataset.id);if(!p)return;const dun=p.status==='dungeon';
   if(sheet===p.id)sheet=null;
-  else if((dun?S.focus:S.sel)===p.id){sheet=p.id;sheetSlot=null;sheetTab='gear'}
+  else if((dun?S.focus:S.sel)===p.id){sheet=p.id;sheetSlot=null;pathView=null}
   else{S.sel=p.id;if(dun){if(S.view!==p.floor){const r=rpm.get('da'+p.id)||p;cam.x=r.x+.5;cam.y=r.y+.5}S.focus=p.id;S.view=p.floor}}
   dirty=true;return}
  if(act==='stab'){pathView=null;sheetTab=b.dataset.st;dirty=true;return}
