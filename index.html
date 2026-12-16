@@ -108,7 +108,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .mat{background:#00000040;border-radius:6px;padding:6px 12px;display:flex;gap:8px;align-items:center;font-size:17px}
 .mat .g{font:700 20px 'Noto Sans Mono',monospace}
 .dhead{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--stone2);border-bottom:1px solid #ffffff14}
-.dhead .tabs{padding:0}.dhead>.row{flex-wrap:nowrap}#floors{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}#floors button{flex:none;white-space:nowrap}
+.dhead .tabs{padding:0}.dhead>.row{flex-wrap:nowrap}#floors{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none;--l:0px;--r:0px;-webkit-mask-image:linear-gradient(90deg,#0000,#000 var(--l),#000 calc(100% - var(--r)),#0000);mask-image:linear-gradient(90deg,#0000,#000 var(--l),#000 calc(100% - var(--r)),#0000)}#floors::-webkit-scrollbar{display:none}#floors.drag,#floors.drag button{cursor:grabbing}#floors button{flex:none;white-space:nowrap}
 .dhead .tabs button{border-radius:6px;border-bottom:1px solid #ffffff2a;padding:6px 10px}
 #chips{display:flex;flex-wrap:wrap;gap:4px}
 #chips button{display:flex;gap:6px;align-items:center;padding:4px 10px;font-size:15px}
@@ -142,7 +142,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .cbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff18}.cbar i{display:block;height:100%;background:var(--gold)}
 .calist{display:flex;flex-direction:column;gap:6px}.cle{display:flex;gap:8px;align-items:flex-start}.cle b{color:var(--ec)}.cle .cali{font-size:20px}
 #log small{color:#776a58;margin-right:6px}
-.pt{width:40px;height:40px;image-rendering:pixelated;background:#00000059;border-radius:6px;flex:none}.ic{width:28px;height:28px;image-rendering:pixelated;flex:none}.mini{width:22px;height:22px;image-rendering:pixelated}.zoom{display:flex;gap:4px;margin-left:auto}.zoom button{min-width:40px;padding:4px 8px}
+.pt{width:40px;height:40px;image-rendering:pixelated;background:#00000059;border-radius:6px;flex:none}.ic{width:28px;height:28px;image-rendering:pixelated;flex:none}.mini{width:22px;height:22px;image-rendering:pixelated}.zoom{position:absolute;right:10px;bottom:10px;z-index:1;display:flex;gap:4px}.zoom button{min-width:40px;min-height:36px;padding:4px 8px;background:#0b0405e0}
 .dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:5}
 .dlg>div{background:var(--inn2);border:1px solid #ffffff33;border-radius:10px;padding:18px;max-width:340px}
 [hidden]{display:none!important}
@@ -281,7 +281,7 @@ body.shake{animation:cfxShake .45s}
 @keyframes tutg{from{box-shadow:0 0 0 0 #ffd36a00}to{box-shadow:0 0 12px 3px #ffd36aaa}}
 </style>
 <style>
-#ftoast{position:absolute;left:10px;bottom:32px;background:#0b0405e0;z-index:1;text-align:left}#ftoast[hidden]{display:none}
+#ftoast{position:absolute;left:10px;bottom:32px;max-width:calc(100% - 124px);background:#0b0405e0;z-index:1;text-align:left}#ftoast[hidden]{display:none}
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
 .g{color:var(--good)}.b{color:var(--bad)}.dstop{margin:4px 0;text-align:center}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
@@ -321,12 +321,13 @@ ol.rev{margin:0;padding:0;list-style:none;columns:260px}ol.rev li{display:grid;g
  </section>
  <section id="dunSide" aria-label="The dungeon">
   <div class="dhead">
-   <div class="row"><div class="tabs" id="floors" aria-label="Dungeon floors"></div><div class="zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div></div>
+   <div class="row"><div class="tabs" id="floors" aria-label="Dungeon floors"></div></div>
   </div>
   <div class="cvwrap">
    <canvas id="dunCv" aria-label="Dungeon map. Drag to look around, click an adventurer to follow them."></canvas>
    <div id="hint"></div>
    <button id="ftoast" hidden></button>
+   <div class="zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div>
   </div>
   <div id="logTabs" role="group" aria-label="Show"><button data-log="t" hidden>Tutorial</button><button data-log="">All</button><button data-log="d">Dungeon</button><button data-log="i">Inn</button></div>
   <div id="tut" role="region" aria-label="Tutorial" aria-live="polite" hidden></div>
@@ -4000,7 +4001,15 @@ function partyHTML(){
 }
 let pDown=false,lastPanel='',lastParty='';
 $('#party').addEventListener('pointerdown',()=>pDown=true);
-// an ordinary mouse wheel moves the row of floors sideways
+// the row of floors has no scroll bar: drag it with the mouse, or swipe. Fading ends show there is more that way
+let fdrag=null,fskip=false;
+function floorEnds(){const F=$('#floors'),m=F.scrollWidth-F.clientWidth;F.style.setProperty('--l',F.scrollLeft>1?'28px':'0px');F.style.setProperty('--r',F.scrollLeft<m-1?'28px':'0px')}
+$('#floors').addEventListener('scroll',floorEnds,{passive:true});new ResizeObserver(floorEnds).observe($('#floors'));
+$('#floors').addEventListener('pointerdown',e=>{fskip=false;if(e.pointerType!=='touch'&&e.button===0)fdrag={x:e.clientX,s:e.currentTarget.scrollLeft,moved:false}});
+addEventListener('pointermove',e=>{if(!fdrag)return;if(!(e.buttons&1)){fdrag=null;$('#floors').classList.remove('drag');return}const d=e.clientX-fdrag.x,F=$('#floors');if(!fdrag.moved&&Math.abs(d)<5)return;if(!fdrag.moved){fdrag.moved=true;F.classList.add('drag')}F.scrollLeft=fdrag.s-d});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(!fdrag)return;fskip=fdrag.moved;fdrag=null;$('#floors').classList.remove('drag');dirty=true});
+$('#floors').addEventListener('click',e=>{if(fskip){fskip=false;e.stopPropagation();e.preventDefault()}},true);
+// an ordinary mouse wheel moves it sideways too
 $('#floors').addEventListener('wheel',e=>{const F=e.currentTarget;if(F.scrollWidth>F.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){F.scrollLeft+=e.deltaMode?e.deltaY*30:e.deltaY;e.preventDefault()}},{passive:false});
 $('#panel').addEventListener('pointerdown',()=>pDown=true);
 $('#sheet').addEventListener('pointerdown',()=>pDown=true);
@@ -4143,7 +4152,7 @@ function renderUI(){
  const maxF=Math.max(...Object.keys(S.floors).map(Number));
  let fh='';for(let d=1;d<=maxF;d++){const n=S.advs.filter(a=>a.status==='dungeon'&&a.floor===d).length;const zz=ZONES[zoneOf(d)];fh+=`<button data-floor="${d}" class="${S.view===d?'on':''}" style="box-shadow:inset 0 -2px 0 ${zz.c}" title="${zz.n}${sealed(S.floors[d])?` · the ${bossOf(S.floors[d]).n} guards the stairs down`:''}">B${d}${sealed(S.floors[d])?' ☠':''}${S.floors[d]&&(portalTo(S.floors[d],true)||portalTo(S.floors[d],false))?' ◈':''}${n?' · '+n+' @':''}</button>`}
  // a hundred floors would crowd out the map, so the buttons scroll, and follow the floor on show
- {const F=$('#floors'),k=S.view+'/'+maxF;if(F.dataset.h!==fh){const st=F.scrollLeft;F.innerHTML=fh;F.scrollLeft=st;F.dataset.h=fh}if(F.dataset.k!==k){F.dataset.k=k;const b=F.querySelector('.on');if(b){const r=b.getBoundingClientRect(),q=F.getBoundingClientRect();F.scrollLeft+=r.left-q.left-(q.width-r.width)/2}}}
+ {const F=$('#floors'),k=S.view+'/'+maxF;if(F.dataset.h!==fh&&!fdrag){const st=F.scrollLeft;F.innerHTML=fh;F.scrollLeft=st;F.dataset.h=fh;floorEnds()}if(F.dataset.k!==k&&!fdrag){F.dataset.k=k;const b=F.querySelector('.on');if(b){const r=b.getBoundingClientRect(),q=F.getBoundingClientRect();F.scrollLeft+=r.left-q.left-(q.width-r.width)/2}}}
  if(!pDown){const html=partyHTML();if(html!==lastParty){$('#party').innerHTML=html;lastParty=html}}
  const fl=S.floors[S.view];
  $('#hint').textContent=fl&&fl.seen.some(Boolean)?'':S.advs.length?'Unexplored. Click the cellar stairs in the inn to send your party down.':S.beds?'Nobody to send down yet. Click the recruiting board in the inn to hire adventurers.':'Nobody to send down yet. Talk to Wick, the steward, in the inn to build a bed.';
@@ -4168,7 +4177,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.log!==undefined){S.logTab=b.dataset.log;logStick=true;renderLog();return}
  if(b.dataset.zoom){setZoom(zoom+ +b.dataset.zoom);return}
  if(b.id==='playBtn'){speed=speed?0:fast?4:1;dirty=true;return}
- if(b.dataset.floor){S.view=+b.dataset.floor;const fa=S.advs.find(a=>a.id===S.focus);if(fa&&fa.floor!==S.view)S.focus=null;const fl=S.floors[S.view];cam.x=fl.up.x;cam.y=fl.up.y;dirty=true;return}
+ if(b.dataset.floor){S.view=+b.dataset.floor;const fa=S.advs.find(a=>a.id===S.focus);if(fa&&fa.floor!==S.view)S.focus=null;const fl=S.floors[S.view];if(fl){cam.x=fl.up.x;cam.y=fl.up.y}dirty=true;return}
  const act=b.dataset.act;if(!act)return;tallyGold();
  if((act==='supbuy'||act==='shopbuy'||act==='pbuy')&&!hasMet('trader'))return;
  if(act==='tutnext'){tutNext();return}

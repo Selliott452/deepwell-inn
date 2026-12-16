@@ -9,10 +9,11 @@
 | Click them again | Open their character sheet |
 | Drag a card in the party list | Change the order. On a touchscreen, drag by the dots ⠿ |
 | Drag the dungeon map | Look around |
-| Scroll on the map, or use **+** and **−** | Zoom |
+| Scroll on the map, or use **+** and **−** in its bottom right corner | Zoom |
 | Click the small map in its corner | Jump to that spot |
 | Click an adventurer on the map | Follow them |
 | Click a floor button | Look at that floor |
+| Drag or scroll the row of floor buttons | Reach the other floors |
 
 On a phone, the party list runs sideways and the first card leads.
 
