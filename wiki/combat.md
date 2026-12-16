@@ -1,73 +1,133 @@
 # Combat
 
-Fights run by themselves. This page explains what is happening.
+Fights run by themselves, in real time. This page explains what is happening, and what you can change.
 
-## Turns
+## How a fight goes
 
-Most people and monsters act once a turn. Rogues act 20% more often, and the quickest monsters 50% more. Slow monsters act less often.
+A fight starts when somebody sees a monster. Everyone within 14 tiles joins in, along with the monsters close by. There is one fight on a floor at a time, and it ends when one side is gone.
+
+You shape it with who you bring, what they wear, and their [tactics](classes.md#tactics).
+
+## What to watch for
+
+Dangerous moves take a couple of seconds to wind up, so there is time to answer them.
+
+| Move | From | What it does | The answer |
+| --- | --- | --- | --- |
+| **Slam** (red ground) | Brutes | 3.6 times its power to everyone on the marked tiles | Step out, brace or interrupt |
+| **Crushing blow** (red ground) | Guardians | 3.8 times its power to everyone on the marked tiles | Step out or brace. It can't be interrupted |
+| **Healing chant** | Shamans | Every monster within 7 tiles gets back 16% of its health, or 5% for a guardian | Interrupt, or kill shamans first |
+| **Piercing shot** | Archers | 4.2 times its power, aimed at whoever is worst hurt | Interrupt, or kill archers first |
+| **Dread pulse** | Guardians | Twice its power to everyone in the fight | Interrupt |
+
+People move out of red ground by themselves, if they notice in time:
+
+| Who | Chance to notice |
+| --- | --: |
+| Rogue | 95% |
+| Ranger, Berserker | 85% |
+| Mage | 75% |
+| Cleric | 70% |
+| Guardian | Stays put: they brace, and take 45% of the damage |
+
+## Combinations
+
+| Name | How | What you get |
+| --- | --- | --- |
+| **Interrupt** | Use an interrupting ability during a wind-up | The move is lost, and the monster reels for 2.5 seconds, taking **40% more damage**. A guardian reels for 1.6 |
+| **Freeze** | Chill a monster three times, with no more than 4 seconds between chills | It can't act for 2.8 seconds. A guardian still acts, but can be shattered |
+| **Shatter** | Hit a frozen monster with Shield Slam, Whirlwind, Shadowstep, Execute, Aimed Shot, Snare, Smoke Bomb or Judgement | Another 220% of the striker's attack, and 120% to everything beside it |
+| **Combust** | Hit a burning monster with Fireball | Another 150% |
+| **Mark** | Aimed Shot | The target takes 20% more damage for 5 seconds |
 
 ## Damage
 
-> Damage = attack × (a random 75% to 125%) × 12 ÷ (12 + defence)
+> Damage = attack × the ability's power × (a random 92% to 108%) × 100 ÷ (100 + armour)
 
 - Damage is always at least 1.
-- **Critical hits** do double damage.
-- Heroes' defence counts for less in the deep. When a monster hits a hero below B10, both 12s go up by 1.5 for every floor past B10.
-- Abilities, food and traits are applied on top.
+- **Critical hits** do 1.8 times the damage.
+- Poison and burning ignore armour.
+- Damage numbers in a fight are on a bigger scale than the health and attack on the character sheet. Everyone's are scaled up, so gear and levels still count as you would expect.
+
+### What defence does
+
+Defence becomes **armour**, which takes a share off every hit. The character sheet shows that share, for example "Defence stops 38% of each hit".
+
+It depends on the class, and on how your defence compares with ordinary gear for your level. In ordinary gear:
+
+| Path | Stops |
+| --- | --: |
+| Guardian | 38% |
+| Berserker | 33% |
+| Lightbringer, Inquisitor | 26% |
+| Assassin, Beastmaster | 17% |
+| Marksman, Scoundrel | 13% |
+| Frost Mage, Pyromancer | 9% |
+
+Half the usual defence halves the armour, and double the usual defence doubles it. It goes no further either way. Better defence matters most on a Warrior, and very little on a Mage.
 
 ### Critical chance
 
 | Source | Chance |
 | --- | --- |
-| Everyone | 7%, or 20% for a Rogue |
+| Assassin | 25% |
+| Scoundrel | 15% |
+| Berserker, Marksman | 12% |
+| Pyromancer, Beastmaster | 10% |
+| Frost Mage, Inquisitor | 8% |
+| Guardian, Lightbringer | 5% |
 | Gear | The crit on each piece added up |
-| Marksman's Eagle Eye | +15% to +23% |
-| The Crystal Caverns (B61–B70) | +15% for heroes. Monsters there crit 12% of the time |
+| The Crystal Caverns (B61–B70) | +10%, for heroes and monsters alike |
 | Food and drink | Up to +14% |
-
-## Being surrounded
-
-Each extra monster next to someone takes **14% off their defence**, down to 15% of normal. One big monster is often safer to face than six small ones. A Warrior in front, stuns and area damage all help.
 
 ## Who monsters attack
 
-1. A Warrior using **Taunt** within 6 tiles.
-2. For a guardian, a **Warrior** next to it.
-3. Otherwise, the nearest person they can see within 7 tiles. The Beastmaster's wolf counts.
+1. Whoever has **drawn them in**, with Shield Slam or Unbreakable, or by pulling them off the back line.
+2. **Stalkers**, such as giant spiders, leap at the person with the least armour.
+3. **Archers** aim at whoever is worst hurt.
+4. Everything else goes for the nearest person. Warriors count as nearer than they are, Guardians most of all.
 
-A monster in a fight alerts others within 5 tiles of it.
+See [Monsters](monsters.md) for the five jobs monsters do.
+
+## The fight report
+
+Press **Fight report** at the top of the screen, or the note that appears when a fight ends. It keeps the last 25 fights until you close the game. The [delve summary](party-and-delving.md#the-summary) sums up a whole trip.
+
+It shows what went well, what went badly and what would help, then who did what: damage, healing, and what hurt each person. It is the quickest way to see why a fight was lost.
 
 ## Staying alive
 
 | What | When |
 | --- | --- |
-| Drink a potion | Below 40% health, or 50% near a guardian. They pick the smallest one that covers the wound |
-| Cleric heals | Below 60% health within 5 tiles. A Lightbringer heals below 70% within 6 tiles |
-| Divine Intervention | Once a delve, when a killing blow lands within 6 tiles of a Lightbringer of level 6 or higher |
-| Turn for home | Badly wounded with no potions left. See [Why a party turns back](party-and-delving.md#why-a-party-turns-back) |
+| Drink a potion in a fight | Below 35% health, at most once every 5 seconds |
+| Drink a potion between fights | Below 40% health, or 50% near a guardian |
+| A Cleric tends wounds | Between fights, [a limited number of times](classes.md#between-fights) |
+| Turn for home | Badly hurt, with no potions or healing left. See [Why a party turns back](party-and-delving.md#why-a-party-turns-back) |
 
-Someone heading home only fights what gets within 2 tiles.
+They pick the smallest potion that covers the wound.
 
 ## Effects on monsters
 
 | Effect | What it does | From |
 | --- | --- | --- |
-| Burning | Damage each turn for 4 turns. Half as much in the Flooded Halls | Pyromancer |
-| Poisoned | Damage each turn for 5 turns, stacking 3 times | Assassin |
-| Chilled | Acts half as often, and takes 25% more damage from everyone | Frost Mage |
-| Frozen, dazed, snared or tripped | Loses its turns | Frost Mage, Scoundrel, Beastmaster |
-| Terrified | Runs away | Inquisitor, undead only |
+| Burning | 30% a second for 4 seconds. Half as much in the Flooded Halls | Pyromancer |
+| Poisoned | 10% a second for each stack, up to 5, for 5 seconds | Assassin |
+| Chilled | Moves slower. Three chills freeze it | Frost Mage |
+| Frozen | Can't act | Frost Mage |
+| Judged | Heals everyone who hits it | Inquisitor |
+| Pinned | Can't move | Beastmaster |
+| Blinded | Half its attacks miss | Scoundrel |
 
-Guardians can't be frightened, and lose only one turn to a stun.
+Guardians keep acting while frozen, and can't be blinded.
 
 ## Effects on heroes
 
 | Effect | Where | What it does | Full protection |
 | --- | --- | --- | --- |
-| Frozen | The Frozen Deep | Each hit has a 12% chance to cost you a turn | Frostward Cloak |
-| Webbed | The Webbed Dark | Walking into a web costs a turn | Silkspinner Band |
-| Ablaze | The Infernal Furnace | Each hit also burns for 12% of its damage, every turn for 3 turns | Salamander Charm |
-| Drained | The Abyss | Monsters heal for 40% of the damage they do to you | Voidheart Band |
+| Frozen | The Frozen Deep | Each hit has a 12% chance to freeze you for 1.2 seconds, at most once every 8 seconds | Frostward Cloak |
+| Webbed | The Webbed Dark | Walking into a web holds you for a second | Silkspinner Band |
+| Ablaze | The Infernal Furnace | A hit sets you burning for 4 seconds | Salamander Charm |
+| Drained | The Abyss | A monster that hits you heals 4% of its health. Guardians don't | Voidheart Band |
 
 Your artisans learn the [patterns](patterns.md#zone-patterns) for all four when you reach those zones. Each one protects only its wearer.
 

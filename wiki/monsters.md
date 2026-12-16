@@ -1,146 +1,153 @@
 # Monsters
 
-These are the stats of an ordinary monster. **Health, attack and experience grow on every floor**, so two numbers mean the first and last floor of the range. Defence stays the same.
+Monsters come in bands, and each one in a band has a **job**. Learn the five jobs and you know what every monster in the Deepwell does.
 
-| Speed | Turns compared with a hero |
-| --- | --- |
-| Fast | 20% to 50% more |
-| Normal | The same |
-| Slow | 10% to 20% fewer |
+| Job | What they do | How to deal with them |
+| --- | --- | --- |
+| **Swarm** | Weak alone, but there are a lot of them. They rush the nearest person | Anything that hits a group |
+| **Archer** | Shoots from far off, and winds up a **piercing shot** at whoever is worst hurt | Interrupt it, or have someone kill archers first |
+| **Shaman** | Chants to heal the whole band | Interrupt the chant, or kill it first |
+| **Brute** | Huge and slow, with the most health. Winds up a **slam** on red ground | Brace, step out or interrupt |
+| **Stalker** | Leaps over the front line at whoever has the least armour | Someone set to protect the back line |
+
+[Combat](combat.md) covers wind-ups, interrupts and who monsters attack.
+
+## Bands
+
+- B1 has nothing but swarms. Archers appear from B2, and everything else from B4.
+- Bands grow down to about B8, then stay the same size while the monsters in them get stronger.
+- **Bigger parties meet bigger bands.** On B10, one adventurer usually meets a single monster, three people meet about five, and a full party about twelve.
 
 ## Elites
 
-From B2 down, some packs are led by an elite. The chance is 4% plus 0.8% for each floor, so about 12% on B10 and 44% on B50.
+From B4 down, about 1 brute in 8 is an elite, with a gold ring at its feet. It has **1.6 times the health**, hits 15% harder and gives **twice the experience**. It has a 40% chance to drop gear, with better odds of high rarity.
 
-An elite has **2.2 times the health**, **1.4 times the attack** and 2 more defence, and gives **3 times the experience**. It has a 40% chance to drop gear, with better odds of high rarity.
+## Reading the tables
 
-## Packs
-
-Most monsters come in groups, either all one kind or mixed from the same zone. Groups get bigger from B4 down. Being surrounded wears down your defence, so a pack is more dangerous than its stats suggest. See [Being surrounded](combat.md#being-surrounded).
+**Health and experience grow on every floor**, so two numbers mean the first and last floor of the range. Health is on the same scale as the damage numbers you see in a fight. Monsters also hit harder the deeper you go, in step with the [level of the floor](getting-started.md#when-are-we-ready-to-go-deeper).
 
 ## The Cellars
 
 B1–B10. Old stone, rats and restless bones.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Found on | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-rat.png" width="32" alt=""> | **Rat** | B1–B4 | 14–20 | 1–2 | 0 | 2–3 | Normal |
-| <img src="img/monster-bat.png" width="32" alt=""> | **Bat** | B1–B4 | 11–16 | 1–2 | 0 | 2–3 | Fast |
-| <img src="img/monster-kobold.png" width="32" alt=""> | **Kobold** | B1–B4 | 24–37 | 2 | 1 | 4–6 | Normal |
-| <img src="img/monster-goblin.png" width="32" alt=""> | **Goblin** | B2–B5 | 32–49 | 2–3 | 1 | 6–9 | Normal |
-| <img src="img/monster-giant-spider.png" width="32" alt=""> | **Giant spider** | B3–B6 | 38–57 | 3–4 | 1 | 8–12 | Fast |
-| <img src="img/monster-skeleton.png" width="32" alt=""> | **Skeleton** † | B3–B6 | 49–73 | 3–5 | 3 | 10–15 | Slow |
-| <img src="img/monster-orc.png" width="32" alt=""> | **Orc** | B4–B7 | 65–98 | 4–5 | 3 | 14–21 | Normal |
-| <img src="img/monster-ghoul.png" width="32" alt=""> | **Ghoul** † | B5–B8 | 76–114 | 4–6 | 3 | 18–27 | Normal |
-| <img src="img/monster-troll.png" width="32" alt=""> | **Troll** | B6–B9 | 122–183 | 5–8 | 4 | 28–42 | Slow |
-| <img src="img/monster-wraith.png" width="32" alt=""> | **Wraith** † | B7–B10 | 95–143 | 6–9 | 5 | 34–51 | Fast |
-| <img src="img/monster-minotaur.png" width="32" alt=""> | **Minotaur** | B8–B10 | 189–253 | 7–9 | 6 | 50–67 | Normal |
-| <img src="img/monster-dragon.png" width="32" alt=""> | **Dragon** | B10 | 378 | 10 | 8 | 120 | Normal |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Found on | Health | Experience |
+| :-: | --- | --- | --- | --: | --: |
+| <img src="img/monster-rat.png" width="32" alt=""> | **Rat** | Swarm | B1–B10 | 24–184 | 3–107 |
+| <img src="img/monster-bat.png" width="32" alt=""> | **Bat** | Swarm | B1–B10 | 24–184 | 3–107 |
+| <img src="img/monster-kobold.png" width="32" alt=""> | **Kobold** | Swarm | B3–B10 | 48–184 | 8–107 |
+| <img src="img/monster-skeleton.png" width="32" alt=""> | **Skeleton archer** | Archer | B2–B10 | 90–522 | 8–187 |
+| <img src="img/monster-giant-spider.png" width="32" alt=""> | **Giant spider** | Stalker | B4–B10 | 249–661 | 23–214 |
+| <img src="img/monster-goblin.png" width="32" alt=""> | **Goblin shaman** | Shaman | B4–B10 | 301–799 | 29–267 |
+| <img src="img/monster-orc.png" width="32" alt=""> | **Orc** | Brute | B4–B6 | 724–1,142 | 50–120 |
+| <img src="img/monster-troll.png" width="32" alt=""> | **Troll** | Brute | B7–B10 | 1,276–1,920 | 180–467 |
 
 ## The Fungal Warrens
 
 B11–B20. Glowcaps light the caves: everyone sees farther.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-sporeling.png" width="32" alt=""> | **Sporeling** | Pack hunter | 159–397 | 7–18 | 5 | 47–108 | Fast |
-| <img src="img/monster-myconid.png" width="32" alt=""> | **Myconid** | Steady fighter | 319–795 | 9–24 | 6 | 88–203 | Normal |
-| <img src="img/monster-moss-troll.png" width="32" alt=""> | **Moss troll** | Heavy brute | 478–1,192 | 11–28 | 8 | 135–311 | Slow |
-| <img src="img/monster-glowmoth.png" width="32" alt=""> | **Glowmoth** | Fast killer | 255–636 | 12–29 | 5 | 94–216 | Fast |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-sporeling.png" width="32" alt=""> | **Sporeling** | Swarm | 196–280 | 83–142 |
+| <img src="img/monster-myconid.png" width="32" alt=""> | **Myconid archer** | Archer | 555–793 | 146–249 |
+| <img src="img/monster-myconid.png" width="32" alt=""> | **Myconid shaman** | Shaman | 849–1,213 | 209–356 |
+| <img src="img/monster-moss-troll.png" width="32" alt=""> | **Moss troll** | Brute | 2,042–2,915 | 365–623 |
+| <img src="img/monster-glowmoth.png" width="32" alt=""> | **Glowmoth** | Stalker | 702–1,003 | 167–285 |
 
 ## The Flooded Halls
 
-B21–B30. Fire sputters out: burns do half damage. The drowned are undead.
+B21–B30. Fire sputters out: burning does half damage.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-brine-ooze.png" width="32" alt=""> | **Brine ooze** | Pack hunter | 426–701 | 19–31 | 5 | 115–176 | Fast |
-| <img src="img/monster-drowned.png" width="32" alt=""> | **Drowned** † | Steady fighter | 852–1,402 | 25–42 | 6 | 215–330 | Normal |
-| <img src="img/monster-shellback-crab.png" width="32" alt=""> | **Shellback crab** | Heavy brute | 1,277–2,103 | 30–49 | 11 | 330–506 | Slow |
-| <img src="img/monster-merrow.png" width="32" alt=""> | **Merrow** | Fast killer | 681–1,121 | 32–52 | 5 | 230–352 | Fast |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-brine-ooze.png" width="32" alt=""> | **Brine ooze** | Swarm | 292–380 | 151–232 |
+| <img src="img/monster-drowned.png" width="32" alt=""> | **Drowned archer** | Archer | 829–1,076 | 265–406 |
+| <img src="img/monster-drowned.png" width="32" alt=""> | **Drowned shaman** | Shaman | 1,267–1,645 | 378–580 |
+| <img src="img/monster-shellback-crab.png" width="32" alt=""> | **Shellback crab** | Brute | 3,047–3,955 | 662–1,014 |
+| <img src="img/monster-merrow.png" width="32" alt=""> | **Merrow** | Stalker | 1,048–1,360 | 302–464 |
 
 ## The Ossuary
 
-B31–B40. Everything here is undead, and 1 in 5 of the fallen rise again.
+B31–B40. The dead do not stay down: 1 in 5 of them rise again, at half health.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-bone-bat.png" width="32" alt=""> | **Bone bat** † | Pack hunter | 734–1,046 | 33–46 | 5 | 183–244 | Fast |
-| <img src="img/monster-ghast.png" width="32" alt=""> | **Ghast** † | Steady fighter | 1,467–2,092 | 43–62 | 6 | 343–458 | Normal |
-| <img src="img/monster-bone-knight.png" width="32" alt=""> | **Bone knight** † | Heavy brute | 2,201–3,138 | 52–74 | 10 | 526–702 | Slow |
-| <img src="img/monster-banshee.png" width="32" alt=""> | **Banshee** † | Fast killer | 1,174–1,673 | 54–77 | 5 | 366–488 | Fast |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-bone-bat.png" width="32" alt=""> | **Bone bat** | Swarm | 393–491 | 241–321 |
+| <img src="img/monster-ghast.png" width="32" alt=""> | **Ghast archer** | Archer | 1,114–1,392 | 421–563 |
+| <img src="img/monster-ghast.png" width="32" alt=""> | **Ghast shaman** | Shaman | 1,704–2,130 | 602–804 |
+| <img src="img/monster-bone-knight.png" width="32" alt=""> | **Bone knight** | Brute | 4,096–5,119 | 1,054–1,406 |
+| <img src="img/monster-banshee.png" width="32" alt=""> | **Banshee** | Stalker | 1,409–1,761 | 482–643 |
 
 ## The Sunless Forge
 
-B41–B50. Forge-plated foes: tougher armour, less health. Big hits shine.
+B41–B50. Forge-plated foes: tougher armour, less health. Big hits shine. The lower health is already included.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-slag-imp.png" width="32" alt=""> | **Slag imp** | Pack hunter | 866–1,146 | 48–64 | 10 | 251–312 | Fast |
-| <img src="img/monster-duergar.png" width="32" alt=""> | **Duergar** | Steady fighter | 1,732–2,291 | 64–85 | 11 | 470–585 | Normal |
-| <img src="img/monster-iron-golem.png" width="32" alt=""> | **Iron golem** | Heavy brute | 2,598–3,437 | 76–101 | 16 | 721–897 | Slow |
-| <img src="img/monster-magma-hound.png" width="32" alt=""> | **Magma hound** | Fast killer | 1,386–1,833 | 80–106 | 10 | 502–624 | Fast |
-
-The zone's extra defence and lower health are already included.
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-slag-imp.png" width="32" alt=""> | **Slag imp** | Swarm | 430–516 | 330–411 |
+| <img src="img/monster-duergar.png" width="32" alt=""> | **Duergar archer** | Archer | 1,219–1,462 | 578–719 |
+| <img src="img/monster-duergar.png" width="32" alt=""> | **Duergar shaman** | Shaman | 1,864–2,236 | 826–1,028 |
+| <img src="img/monster-iron-golem.png" width="32" alt=""> | **Iron golem** | Brute | 4,480–5,376 | 1,446–1,798 |
+| <img src="img/monster-magma-hound.png" width="32" alt=""> | **Magma hound** | Stalker | 1,541–1,849 | 661–822 |
 
 ## The Frozen Deep
 
 B51–B60. Bitter cold: a blow can freeze a hero solid for a moment.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-frostling.png" width="32" alt=""> | **Frostling** | Pack hunter | 1,473–1,860 | 65–83 | 5 | 319–380 | Fast |
-| <img src="img/monster-ice-wraith.png" width="32" alt=""> | **Ice wraith** | Steady fighter | 2,946–3,719 | 87–110 | 6 | 598–713 | Normal |
-| <img src="img/monster-rime-troll.png" width="32" alt=""> | **Rime troll** | Heavy brute | 4,419–5,579 | 104–131 | 8 | 917–1,093 | Slow |
-| <img src="img/monster-frost-wolf.png" width="32" alt=""> | **Frost wolf** | Fast killer | 2,357–2,975 | 109–138 | 5 | 638–760 | Fast |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-frostling.png" width="32" alt=""> | **Frostling** | Swarm | 623–735 | 420–501 |
+| <img src="img/monster-ice-wraith.png" width="32" alt=""> | **Ice wraith archer** | Archer | 1,764–2,083 | 735–876 |
+| <img src="img/monster-ice-wraith.png" width="32" alt=""> | **Ice wraith shaman** | Shaman | 2,698–3,186 | 1,050–1,252 |
+| <img src="img/monster-rime-troll.png" width="32" alt=""> | **Rime troll** | Brute | 6,485–7,658 | 1,838–2,190 |
+| <img src="img/monster-frost-wolf.png" width="32" alt=""> | **Frost wolf** | Stalker | 2,231–2,634 | 840–1,001 |
 
 ## The Crystal Caverns
 
 B61–B70. Crystal light sharpens every strike: more critical hits, for everyone.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-shardling.png" width="32" alt=""> | **Shardling** | Pack hunter | 1,905–2,328 | 85–103 | 5 | 387–448 | Fast |
-| <img src="img/monster-prism-beetle.png" width="32" alt=""> | **Prism beetle** | Steady fighter | 3,809–4,657 | 113–138 | 10 | 725–840 | Normal |
-| <img src="img/monster-geode-golem.png" width="32" alt=""> | **Geode golem** | Heavy brute | 5,714–6,985 | 134–164 | 8 | 1,112–1,288 | Slow |
-| <img src="img/monster-gem-drake.png" width="32" alt=""> | **Gem drake** | Fast killer | 3,047–3,726 | 141–172 | 5 | 774–896 | Fast |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-shardling.png" width="32" alt=""> | **Shardling** | Swarm | 752–867 | 510–590 |
+| <img src="img/monster-prism-beetle.png" width="32" alt=""> | **Prism beetle archer** | Archer | 2,129–2,456 | 892–1,033 |
+| <img src="img/monster-prism-beetle.png" width="32" alt=""> | **Prism beetle shaman** | Shaman | 3,257–3,756 | 1,274–1,476 |
+| <img src="img/monster-geode-golem.png" width="32" alt=""> | **Geode golem** | Brute | 7,829–9,029 | 2,230–2,582 |
+| <img src="img/monster-gem-drake.png" width="32" alt=""> | **Gem drake** | Stalker | 2,693–3,106 | 1,019–1,180 |
 
 ## The Webbed Dark
 
 B71–B80. Sight is short, and webs catch heroes who walk into them.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-broodling.png" width="32" alt=""> | **Broodling** | Pack hunter | 2,378–2,839 | 106–126 | 5 | 455–516 | Fast |
-| <img src="img/monster-cocooned-dead.png" width="32" alt=""> | **Cocooned dead** † | Steady fighter | 4,755–5,677 | 141–168 | 6 | 853–968 | Normal |
-| <img src="img/monster-widow.png" width="32" alt=""> | **Widow** | Heavy brute | 7,133–8,516 | 167–200 | 8 | 1,308–1,484 | Slow |
-| <img src="img/monster-web-weaver.png" width="32" alt=""> | **Web weaver** | Fast killer | 3,804–4,542 | 176–210 | 5 | 910–1,032 | Fast |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-broodling.png" width="32" alt=""> | **Broodling** | Swarm | 881–974 | 599–680 |
+| <img src="img/monster-cocooned-dead.png" width="32" alt=""> | **Cocooned dead archer** | Archer | 2,495–2,759 | 1,049–1,190 |
+| <img src="img/monster-cocooned-dead.png" width="32" alt=""> | **Cocooned dead shaman** | Shaman | 3,816–4,219 | 1,498–1,700 |
+| <img src="img/monster-widow.png" width="32" alt=""> | **Widow** | Brute | 9,174–10,142 | 2,621–2,974 |
+| <img src="img/monster-web-weaver.png" width="32" alt=""> | **Web weaver** | Stalker | 3,156–3,489 | 1,198–1,360 |
 
 ## The Infernal Furnace
 
 B81–B90. Burning ground: monster blows set heroes alight.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-fire-imp.png" width="32" alt=""> | **Fire imp** | Pack hunter | 2,892–3,390 | 129–151 | 5 | 523–584 | Fast |
-| <img src="img/monster-cinder-fiend.png" width="32" alt=""> | **Cinder fiend** | Steady fighter | 5,784–6,780 | 171–201 | 6 | 980–1,095 | Normal |
-| <img src="img/monster-magma-golem.png" width="32" alt=""> | **Magma golem** | Heavy brute | 8,676–10,170 | 204–239 | 9 | 1,503–1,679 | Slow |
-| <img src="img/monster-hellhound.png" width="32" alt=""> | **Hellhound** | Fast killer | 4,627–5,424 | 214–251 | 5 | 1,046–1,168 | Fast |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-fire-imp.png" width="32" alt=""> | **Fire imp** | Swarm | 988–1,076 | 689–769 |
+| <img src="img/monster-cinder-fiend.png" width="32" alt=""> | **Cinder fiend archer** | Archer | 2,798–3,048 | 1,205–1,346 |
+| <img src="img/monster-cinder-fiend.png" width="32" alt=""> | **Cinder fiend shaman** | Shaman | 4,279–4,662 | 1,722–1,924 |
+| <img src="img/monster-magma-golem.png" width="32" alt=""> | **Magma golem** | Brute | 10,287–11,207 | 3,013–3,366 |
+| <img src="img/monster-hellhound.png" width="32" alt=""> | **Hellhound** | Stalker | 3,539–3,855 | 1,378–1,539 |
 
 ## The Abyss
 
 B91–B100. The void hungers: monsters heal from the wounds they deal.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Kind | Health | Attack | Defence | Experience | Speed |
-| :-: | --- | --- | --: | --: | --: | --: | --- |
-| <img src="img/monster-void-wisp.png" width="32" alt=""> | **Void wisp** | Pack hunter | 3,448–3,983 | 153–177 | 5 | 591–652 | Fast |
-| <img src="img/monster-nightmare-knight.png" width="32" alt=""> | **Nightmare knight** | Steady fighter | 6,895–7,966 | 204–236 | 9 | 1,108–1,223 | Normal |
-| <img src="img/monster-abyssal-maw.png" width="32" alt=""> | **Abyssal maw** | Heavy brute | 10,343–11,949 | 243–280 | 8 | 1,699–1,875 | Slow |
-| <img src="img/monster-void-drake.png" width="32" alt=""> | **Void drake** | Fast killer | 5,516–6,373 | 255–295 | 5 | 1,182–1,304 | Fast |
-
-## Undead
-
-Monsters marked † are undead. An Inquisitor's Smite and Turn Undead do double damage to them.
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Monster | Job | Health | Experience |
+| :-: | --- | --- | --: | --: |
+| <img src="img/monster-void-wisp.png" width="32" alt=""> | **Void wisp** | Swarm | 1,090–1,183 | 778–859 |
+| <img src="img/monster-nightmare-knight.png" width="32" alt=""> | **Nightmare knight archer** | Archer | 3,088–3,351 | 1,362–1,503 |
+| <img src="img/monster-nightmare-knight.png" width="32" alt=""> | **Nightmare knight shaman** | Shaman | 4,722–5,125 | 1,946–2,148 |
+| <img src="img/monster-abyssal-maw.png" width="32" alt=""> | **Abyssal maw** | Brute | 11,352–12,320 | 3,405–3,758 |
+| <img src="img/monster-void-drake.png" width="32" alt=""> | **Void drake** | Stalker | 3,905–4,238 | 1,557–1,718 |
 
 The stats board keeps count of every kind you have slain, under **Trophies**.
 

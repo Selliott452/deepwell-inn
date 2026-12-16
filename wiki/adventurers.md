@@ -57,11 +57,11 @@ Everyone has one, with a perk and a catch.
 
 - The party traits work while that person is in the dungeon, and **two of the same don't stack**.
 - Lucky gives each piece found a 15% chance to be one rarity higher, up to the best that floor allows.
-- The first three recruits never have Greedy or Lucky, which cost more to hire.
+- The first two recruits never have Greedy or Lucky, which cost more to hire.
 
 ## The recruiting board
 
-New faces arrive every dawn: three, or five on Pilgrims' Feast.
+A new inn starts with a **Warrior** and a **Cleric** on the board, who wait until you have hired both. After that, new faces arrive every dawn: three, or five on Pilgrims' Feast.
 
 - **Their level** depends on your deepest floor. Down to B10, the best is half your deepest floor, rounded up, plus 1. Past that, it is about 65% of that floor's level. The weakest are about 60% of the best.
 - **Their price** is about 15 gold plus 22 for every level, and rises faster at high levels. Rarer recruits cost more. Pilgrims' Feast takes 40% off.

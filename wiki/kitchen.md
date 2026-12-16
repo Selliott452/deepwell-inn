@@ -47,7 +47,7 @@ Hilde serves **one food and one drink** to the whole party. The effects last all
 | Less damage taken | Covers monsters, guardians and traps |
 | Double materials | A chance each time someone picks up materials lying on the floor |
 | Rest faster | That chance to recover double, each time they recover health at the inn |
-| Act faster | Everyone in the dungeon gets more turns |
+| Act faster | Everyone in the dungeon attacks more often |
 
 Food that raises attack or cuts damage is worth the most on the day you fight a guardian.
 

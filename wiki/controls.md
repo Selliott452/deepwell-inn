@@ -26,9 +26,10 @@ On a phone, the party list runs sideways and the first card leads.
 
 ## Top of the screen
 
-The bar shows the day, your gold and your deepest floor, with three buttons:
+The bar shows the day, your gold and your deepest floor, with four buttons:
 
 - **Pause** or **Play**
+- **Fight report**, which shows [how recent fights went](combat.md#the-fight-report)
 - **Sound: on** or **off**
 - **New game**, which asks first and then erases your inn for good
 
@@ -36,7 +37,8 @@ The bar shows the day, your gold and your deepest floor, with three buttons:
 
 | Window | What's in it |
 | --- | --- |
-| Character sheet | What they wear, with a way to swap it, and **Class & abilities** for both paths and the next rank |
+| Character sheet | What they wear, with a way to swap it, and **Class & abilities** for their [tactics](classes.md#tactics), both paths and the next rank |
+| Fight report | What went well and badly in recent fights, and who did what |
 | Stash | Everything you own, with filters, sorting and comparisons |
 | Stats board | **Overview**, **Last delve**, **Adventurers** and **Trophies** |
 | Calendar | The month, with today marked |

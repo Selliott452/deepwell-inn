@@ -29,9 +29,9 @@ You run an inn above a hundred-floor dungeon. You build beds, hire adventurers, 
 | Page | What it covers |
 | --- | --- |
 | [The party and delving](party-and-delving.md) | Orders, Auto, Auto progress, what makes a party turn back, and what they carry |
-| [Classes and abilities](classes.md) | The five classes, their two paths each, and every ability at every rank |
+| [Classes and abilities](classes.md) | The five classes, their two paths each, every ability, and tactics |
 | [Levels, traits and hiring](adventurers.md) | Stats, experience, personality traits and the recruiting board |
-| [Combat](combat.md) | How damage works, who monsters attack, and every status effect |
+| [Combat](combat.md) | What to watch for, how damage and defence work, the fight report, and every status effect |
 
 ## Items
 
@@ -48,7 +48,7 @@ You run an inn above a hundred-floor dungeon. You build beds, hire adventurers, 
 | Page | What it covers |
 | --- | --- |
 | [The dungeon](dungeon.md) | The ten zones, loot, chests, traps, noise and waystones |
-| [Monsters](monsters.md) | All 48 monsters with their stats, plus elites |
+| [Monsters](monsters.md) | All 44 monsters, the five jobs they do, and elites |
 | [Guardians](guardians.md) | The ten guardians and how to beat them |
 
 ## The short version

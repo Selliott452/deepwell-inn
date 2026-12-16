@@ -30,7 +30,10 @@ The leader waits for people who fall behind, though not forever. If the whole pa
 
 | Reason | Details |
 | --- | --- |
-| Someone is badly wounded | They have no potions left and their health is low. Low means 40% at level 1, falling 2 points a level to 25% from level 9 on. Near a guardian it is 35% |
+| Someone is badly hurt after a fight | They have no potions left, and no Cleric has healing left. Badly hurt means below 59% at level 1, falling a point a level to 40% from level 20 on |
+| The whole party is worn down | They average below 45% health after a fight, with no potions or healing left between them |
+| Someone is badly wounded on the way | They have no potions left and are below 40% at level 1, falling 2 points a level to 25% from level 9 on. Near a guardian it is 35% |
+| They have hunted long enough | On Auto: half a day on B1 to B4, and a day and a half from B5 down |
 | Every pack is full | Only on the target floor, and only once nobody has room |
 | The floor is finished | Not on Auto, where they stay and hunt instead |
 | Someone dies | The survivors leave at once |
@@ -43,7 +46,9 @@ Going home, they pick up loot within a short walk if they are above half health,
 
 With Auto on, the party rests until everyone is at full health, takes a short break, puts on any upgrades from the stash, and goes back down.
 
-They don't leave the target floor when it is cleared. They hunt what is left, then patrol while new packs come to them. Those packs grow the longer they stay, so most Auto trips end because somebody is badly hurt. See [Noise](dungeon.md#noise).
+They don't leave the target floor when it is cleared. They hunt what is left, then patrol while new packs come to them. Those packs grow the longer they stay. See [Noise](dungeon.md#noise).
+
+After **half a day** of hunting on B1 to B4, or **a day and a half** from B5 down, they bring home what they have. Wounds or full packs can send them home sooner.
 
 Auto turns off if anyone dies.
 
@@ -66,7 +71,7 @@ It always stops on the floor before a guardian. That fight is your call. A note 
 
 ## The summary
 
-A window opens when the last person is home. It shows the deepest floor, kills, gold, gear, materials, each person's experience and damage, and any upgrades found. You can switch it off for Auto delves. The latest one is always on the stats board under **Last delve**.
+A window opens when the last person is home. It shows the deepest floor, kills, gold, gear, materials, each person's experience and damage, any upgrades found, and how the fights went. **Read the fight reports** opens the [details](combat.md#the-fight-report). You can switch it off for Auto delves. The latest one is always on the stats board under **Last delve**.
 
 ---
 

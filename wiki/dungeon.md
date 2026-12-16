@@ -12,14 +12,14 @@ Every ten floors is a new zone with its own monsters, materials, trap, guardian 
 | --- | --- | --- | --- | --- |
 | **The Cellars** | B1–B10 | None | Spike trap | Barrow King |
 | **The Fungal Warrens** | B11–B20 | Everyone sees 1 tile farther | Spore trap | Sporemother |
-| **The Flooded Halls** | B21–B30 | Burns on monsters do half damage | Harpoon trap | Tidecaller |
+| **The Flooded Halls** | B21–B30 | Burning does half damage | Harpoon trap | Tidecaller |
 | **The Ossuary** | B31–B40 | 1 in 5 slain monsters rises again once, at half health | Bone-spike trap | Hollow Matron |
-| **The Sunless Forge** | B41–B50 | Monsters have 5 more defence and 20% less health | Flame jet | Gorehorn |
-| **The Frozen Deep** | B51–B60 | Each hit on a hero has a 12% chance to freeze them for a turn | Ice-spike trap | Rime Colossus |
-| **The Crystal Caverns** | B61–B70 | Heroes get +15% crit. Monsters land critical hits 12% of the time | Crystal-shard trap | Prismatic Warden |
-| **The Webbed Dark** | B71–B80 | Everyone sees 1 tile less, and webs cost a turn | Poison dart trap | Brood Queen |
-| **The Infernal Furnace** | B81–B90 | Monster hits set heroes on fire for 3 turns | Lava vent | Ashen Wyrm |
-| **The Abyss** | B91–B100 | Monsters heal for 40% of the damage they deal | Void rift | Deepwell Heart |
+| **The Sunless Forge** | B41–B50 | Monsters have tougher armour and 15% less health | Flame jet | Gorehorn |
+| **The Frozen Deep** | B51–B60 | Each hit on a hero has a 12% chance to freeze them for a moment | Ice-spike trap | Rime Colossus |
+| **The Crystal Caverns** | B61–B70 | +10% critical chance for heroes and monsters alike | Crystal-shard trap | Prismatic Warden |
+| **The Webbed Dark** | B71–B80 | Everyone sees 1 tile less, and webs hold people for a second | Poison dart trap | Brood Queen |
+| **The Infernal Furnace** | B81–B90 | Monster hits set heroes on fire for 4 seconds | Lava vent | Ashen Wyrm |
+| **The Abyss** | B91–B100 | Monsters heal 4% of their health with every hit | Void rift | Deepwell Heart |
 
 Reaching a new zone also unlocks:
 
@@ -41,7 +41,7 @@ Floors start with loot lying around: 7 finds on B1, rising by one a floor to 18 
 
 From B2 down, 3% of finds are a [pattern](patterns.md#found-in-the-dungeon) instead.
 
-Monsters drop things too. An ordinary one has a 2.5% chance of gear, and an elite has a 40% chance of good gear. Many also drop a little gold or a few materials.
+Monsters drop things too. An ordinary one has a 2.5% chance of gear, and an [elite](monsters.md#elites) has a 40% chance of good gear. Many also drop a little gold or a few materials.
 
 ## Traps
 
@@ -55,10 +55,9 @@ At dawn, floors with nobody on them gain a pack of monsters and a few pieces of 
 
 A party on **Auto** stays on its target floor to hunt, and that makes noise.
 
-- A new pack can arrive every 15 turns. It is every 40 turns on B1 to B3, and every 25 on B4 to B6.
+- New packs arrive every 40 to 120 turns on B1 to B3, every 25 to 75 on B4 to B6, and every 15 to 45 below that. Big parties draw big packs, with longer between them.
 - Packs get bigger the longer the party stays, up to a limit that rises with the floor.
-- Bigger parties draw bigger packs. Someone alone draws far fewer.
-- The next pack waits while five or more monsters per person are already after the party.
+- On B1 to B4, the next pack waits until the fight is over. Deeper down, it waits until the fight is nearly won.
 - Monsters drawn this way give **30% of the experience** and a **quarter of the usual drops**.
 
 The floor quiets down once the party is home.

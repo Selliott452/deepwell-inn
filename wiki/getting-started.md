@@ -1,6 +1,6 @@
 # Getting started
 
-You start with **140 gold**, **3 healing potions**, no beds and three beginners on the recruiting board. One of the three is always a Warrior.
+You start with **140 gold**, **3 healing potions**, no beds, and a **Warrior** and a **Cleric** on the recruiting board. Those two wait there until you have hired both.
 
 ## The tutorial
 
@@ -9,17 +9,17 @@ Click **Pell the bard** in the common room. Pell's lessons run from an empty inn
 ## Your first day
 
 1. **Build two beds.** Talk to Wick, the steward. Each bed houses one adventurer, and the first two cost 20 gold each.
-2. **Hire two adventurers.** Open the recruiting board. On day 1 each costs 38 to 46 gold. A Warrior with a Ranger, Mage or Cleric behind is a safe pair.
-3. **Put the sturdiest on top.** The person at the top of the party list leads and meets trouble first. Drag to change the order.
-4. **Send them to B1.** Click the cellar stairs, or use the orders under the party list.
+2. **Hire them both.** Open the recruiting board. Each costs 38 to 46 gold. The Warrior takes the hits and the Cleric heals. New faces arrive the morning after.
+3. **Put the Warrior on top.** The person at the top of the party list leads and meets trouble first. Drag to change the order.
+4. **Send them to B1.** Click the cellar stairs, or use the orders under the party list. There is always a chest plate down there that suits the Warrior.
 5. **Open the stash when they return.** A green ▲ marks anything better than what someone is wearing.
 
 ## Your first weeks
 
 - **Potions.** Sister Maren arrives after your first delve. Turn on [Auto-brew](supplies.md#potions) so nobody goes down without a potion.
-- **Artisans.** Wick can hire your first one for 40 gold. Pick whoever makes gear for the classes you have. See [Crafting and stations](crafting.md).
+- **Artisans.** Wick can hire your first one for 40 gold. After the first delve, that night's drinks bring your purse up to at least 80 gold, and the party brings home enough materials for a first craft, whichever artisan you pick. See [Crafting and stations](crafting.md).
 - **The trader.** Sabira sets up outside once a party has been to B3 and come home.
-- **Auto.** Turn it on to have the party keep delving on their own. See [Auto](party-and-delving.md#auto).
+- **Auto.** Turn it on to have the party keep delving on their own. On the first floors they come home after about half a day of hunting. See [Auto](party-and-delving.md#auto).
 - **A third and fourth bed.** Bigger parties go much deeper. From the third bed on, the ones you have must be full first.
 - **A better recruiting board.** Old Brannoc can improve it for 60 gold, and then some recruits are Uncommon: stronger, and quicker to learn. Do it before you hire your third. See [Upgrading the board](adventurers.md#upgrading-the-board).
 - **Potion belts.** The tailor can sew them once you have reached B4, so everyone carries two potions instead of one.
@@ -43,7 +43,7 @@ Each floor has a level. A party at that level, in gear from about that floor, ca
 | B70 | 108 |
 | B100 | 153 |
 
-- If they keep turning back badly hurt, set a shallower floor for a while.
+- If they keep turning back badly hurt, set a shallower floor for a while, and read the [fight report](combat.md#the-fight-report) to see why.
 - If nothing hurts them, go deeper. Floors far above their level teach them less.
 - Before a guardian, stop and prepare. The B10 guardian is best fought at level 18 or higher, with four or more people. See [Guardians](guardians.md).
 
