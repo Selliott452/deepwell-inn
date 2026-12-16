@@ -55,7 +55,7 @@ Price for a bundle of five:
 | The Infernal Furnace | 3,240 gold | 6,480 gold |
 | The Abyss | 4,000 gold | 8,000 gold |
 
-She only sells materials from zones you have reached. She brings the most from the zones your stations work and the zone that suits your party's level.
+She sells all four kinds from every zone you have reached. Fresh stock brings 1 to 3 bundles of each kind (1 or 2 of gems) from the zones your stations work and the zone that suits your party's level, and 1 bundle of each from the other zones. Market Day adds one more of everything.
 
 ---
 

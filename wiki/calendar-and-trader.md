@@ -55,7 +55,7 @@ Sabira arrives after a party has been to **B3** and made it home. The stall gets
 
 ### Materials
 
-Bundles of five from zones you have reached. See [prices](materials.md#buying-from-sabira).
+Bundles of five, with all four kinds from every zone you have reached. See [prices](materials.md#buying-from-sabira).
 
 ### The Market Day pattern
 

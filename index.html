@@ -308,8 +308,8 @@ body.shake{animation:cfxShake .45s}
 .dlg.rep{z-index:20;padding:10px}.dlg.rep>div{max-width:1000px;width:100%;max-height:calc(100dvh - 20px);overflow:auto;display:grid;gap:10px}.dlg.rep h2,.dlg.rep h3,.dlg.rep p{margin:0}.dlg.rep .row{display:flex;flex-wrap:wrap;gap:8px}
 .dlg.rep [aria-pressed=true]{background:var(--ink);color:#1d0a05}.dlg.rep [aria-pressed=true] span{color:inherit}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.rnav button{padding:4px 10px}
-.rgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.rgrid section{background:#00000038;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.dlg.rep>div{grid-template-columns:minmax(0,1fr)}.rgrid{display:flex;gap:10px;overflow-x:auto;cursor:grab;user-select:none;-webkit-user-select:none;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}.rgrid.drag{cursor:grabbing}.rgrid img{-webkit-user-drag:none}
+.rgrid section{flex:1 0 220px;background:#00000038;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:5px}
 .rwho{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:start}.rwho img{width:40px;image-rendering:pixelated}
 .rln{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:15px}.rln i{grid-column:1/-1;height:7px;background:#ffffff14;border-radius:3px;overflow:hidden}.rln i b{display:block;height:100%}
 </style>
@@ -1292,9 +1292,9 @@ function restock(){
   items.push(mk(pick(w.slice(0,3)),a.cls));
  }
  for(let n=evIs('market')?7:3;n>0;n--)items.push(mk());
- // bundles of materials: plenty from the zones the crafting stations work and the one the party is in, odds and ends from the rest
+ // bundles of materials: all four kinds from every zone reached. More from the zones the crafting stations work and the one the party is in, one of each from the rest
  const mats={},main=new Set([...TRK.map(stnZ),zoneOf(d)]),extra=evIs('market')?1:0;
- for(const z of supZ())for(const r of ROLES){const n=main.has(z)?R(r==='gem'?0:1,r==='gem'?2:3)+extra:Math.random()<.3?1+extra:0;if(n)mats[zm(z,r)]=n}
+ for(const z of supZ())for(const r of ROLES){const n=main.has(z)?R(1,r==='gem'?2:3)+extra:1+extra;mats[zm(z,r)]=n}
  S.shop={day:S.day,d,items,mats};
 }
 const shop=()=>{if(!S.shop)restock();return S.shop};
@@ -3661,12 +3661,12 @@ function repHTML(i){
  return`<div class="rhead"><h2>Battle report</h2><button data-x>Close</button></div>
  ${l.length>1?`<div class="row rnav">${l.map(([,n],j)=>`<button data-r="${j}" aria-pressed="${i===j}">${n}</button>`).join('')}</div>`:''}
  <p class="sub">${nm}${nm==='This delve'?' so far':''} · ${f.lo===f.hi?'B'+f.lo:`B${f.lo} to B${f.hi}`} · ${f.w} of ${f.n} fight${f.n===1?'':'s'} won · ${secStr(f.t)} of fighting</p>
- <h3 class="ih">The party</h3><div class="rgrid">${hs.sort((a,b)=>dealt(b[1])-dealt(a[1])).map(([id,o])=>{const a=[...S.advs,...S.fallen].find(a=>a.id===+id),c=o.c,hl=rows(o.heal),tk=rows(o.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[c.ults,'ultimates'],[c.intr,'interrupts'],[c.shat,'shatters'],[c.comb,'combustions'],[c.six,'sixes rolled'],[c.setup,'freezes shattered'],[c.dodge,'slams dodged'],[c.brace,'slams braced'],[c.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).join(' · ');
+ <h3 class="ih">The party</h3><div class="rgrid" tabindex="0" role="group" aria-label="The party">${hs.sort((a,b)=>dealt(b[1])-dealt(a[1])).map(([id,o])=>{const a=[...S.advs,...S.fallen].find(a=>a.id===+id),c=o.c,hl=rows(o.heal),tk=rows(o.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[c.ults,'ultimates'],[c.intr,'interrupts'],[c.shat,'shatters'],[c.comb,'combustions'],[c.six,'sixes rolled'],[c.setup,'freezes shattered'],[c.dodge,'slams dodged'],[c.brace,'slams braced'],[c.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).join(' · ');
   return`<section><div class="rwho">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b>${o.n}</b> <span class="sub">${o.cls}, ${kitOf(o).path}${o.fell?`, fell on B${o.fell}`:''}</span><div class="sub">${ch}</div></div></div>
   <b>${num(dealt(o))} damage${pct(dealt(o),all)}</b>${rows(o.dmg).map(([n,x])=>line(n,x,'var(--acc)',top)).join('')}
   ${hl.length?`<b>${num(sum(o.heal))} healing</b>${hl.map(([n,x])=>line(n,x,'var(--good)',hm)).join('')}`:''}
   <b>${num(sum(o.taken))} damage taken</b>${tk.slice(0,4).map(([n,x])=>line(n,x,'#e06a4a',hm)).join('')}${o.cut>1?`<span class="sub">${num(o.cut)} more was prevented</span>`:''}</section>`}).join('')}</div>
- <h3 class="ih">The enemies</h3><div class="rgrid">${ms.sort((a,b)=>sum(b[1].d)-sum(a[1].d)||b[1].g-a[1].g).map(([n,o])=>{const d=sum(o.d);
+ <h3 class="ih">The enemies</h3><div class="rgrid" tabindex="0" role="group" aria-label="The enemies">${ms.sort((a,b)=>sum(b[1].d)-sum(a[1].d)||b[1].g-a[1].g).map(([n,o])=>{const d=sum(o.d);
   return`<section><div class="rwho">${o.k?`<img src="${url(monKey({n:o.k},0))}" alt="">`:'<span></span>'}<div><b>${n}</b><div class="sub">${o.p?'Made by the guardian':`${o.s||'None'} slain`}</div></div></div>
   <b>${num(d)} damage to the party${pct(d,hurt)}</b>${rows(o.d).map(([n,x])=>line(n,x,'#e06a4a',mtop)).join('')}
   <span class="sub">Took ${num(o.g)} damage</span>${o.x.length?`<span class="b">Brought down ${andList(o.x)}</span>`:''}</section>`}).join('')}</div>`;
@@ -3682,6 +3682,11 @@ function openReport(i=0){
  });
 }
 function closeReport(){repDlg.remove();repDlg=null;speed=repWas;dirty=true;$('#repBtn').focus()}
+// the rows of cards can be dragged sideways with the mouse; touch scrolls them by itself
+let rdrag=null;
+document.addEventListener('pointerdown',e=>{const G=e.target.closest('.rgrid');if(G&&e.pointerType!=='touch'&&e.button===0&&e.clientY<G.getBoundingClientRect().top+G.clientHeight)rdrag={G,x:e.clientX,s:G.scrollLeft}});
+document.addEventListener('pointermove',e=>{if(!rdrag)return;const{G,x,s}=rdrag;if(!(e.buttons&1)){G.classList.remove('drag');rdrag=null;return}G.classList.add('drag');G.scrollLeft=s-(e.clientX-x)});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(rdrag)rdrag.G.classList.remove('drag');rdrag=null});
 // how the fights of the last delve went, for its summary
 function fightsHTML(r){
  const f=r.f;if(!f)return'';
