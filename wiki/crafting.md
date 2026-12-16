@@ -61,7 +61,7 @@ You never get a Poor piece from an artisan. These are the chances for **starting
 
 Point at a pattern, or press and hold it on a touchscreen, to see what it can turn out: the chance of each rarity, the range of each stat, and the unique and random bonuses that are added on top.
 
-A Rare, Epic or Legendary piece gets its own reveal. Unlike drops, crafted quality depends only on the station's level, not on how deep you have been.
+Each craft shows what you made and who it would be an upgrade for. Click it to find the piece in the stash. Rare, Epic and Legendary pieces get their own reveal. Unlike drops, crafted quality depends only on the station's level, not on how deep you have been.
 
 ## Upgrade costs
 

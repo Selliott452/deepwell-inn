@@ -268,9 +268,10 @@ input.pren{font:inherit;font-weight:700;color:#dfffd8;background:#0d1a10;border:
 .cfx-n{display:block;font-size:19px;color:var(--c)}
 .cfx-s{font-size:13px;opacity:.8;margin:4px 0}
 .cfx-st{font-size:15px;color:#f3e6cf;margin-bottom:14px}
-.cnote{position:fixed;left:50%;top:70px;z-index:9000;translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(380px,92vw);padding:8px 18px 10px 10px;background:#1c1410;color:#f3e6cf;border:2px solid #8a7a68;border-radius:10px;box-shadow:0 6px 20px #000a;pointer-events:none;font-size:14px;animation:noteIn .18s ease-out}
+.cnote{position:fixed;left:50%;top:70px;z-index:9000;translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(380px,92vw);padding:8px 18px 10px 10px;background:#1c1410;color:#f3e6cf;border:2px solid #8a7a68;border-radius:10px;box-shadow:0 6px 20px #000a;cursor:pointer;text-align:left;font-size:14px;animation:noteIn .18s ease-out}
 .cnote.q2{border-color:var(--c);box-shadow:0 6px 20px #000a,0 0 16px color-mix(in srgb,var(--c) 45%,transparent);animation:cfxPop .35s cubic-bezier(.2,1.4,.4,1)}
-.cnote.out{animation:cfxOut .26s ease-in forwards}.cnote img{width:48px;height:48px;image-rendering:pixelated;flex:none}.cnote .cfx-n{font-size:17px;line-height:1.2}.cnote .cfx-s{margin:0}
+.cnote:hover{background:#2c2018}.cfx-up{color:#8ae05a;font-weight:700}.cfx-card .cfx-up{font-size:15px;margin:-6px 0 14px}.cfx-b{justify-content:center;margin:0}.cnote .cfx-s{font-size:13px}
+.cnote.out{pointer-events:none;animation:cfxOut .26s ease-in forwards}.cnote img{width:48px;height:48px;image-rendering:pixelated;flex:none}.cnote .cfx-n{font-size:17px;line-height:1.2}.cnote .cfx-s{margin:0}
 @keyframes noteIn{from{opacity:0;transform:translateY(-10px)}}
 body.shake{animation:cfxShake .45s}
 @keyframes cfxShake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
@@ -3948,11 +3949,11 @@ const INVF=[['all','All'],['weapon','Weapons'],['armor','Armor'],['jewel','Jewel
 const INVS=[['rarity','Rarity'],['level','Level'],['value','Value'],['slot','Slot']];
 const invKind=i=>i.slot==='main'?'weapon':i.slot==='neck'||i.slot==='ring'?'jewel':'armor';
 const SLOTI=Object.fromEntries(SLOTS.map(([s],i)=>[s,i]));
-const upFor=i=>S.advs.filter(a=>better(a,i));
+const upFor=i=>[...S.advs,...S.res].filter(a=>better(a,i));
 const MATUSE={ore:'Forged into metal weapons and armor by the blacksmith.',hide:'Worked into bows, leather and furs by the leatherworker.',herb:'Brewed into potions by the healer, and spun and dyed by the tailor.',gem:'Cut into amulets and rings by the jeweler, and used to upgrade the crafting stations.'};
 const matWhere=k=>{const m=MATS[k],z=m.z||0;return`${ZONES[z].n.replace('The ','the ')}, ${k==='gem'?'B3–10':zoneSpan(z)}`};
 // gear nobody can use or that beats nothing they wear. The fallen and the reserves count too
-const spares=()=>S.advs.length?S.stash.filter(i=>!upFor(i).length&&![...S.fallen,...S.res].some(a=>better(a,i))):[];
+const spares=()=>S.advs.length?S.stash.filter(i=>!upFor(i).length&&!S.fallen.some(a=>better(a,i))):[];
 let spareOk='';const spareKey=l=>l.map(i=>i.id).join();   // a second click is needed when rare or better gear would go
 function stashHTML(){
  const items=S.stash.filter(i=>invFilter==='all'||invFilter===invKind(i));
@@ -3984,7 +3985,7 @@ function invDetail(){
  const it=S.stash.find(i=>'i:'+i.id===invSel);if(!it)return'';
  const r=RAR[it.q];
  return `<div class="ihead"><img src="${url(itemIcon(it))}" alt="" style="border-color:${r[1]}"><div><b style="color:${r[1]}">${esc(it.n)}</b><div class="sub">Level ${itemLv(it)} · ${r[2]} · <b>${slotOf(it)}</b> · ${typeName(it)}</div><div class="sub">Usable by: <b>${usersText(it)}</b></div><div>${statStr(it)}</div></div><button class="sellb" data-act="sell" data-id="${it.id}">Sell ${sellV(it)}g</button></div>
- <h3 class="ih">Compare</h3>${S.advs.length?`<ul class="list">${S.advs.map(a=>{const g=a.gear,cur=HANDS.has(it.slot)?[g.main,g.off].filter(Boolean):[g[it.slot]].filter(Boolean),inn=a.status==='inn';return `<li class="rowl" data-tip="x:${a.id}:${it.id}"><img class="ic" src="${url(advKey(a))}" alt=""><div class="grow">${better(a,it)?'<span class="up" title="Upgrade">▲</span> ':''}<button class="rowgo" data-act="sheet" data-id="${a.id}" data-s="${it.slot}" aria-label="Open ${esc(a.name)}'s equipment">${esc(a.name)}</button> <span class="sub">${a.cls} · ${cur.length?`${HANDS.has(it.slot)?'holding':'wearing'} ${cur.map(x=>esc(x.n)+(x.slot==='main'?is2H(x)?' (2H)':' (1H)':'')).join(' + ')}`:'nothing equipped'}</span>${fits(a,it)?compare(a,it):`<div class="delta"><span class="sub">${a.cls}s can't use ${typeName(it).toLowerCase()}</span></div>`}</div>${fits(a,it)?`<div class="eqs"><button class="${upFor(it).includes(a)?'go':''}" data-act="ieq" data-id="${a.id}" data-item="${it.id}" ${inn&&!eqStuck(a,it)?'':'disabled'} title="${inn?'':'Away in the dungeon'}">${inn?eqWord(a,it):'Away'}</button>${inn?soloBtn(a,it,`data-act="ieq" data-id="${a.id}"`):''}</div>`:`<button disabled title="${a.cls}s can't use ${typeName(it).toLowerCase()}">Can't use</button>`}</li>`}).join('')}</ul>`:'<p class="sub">No adventurers to equip it.</p>'}`;
+ <h3 class="ih">Compare</h3>${S.advs.length?`<ul class="list">${[...S.advs,...S.res.filter(a=>better(a,it))].map(a=>{const g=a.gear,cur=HANDS.has(it.slot)?[g.main,g.off].filter(Boolean):[g[it.slot]].filter(Boolean),inn=a.status==='inn';return `<li class="rowl" data-tip="x:${a.id}:${it.id}"><img class="ic" src="${url(advKey(a))}" alt=""><div class="grow">${better(a,it)?'<span class="up" title="Upgrade">▲</span> ':''}<button class="rowgo" data-act="sheet" data-id="${a.id}" data-s="${it.slot}" aria-label="Open ${esc(a.name)}'s equipment">${esc(a.name)}</button> <span class="sub">${a.cls}${isRes(a)?' · in reserve':''} · ${cur.length?`${HANDS.has(it.slot)?'holding':'wearing'} ${cur.map(x=>esc(x.n)+(x.slot==='main'?is2H(x)?' (2H)':' (1H)':'')).join(' + ')}`:'nothing equipped'}</span>${fits(a,it)?compare(a,it):`<div class="delta"><span class="sub">${a.cls}s can't use ${typeName(it).toLowerCase()}</span></div>`}</div>${fits(a,it)?`<div class="eqs"><button class="${upFor(it).includes(a)?'go':''}" data-act="ieq" data-id="${a.id}" data-item="${it.id}" ${inn&&!eqStuck(a,it)?'':'disabled'} title="${inn?'':'Away in the dungeon'}">${inn?eqWord(a,it):'Away'}</button>${inn?soloBtn(a,it,`data-act="ieq" data-id="${a.id}"`):''}</div>`:`<button disabled title="${a.cls}s can't use ${typeName(it).toLowerCase()}">Can't use</button>`}</li>`}).join('')}</ul>`:'<p class="sub">No adventurers to equip it.</p>'}`;
 }
 // ---- patterns: each makes one specific item. Some are known from the start; the rest are found in the dungeon,
 // bought from Market Day traders, or carried by the bosses
@@ -4143,25 +4144,33 @@ function craftFanfare(it,k){
  log(`★ ${t.good} ${q>=5?'A LEGENDARY':q>=4?'An Epic':'A Rare'} craft: ${it.n} (${statStr(it)}).`,'fest');
  craftReveal(it);
 }
-// an ordinary craft gets a small card that doesn't block anything, so you can keep crafting
+// who a fresh craft is an upgrade for, and the way from its notification to the piece in the stash
+const upLine=it=>{const l=upFor(it).map(a=>esc(a.name));return l.length?`<div class="cfx-up">▲ Upgrade for ${andList(l)}</div>`:''};
+function toStash(it){
+ invFilter='all';if(S.stash.includes(it))invSel='i:'+it.id;sheet=null;setTab('stash');
+ let n=0;const f=()=>{const e=$('#popBody .ihead');if(e)e.parentElement.scrollIntoView({block:'nearest'});else if(tab==='stash'&&n++<20)setTimeout(f,60)};setTimeout(f,60);
+}
+// an ordinary craft gets a small card that doesn't block anything, so you can keep crafting. Clicking it opens the stash
 function craftNote(it,t){
  const R0=RAR[it.q],old=document.getElementById('cfx');if(old)old.remove();
- const el=document.createElement('div');el.id='cfx';el.className='cnote q'+it.q;el.setAttribute('role','status');el.style.setProperty('--c',R0[1]);
- el.innerHTML=`<img src="${url(itemIcon(it))}" alt=""><div><div class="cfx-s">${t.who} made · Level ${itemLv(it)} · ${R0[2]}</div><b class="cfx-n">${esc(it.n)}</b><div>${statStr(it)}</div></div>`;
+ const el=document.createElement('button');el.id='cfx';el.className='cnote q'+it.q;el.setAttribute('aria-live','polite');el.title='Open the stash';el.style.setProperty('--c',R0[1]);
+ el.innerHTML=`<img src="${url(itemIcon(it))}" alt=""><div><div class="cfx-s">${t.who} made · Level ${itemLv(it)} · ${R0[2]}</div><b class="cfx-n">${esc(it.n)}</b><div>${statStr(it)}</div>${upLine(it)}<div class="cfx-s">Click to open the stash</div></div>`;
  document.body.appendChild(el);
- setTimeout(()=>el.classList.add('out'),it.q>=2?2600:2000);setTimeout(()=>el.remove(),it.q>=2?2860:2260);
+ let t1=0;const end=()=>{el.classList.add('out');setTimeout(()=>el.remove(),260)},go=ms=>{clearTimeout(t1);t1=setTimeout(end,ms)};
+ el.addEventListener('pointerenter',()=>clearTimeout(t1));el.addEventListener('pointerleave',()=>go(1200));
+ el.addEventListener('click',e=>{e.stopPropagation();clearTimeout(t1);el.remove();toStash(it)});go(3600);
 }
 function craftReveal(it){
  const q=it.q,R0=RAR[q],c=R0[1],head=q>=5?'LEGENDARY CRAFT!':q>=4?'Epic craft!':'Rare craft!';
  const old=document.getElementById('cfx');if(old)old.remove();
  const el=document.createElement('div');el.id='cfx';el.className='cfx q'+q;el.style.setProperty('--c',c);
  let parts='';const N=q>=5?70:q>=4?44:26;for(let i=0;i<N;i++){const a=Math.random()*6.283,d=110+Math.random()*(q>=5?340:q>=4?240:170);parts+=`<i style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;--s:${(.5+Math.random()).toFixed(2)};animation-delay:${(Math.random()*(q>=5?.5:.25)).toFixed(2)}s"></i>`}
- el.innerHTML=`<div class="cfx-flash"></div><div class="cfx-rays"></div><div class="cfx-parts">${parts}</div><div class="cfx-card" role="dialog" aria-modal="true" aria-label="${head}"><div class="cfx-tag">${head}</div><div class="cfx-ic"><img src="${url(itemIcon(it))}" alt=""></div><b class="cfx-n">${esc(it.n)}</b><div class="cfx-s">Level ${itemLv(it)} · ${R0[2]}${it.slot==='main'?` · ${slotOf(it)}`:''} · ${typeName(it)} · ${usersText(it)}</div><div class="cfx-st">${statStr(it)}</div><button class="go">Into the stash</button></div>`;
+ el.innerHTML=`<div class="cfx-flash"></div><div class="cfx-rays"></div><div class="cfx-parts">${parts}</div><div class="cfx-card" role="dialog" aria-modal="true" aria-label="${head}"><div class="cfx-tag">${head}</div><div class="cfx-ic"><img src="${url(itemIcon(it))}" alt=""></div><b class="cfx-n">${esc(it.n)}</b><div class="cfx-s">Level ${itemLv(it)} · ${R0[2]}${it.slot==='main'?` · ${slotOf(it)}`:''} · ${typeName(it)} · ${usersText(it)}</div><div class="cfx-st">${statStr(it)}</div>${upLine(it)}<div class="row cfx-b"><button data-k>Keep crafting</button><button class="go" data-s>Open the stash</button></div></div>`;
  document.body.appendChild(el);
- let done=false;const kd=e=>{if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();close()}};
+ let done=false;const kd=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
  const close=()=>{if(done)return;done=true;removeEventListener('keydown',kd);el.classList.add('out');setTimeout(()=>el.remove(),260)};
- el.addEventListener('click',close);addEventListener('keydown',kd);el.querySelector('button').focus({preventScroll:true});
- if(q===3)setTimeout(close,4500);
+ el.addEventListener('click',e=>{const st=!done&&e.target.closest('.cfx-card')&&!e.target.closest('[data-k]');close();if(st)toStash(it)});addEventListener('keydown',kd);el.querySelector('button').focus({preventScroll:true});
+ if(q===3){let t1=setTimeout(close,5500);el.querySelector('.cfx-card').addEventListener('pointerenter',()=>clearTimeout(t1))}
  if(q>=5){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),500)}
  sfx(q>=5?'craftL':q>=4?'craftE':'craftR');
 }
@@ -4596,7 +4605,7 @@ document.addEventListener('click',e=>{
   if(j.some(i=>i.q>=3)&&spareOk!==spareKey(j)){spareOk=spareKey(j);return}
   spareOk='';S.gold+=g;stat('sold',j.length);stat('soldG',g);S.stash=S.stash.filter(i=>!j.includes(i));log(`Sold ${j.length} item${j.length>1?'s':''} nobody needed for ${g}g.`);return}
  spareOk='';
- if(act==='ieq'){const ad=S.advs.find(x=>x.id===+b.dataset.id),it=S.stash.find(i=>i.id===+b.dataset.item);if(ad&&it&&ad.status==='inn'){const cur=ad.gear[it.slot]||ad.gear.main,solo=!!b.dataset.solo,wb=!solo&&HANDS.has(it.slot)&&handSet(ad,it).bring;equipSet(ad,it,solo);if(ad.gear[it.slot]===it){invSel=cur&&S.stash.includes(cur)?'i:'+cur.id:null;log(`${ad.name} equips the ${it.n}${wb?` and the ${wb.n}`:''}.`)}}dirty=true;return}
+ if(act==='ieq'){const ad=advOf(b.dataset.id),it=S.stash.find(i=>i.id===+b.dataset.item);if(ad&&it&&ad.status==='inn'){const cur=ad.gear[it.slot]||ad.gear.main,solo=!!b.dataset.solo,wb=!solo&&HANDS.has(it.slot)&&handSet(ad,it).bring;equipSet(ad,it,solo);if(ad.gear[it.slot]===it){invSel=cur&&S.stash.includes(cur)?'i:'+cur.id:null;log(`${ad.name} equips the ${it.n}${wb?` and the ${wb.n}`:''}.`)}}dirty=true;return}
  if(act==='pren'){renG=+b.dataset.g;dirty=true;return}
  const a=advOf(b.dataset.id);
  if(act==='tgt'&&a){const t=clamp(a.target+ +b.dataset.v,1,Math.min(MAXD,S.deepest+1));for(const x of crewOf(a))x.target=t}
