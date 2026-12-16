@@ -149,8 +149,9 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 /* the reserves come last, behind a line of the same kind */
 .mtabs .rtab{margin-top:21px;position:relative}.mtabs .rtab::before{content:'';position:absolute;left:0;right:8px;top:-15px;height:2px;background:#ffd36a55;pointer-events:none}.mtabs.many{max-height:calc(100dvh - 60px);overflow:auto;scrollbar-width:none}.mtabs.many button{flex-shrink:0}
 .povs{display:grid;gap:8px}.pov{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 12px;align-items:center;text-align:left;padding:10px 12px;background:#0004;border:1px solid #ffffff1f;border-left:4px solid var(--cc);border-radius:8px}.pov>img{width:48px;height:48px;image-rendering:pixelated;grid-row:span 2;align-self:start}.povn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.povn b{font-size:17px}.povn .up{margin-left:auto;font-size:14px;font-weight:700}
-.povw{border-radius:8px;background:#0003;border:1px solid #ffffff14}.povw .pov{width:100%}.povw.open{border-style:dashed;border-color:#ffffff33}.povr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px}.povr button{font-size:14px;padding:5px 11px;min-height:34px;display:inline-flex;align-items:center;gap:6px}.povr button img{width:20px;height:20px;image-rendering:pixelated}.resh{margin:18px 0 0}.resh+.sub{margin:2px 0 10px}
-.povb{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-top:4px}.povs .povt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;font-size:13px;color:var(--dim)}.povt b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:lining-nums}.povt small{font-size:13px;font-weight:400;color:var(--dim)}
+.povw{border:1px dashed #ffffff33;border-radius:8px;padding:14px;text-align:center;font-size:14px;color:var(--dim)}.pov,.mtabs button[data-mv]{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pov img,.mtabs img{-webkit-user-drag:none}.pov{position:relative}.pov .grip{position:absolute;top:8px;right:6px;width:24px;height:28px;display:grid;place-items:center;font-size:18px;color:#ffffff73;cursor:grab;touch-action:none}.pov:hover .grip{color:#ffd36a}.pov .povn{padding-right:22px}@media(pointer:coarse){.pov .grip{top:2px;right:0;width:40px;height:40px;font-size:22px}.pov .povn{padding-right:32px}}.mvb{box-shadow:0 -4px 0 -1px #8ae05a!important}.mva{box-shadow:0 4px 0 -1px #8ae05a!important}.across .mvb{box-shadow:-4px 0 0 -1px #8ae05a!important}.across .mva{box-shadow:4px 0 0 -1px #8ae05a!important}.bump{outline:2px dashed #ff9a4a;outline-offset:-2px}.povw.dover{outline:2px solid #8ae05a;background:#2e5a3a40}.pov.dghost{position:fixed;max-width:340px}.pov.dghost>div:last-child,.pov.dghost .grip,.pov.dghost .up{display:none}.mtabs.dghost{position:fixed;margin:0;max-height:none;overflow:visible;background:none;box-shadow:none}.mtabs.dghost button{margin:0;width:100%;flex:1 1 auto}
+.resh{margin:18px 0 0}.resh+.sub{margin:2px 0 10px}
+.povb{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-top:4px}.pov .povt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;font-size:13px;color:var(--dim)}.povt b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:lining-nums}.povt small{font-size:13px;font-weight:400;color:var(--dim)}
 @media (max-width:779px){.swrap{flex-direction:column;align-items:center}.mtabs{flex-direction:row;gap:4px;width:min(584px,calc(100vw - 36px));margin:0 0 -1px}.mtabs button{flex:1 1 0;margin:6px 0 0;border:1px solid #ffffff33;border-bottom-color:transparent;border-top:3px solid color-mix(in srgb,var(--cc) 45%,transparent);border-radius:8px 8px 0 0}.mtabs button.on{margin:0;border-top-color:var(--cc);border-left-color:#ffffff33}.mtabs .ptab{margin:6px 12px 0 0;border-color:#ffd36a66;border-bottom-color:transparent;border-top-color:#ffd36a88}.mtabs .ptab.on{margin:0 12px 0 0;border-top-color:#ffd36a;border-left-color:#ffd36a66}.mtabs .ptab::after{left:auto;right:-9px;top:4px;bottom:4px;width:2px;height:auto}.mtabs .rtab{margin:6px 0 0 14px}.mtabs .rtab.on{margin:0 0 0 14px}.mtabs .rtab::before{left:-10px;right:auto;top:4px;bottom:4px;width:2px;height:auto}.mtabs.many button{flex:1 0 38px}.mtabs+.sheet{max-height:calc(100dvh - 88px)!important}}
 @media (max-width:560px){.mtabs button{flex-direction:column;gap:2px;padding:4px 2px;text-align:center}.mtabs span{max-width:100%}.mtabs b{font-size:13px}.mtabs small{display:none}}
 .mealbar{display:flex;align-items:center;gap:6px;padding:4px 8px;text-align:left;font-size:13px;line-height:1.25;flex:none;background:#ffffff0a;border:2px solid #ffffff1a;border-radius:8px}.mealbar img{width:26px;height:26px;image-rendering:pixelated;flex:none}.mealbar span{color:var(--dim)}.mealbar.fed span{color:var(--good)}
@@ -1682,13 +1683,31 @@ const atInn=a=>S.advs.includes(a)&&a.status==='inn';
 function toRes(a){S.advs=S.advs.filter(x=>x!==a);a.grp=0;a.goal=null;S.res.push(a)}
 function fromRes(a){S.res=S.res.filter(x=>x!==a);a.goal=null;a.wait=0;a.doing=null;S.advs.push(a)}
 function bench(a){if(!atInn(a)||!roomR()||S.advs.length<2)return;toRes(a);log(`${a.name} moves to the reserves and takes up a place at the training dummy.`)}
-function unbench(a){if(!isRes(a)||!roomP())return;fromRes(a);ensureParties();log(`${a.name} leaves the reserves and joins the party.`,'good')}
-// trade places: the newcomer takes over the other's spot in the marching order, their bed and their orders
+// trade places, when someone crosses the line between them: the newcomer takes over the other's spot in the marching order, their bed and their orders
 function swapRes(a,b){
  if(!isRes(a)||!atInn(b))return;
  const i=S.advs.indexOf(b),j=S.res.indexOf(a);S.advs[i]=a;S.res[j]=b;
  a.grp=b.grp;a.pord=b.pord;a.target=b.target;b.grp=0;a.goal=b.goal=null;a.wait=0;a.doing=null;
  log(`${a.name} joins the party in place of ${b.name}, who moves to the reserves.`,'good');
+}
+// the party and the reserves are one list with a line across it. z is the side someone lands on ('p', 'r', or 'e' for an empty reserve place),
+// i how many on that side come before them. The party keeps its size: whoever is nearest the line crosses it the other way
+const bumped=a=>roomP()?null:partyOf(1).filter(b=>b!==a&&b.status==='inn').pop();
+function crewMove(a,z,i){
+ const res=isRes(a);dirty=true;
+ if(z==='p'){
+  if(res){
+   if(roomP()){fromRes(a);ensureParties();log(`${a.name} leaves the reserves and joins the party.`,'good')}
+   else{const o=bumped(a);if(!o){log('The party is away. Reserves can swap in once they are back.');return}swapRes(a,o);S.res=[o,...S.res.filter(x=>x!==o)]}
+  }
+  placeAt(a,1,i);return;
+ }
+ if(!res){
+  if(!atInn(a)){log(`${a.name} is away, and can move to the reserves once they are back.`);return}
+  if(z==='e'||!S.res.length){bench(a);return}
+  const r=S.res[0];swapRes(r,a);placeAt(r,1,1e9);i--;
+ }
+ const l=S.res.filter(x=>x!==a);l.splice(clamp(i,0,l.length),0,a);S.res=l;
 }
 // the jeweler's homeward stones: once a party has turned back, a few quiet turns with no monster close by carry everyone on that floor home together.
 // they keep walking meanwhile, and anything chasing them breaks the spell, so a bad fight still has to be escaped first
@@ -4257,18 +4276,16 @@ function gearIcons(a){return SLOTS.map(([s,l])=>{const it=a.gear[s];return `<spa
 let sheet=null,sheetSlot=null,lastSheet='',sheetTab='sum';   // the sheet opens on whichever tab was used last
 const crewAll=()=>{const p=partyOf(1);return p.concat(S.advs.filter(b=>!p.includes(b)))};
 const crewTab=()=>S.advs.length>1||resN()>0||S.res.length>0;
-const memTabs=a=>crewTab()?`<div class="mtabs${S.res.length?' many':''}" role="tablist" aria-label="Party members"><button role="tab" aria-selected="${!a}" class="ptab${a?'':' on'}" data-act="smember" data-id="party" title="Everyone at a glance"><i aria-hidden="true">⚑</i><span><b>Party</b><small>Overview</small></span></button>${crewAll().concat(S.res).map(b=>`<button role="tab" aria-selected="${b===a}" class="${b===a?'on':''}${b===S.res[0]?' rtab':''}" style="--cc:${CL[b.cls].c}" data-act="smember" data-id="${b.id}" title="${esc(b.name)} · ${b.cls} Lv ${b.lvl}${isRes(b)?' · in reserve':''}"><img src="${url(advKey(b))}" alt=""><span><b>${esc(b.name)}</b><small>${b.cls} ${b.lvl}</small></span></button>`).join('')}</div>`:'';
+const memTabs=a=>crewTab()?`<div class="mtabs${S.res.length?' many':''}" role="tablist" aria-label="Party members"><button role="tab" aria-selected="${!a}" class="ptab${a?'':' on'}" data-act="smember" data-id="party" title="Everyone at a glance"><i aria-hidden="true">⚑</i><span><b>Party</b><small>Overview</small></span></button>${crewAll().concat(S.res).map(b=>`<button role="tab" aria-selected="${b===a}" class="${b===a?'on':''}${b===S.res[0]?' rtab':''}" style="--cc:${CL[b.cls].c}" data-act="smember" data-id="${b.id}" data-mv="${b.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title="${esc(b.name)} · ${b.cls} Lv ${b.lvl}${isRes(b)?' · in reserve':''}"><img src="${url(advKey(b))}" alt=""><span><b>${esc(b.name)}</b><small>${b.cls} ${b.lvl}</small></span></button>`).join('')}</div>`:'';
 // the whole party at a glance: sheet is 'party' while it shows. Click anyone to open their own tabs
 function povCard(a,lead){const g=G(a),up=a.status==='inn'?new Set(S.stash.filter(x=>better(a,x)).map(x=>x.slot)).size:0;
-  return `<button class="pov" style="--cc:${CL[a.cls].c}" data-act="smember" data-id="${a.id}" aria-label="Open ${esc(a.name)}'s character sheet"><img src="${url(advKey(a))}" alt=""><div><div class="povn">${!lead?'':'<span class="crown" title="Party leader">♛</span>'}<b${rarC(a)}>${esc(a.name)}</b>${traitChip(a)}${up?`<span class="up">▲ ${up} upgrade${up>1?'s':''}</span>`:''}</div><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>
+  return `<button class="pov" style="--cc:${CL[a.cls].c}" data-act="smember" data-id="${a.id}" data-mv="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-label="Open ${esc(a.name)}'s character sheet"><span class="grip" title="Drag to move" aria-hidden="true">⠿</span><img src="${url(advKey(a))}" alt=""><div><div class="povn">${!lead?'':'<span class="crown" title="Party leader">♛</span>'}<b${rarC(a)}>${esc(a.name)}</b>${traitChip(a)}${up?`<span class="up">▲ ${up} upgrade${up>1?'s':''}</span>`:''}</div><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>
   <div><div class="povb"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></div><div class="povt">${[[atkOf(a),'Attack'],[`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'Defence'],[Math.round(critOf(a)*100)+'%','Crit'],[g.length?Math.round(g.reduce((t,x)=>t+itemLv(x),0)/g.length):'–','Gear level']].map(([v,n])=>`<span><b>${v}</b>${n}</span>`).join('')}</div></div></button>`}
-// the reserves, under the party. resPick: which of them, or 'new' for an empty place, is being given a swap
-let resPick=null;
-const pickRow=(t,l,act,at='')=>`<div class="povr"><span class="sub">${t}</span>${l.map(p=>`<button data-act="${act}" data-id="${p.id}"${at} ${p.status==='inn'?'':'disabled'}><img src="${url(advKey(p))}" alt="">${esc(p.name)}</button>`).join('')}<button data-act="respick" data-p="${resPick}">Cancel</button></div>`;
+// the reserves, under the party
 function resHTML(c){
  if(!resN()&&!S.res.length)return'';
- const home=c.some(p=>p.status==='inn'),away='<span class="sub">The party is away. You can swap once they are back.</span>';
- return `<h3 class="ih resh">Reserves <span class="sub">${S.res.length}/${resN()}</span></h3><p class="sub">They wait at the training dummy. They need no bed or board, but earn no XP.</p><div class="povs">${S.res.map(a=>`<div class="povw">${povCard(a)}${roomP()?`<div class="povr"><button class="go" data-act="unbench" data-id="${a.id}">Join the party</button></div>`:!home?`<div class="povr">${away}</div>`:resPick===String(a.id)?pickRow('Swap with',c,'swapres',` data-r="${a.id}"`):`<div class="povr"><button data-act="respick" data-p="${a.id}">Swap into the party</button></div>`}</div>`).join('')}${roomR()?c.length<2?'<div class="povw open"><div class="povr"><span class="sub">Empty place. The party needs at least one person</span></div></div>':`<div class="povw open">${!home?`<div class="povr">${away}</div>`:resPick==='new'?pickRow('Move to the reserves',c,'bench'):'<div class="povr"><button data-act="respick" data-p="new">Empty place · move someone here</button></div>'}</div>`:''}</div>`;
+ const home=c.some(p=>p.status==='inn');
+ return `<h3 class="ih resh">Reserves <span class="sub">${S.res.length}/${resN()}</span></h3><p class="sub">They wait at the training dummy and earn no XP. ${!S.res.length?'':roomP()?'Drag someone up to join the party.':home?'Drag someone up to swap them into the party.':'The party is away. You can swap once they are back.'}</p><div class="povs">${S.res.map(a=>povCard(a)).join('')}${roomR()?`<div class="povw" data-mve>${c.length<2?'Empty place':'Empty place · drag someone here'}</div>`:''}</div>`;
 }
 function crewHTML(){
  const c=crewAll(),below=c.filter(a=>a.status==='dungeon').length;
@@ -4304,7 +4321,7 @@ const eqWord=(a,i)=>HANDS.has(i.slot)&&handSet(a,i).bring?'Equip both':'Equip',e
 function slotCell(a,s,l){const it=a.gear[s],both=s==='off'&&!it&&a.gear.main&&a.gear.main.two;return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||both?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+(s==='main'?' · '+slotOf(it):'')+' · level '+itemLv(it)+' · '+statStr(it)):l+(both?': held by the two-handed weapon':': empty')}">${both?`<img src="${url(itemIcon(a.gear.main))}" alt="" class="both"><span class="sub">Held by the two-handed weapon</span>`:`<img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span>`}</button>`}
 // letting someone go, at the foot of their summary. It asks first, and says what happens to their gear
 const gearBack=a=>{const n=G(a).length;return n?`${n>1?`All ${n} pieces of their gear go`:'Their one piece of gear goes'} back to the stash.`:'They have no gear to return.'};
-const disBox=a=>confirmDis===a.id?`<div class="disq" role="alertdialog" aria-label="Dismiss ${esc(a.name)}?"><p><b>Dismiss ${esc(a.name)} for good?</b><br>${gearBack(a)}</p><button data-act="keep">Keep them</button><button class="bad" data-act="dis" data-id="${a.id}">Dismiss</button></div>`:`<div class="disq"><button data-act="dis" data-id="${a.id}">Dismiss</button>${isRes(a)?roomP()?`<button data-act="unbench" data-id="${a.id}">Join the party</button>`:S.advs.some(p=>p.status==='inn')?resPick===String(a.id)?pickRow('Swap with',crewAll(),'swapres',` data-r="${a.id}"`):`<button data-act="respick" data-p="${a.id}">Swap into the party</button>`:'':roomR()&&S.advs.length>1?`<button data-act="bench" data-id="${a.id}">Move to the reserves</button>`:''}</div>`;
+const disBox=a=>confirmDis===a.id?`<div class="disq" role="alertdialog" aria-label="Dismiss ${esc(a.name)}?"><p><b>Dismiss ${esc(a.name)} for good?</b><br>${gearBack(a)}</p><button data-act="keep">Keep them</button><button class="bad" data-act="dis" data-id="${a.id}">Dismiss</button></div>`:`<div class="disq"><button data-act="dis" data-id="${a.id}">Dismiss</button></div>`;
 function sheetHTML(){
  if(sheet==='party')return crewHTML();
  const a=advOf(sheet);if(!a)return'';
@@ -4331,7 +4348,7 @@ function renderSheet(){
  if(sheet==='party'?crewTab():sheet&&advOf(sheet)){
   sh.hidden=false;
   if(!pDown&&!(sh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){const html=sheetHTML();if(html!==lastSheet){const st=(sh.querySelector('.sheet')||{}).scrollTop||0,m0=sh.querySelector('.mtabs'),mx=m0?[m0.scrollLeft,m0.scrollTop]:[0,0];sh.innerHTML=html;lastSheet=html;{const m=sh.querySelector('.mtabs'),on=m&&m.querySelector('.on');if(m){m.scrollTo(...mx);if(on){const r=on.getBoundingClientRect(),q=m.getBoundingClientRect();m.scrollBy(Math.max(0,r.right-q.right)||Math.min(0,r.left-q.left),Math.max(0,r.bottom-q.bottom)||Math.min(0,r.top-q.top))}}}const c=sh.querySelector('.sheet');if(c)c.scrollTop=st}}
- }else{sh.hidden=true;sheet=null;lastSheet='';resPick=null}
+ }else{sh.hidden=true;sheet=null;lastSheet=''}
 }
 const KSHORT={atk:v=>`+${v}% atk`,tough:v=>`−${v}% damage`,crit:v=>`+${v}% crit`,mats:v=>`+${v}% mats`,rest:v=>`+${v}% rest`,xp:v=>`+${v}% XP`,pot:v=>`+${v}% potions`,spd:v=>`+${v}% speed`};
 function mealBar(){
@@ -4581,10 +4598,6 @@ document.addEventListener('click',e=>{
  else if(act==='recall'&&a){const d=crewOf(a).find(x=>x.status==='dungeon'&&!x.ret);if(d)goHome(d,'recalled by the innkeeper')}
  else if(act==='follow'&&a){S.focus=a.id;S.sel=a.id;S.view=a.floor}
  else if(act==='dis'&&a&&a.status==='inn'){if(confirmDis!==a.id)confirmDis=a.id;else{log(`${a.name} packs up and leaves the inn. ${gearBack(a)}`);for(const[k]of SLOTS){const it=strip(a,k);if(it)S.stash.push(it)}S.advs=S.advs.filter(x=>x!==a);S.res=S.res.filter(x=>x!==a);confirmDis=null}}
- else if(act==='bench'&&a){bench(a);resPick=null}
- else if(act==='unbench'&&a){unbench(a);resPick=null}
- else if(act==='swapres'&&a){const r=advOf(b.dataset.r);if(r)swapRes(r,a);resPick=null}
- else if(act==='respick')resPick=resPick===b.dataset.p?null:b.dataset.p;
  else if(act==='supbuy'){const z=+b.dataset.z,r=b.dataset.r,c=supPrice(z,r)*SUPN;const k=zm(z,r),sm=shop().mats;if(supZ().includes(z)&&ROLES.includes(r)&&sm[k]>0&&S.gold>=c){S.gold-=c;sm[k]--;S.mats[k]=(S.mats[k]||0)+SUPN}}
  else if(act==='shopbuy'){const sh=shop(),i=sh.items.findIndex(x=>x.id===+b.dataset.id),it=sh.items[i];if(it&&S.gold>=shopCost(it)){S.gold-=shopCost(it);sh.items.splice(i,1);S.stash.push(it);log(`Bought ${itemStr(it)} from Sabira. It's in the stash.`,'good');sfx('chime')}}
  else if(act==='menu'){const k=b.dataset.k,m=MENU[k]&&MENU[k].find(x=>x.id===b.dataset.m);S.menu=S.menu||{};
@@ -4693,6 +4706,67 @@ function endDrag(drop){
  if(drop&&d.over)setParty(S.advs.find(x=>x.id===d.id),+d.over.dataset.drop,d.at);
  lastPanel=lastParty='';dirty=true;
 }
+// on the character sheet, the cards and the tabs drag too, through the whole list of party and reserves. A mouse can start anywhere on one.
+// A finger uses the dots on a card, or holds a card or tab for a moment, so that a swipe still scrolls
+let mv=null;
+const mvEnd=()=>{if(!mv)return;clearTimeout(mv.t);mv.ghost?.remove();mv.row.classList.remove('dsrc');document.body.classList.remove('drag-on');mvClear();mv=null};
+const mvClear=()=>{document.querySelectorAll('.mvb,.mva,.bump,[data-mve].dover').forEach(r=>r.classList.remove('mvb','mva','bump','dover'))};
+$('#sheet').addEventListener('pointerdown',e=>{
+ const r=e.target.closest('[data-mv]');if(!r||e.button>0||mv)return;
+ const box=r.closest('.mtabs,.sheet');if(box.querySelectorAll('[data-mv]').length<2&&!box.querySelector('[data-mve]'))return;
+ const touch=e.pointerType!=='mouse',m=mv={id:+r.dataset.mv,row:r,box,tabs:box.matches('.mtabs'),x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,hold:touch&&!e.target.closest('.grip')};
+ if(m.hold&&!e.target.closest('[data-tip]'))m.t=setTimeout(()=>{if(mv===m){m.hold=false;mvStart()}},350);
+});
+function mvStart(){
+ const m=mv,c=m.row.cloneNode(true),g=m.tabs?document.createElement('div'):c;m.on=true;
+ if(m.tabs){g.className='mtabs';c.classList.remove('rtab');g.append(c)}
+ g.classList.add('dghost');g.style.width=m.row.offsetWidth+'px';document.body.append(g);m.ghost=g;
+ m.row.classList.add('dsrc');document.body.classList.add('drag-on');mvOver();mvScroll();
+}
+addEventListener('pointermove',e=>{
+ if(!mv)return;mv.px=e.clientX;mv.py=e.clientY;
+ if(!mv.on){if(Math.hypot(e.clientX-mv.x,e.clientY-mv.y)<6)return;if(mv.hold){mvEnd();return}mvStart()}
+ else mvOver();
+});
+// where a drop would land: which side of the line, and after how many. Whoever would cross the line to make room is outlined
+function mvOver(){
+ const m=mv,a=advOf(m.id),b=m.box.getBoundingClientRect(),x=m.px,y=m.py;m.to=null;mvClear();
+ m.ghost.style.left=x+10+'px';m.ghost.style.top=y-18+'px';
+ if(!a||x<b.left-40||x>b.right+40||y<b.top-40||y>b.bottom+40)return;
+ const side=m.tabs&&getComputedStyle(m.box).flexDirection==='row',all=[...m.box.querySelectorAll('[data-mv]')],R=r=>{const q=r.getBoundingClientRect();return side?[q.left,q.right]:[q.top,q.bottom]};
+ m.box.classList.toggle('across',side);
+ const isR=r=>isRes(advOf(r.dataset.mv)),P=all.filter(r=>!isR(r)),Q=all.filter(isR),at=side?x:y,e=m.box.querySelector('[data-mve]'),res=isRes(a);
+ const line=P.length&&Q.length?(R(P[P.length-1])[1]+R(Q[0])[0])/2:e&&P.length?(R(P[P.length-1])[1]+R(e)[0])/2:P.length?1e9:-1e9;
+ const z=at<line?'p':e&&!res&&(at>=R(e)[0]-4||!Q.length)?'e':'r';
+ if(z==='e'){if(S.advs.length<2)return;e.classList.add('dover');m.to=['e',0];return}
+ if(z==='r'&&!res&&!atInn(a)||z==='p'&&res&&!roomP()&&!bumped(a))return;
+ const l=(z==='p'?P:Q).filter(r=>r!==m.row),i=l.filter(r=>(R(r)[0]+R(r)[1])/2<at).length;m.to=[z,i];
+ if(i<l.length)l[i].classList.add('mvb');else if(l.length)l[l.length-1].classList.add('mva');
+ const o=z==='p'&&res?bumped(a):z==='r'&&!res?S.res[0]:null;
+ if(o)all.find(r=>+r.dataset.mv===o.id)?.classList.add('bump');
+}
+function mvScroll(){
+ if(!mv||!mv.on)return;const p=mv.box,b=p.getBoundingClientRect(),side=mv.tabs&&getComputedStyle(p).flexDirection==='row',v=side?mv.px-b.left:mv.py-b.top,n=side?b.width:b.height,d=v<40?-7:v>n-40?7:0;
+ if(d){const was=p.scrollLeft+p.scrollTop;if(side)p.scrollLeft+=d;else p.scrollTop+=d;if(p.scrollLeft+p.scrollTop!==was)mvOver()}
+ requestAnimationFrame(mvScroll);
+}
+function mvDrop(ok){
+ if(!mv)return;const m=mv;mvEnd();if(!m.on)return;
+ eatClick=true;setTimeout(()=>eatClick=false,60);
+ const a=advOf(m.id);if(ok&&m.to&&a)crewMove(a,...m.to);dirty=true;
+}
+addEventListener('pointerup',()=>mvDrop(true));
+addEventListener('pointercancel',()=>mvDrop(false));
+addEventListener('touchmove',e=>{if(mv&&mv.on)e.preventDefault()},{passive:false});
+$('#sheet').addEventListener('dragstart',e=>e.preventDefault());
+$('#sheet').addEventListener('contextmenu',e=>{if(mv)e.preventDefault()});
+$('#sheet').addEventListener('keydown',e=>{
+ const up=e.key==='ArrowUp'||e.key==='ArrowLeft',r=e.target.closest('[data-mv]');if(!e.altKey||!r||!(up||e.key==='ArrowDown'||e.key==='ArrowRight'))return;
+ e.preventDefault();const a=advOf(r.dataset.mv),tabs=!!r.closest('.mtabs');if(!a)return;const res=isRes(a),l=res?S.res:partyOf(1),i=l.indexOf(a)+(up?-1:1);
+ if(res&&i<0)crewMove(a,'p',1e9);else if(!res&&i>=l.length){if(S.res.length)crewMove(a,'r',0);else if(roomR())crewMove(a,'e',0)}
+ else if(i>=0&&i<l.length)crewMove(a,res?'r':'p',i);
+ lastSheet=sheetHTML();$('#sheet').innerHTML=lastSheet;$(`#sheet ${tabs?'.mtabs':'.sheet'} [data-mv="${a.id}"]`)?.focus();
+});
 addEventListener('pointerup',()=>endDrag(true));
 addEventListener('pointercancel',()=>{endDrag(false);pDown=false});
 addEventListener('click',e=>{if(eatClick){eatClick=false;e.stopPropagation();e.preventDefault()}},true);

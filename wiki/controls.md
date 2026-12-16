@@ -40,6 +40,7 @@ An ability they haven't learned yet shows the level it unlocks at. Beside the [t
 | --- | --- |
 | Escape | Closes the open window |
 | Alt + an arrow key, on a party card | Moves that person up or down the order |
+| Drag a card or tab on the character sheet | Changes the order, and swaps people with the [reserves](adventurers.md#reserves). On a touchscreen, hold it first or use a card's dots. Alt + an arrow key works too |
 | Tab and Enter | Reach and press buttons |
 
 ## Top of the screen

@@ -123,7 +123,9 @@ Garrick, the blacksmith, can build a **training dummy** in the adventurers' room
 
 - Reserves need no bed, board or meals. They earn no XP.
 - They keep their gear, and you can change it and their specialization while they wait.
-- Swap people on the **Party** tab: click Oswin or the dummy to open it. Anyone swapping in must trade places with someone who is at the inn, and takes their spot in the marching order.
+- Swap people by **dragging** on the **Party** tab, which Oswin and the dummy open. You can drag the cards or the tabs beside them. The party comes first and the reserves after it, so dragging a reserve up into a full party moves its last member who is at the inn to the reserves. Dragging someone down brings the first reserve up.
+- To leave a place in the party open, drag someone onto an **empty place** in the reserves.
+- Only people who are at the inn can move out of the party.
 - When the party has no free bed, new hires and anyone Vesk raises join the reserves instead.
 
 ## Letting someone go
