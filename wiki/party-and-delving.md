@@ -6,7 +6,15 @@ Everyone you hire is in one party of up to five, and the party follows one set o
 
 Whoever is at the top of the party list leads, and wears a small gold crown ♛. The leader picks the route and the others follow. You can drag people into a new order at any time, even mid-delve.
 
-The leader waits for people who fall behind, though not forever. If the whole party dies, Sister Maren brings back the one who led them down.
+If the whole party dies, Sister Maren brings back the one who led them down.
+
+### Staying together
+
+- Everyone keeps within two steps of the leader, on the way down, while exploring and on the way home. They only step away for loot close by.
+- The leader stops when someone falls more than four steps behind, and waits for them to catch up.
+- At stairs and waystones, and at the cellar stairs in the inn, the leader waits until everyone is there. Then the leader goes first.
+- Anyone who isn't in a fight runs to join it, even back up or down a flight of stairs.
+- If someone can't get through, the leader moves on after about four hours. They never leave a friend who is fighting.
 
 ## Orders
 

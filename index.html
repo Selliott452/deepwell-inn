@@ -1432,7 +1432,7 @@ function usePortal(a,to){
 // walk to this floor's waystone and use it; true if that's what they're doing this turn
 function viaPortal(a,fl,here,pa,to,act){
  if(!to)return false;const pi=fl.portal.y*W+fl.portal.x;
- if(here===pi){usePortal(a,to);return true}
+ if(here===pi){if(!holdHere(a,pa))usePortal(a,to);return true}
  const p=bfs(W,H,a.x,a.y,n=>n===pi,n=>pa(n)||n===pi);if(!p)return false;
  a.act=act;move(a,fl,p.step);return true;
 }
@@ -1654,6 +1654,7 @@ const stoneWait=()=>{const t=S.stoneAt-S.tick;return t<DAY?'under a day':daysN(M
 function stoneHome(a,fl){
  if(!S.stone||!(stoneReady()||(a.run!=null&&a.run===S.stoneRun)))return false;
  const crew=onFloor(a).filter(b=>b.ret);
+ if(mates(a).some(b=>b.status==='dungeon'&&b.floor!==a.floor)){for(const b of crew)b.glow=0;return false}   // nobody is left behind on another floor
  if(fl.mons.some(m=>crew.some(b=>cheb(b,m)<=STONE.near))){for(const b of crew)b.glow=0;return false}
  if((a.glow=(a.glow||0)+1)<STONE.quiet||crew.some(b=>b!==a&&b.act==='grabbing loot')){if(a.glow===1)fx(fl.d,a.x,a.y-.5,'the stone glows','#e8a0ff');return false}
  if(stoneReady()){S.stoneRun=a.run;S.stoneAt=stoneDays()?S.tick+stoneDays()*DAY:0}
@@ -1698,35 +1699,67 @@ function goHome(a,why){
  const w=mates(a).filter(b=>b.status==='dungeon'&&!b.ret);for(const b of w)b.ret='with the party';
  log(`${a.name} heads home: ${why}.${w.length?` ${andList(w.map(b=>b.name))} ${w.length>1?'go':'goes'} with them.`:''}`,'','d');
 }
+// whoever leads the ones below: the top of the list, or the next one down if that person is at the inn
+const headOf=a=>crewOf(a).find(b=>b.status==='dungeon')||a;
+// how far tiles are to walk from someone, up to n steps: two people either side of a wall are not together
+function walkMap(from,n,pa){
+ const s=from.y*W+from.x,D=new Map([[s,0]]),q=[s];
+ for(const c of q){const d=D.get(c);if(d>=n)continue;const cx=c%W,cy=(c/W)|0;
+  for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const t=ny*W+nx;
+   if(D.has(t)||!pa(t)||(dx&&dy&&(!pa(cy*W+nx)||!pa(ny*W+cx))))continue;D.set(t,d+1);q.push(t)}}
+ return D;
+}
+// the party keeps within NEAR steps of its leader, who stops when somebody is more than FAR behind. PATIENCE is how many turns they wait for someone who can't get there
+const NEAR=2,FAR=4,PATIENCE=150;
+// who the leader is still waiting for, with everyone else within n steps on the same floor
+function missing(a,n,pa){const D=walkMap(a,n,pa);return mates(a).filter(b=>b.status==='leaving'&&!a.ret||b.status==='dungeon'&&(b.floor!==a.floor||!D.has(b.y*W+b.x)))}
+function waitFor(a,lag,k,act){
+ if(!lag.length){a[k]=0;return false}
+ if(!lag.some(b=>b.status==='dungeon'&&fightOf(b)))a[k]=(a[k]||0)+1;   // a friend in a fight is never left behind
+ if(a[k]>=PATIENCE)return false;
+ a.act=act+(lag.length>1?'the others':lag[0].name);return true;
+}
+// at stairs and waystones the leader waits until everyone is there, then goes first
+const holdHere=(a,pa)=>headOf(a)===a&&waitFor(a,missing(a,NEAR+1,pa),'gateP','waiting here for ');
 function partyAct(a,fl,here,pa){
- const L=leaderOf(a);
+ const L=headOf(a);
  if(L===a){
-  // the leader waits for stragglers rather than running off without them (but not forever)
   // once stopped, wait until everyone has properly caught up: stopping and starting at one fixed distance made the whole party stutter
-  const far=a.waitP>0&&a.waitP<40?3:6,lag=mates(a).filter(b=>b.status==='leaving'||(b.status==='dungeon'&&!b.ret&&(b.floor<a.floor||(b.floor===a.floor&&cheb(a,b)>far))));
-  if(!lag.length){a.waitP=0;return false}
-  if((a.waitP=(a.waitP||0)+1)<40){a.act='waiting for '+lag[0].name;return true}
+  const lag=missing(a,a.waitP>0?NEAR:FAR,pa);
+  if(a.ret&&lag.length&&stoneHome(a,fl))return true;
+  return waitFor(a,lag,'waitP','waiting for ');
+ }
+ if(L.floor!==a.floor){
+  const dn=L.floor>a.floor,to=portalTo(fl,dn),t=dn?fl.down:fl.up,ti=t.y*W+t.x;
+  if(to&&(dn?L.floor>=to:L.floor<=to)&&viaPortal(a,fl,here,pa,to,'following '+L.name+' through the waystone'))return true;
+  if(here===ti){dn?descend(a):ascend(a);return true}
+  const p=bfs(W,H,a.x,a.y,n=>n===ti,pa);if(p){a.act='following '+L.name+(dn?' down':' up');move(a,fl,p.step);return true}
+  // the leader went a way they haven't seen: find the stairs
+  const q=seek(a,fl,'exp',n=>frontier(fl,n),pa);if(q){a.act=`looking for the way ${dn?'down':'up'} to ${L.name}`;move(a,fl,q.step);return true}
   return false;
  }
- if(L.status!=='dungeon'||L.floor<a.floor)return false;
- if(L.floor>a.floor){
-  // finish picking up what's close before going down after them
-  if(!(a.calm>0)){const p=seek(a,fl,'ploot',n=>fl.seen[n]&&lootAt(fl,n)&&!spoken(a,n)&&Math.max(Math.abs(n%W-a.x),Math.abs(((n/W)|0)-a.y))<=8,pa);if(p){a.act='looting';move(a,fl,p.step);return true}}
-  {const to=portalTo(fl,true);if(to&&L.floor>=to&&viaPortal(a,fl,here,pa,to,'following '+L.name+' through the waystone'))return true}
-  const di=fl.down.y*W+fl.down.x;if(here===di){descend(a);return true}
-  const p=toDown(a,fl,pa);if(p){a.act='following '+L.name+' down';move(a,fl,p.step);return true}
-  // the leader went down a way they haven't seen: find the stairs
-  const q=seek(a,fl,'exp',n=>frontier(fl,n),pa);if(q){a.act='looking for the way down to '+L.name;move(a,fl,q.step);return true}
-  return false;
- }
- const nearL=n=>Math.max(Math.abs(n%W-L.x),Math.abs(((n/W)|0)-L.y));
+ const D=walkMap(L,NEAR+2,pa),d=D.get(here);
  // a tile another adventurer stands on is no place to stop: that's how party members ended up stacked
  const occ=n=>S.advs.some(b=>b!==a&&b.status==='dungeon'&&b.floor===a.floor&&b.y*W+b.x===n);
- if(!(a.calm>0)&&cheb(a,L)<=4){const p=seek(a,fl,'ploot',n=>fl.seen[n]&&lootAt(fl,n)&&!spoken(a,n)&&nearL(n)<=4,pa);if(p){a.act='looting';move(a,fl,p.step);return true}}
- // walk the direct route; move() makes them wait a moment rather than step onto someone
- if(cheb(a,L)>2){const p=bfs(W,H,a.x,a.y,n=>nearL(n)<=2&&!occ(n),pa);if(p){a.act='following '+L.name;move(a,fl,p.step);return true}return false}
- if(occ(here)){const p=bfs(W,H,a.x,a.y,n=>n!==here&&nearL(n)<=2&&!occ(n),pa);if(p){a.act='making room';move(a,fl,p.step);return true}}
- a.act='sticking with '+L.name;return true;
+ if(d!=null&&!(a.calm>0)&&(!a.ret||a.hp>a.maxhp*.5)){const p=seek(a,fl,'ploot',n=>D.has(n)&&lootAt(fl,n)&&!spoken(a,n),pa);if(p){a.act=a.ret?'grabbing loot':'looting';move(a,fl,p.step);return true}}
+ if(d<=NEAR&&!occ(here)){a.act='sticking with '+L.name;return true}
+ // walk the direct route to a free tile beside the leader; in a narrow passage, a little further back will do
+ const free=n=>k=>D.get(k)<=n&&!occ(k),p=bfs(W,H,a.x,a.y,free(NEAR),pa)||(d==null||occ(here))&&bfs(W,H,a.x,a.y,free(NEAR+2),pa);
+ if(p){a.act=d<=NEAR?'making room':'following '+L.name;move(a,fl,p.step);return true}
+ if(d!=null){a.act='sticking with '+L.name;return true}
+ const li=L.y*W+L.x,q=bfs(W,H,a.x,a.y,n=>n===li,pa);if(q){a.act='following '+L.name;move(a,fl,q.step);return true}
+ return false;
+}
+// a fight broke out without them: run to the nearest friend in it
+function joinFight(a,fl,pa){
+ const L=fights.get(fl.d);if(L&&L.h.has(a.id))return false;
+ if(!L){   // or one floor away, when monsters came while the party was taking the stairs
+  const b=mates(a).find(b=>b.status==='dungeon'&&Math.abs(b.floor-a.floor)===1&&fightOf(b));if(!b)return false;
+  const up=b.floor<a.floor,t=up?fl.up:fl.down,ti=t.y*W+t.x;if(a.y*W+a.x===ti){up?ascend(a):descend(a);return true}
+  const p=bfs(W,H,a.x,a.y,n=>n===ti,pa);if(!p)return false;a.act='going back to help '+b.name;move(a,fl,p.step);return true;
+ }
+ const at=new Set([...L.h.values()].filter(u=>!u.dead).map(u=>u.adv.y*W+u.adv.x)),p=at.size&&bfs(W,H,a.x,a.y,n=>at.has(n),pa);
+ if(!p)return false;a.act='running to the fight';if(p.len>1)move(a,fl,p.step);return true;
 }
 // ---------- fighting in tight spaces ----------
 // warriors and rogues belong at the front; mages, rangers and clerics would rather be behind them
@@ -1765,7 +1798,9 @@ function actAdv(a){
   else if(bagFull(a)&&a.floor>=a.target)goHome(a,a.grp?'everyone\'s pack is full':'pack is full');
  }
  const here=a.y*W+a.x,pa=passA(fl);
- if(!a.ret&&a.grp&&partyAct(a,fl,here,pa))return;
+ if(joinFight(a,fl,pa))return;
+ if(!a.ret&&mates(a).some(b=>b.status==='dungeon'&&b.ret))a.ret='with the party';   // the rest are already on their way home
+ if(a.grp&&partyAct(a,fl,here,pa))return;
  if(a.ret){
   if(!(a.calm>0)&&a.hp>a.maxhp*.5){const rd=8,keep=a.dk==='gl'&&a.dest!=null?a.dest:-1,p=seek(a,fl,'gl',n=>fl.seen[n]&&lootAt(fl,n)&&!spoken(a,n),pa);
    // only a short walk out of the way, measured when they set off
@@ -1773,14 +1808,14 @@ function actAdv(a){
   if(stoneHome(a,fl))return;
   if(viaPortal(a,fl,here,pa,portalTo(fl,false),'heading for the waystone home'))return;
   const ui=fl.up.y*W+fl.up.x;a.act='climbing back up';
-  if(here===ui){ascend(a);return}
+  if(here===ui){if(!holdHere(a,pa))ascend(a);return}
   if(fl.seen[ui]){const p=bfs(W,H,a.x,a.y,n=>n===ui,pa);if(p){move(a,fl,p.step);return}}
   const p=seek(a,fl,'fu',n=>frontier(fl,n),pa);if(p){a.act='searching for the way up';move(a,fl,p.step);return}
   ascend(a);return;
  }
  const di=fl.down.y*W+fl.down.x,wantDown=a.floor<a.target&&!sealed(fl);
  {const to=portalTo(fl,true);if(to&&a.target>=to&&viaPortal(a,fl,here,pa,to,'heading for the waystone to B'+to))return}
- if(wantDown&&here===di){descend(a);return}
+ if(wantDown&&here===di){if(!holdHere(a,pa))descend(a);return}
  // on the way down: once the stairs are found, grab any loot in sight and go
  const passing=wantDown&&fl.seen[di];
  if(!(a.calm>0)){const p=seek(a,fl,'loot',n=>fl.seen[n]&&lootAt(fl,n)&&!spoken(a,n),pa);if(p){a.act='looting';move(a,fl,p.step);return}}
@@ -1792,7 +1827,7 @@ function actAdv(a){
  if(progTry(a,fl))return;
  if(a.auto&&(a.floor===a.target||sealed(fl))){huntAct(a,fl,pa);return}
  // a party member with nothing left to do here waits for the leader rather than turning everyone round
- if(a.grp&&leaderOf(a)!==a){const L=leaderOf(a);if(L.status==='dungeon'&&!L.ret){a.act='waiting for '+L.name;return}}
+ {const L=headOf(a);if(L!==a){a.act='waiting for '+L.name;return}}
  goHome(a,sealed(fl)&&a.floor<a.target?`the ${bossOf(fl).n} bars the way down`:`finished exploring B${a.floor}`);
 }
 // ---- auto progress: once the target floor is clear and the party is strong enough for the next, Auto aims one deeper.
@@ -2205,7 +2240,7 @@ function arrive(a,stone){
 function enterDungeon(a){
  if(!S.advs.some(x=>x.status==='dungeon')){stat('runs');S.stats.t0=S.tick;S.stats.haul=0}
  resetNav(a);if(leaderOf(a)===a)S.runLead=a.id;
- const f1=getFloor(1);joinRun(a);a.status='dungeon';a.hunting=0;a.glow=0;a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.xpWarn=0;a.frz=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.healed=0;mkPet(a);
+ const f1=getFloor(1);joinRun(a);a.status='dungeon';a.hunting=0;a.glow=0;a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.waitP=a.gateP=0;a.xpWarn=0;a.frz=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.healed=0;mkPet(a);
  const p=Math.min(beltN(),pN(S));packPots(a,p);
  log(`${a.name} ${a.autoGo?'heads back down':'descends into the Deepwell'}${p?` with ${p} potion${p>1?'s':''}`:''}${a.autoGo?`, auto-delving B${a.target}`:`, ordered to delve to B${a.target}`}.`,'','d');a.autoGo=0;
  if(!S.focus){S.focus=a.id;S.view=1}
@@ -2330,6 +2365,12 @@ function advDo(a){
 }
 const DOING={sit:'Having a drink',warm:'Warming up by the hearth',train:'Training at the dummy',board:'Reading the recruiting board',trophy:'Admiring the trophies',stats:'Reading the stats board',stash:'Rummaging in the stash',browse:'Watching the artisans at work',shop:'Browsing the trader\'s stall',wander:'Wandering the inn'};
 const AUTO_BREAK=45;
+// the party gathers round the cellar stairs, and the leader goes down first. True while this one should stand and wait
+function atCellar(a){
+ const near=b=>cheb({x:b.ix,y:b.iy},STAIRS)<=2,go=crewOf(a).filter(b=>b.status==='leaving');
+ if(go.every(near))return go[0]!==a&&!crewOf(a).some(b=>b.status==='dungeon');
+ return near(a)&&(a.ix===STAIRS.x&&a.iy===STAIRS.y||!S.advs.some(b=>b!==a&&b.status!=='dungeon'&&b.ix===a.ix&&b.iy===a.iy));
+}
 function innTick(){
  const dn=dayInfo(),t=takenSet();
  S.advs.forEach((a,idx)=>{
@@ -2355,6 +2396,7 @@ function innTick(){
    }
   }else{a.goal=STAIRS;a.doing=null}
   if(S.tick%2)return;
+  if(a.status==='leaving'&&atCellar(a))return;
   if(a.goal&&!(a.ix===a.goal.x&&a.iy===a.goal.y))stepI(a,'ix','iy');
   if(a.status==='leaving'&&a.ix===STAIRS.x&&a.iy===STAIRS.y)enterDungeon(a);
  });
@@ -2437,7 +2479,7 @@ function tick(){
  const active=S.advs.filter(a=>a.status==='dungeon');
  const quick=1+mealBuf('spd')/100;
  // the leader steps first, then whoever is nearest behind, so nobody waits on a tile that's about to clear; stragglers jog to catch up
- const lead=partyOf(1)[0],gap=a=>!lead||a===lead?0:a.floor===lead.floor?cheb(a,lead):99,jog=a=>a!==lead&&!a.ret&&a.foe==null&&lead&&lead.status==='dungeon'&&gap(a)>3?1.5:1;
+ const lead=active.length?headOf(active[0]):null,gap=a=>!lead||a===lead?0:a.floor===lead.floor?cheb(a,lead):99,jog=a=>a!==lead&&a.foe==null&&lead&&lead.status==='dungeon'&&gap(a)>3?1.5:1;
  active.sort((p,q)=>gap(p)-gap(q)||(q===lead)-(p===lead));
  inDeep=true;
  fightTick();
@@ -3746,7 +3788,7 @@ function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.
 const bar=(v,m,c)=>`<span class="bar"><i style="width:${clamp(v/m*100,0,100)}%;background:${c}"></i></span>`;
 function statusText(a){
  if(a.status==='inn'){if(a.auto)return a.hp<a.maxhp?'Resting up before the next run':!(a.autoRest>0)&&!partyReady(a)?'Waiting for the rest of the party':'Taking a short break · heading back down soon';return a.hp<a.maxhp?'Resting in bed':DOING[a.doing]||'Relaxing in the common room'}
- if(a.status==='leaving')return 'Heading down to the cellar';
+ if(a.status==='leaving')return atCellar(a)?'Waiting at the cellar stairs for the party':'Heading down to the cellar';
  if(a.ret)return `B${a.floor} · heading home (${a.ret})`;
  return `B${a.floor} · ${a.act||'exploring'}`;
 }
@@ -4474,7 +4516,7 @@ function placeAt(a,g,i,quiet){
  l.splice(Math.max(0,Math.min(i,l.length)),0,a);l.forEach((b,k)=>b.pord=k);dirty=true;
  if(l[0]===was)return;
  // a change of leader below takes effect at once: everyone falls in behind them
- for(const b of l)if(b.status==='dungeon'){resetNav(b);b.waitP=0}
+ for(const b of l)if(b.status==='dungeon'){resetNav(b);b.waitP=b.gateP=0}
  if(l[0].status==='dungeon')S.runLead=l[0].id;
  if(!quiet){log(`${l[0].name} now leads ${S.pnames&&S.pnames[g]||'the party'}.`);if(S.tut)S.tut.f.lead=1}
 }
