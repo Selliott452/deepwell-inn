@@ -194,7 +194,7 @@ It is a good guide, not a rule. You may want more health or defence on a Warrior
 
 ## The stash
 
-Nothing limits how much you can store. You can show only weapons, armor, jewelry or supplies, and sort by rarity, level, value or slot. Select a piece to see how it compares for everyone.
+Nothing limits how much you can store. You can show only weapons, armor, jewelry or supplies, and sort by rarity, level, value or slot. Select a piece to see how it compares for everyone, and point at a person there to see their old and new gear side by side.
 
 - You can only swap gear while that person is at the inn.
 - On Auto, people pick up upgrades by themselves before each delve.
