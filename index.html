@@ -921,8 +921,8 @@ const NOTRAIT=1/3;   // how many recruits are simply ordinary, with no trait
 const TRAITS={
  Bold:{c:'#ff7a4a',up:'+15% attack',dn:'Takes 10% more damage from foes',so:v=>`${v} extra damage dealt`},
  Cautious:{c:'#7ab8ff',up:'Takes 15% less damage from foes',dn:'−10% attack',so:v=>`${v} damage avoided`},
- Greedy:{c:'#ffd36a',up:'The party finds 15% more gold',dn:'Abilities recharge 10% slower',party:1,so:v=>`${v} extra gold found`},
- Studious:{c:'#b89aff',up:'The party earns 10% more XP',dn:'10% less health',party:1,so:v=>`${v} extra XP earned`},
+ Greedy:{c:'#ffd36a',up:'The party finds 15% more gold',dn:'Their abilities recharge 10% slower',party:1,so:v=>`${v} extra gold found`},
+ Studious:{c:'#b89aff',up:'The party earns 10% more XP',dn:'They have 10% less health',party:1,so:v=>`${v} extra XP earned`},
  Lucky:{c:'#7ae08a',up:'15% of the gear the party finds is a rarity higher',dn:'1 in 10 hits on them does double damage',party:1,so:v=>`${v} item${v===1?'':'s'} improved`},
  Hearty:{c:'#ff9ab0',up:'15% more health, and potions heal them 25% more',dn:'Attacks 15% slower',so:v=>`${v} extra health from potions`},
 };

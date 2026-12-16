@@ -54,8 +54,8 @@ About two in three recruits have one, with a perk and a catch that take effect i
 | :-: | --- | --- | --- | --- |
 | <img src="img/trait-bold.png" width="32" alt=""> | **Bold** | +15% attack | Takes 10% more damage from foes | Themself |
 | <img src="img/trait-cautious.png" width="32" alt=""> | **Cautious** | Takes 15% less damage from foes | −10% attack | Themself |
-| <img src="img/trait-greedy.png" width="32" alt=""> | **Greedy** | The party finds 15% more gold | Abilities recharge 10% slower | Whole party |
-| <img src="img/trait-studious.png" width="32" alt=""> | **Studious** | The party earns 10% more XP | 10% less health | Whole party |
+| <img src="img/trait-greedy.png" width="32" alt=""> | **Greedy** | The party finds 15% more gold | Their abilities recharge 10% slower | Whole party |
+| <img src="img/trait-studious.png" width="32" alt=""> | **Studious** | The party earns 10% more XP | They have 10% less health | Whole party |
 | <img src="img/trait-lucky.png" width="32" alt=""> | **Lucky** | 15% of the gear the party finds is a rarity higher | 1 in 10 hits on them does double damage | Whole party |
 | <img src="img/trait-hearty.png" width="32" alt=""> | **Hearty** | 15% more health, and potions heal them 25% more | Attacks 15% slower | Themself |
 
