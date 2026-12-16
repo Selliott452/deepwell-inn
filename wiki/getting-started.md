@@ -4,7 +4,9 @@ You start with **140 gold**, **3 healing potions**, no beds, and a **Warrior** a
 
 ## The tutorial
 
-Click **Pell the bard** in the common room. Pell's lessons run from an empty inn to the first guardian, and a tick appears as you finish each goal. Lessons sit in the **Tutorial** tab beside the message log. You can skip one, end the tutorial, or ask Pell to repeat any lesson later.
+Click **Pell the bard** in the common room. Pell's 27 lessons run from an empty inn to the first guardian, and a tick appears as you finish each goal. They cover watching a fight, reading the [battle report](combat.md#the-battle-report), and choosing [paths and tactics](classes.md#tactics). Lessons sit in the **Tutorial** tab beside the message log. You can skip one, or end the tutorial.
+
+Pell also has **a quick word** when something new comes up, such as the first ability that interrupts, the first ultimate, a delve that ended badly, or losing to a guardian. These carry on after the last lesson. Every lesson is listed by subject in Pell's window, so you can read it again at any time.
 
 ## Your first day
 
@@ -13,6 +15,7 @@ Click **Pell the bard** in the common room. Pell's lessons run from an empty inn
 3. **Put the Warrior on top.** The person at the top of the party list leads and meets trouble first. Drag to change the order.
 4. **Send them to B1.** Click the cellar stairs, or use the orders under the party list. There is always a chest plate down there that suits the Warrior.
 5. **Open the stash when they return.** A green ▲ marks anything better than what someone is wearing.
+6. **Protect the Cleric.** On the Warrior's Specialization tab, set who they attack to "Whoever threatens the back line".
 
 ## Your first weeks
 
