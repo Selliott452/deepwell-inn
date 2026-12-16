@@ -31,7 +31,7 @@ Down the left side of each card are four icons:
 | Ultimate | Fills with colour from the bottom up. A gold frame means it is ready |
 | Potion | How many potions they carry. At the inn, how many they will pack when they set off |
 
-An ability they haven't learned yet shows the level it unlocks at. Beside the [trait](adventurers.md) are the gear in their pack and the gold they carry, while they are away. Clerics also show their heals left (✚), and ↻ means Auto is on.
+An ability they haven't learned yet shows the level it unlocks at. Beside the [trait](adventurers.md) are the gear in their pack and the gold they carry, while they are away. Once the jeweler has cut [homeward stones](supplies.md#homeward-stones), one sits at the end of that row, with a shade that sweeps away and the days left while they recharge. Clerics also show their heals left (✚), and ↻ means Auto is on.
 
 ## Keyboard
 
