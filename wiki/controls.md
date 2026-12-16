@@ -48,6 +48,7 @@ An ability they haven't learned yet shows the level it unlocks at. Beside the [t
 The bar shows the day, your gold and your deepest floor, with these controls:
 
 - **Pause** or **Play**
+- **Battle report**, which adds up [all the fights of a delve](combat.md#the-battle-report)
 - The **gear** at the top right, which opens the settings:
   - **Sound effects** on or off
   - **Music** on or off. It starts as the page loads if your browser allows that, or else at your first click, and stops while the game is in a background tab
@@ -60,7 +61,7 @@ The bar shows the day, your gold and your deepest floor, with these controls:
 | Window | What's in it |
 | --- | --- |
 | Character sheet | **Summary** for their trait, rarity, class and what that class brings before gear, **Equipment** for what they wear, and **Specialization** for both paths, their four abilities and [tactics](classes.md#tactics). It opens on the tab you used last. The tabs down its left side (along the top on a phone) switch between adventurers, with the reserves after the party. The gold **Party** tab, set apart from the rest, sums up everyone: health, experience, attack, defence, crit, average gear level and upgrades waiting in the stash. [Reserves](adventurers.md#reserves) are listed and swapped there too |
-| Battle report | What the party and the enemies did [over a whole delve](combat.md#the-battle-report). Open it from **Last delve** on the stats board, the summary when the party comes home, or the note after a fight |
+| Battle report | What the party and the enemies did [over a whole delve](combat.md#the-battle-report). Open it from the top of the screen, **Last delve** on the stats board, the summary when the party comes home, or the note after a fight |
 | Stash | Everything you own, with filters, sorting and comparisons |
 | Stats board | **Overview**, **Last delve**, **Adventurers** and **Trophies** |
 | Calendar | The month, with today marked |
