@@ -66,7 +66,7 @@ Between these, a guardian takes turns between the crushing blow and the dread pu
 
 ## Getting ready
 
-1. **Reach the level in the table.** Auto progress waits on the floor above to give you time. Ten levels short usually means losing, because low-level people are [outmatched](adventurers.md#when-a-floor-is-above-you).
+1. **Reach the level in the table.** Auto progress waits on the floor above to give you time, unless you turn off [Stop before guardians](party-and-delving.md#auto-progress). Ten levels short usually means losing, because low-level people are [outmatched](adventurers.md#when-a-floor-is-above-you).
 2. **Bring four or five people**, with a Warrior and a Cleric among them, and someone who can [interrupt](combat.md#combinations).
 3. **Fill the belts** with the strongest [potions](supplies.md#potions) you can brew.
 4. **Put on every upgrade**, and craft something for the weakest slots. Gear counts as much as levels: pieces from about seven floors up give you a fair fight, pieces from the floor above make it comfortable, and pieces from twenty floors up usually lose it.

@@ -65,7 +65,14 @@ Tick **Auto progress** and, during a delve or at the end of one, the target goes
 - The floor is cleared with everyone above 60% health, **or** a delve came home with every pack full and nobody lost.
 - The party's average level is no more than 2 below the next floor's level.
 
-It always stops on the floor before a guardian you haven't beaten. That fight is your call. It skips the floor of one you have beaten: the party comes home, then takes the waystone past it. A note under the button says what it is waiting for.
+A note under the button says what it is waiting for.
+
+**Stop before guardians** appears under it once it is ticked:
+
+| Setting | What happens at a guardian's floor |
+| --- | --- |
+| **On**, as it starts | They wait on the floor before a guardian you haven't beaten. They skip the floor of one you have beaten: they come home, then take the waystone past it |
+| **Off** | They go on and fight the guardian, beaten before or not, once their average level reaches the [level for that floor](guardians.md). If they win, they carry on deeper |
 
 ## Packs
 
