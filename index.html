@@ -3632,14 +3632,13 @@ const spanStr=t=>{const h=Math.max(1,Math.round(t/DAY*24)),d=Math.floor(h/24),u=
 // the last 25 fights, kept only while the game is open
 const reports=[],toastEl=$('#ftoast');let toastT=0;
 function toast(r){toastEl.innerHTML=`<b class="${r.win?'g':'b'}">${r.win?'Fight won':'Fight lost'}</b> in ${Math.round(r.t)}s. See what happened`;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,15000);$('#repBtn').disabled=false}
-const badOf=r=>r.v.filter(v=>!v[0]).map(v=>v[1]),goodOf=r=>r.v.filter(v=>v[0]).map(v=>v[1]);
+const badOf=r=>r.v.filter(v=>!v[0]).map(v=>v[1]);
 function repHTML(i){
  const r=reports[i],F=r.F,top=Math.max(1,...r.hs.flatMap(h=>[...Object.values(h.R.dmg)])),all=r.hs.reduce((t,h)=>t+ENG.sum(h.R.dmg),0)||1,rows=o=>Object.entries(o).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- const line=(n,x,c,m)=>`<div class="rln"><span>${n}</span><span>${num(x)}</span><i><b style="width:${x/m*100}%;background:${c}"></b></i></div>`,li=l=>l.length?l.map(x=>`<li>${x}</li>`).join(''):'<li class="none">Nothing worth mentioning.</li>';
+ const line=(n,x,c,m)=>`<div class="rln"><span>${n}</span><span>${num(x)}</span><i><b style="width:${x/m*100}%;background:${c}"></b></i></div>`;
  return`<div class="rhead"><h2>${r.win?'Fight won':'Fight lost'} on B${r.d}</h2><button data-x>Close</button></div>
  <div class="row rnav">${reports.slice(0,8).map((q,j)=>`<button data-r="${j}" aria-pressed="${i===j}"><span class="${q.win?'g':'b'}">${q.win?'Won':'Lost'}</span> B${q.d}, ${Math.round(q.t)}s</button>`).join('')}</div>
  <p class="sub">${Math.round(r.t)} seconds, ${r.up} of ${r.n} still standing.</p>
- <div class="rtwo"><section class="no"><h3>What went badly</h3><ul>${li(badOf(r))}</ul></section><section class="ok"><h3>What went well</h3><ul>${li(goodOf(r))}</ul></section></div>
  <h3 class="ih">Who did what</h3><div class="rgrid">${r.hs.map(h=>{const R=h.R,d=ENG.sum(R.dmg),sh=h.show,hl=rows(R.heal),tk=rows(R.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[R.ults,'ultimates'],[R.intr,'interrupts'],[R.shat,'shatters'],[R.comb,'combustions'],[R.six,'sixes rolled'],[R.setup,'freezes shattered'],[R.dodge,'slams dodged'],[R.brace,'slams braced'],[R.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).join(' · ');
   return`<section><div class="rwho"><img src="${h.pic}" alt=""><div><b>${h.n}</b> <span class="sub">${h.cls}, ${kitOf(h).path}${h.dead?`, fell at ${R.down.toFixed(0)}s`:''}</span><div class="sub">${ch}</div></div></div>
   <b>${num(d)} damage <span class="sub">(${Math.round(d/all*100)}%)</span></b>${rows(R.dmg).map(([n,x])=>line(n,x,'var(--acc)',top)).join('')}

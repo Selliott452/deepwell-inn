@@ -55,7 +55,7 @@ The bar shows the day, your gold and your deepest floor, with four buttons:
 | Window | What's in it |
 | --- | --- |
 | Character sheet | **Summary** for their trait, rarity, class and what that class brings before gear, **Equipment** for what they wear, and **Specialization** for both paths, their four abilities and [tactics](classes.md#tactics). It opens on the tab you used last. The tabs down its left side (along the top on a phone) switch between adventurers |
-| Fight report | What went well and badly in recent fights, and who did what |
+| Fight report | Who did what in recent fights |
 | Stash | Everything you own, with filters, sorting and comparisons |
 | Stats board | **Overview**, **Last delve**, **Adventurers** and **Trophies** |
 | Calendar | The month, with today marked |

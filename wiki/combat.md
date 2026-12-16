@@ -93,7 +93,7 @@ See [Monsters](monsters.md) for the five jobs monsters do.
 
 Press **Fight report** at the top of the screen, or the note that appears when a fight ends. It keeps the last 25 fights until you close the game. The [delve summary](party-and-delving.md#the-summary) sums up a whole trip.
 
-It shows what went well, what went badly and what would help, then who did what: damage, healing, and what hurt each person. It is the quickest way to see why a fight was lost.
+It shows who did what: damage, healing, and what hurt each person, then every key moment. It is the quickest way to see why a fight was lost.
 
 ## Staying alive
 
