@@ -172,7 +172,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .gs img{width:24px;height:24px;image-rendering:pixelated}
 img.empty{opacity:.28}
 .gl{margin-left:auto;font-weight:700;color:var(--gold);font-size:14px;padding-left:6px}
-#sheet{place-items:start center;padding-top:max(10px,5dvh)}@media (max-width:779px){#sheet{padding-top:10px}}#sheet .sheet{border:1px solid #ffffff33;border-radius:10px;width:min(600px,calc(100vw - 20px));max-height:calc(95dvh - 12px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(#3d1a1f,#2a1014)}
+#sheet{place-items:start center;padding-top:max(10px,5dvh)}@media (max-width:779px){#sheet{padding-top:10px}}#sheet .sheet{border:1px solid #ffffff33;border-radius:10px;width:min(600px,calc(100vw - 20px));height:calc(95dvh - 12px);max-height:calc(95dvh - 12px);box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(#3d1a1f,#2a1014)}
 .sh{display:flex;gap:10px;align-items:center}.sh h2{margin:0}.sh .grow{flex:1;min-width:0}.sh button{flex:none}
 .doll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
 .col{display:flex;flex-direction:column;gap:6px}
@@ -187,7 +187,7 @@ img.empty{opacity:.28}
 .pick h3{font:700 18px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;margin:2px 0 8px}
 .itm{display:flex;gap:10px;align-items:center;background:#0005;border-radius:6px;padding:6px 8px;margin-bottom:8px}
 .delta{font-size:14px;display:flex;flex-wrap:wrap;gap:2px 8px}.up{color:var(--good)}.dn{color:var(--bad)}
-.disq{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.disq p{margin:0;flex:1 1 270px}.disq button{font-size:14px;padding:5px 11px;min-height:0}.disq .bad{color:var(--bad);border-color:var(--bad)}
+.disq{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#sheet .disq{margin-top:auto}.disq p{margin:0;flex:1 1 270px}.disq button{font-size:14px;padding:5px 11px;min-height:0}.disq .bad{color:var(--bad);border-color:var(--bad)}
 .eqb{display:flex;justify-content:flex-end;gap:8px}.eqb button{font-size:14px;padding:5px 11px;min-height:0}
 @media(max-width:540px){.doll{grid-template-columns:1fr 1fr}.fig{grid-column:1/-1;order:-1}}
 @media(max-width:899px){
