@@ -294,7 +294,7 @@ body.shake{animation:cfxShake .45s}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
 .tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
 .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptabs button,.ptabs button.on{color:var(--ink)}.ptabs button{padding:7px 10px;text-align:left;border:2px solid #ffffff1f;background:#0004}.ptabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.ptabs b{font-size:17px}.ptabs small{color:var(--dim)}.pfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.pst{display:flex;flex-wrap:wrap;gap:6px}.pst span{padding:2px 9px;border-radius:4px;background:#0004;color:var(--dim);font-size:14px}.pst b,.abl li div>b{color:#ffd36a}.ptgt .tac1{margin:0}
+.clsbox .pst{margin:8px 0}.pst{display:flex;flex-wrap:wrap;gap:6px}.pst span{padding:2px 9px;border-radius:4px;background:#0004;color:var(--dim);font-size:14px}.pst b,.abl li div>b{color:#ffd36a}.ptgt .tac1{margin:0}
 .abh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.abl .abh>b{color:var(--ink);font-size:17px}.cdn{margin-left:auto;font-size:13px;font-weight:700;color:var(--dim)}.sheet .abl{gap:6px}.sheet .abl li{padding:8px 10px;border-radius:6px;background:#0004;line-height:1.35}.sheet .abl .grow{flex:1;min-width:0}
 .dlg.rep{z-index:20;padding:10px}.dlg.rep>div{max-width:1000px;width:100%;max-height:calc(100dvh - 20px);overflow:auto;display:grid;gap:10px}.dlg.rep h2,.dlg.rep h3,.dlg.rep p{margin:0}.dlg.rep .row{display:flex;flex-wrap:wrap;gap:8px}
 .dlg.rep [aria-pressed=true]{background:var(--ink);color:#1d0a05}.dlg.rep [aria-pressed=true] span{color:inherit}
@@ -360,11 +360,11 @@ const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 
 const HEALS={base:8,mend:12};   // wounds a cleric can tend between fights each delve: an Inquisitor, and a Lightbringer
 const CL={
- Warrior:{c:'#ff6b57',hp:32,atk:5,def:3,range:1,spd:10,vis:6,role:'Tank',sum:'Stands at the front and soaks up the hits.',good:['Monsters go for them first','The most health and armour of anyone'],bad:'Only hits what is right next to them'},
- Rogue:{c:'#c6f05a',hp:22,atk:5,def:1,range:1,spd:12,vis:7,role:'Scout',sum:'Fast melee fighter who keeps the party safe from traps and brings home more gold.',good:['Disarms traps they spot nearby','Picks up 50% more gold','Nearly always steps out of a slam'],bad:'Light on defence for a front-line fighter'},
- Mage:{c:'#7fb2ff',hp:16,atk:7,def:0,range:5,spd:10,vis:6,role:'Damage',sum:'Hits hardest, from a safe distance.',good:['Hits whole groups at once','Strikes from 5 tiles away'],bad:'Least health and no natural defence, so keep a fighter in front'},
- Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',sum:'Keeps the party on its feet.',good:['Mends whoever is worst hurt during a fight','Patches people up between fights, a limited number of times a delve'],bad:'Hits softly'},
- Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',sum:'Picks foes off before they get close.',good:['Longest range of anyone','Interrupts from afar','Sees farther, so the party spots trouble sooner'],bad:'Light on defence'},
+ Warrior:{c:'#ff6b57',hp:32,atk:5,def:3,range:1,spd:10,vis:6,role:'Tank',sum:'Holds the front line in melee.',good:['Monsters attack them over anyone up to 1.5 tiles closer','The most health of any class'],bad:'Can only reach monsters next to them'},
+ Rogue:{c:'#c6f05a',hp:22,atk:5,def:1,range:1,spd:12,vis:7,role:'Scout',sum:'Fights in melee and looks after the loot.',good:['Disarms traps within 3 tiles','Picks up 50% more gold from piles','Dodges slams better than any class'],bad:'About a third less health than a Warrior, and melee range'},
+ Mage:{c:'#7fb2ff',hp:16,atk:7,def:0,range:5,spd:10,vis:6,role:'Damage',sum:'Damages whole groups from range.',good:['Their main ability hits a group every 5s','Steps back from monsters while a Warrior or Rogue is fighting'],bad:'The least health: about half a Warrior’s'},
+ Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',sum:'Heals the party, in fights and between them.',good:['Heals whoever is worst hurt as they fight',a=>`Between fights, heals anyone below 70% health for ${healAmt(a)}, ${HEALS.base} times a delve`],bad:'Basic attacks do about half a Warrior’s damage'},
+ Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',sum:'Shoots from farther away than any class.',good:['Interrupts a monster from range every 7s','Sees 8 tiles, when most see 6','Steps back from monsters while a Warrior or Rogue is fighting'],bad:'About 40% less health than a Warrior'},
 };
 // ---------- the fight engine ----------
 // every class has two paths, each with an ordinary attack and three abilities. The engine runs one fight a tenth of a second at a time and knows nothing
@@ -1190,7 +1190,7 @@ function dawnMeals(){
 }
 const atkOf=a=>{const v=Math.round((a.atk*rarM(a)+gsum(a,'atk'))*(a.trait==='Bold'?1.15:a.trait==='Cautious'?.9:1)),m=mealBuf('atk');return m?v+Math.max(1,Math.round(v*m/100)):v};
 // a cleric can only heal so many times per delve; Lightbringers get more. Refills on setting out
-const healMax=a=>CL[a.cls].heal?HEALS[isLight(a)?'mend':'base']:0,healsLeft=a=>Math.max(0,healMax(a)-(a.healed||0));
+const healAmt=a=>6+a.lvl*2,healMax=a=>CL[a.cls].heal?HEALS[isLight(a)?'mend':'base']:0,healsLeft=a=>Math.max(0,healMax(a)-(a.healed||0));
 const defOf=a=>Math.round((a.def||0)*rarM(a))+gsum(a,'def');
 const critOf=a=>kitOf(a).crit+(a.path==='assassin'?.1:0)+gsum(a,'crit')/100+mealBuf('crit')/100+(a.status==='dungeon'&&zoneOf(a.floor)===6?.1:0);
 // the gear a recruit arrives with. tier here is its strength; its name and colour follow from that, as for anything found
@@ -1740,7 +1740,7 @@ function actAdv(a){
  if(CL[a.cls].heal&&a.cd<=0&&healsLeft(a)>0){
   const lb=isLight(a);
   const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=6&&b.hp<b.maxhp*.7).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
-  if(t){const h=Math.round((6+a.lvl*2)*(lb?1.75:1));t.hp=Math.min(t.maxhp,t.hp+h);a.cd=14;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
+  if(t){const h=Math.round(healAmt(a)*(lb?1.75:1));t.hp=Math.min(t.maxhp,t.hp+h);a.cd=14;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
  }
  if(!a.ret){
   const lim=nearBoss?BAL.bback:backAt(a);
@@ -2921,7 +2921,7 @@ function tickKits(dt){
   }}
 }
 // what a class is for, in plain words
-const classBox=a=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div><p>${c.sum}</p><ul>${c.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${c.bad}</li></ul></div>`};
+const classBox=(a,stats='')=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div><p>${c.sum}</p>${stats}<ul>${c.good.map(g=>`<li class="up">${g.call?g(a):g}</li>`).join('')}<li class="dn">${c.bad}</li></ul></div>`};
 // each setting with what the chosen option does: keep in step with what the engine follows
 const tacRow=(a,r)=>r.o?`<label class="tac1"><span>${r.k==='t'?'Attacks':'Use'}</span><select id="tac-${r.k}" data-tac="${r.k}" aria-label="${esc(r.h)}" aria-describedby="tacd-${r.k}">${Object.entries(r.o).map(([v,[n]])=>`<option value="${v}"${tacOf(a)[r.k]===v?' selected':''}>${n}</option>`).join('')}</select></label><p class="tacd" id="tacd-${r.k}">${r.o[tacOf(a)[r.k]][1]}</p>`:`<p class="tacd">${r.d}</p>`;
 // what each ability does, in numbers. d: damage at so many times their strength, h: healing, t: seconds, which ranks stretch
@@ -2956,8 +2956,8 @@ const ABT={
  dice:(d)=>`Rolls a die: ${d(.17)} damage × the roll. A 6 crits and steals gold`,
  smoke:(d)=>`${d(.8)} damage to a group. Interrupts. For 4s, half their attacks miss`,
  jackpot:(d,h,t,a)=>`${d(2)} damage to everything within 4 tiles. Everyone else's abilities are ready, +10% ultimate`};
-// and what everyone of a class can do
-const FACT={Cleric:`Tends wounds ${HEALS.base} times a delve, between fights.`,Rogue:'Disarms traps. +50% gold from piles.'};
+// how somebody fights before any ability: the same on both paths
+const statStrip=a=>{const k=kitOf(a),u={};heroStats(u,a);return`<div class="pst"><span title="Before the monster's armour"><b>${num(u.pow*k.basic.m)}</b> ${k.basic.n} every ${k.spd}s</span><span><b>${k.range}</b> range</span><span><b>${stopPc(a)}%</b> damage blocked</span><span title="Chance to step out of red ground in time"><b>${Math.round(k.dodge*100)}%</b> dodge slams</span></div>`};
 // what the passives are worth to this person
 const PAST={beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>. Gets up and heals between fights.`,
  scoundrel:a=>`<b>${luckOf(a)}×</b> gold from piles and chests, instead of 1.5× from piles. Grows with Jackpot's rank.`};
@@ -2967,9 +2967,7 @@ function pathHTML(a){
  const tac=ENG.tacInfo({path:k.id,cls:a.cls}),T=Object.fromEntries(tac.map(r=>[r.k||'s',r]));
  const row=(x,i)=>{const r=rankAt(l,i),m=u.rk[x.n],n=v=>`<b>${num(v)}</b>`;return`<li class="${r?'':'lock'}"><img src="${url(abIcon(x.ic))}" alt=""><div class="grow"><div class="abh"><b>${x.n}</b>${r?`<span class="pips" role="img" aria-label="Rank ${r} of 5" title="Rank ${r} of 5">${[1,2,3,4,5].map(q=>`<i class="${q<=r?'on':''}"></i>`).join('')}</span><small>${r<5?`+${UPS}% at Lv ${RANKLV[r-1][i]-early(a)}`:'Mastered'}</small>`:`<small>Unlocks at Lv ${LEARN[i]-early(a)}</small>`}<span class="cdn">${i<2?`every ${x.cd}s`:`Ultimate, charged by ${x.by}`}</span></div>
   <div>${ABT[x.id](v=>n(u.pow*v*m),v=>n(u.hpow*v*m),v=>`<b>${+(v*m).toFixed(1)}s</b>`,b,u)}.</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
- return`<div class="pst"><span><b>${num(u.pow*k.basic.m)}</b> ${k.basic.n} every ${k.spd}s</span><span><b>${k.range}</b> range</span><span><b>${stopPc(a)}%</b> damage blocked</span><span title="Chance to step out of red ground in time"><b>${Math.round(k.dodge*100)}%</b> dodge slams</span></div>
- ${FACT[a.cls]?`<p class="tacd">${FACT[a.cls]}</p>`:''}
- <div class="ptgt">${tacRow(a,T.t)}</div>
+ return`<div class="ptgt">${tacRow(a,T.t)}</div>
  <div class="ptabs" role="group" aria-label="Paths">${kitsOf(a.cls).map(q=>`<button data-act="pview" data-p="${q.id}" aria-pressed="${q===k}" class="${q===k?'on':''}" style="--tc:${q.c}"><b>${q.path}</b> <small>${q.role}${q===me?' · current':''}</small></button>`).join('')}</div>
  <ul class="abl">${slots(k).map(row).join('')}<li><img src="${url(abIcon(k.pas.ic))}" alt=""><div class="grow"><div class="abh"><b>${k.pas.n}</b><span class="cdn">Passive</span></div><div>${PAST[k.id]?PAST[k.id](b,u):k.pas.d}</div></div></li></ul>
  <div class="pfoot"><p class="tacd">Numbers are as seen in fights, before armour.</p>${own?'':`<button class="go" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button>`}</div>`;
@@ -4032,7 +4030,7 @@ function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSl
 function sheetHTML(){
  const a=S.advs.find(x=>x.id===sheet);if(!a)return'';
  const inn=a.status==='inn';let pk='';
- if(sheetTab==='sum')return sheetHead(a)+rarBox(a)+traitBox(a)+classBox(a)+'</div></div>';
+ if(sheetTab==='sum')return sheetHead(a)+rarBox(a)+traitBox(a)+classBox(a,statStrip(a))+'</div></div>';
  if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div></div>';
  if(sheetSlot){
   const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?[0,1].map(t=>(t?'two-handed (':'one-handed (')+uses.w.filter(k=>TWO.includes(k)==!!t).map(k=>WKIND[k].toLowerCase()).join(', ')+')').join(' or ')+' weapons':sheetSlot==='off'?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or ')+' with a one-handed weapon':ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';

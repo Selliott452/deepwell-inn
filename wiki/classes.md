@@ -35,7 +35,7 @@ In the tables below, "power" compares an ability at rank I with that person's at
 
 <img src="img/class-warrior.png" width="48" alt="">
 
-**Tank.** Stands at the front and soaks up the hits.
+**Tank.** Holds the front line in melee, with the most health of any class. Monsters attack a Warrior over anyone up to 1.5 tiles closer.
 
 | One-handed | Off hand | Two-handed | Armor |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Wades into crowds and feeds on the fight. Has no interrupt.
 
 <img src="img/class-rogue.png" width="48" alt="">
 
-**Scout.** Fast melee fighter who keeps the party safe from traps and brings home more gold. Rogues disarm traps they can see within 3 tiles, pick up 50% more gold from the floor, and nearly always step out of red ground.
+**Scout.** Fights in melee and looks after the loot. Rogues disarm traps they can see within 3 tiles, pick up 50% more gold from the floor, and nearly always step out of red ground.
 
 | One-handed | Off hand | Two-handed | Armor |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ In it for the coin, and luckier than most.
 
 <img src="img/class-mage.png" width="48" alt="">
 
-**Damage.** Hits hardest, from a safe distance. Mages step back from a monster beside them when a Warrior or Rogue is there to hold the line.
+**Damage.** Damages whole groups from range, with the least health of any class. Mages step back from a monster beside them when a Warrior or Rogue is there to hold the line.
 
 | One-handed | Off hand | Two-handed | Armor |
 | --- | --- | --- | --- |
@@ -131,7 +131,7 @@ Slows the fight down until nothing can reach them.
 
 <img src="img/class-cleric.png" width="48" alt="">
 
-**Healer.** Keeps the party on its feet, during a fight and after it.
+**Healer.** Heals the party, in fights and between them.
 
 | One-handed | Off hand | Two-handed | Armor |
 | --- | --- | --- | --- |
