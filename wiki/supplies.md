@@ -64,7 +64,7 @@ Ozric, the jeweler, can cut a stone for everyone. Once the party has **turned ba
 
 - They need **8 quiet turns with no monster within 6 tiles** of anyone heading home. A monster coming close resets the count.
 - The party keeps walking in the meantime, so a bad fight still has to be escaped first.
-- They carry home everyone on that floor who is heading back.
+- They carry the whole party home, and only work once everyone is on the same floor.
 - A recut also shortens a recharge already under way.
 
 ---
