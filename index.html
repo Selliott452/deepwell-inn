@@ -296,7 +296,7 @@ body.shake{animation:cfxShake .45s}
 <style>
 #ftoast{position:absolute;left:10px;bottom:32px;max-width:calc(100% - 124px);background:#0b0405e0;z-index:1;text-align:left}#ftoast[hidden]{display:none}
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
-.g{color:var(--good)}.b{color:var(--bad)}.tpcr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;font-size:14px}.tpcr b:nth-child(3n+2){text-align:right}.sts{grid-template-columns:auto auto}.sts dd{white-space:nowrap}.sts small{color:var(--dim);font-weight:400}.tpr{display:flex;justify-content:space-between;gap:18px;font-size:14px}.tpr b{white-space:nowrap}.tpr .dn{color:var(--bad)}
+.g{color:var(--good)}.b{color:var(--bad)}.mbuy{display:inline-flex;align-items:center;gap:12px}.tpcr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;font-size:14px}.tpcr b:nth-child(3n+2){text-align:right}.sts{grid-template-columns:auto auto}.sts dd{white-space:nowrap}.sts small{color:var(--dim);font-weight:400}.tpr{display:flex;justify-content:space-between;gap:18px;font-size:14px}.tpr b{white-space:nowrap}.tpr .dn{color:var(--bad)}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
 .tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
 .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptabs button,.ptabs button.on{color:var(--ink)}.ptabs button{padding:7px 10px;text-align:left;border:2px solid #ffffff1f;background:#0004}.ptabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.ptabs b{font-size:17px}.ptabs small{color:var(--dim)}.pfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -3933,11 +3933,11 @@ function craftReveal(it){
  sfx(q>=5?'craftL':q>=4?'craftE':'craftR');
 }
 function craftQ(L,found){let r=Math.random()*100;const w=craftOdds(L,found);for(let q=0;q<5;q++)if((r-=w[q])<0)return q+1;return 2}
-// everything a craft can turn out: for each rarity its chance and the lowest and highest of each stat, pattern bonus included, and what a random bonus can add
+// everything a craft can turn out: for each rarity its chance and the lowest and highest of each stat before the pattern's own bonus, and what a random bonus can add
 function craftRolls(p){
  const L=stnOf(tradeOf(p)),id=S.nextId,w=craftOdds(L,!p.base),P0=Math.floor((stnD(tradeOf(p))+2)*.8),wide=(o,k,v)=>{o[k]=o[k]?[Math.min(o[k][0],v),Math.max(o[k][1],v)]:[v,v]},aff={},rows=[];
  w.forEach((c,i)=>{if(!c)return;const q=i+1,st={};
-  for(let P=P0;P<P0+3;P++){const it=mkItem(1,1,p.slot,{...p.o,cls:'Warrior',q,tier:P,plain:1});for(const k in STATN){const v=it[k]+(p.sig&&p.sig[k]?Math.round(p.sig[k]*sigMul(p)):0);if(v)wide(st,k,v);if(q>=2)wide(aff,k,affV(k,Math.max(1,2+P*2+QB[q]),it.tier))}}
+  for(let P=P0;P<P0+3;P++){const it=mkItem(1,1,p.slot,{...p.o,cls:'Warrior',q,tier:P,plain:1});for(const k in STATN){if(it[k])wide(st,k,it[k]);if(q>=2)wide(aff,k,affV(k,Math.max(1,2+P*2+QB[q]),it.tier))}}
   rows.push([q,c,st])});
  S.nextId=id;return{rows,aff,two:w[3]+w[4]>0};
 }
@@ -3992,10 +3992,10 @@ function tradeHTML(){
  if(!hasMet('trader'))return '<p>Nobody runs the stall outside yet. A trader will turn up once your party has been to B3 and made it home.</p>';
  const sh=shop(),tp=traderPat(),mk=evIs('market'),n=restockIn();
  let h=`<p class="sub"><b style="color:#ffd36a">Sabira</b> picks out gear to suit your party${S.advs.length?` (this stock matches B${sh.d})`:''}. Fresh stock ${n===1?'tomorrow':`in ${n} days`}.${mk?' <b style="color:var(--gold)">Market Day: gear is a fifth off.</b>':''}</p>`;
- if(tp)h+=`<div class="calnow" style="--ec:#ffd36a"><span class="cali">⚖</span><div class="grow"><b>Market Day pattern</b> <span class="sub">for the ${TRADES[tradeOf(tp)].n.toLowerCase()}</span><div class="sub"><b style="color:${tp.c}">${tp.n}</b> · ${patType(tp)} · ${sigStr(tp)}</div></div><button class="go" data-act="pbuy" ${S.gold>=traderCost(tp)?'':'disabled'}>Buy ${traderCost(tp)}g</button></div>`;
- h+=`<h3 class="ih">Gear</h3>${sh.items.length?`<ul class="list">${sh.items.map(it=>{const c=shopCost(it),up=upFor(it);return `<li class="pat"><img class="ic" src="${url(itemIcon(it))}" alt=""><div class="grow"><b style="color:${RAR[it.q][1]}">${esc(it.n)}</b><div class="sub">${RAR[it.q][2]} · ${SLOTN[it.slot]} ${typeName(it)===usersText(it)?'':` · ${typeName(it)}`}${it.two?' · two-handed':''} · ${usersText(it)}</div><div>${statStr(it)}</div>${up.length?`<div class="sub"><span class="up">▲ Upgrade for ${up.map(a=>esc(a.name)).join(', ')}</span></div>`:''}</div><button class="go" data-act="shopbuy" data-id="${it.id}" ${S.gold>=c?'':'disabled'}>Buy ${c}g</button></li>`}).join('')}</ul>`:`<p class="sub">Sold out. ${n===1?'More tomorrow.':`More in ${n} days.`}</p>`}`;
+ if(tp)h+=`<div class="calnow" style="--ec:#ffd36a"><span class="cali">⚖</span><div class="grow" data-tip="c:${tp.id}"><b>Market Day pattern</b> <span class="sub">for the ${TRADES[tradeOf(tp)].n.toLowerCase()}</span><div class="sub"><b style="color:${tp.c}">${tp.n}</b> · ${patType(tp)} · ${sigStr(tp)}</div></div><button class="go" data-act="pbuy" ${S.gold>=traderCost(tp)?'':'disabled'}>Buy ${traderCost(tp)}g</button></div>`;
+ h+=`<h3 class="ih">Gear</h3>${sh.items.length?`<ul class="list">${sh.items.map(it=>{const c=shopCost(it),up=upFor(it);return `<li class="pat"><img class="ic" data-tip="i:${it.id}" src="${url(itemIcon(it))}" alt=""><div class="grow" data-tip="i:${it.id}"><b style="color:${RAR[it.q][1]}">${esc(it.n)}</b><div class="sub">${RAR[it.q][2]} · ${SLOTN[it.slot]} ${typeName(it)===usersText(it)?'':` · ${typeName(it)}`}${it.two?' · two-handed':''} · ${usersText(it)}</div><div>${statStr(it)}</div>${up.length?`<div class="sub"><span class="up">▲ Upgrade for ${up.map(a=>esc(a.name)).join(', ')}</span></div>`:''}</div><button class="go" data-act="shopbuy" data-id="${it.id}" data-tip="i:${it.id}" ${S.gold>=c?'':'disabled'}>Buy ${c}g</button></li>`}).join('')}</ul>`:`<p class="sub">Sold out. ${n===1?'More tomorrow.':`More in ${n} days.`}</p>`}`;
  const zs=supZ().filter(z=>ROLES.some(r=>zm(z,r)in sh.mats));
- h+=`<h3 class="ih">Crafting materials</h3><p class="sub">Sold in bundles of ${SUPN} while they last.</p><ul class="list sup">${zs.map(z=>`<li><span class="grow"><b style="color:${ZONES[z].c}">${ZONES[z].n}</b></span>${ROLES.filter(r=>zm(z,r)in sh.mats).map(r=>{const k=zm(z,r),c=supPrice(z,r)*SUPN,left=sh.mats[k];return `<button data-act="supbuy" data-z="${z}" data-r="${r}" ${left&&S.gold>=c?'':'disabled'} title="Buy ${SUPN} ${MATS[k].n} for ${c}g (you have ${S.mats[k]||0})"><span style="color:${MATS[k].c}">${SUPN} ${MATS[k].n}</span> · ${left?`${c}g <span class="sub">· ${left} left</span>`:'sold out'}</button>`}).join('')}</li>`).join('')}</ul>`;
+ h+=`<h3 class="ih">Crafting materials</h3><p class="sub">Sold in bundles of ${SUPN} while they last.</p><ul class="list sup">${zs.map(z=>`<li><span class="grow"><b style="color:${ZONES[z].c}">${ZONES[z].n}</b></span>${ROLES.filter(r=>zm(z,r)in sh.mats).map(r=>{const k=zm(z,r),c=supPrice(z,r)*SUPN,left=sh.mats[k];return `<button class="mbuy" data-act="supbuy" data-z="${z}" data-r="${r}" data-tip="m:${k}" ${left&&S.gold>=c?'':'disabled'} aria-label="${left?`Buy ${SUPN} ${MATS[k].n} for ${c} gold, ${left} left`:`${cap1(MATS[k].n)}, sold out`}"><span class="pu">${SUPN}<img src="${url(itemKey(k))}" alt=""></span>${left?`<span class="pu gold">${c}<img src="${url(itemKey('gold'))}" alt=""></span><span class="sub">${left} left</span>`:'<span class="sub">sold out</span>'}</button>`}).join('')}</li>`).join('')}</ul>`;
  return h;
 }
 function kitchenHTML(){
@@ -4458,7 +4458,7 @@ function tipItem(it,own){
  let t=tipHead(itemIcon(it),esc(it.n),RAR[it.q][1])+`<div class="tps">${RAR[it.q][2]} · ${SLOTN[it.slot]}${st?` · ${typeName(it)}${it.two?' · two-handed':''}`:''}</div>`;
  if(st)t+=`<div class="tpst">${st}</div>`;
  if(it.res)t+=`<div>${cap1(RESN[it.res])}</div>`;
- if(own||!S.stash.includes(it))return t;
+ if(own||!S.stash.includes(it)&&!(S.shop&&S.shop.items.includes(it)))return t;
  const l=S.advs.filter(a=>fits(a,it));
  return t+(l.length?`<div class="tpc">${l.map(a=>`<div><b class="${better(a,it)?'up':''}">${better(a,it)?'▲ ':''}${esc(a.name)}</b><span class="delta">${delta(it,swapOf(a,it))}</span></div>`).join('')}</div>`:`<div class="tps">Nobody here can use it. For: ${usersText(it)}</div>`);
 }
@@ -4479,15 +4479,15 @@ function tipCraft(p){
  const r=craftRolls(p),rg=(k,[a,b])=>`+${a===b?a:a+'–'+b}${k==='crit'?'%':''} ${STATN[k]}`,all=o=>Object.keys(STATN).filter(k=>o[k]).map(k=>rg(k,o[k]));
  return tipHead(patIcon(p),p.n,p.base?'var(--ink)':p.c,`Level ${stnOf(tradeOf(p))} craft`)
   +`<div class="tpcr">${r.rows.map(([q,c,st])=>`<b style="color:${RAR[q][1]}">${RAR[q][2]}</b><b>${c}%</b><span>${all(st).join(', ')}</span>`).join('')}</div>`
-  +(p.sig?`<div class="tpc"><div><span><b style="color:${p.c}">Unique bonus:</b> ${sigStr(p)}</span></div><div class="tps">Always on it, and counted in the stats above.</div></div>`:'')
+  +(p.sig?`<div class="tpc"><div><span><b style="color:${p.c}">Unique bonus:</b> ${sigStr(p)}</span></div><div class="tps">Always added on top of the stats above.</div></div>`:'')
   +(r.aff.atk?`<div class="tpc"><div><span><b>Random bonus:</b> 1 on Uncommon or Rare${r.two?', 2 on Epic or better':''}</span></div><div class="tps">${all(r.aff).join(', ').replace(/, ([^,]*)$/,' or $1')}</div></div>`:'');
 }
 function tipHTML(key){
  const[k,x,y]=key.split(':');
  if(k==='c'){const p=PAT(x);return p?tipCraft(p):''}
- if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r]||''}</div>`:''}
+ if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r||x]||''}</div>${m.z?`<div class="tps">Found in ${ZONES[m.z].n.replace('The ','the ')}.</div>`:''}`:''}
  if(k==='potion'){const p=POTS[x];return tipHead(itemKey('potion',p.c),p.n,p.c,`You have ${S.pots[x]}`)+`<div>Heals <b>${p.h}</b> health.</div>`}
- if(k==='i'){const it=[...S.stash,...S.advs.flatMap(G),...(S.last?S.last.items:[])].find(i=>i.id===+x);return it?tipItem(it):''}
+ if(k==='i'){const it=[...S.stash,...S.advs.flatMap(G),...(S.shop?S.shop.items:[]),...(S.last?S.last.items:[])].find(i=>i.id===+x);return it?tipItem(it):''}
  const a=tipWho(x);if(!a)return'';
  if(k==='g'){const it=a.gear[y];if(it)return tipItem(it,1);return tipHead(emptyIcon(y),SLOTN[y],'var(--ink)','Empty')+(y==='off'&&a.gear.main&&a.gear.main.two?'<div class="tps">Their two-handed weapon takes up this hand too.</div>':'')}
  if(k==='v')return tipStat(a,y);
