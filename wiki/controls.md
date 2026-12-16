@@ -45,11 +45,12 @@ An ability they haven't learned yet shows the level it unlocks at. Beside the [t
 
 ## Top of the screen
 
-The bar shows the day, your gold and your deepest floor, with four buttons:
+The bar shows the day, your gold and your deepest floor, with these controls:
 
 - **Pause** or **Play**
 - **Battle report**, which adds up [all the fights of a delve](combat.md#the-battle-report)
-- **Sound: on** or **off**
+- **Sound: on** or **off**, for the sound effects
+- **Music: on** or **off**, with a slider for how loud it is. It starts at your first click and stops while the game is in a background tab. iPhones and iPads have no slider, as the music follows the volume buttons there
 - **New game**, which asks first and then erases your inn for good
 
 ## Windows

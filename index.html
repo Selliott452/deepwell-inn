@@ -312,7 +312,8 @@ body.shake{animation:cfxShake .45s}
 </style>
 <style>
 #ftoast{position:absolute;left:10px;bottom:32px;max-width:calc(100% - 124px);background:#0b0405e0;z-index:1;text-align:left}#ftoast[hidden]{display:none}
-@media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
+@media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}.mus button{flex:1}}
+.mus{display:flex;align-items:center;gap:8px}.mus input{width:84px;height:40px;margin:0;accent-color:var(--acc);cursor:pointer}.mus input[hidden]{display:none}.mus input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 .g{color:var(--good)}.b{color:var(--bad)}.cbuy{flex:none;font-weight:700}.cbuy:not(.go):disabled{opacity:.75}.mbuy{display:inline-flex;align-items:center;gap:12px}.tpcr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;font-size:14px}.tpcr b:nth-child(3n+2){text-align:right}.sts{grid-template-columns:auto auto}.sts dd{white-space:nowrap}.sts small{color:var(--dim);font-weight:400}.tpr{display:flex;justify-content:space-between;gap:18px;font-size:14px}.tpr b{white-space:nowrap}.tpr .dn{color:var(--bad)}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
 .tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
@@ -341,6 +342,7 @@ body.shake{animation:cfxShake .45s}
   <button id="playBtn">Pause</button>
   <button id="repBtn" disabled>Battle report</button>
   <button id="muteBtn" data-act="mute" aria-pressed="true">Sound: on</button>
+  <span class="mus"><button id="musBtn" aria-pressed="true">Music: on</button><input id="musVol" type="range" min="5" max="100" step="5" aria-label="Music volume"></span>
   <button id="newBtn">New game</button>
  </div>
 </header>
@@ -1966,7 +1968,7 @@ function slash(f,a,m,c){fxs.push({f,slash:1,x:m.x,y:m.y,ang:Math.atan2(m.y-a.y,m
 function corpse(f,m){fxs.push({f,corpse:1,x:m.x,y:m.y,key:monKey(m,0),sc:(MLOOK[m.n]||{}).s||1,t:0,life:650})}
 const decals={};
 function stain(f,x,y,c,n=2){const l=decals[f]||(decals[f]=[]);for(let i=0;i<n;i++)l.push({x:x+.2+Math.random()*.6,y:y+.55+Math.random()*.38,r:.05+Math.random()*.11,c});if(l.length>240)l.splice(0,l.length-240)}
-// tiny synthesizer: every sound is generated, nothing is downloaded
+// tiny synthesizer: every sound effect is generated, nothing is downloaded (the music further down is a file)
 let actx=null,master=null;const lastS={};
 function initAudio(){if(actx)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.45;master.connect(actx.destination)}catch(e){actx=null}}
 document.addEventListener('pointerdown',()=>{if(muted)return;if(!actx)initAudio();else if(actx.state==='suspended')actx.resume()},{passive:true});
@@ -2002,6 +2004,19 @@ function sfx(k,f){
 const muteBtn=document.getElementById('muteBtn');
 function setMuteUI(){if(muteBtn){muteBtn.textContent=muted?'Sound: off':'Sound: on';muteBtn.setAttribute('aria-pressed',String(!muted))}}
 setMuteUI();
+// background music: one looping file, fetched only once it is wanted. Browsers allow it to start only after a click or key press
+{const au=new Audio(),btn=document.getElementById('musBtn'),vol=document.getElementById('musVol');au.preload='none';au.loop=true;au.src='music/deepwell-inn.mp3';
+ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ let on=get('deepwell-music')?get('deepwell-music')==='1':!muted,touched=false;   // someone who plays with sound off starts with music off too
+ const v0=+get('deepwell-music-vol');vol.value=v0>=5&&v0<=100?v0:50;
+ const level=()=>{au.volume=(vol.value/100)**2},ui=()=>{btn.textContent=on?'Music: on':'Music: off';btn.setAttribute('aria-pressed',String(on));vol.disabled=!on};
+ const sync=()=>{if(on&&touched&&!document.hidden){if(au.paused)au.play().catch(()=>{})}else au.pause()};
+ level();if(au.volume===1&&vol.value<100)vol.hidden=true;   // iPhones only follow the volume buttons
+ ui();
+ btn.addEventListener('click',()=>{on=!on;touched=true;put('deepwell-music',on?'1':'0');ui();sync()});
+ vol.addEventListener('input',()=>{level();put('deepwell-music-vol',vol.value)});
+ for(const t of['click','keydown'])document.addEventListener(t,e=>{if(btn.contains(e.target))return;touched=true;sync()},true);
+ document.addEventListener('visibilitychange',sync)}
 
 // ---------- combat ----------
 // running totals for the stats board
@@ -4383,7 +4398,7 @@ function partyHTML(){
  const pf=order.map((a,i)=>{
   const dun=a.status==='dungeon',dc=a.ret?'ret':dun?'dun':a.status==='leaving'?'go':'inn';
   const loc=dun||a.status==='leaving'?statusText(a):'Inn · '+statusText(a);
-  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?Math.floor(a.bag.gold/1e3)+'k':a.bag.gold+'g'}</span>`:''}${stoneIc(a)}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:dun&&outBy(a,a.floor)?`<span class="xpdr none" title="Outmatched: ${esc(a.name)} is level ${a.lvl} on a level ${floorLvl(a.floor)} floor, so they deal ${outBy(a,a.floor)*2}% less damage and take ${outBy(a,a.floor)*2}% more. ${a.xp}/${xpNeed(a.lvl)} XP so far.">Low level</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
+  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?Math.floor(a.bag.gold/1e3)+'k':a.bag.gold+'g'}</span>`:''}${stoneIc(a)}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:dun&&outBy(a,a.floor)?`<span class="xpdr none" title="Outmatched: ${esc(a.name)} is level ${a.lvl} on a level ${floorLvl(a.floor)} floor, so they deal ${outBy(a,a.floor)*2}% less damage and take ${outBy(a,a.floor)*2}% more. ${a.xp}/${xpNeed(a.lvl)} XP so far.">Low level</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
  });
  for(let i=S.advs.length;i<MAXADV;i++)pf.push(i<S.beds?'<button class="pf empty" data-tab="recruit">Empty bed · hire someone</button>':'<button class="pf empty" data-tab="steward">No bed yet · build one</button>');
  return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+`<div class="plist" data-drop="1">${pf.join('')}</div>`+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
