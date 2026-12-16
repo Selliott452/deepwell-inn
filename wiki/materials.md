@@ -34,6 +34,8 @@ Many patterns also need a little of a second kind.
 - **Guardians** drop 3 to 5 of their zone's gems, and 3 or 4 each of the **next** zone's ore and herb.
 - **Sabira** sells bundles of five.
 
+Point at a material anywhere in the game to see which zone and floors it comes from.
+
 Materials never fill a pack. Small beer, Saltwater grog and Furnace whisky give a chance to double what you pick up. See [The kitchen](kitchen.md).
 
 ## Buying from Sabira

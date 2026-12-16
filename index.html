@@ -105,6 +105,8 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .inv.empty{border:1px solid #ffffff0d;background:#00000059}
 .inv.on{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--rc)}
 .inv .n{position:absolute;right:3px;bottom:0;font:700 13px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.oldp{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:8px 0}.oldp label{display:flex;gap:8px;align-items:center;cursor:pointer}.oldp button{margin-left:auto}
+.inv .lv{color:#e8d8c0;font-size:11px;right:2px}.slot{position:relative}.slot small{position:absolute;left:3px;width:38px;bottom:1px;text-align:right;color:#e8d8c0;font:700 11px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 .inv .upm{position:absolute;left:3px;top:0;color:var(--good);font-size:11px;text-shadow:1px 1px 0 #000}
 .idet{margin-top:10px;background:#00000040;border:1px solid #ffffff14;border-radius:8px;padding:10px;min-height:60px}.idet>p{margin:0}
 .ihead{display:flex;gap:10px;align-items:center}.ihead img{width:56px;height:56px;image-rendering:pixelated;background:#0008;border:2px solid #ffffff22;border-radius:6px;flex:none}.ihead>div{flex:1}
@@ -1346,6 +1348,8 @@ const MAXD=100;   // the Deepwell ends here
 function rollQ(d,bonus,r0=Math.random()){const r=r0+bonus*.05+d*.002;return r<.25?0:r<.72?1:r<.9?2:r<1?3:r<1.1?4:5}
 // what a random bonus is worth
 const affV=(st,base,tier)=>{const b=Math.max(1,Math.round(base*.4));return st==='hp'?b*4:st==='crit'?2+(tier>>1):st==='def'?Math.max(1,b>>1):b};
+// cloth and leather armour never roll bonus defence, so that they can't overtake the next weight up
+const lightArm=i=>ARMS.has(i.slot)&&i.arm!=='plate';
 function mkItem(d,bonus=0,slot,o={}){
  if(!slot){let r=Math.random()*95;for(const[s,w]of SWEIGHT){if((r-=w)<0){slot=s;break}}slot=slot||'main'}
  const P=o.tier??Math.max(0,Math.floor(d*.8)+R(-1,1)+bonus),tier=clamp(Math.floor(9*Math.sqrt(P/80)+.35),0,9),DV=P<=9?P:9+(P-9)*.4;
@@ -1372,14 +1376,15 @@ function mkItem(d,bonus=0,slot,o={}){
  }else if(ARMS.has(slot)){
   const at=o.arm||(forCls?pick(CUSE[forCls].a):pick(['cloth','leather','plate']));it.arm=at;
   const A=ARMT[at],m=A.mats[tier];it.col=m[1];nm=m[0]+' '+A.pc[slot].toLowerCase();
-  it.def=Math.max(1,Math.round(Math.max(1,1+DV+QB[q])*SMULT[slot]*A.mult));
+  // heavier armour always gives more: at the same level and rarity, leather beats cloth and plate beats leather, by at least 1 even where rounding would make them equal
+  for(const w of['cloth','leather','plate']){it.def=Math.max(it.def+1,Math.round(Math.max(1,1+DV+QB[q])*SMULT[slot]*ARMT[w].mult));if(w===at)break}
   if(at==='cloth')it.atk=Math.round(base*SMULT[slot]*.25);
   if(at==='leather'&&(slot==='head'||slot==='hands'||slot==='feet'))it.crit=1+(tier>>2);
   if(slot==='hands')it.atk+=Math.round(base*.15);
  }else if(slot==='back'){const m=pick(DYES);it.col=m[1];nm=m[0]+' cape';it.def=Math.max(1,Math.round((1+DV)*.25));it.hp=2+P}
  else{const m=JEWEL[Math.min(3,Math.floor(tier/3))];it.col=m[1];nm=m[0]+(slot==='neck'?' amulet':' ring');
   if(slot==='neck')it.hp=base*2;else{it.atk=Math.max(1,Math.round(base*.4));it.crit=3}}
- const aff=[];if(q>=2&&!o.plain)aff.push(pick(AFFIX));if(q>=4&&!o.plain)aff.push(pick(AFFIX));
+ const aff=[];const affs=AFFIX.filter(([,st])=>st!=='def'||!lightArm(it));if(q>=2&&!o.plain)aff.push(pick(affs));if(q>=4&&!o.plain)aff.push(pick(affs));
  for(const[,st]of aff)it[st]+=affV(st,base,tier);
  nm=(RAR[q][0]?RAR[q][0]+' '+nm.toLowerCase():nm)+(aff.length?' '+aff[0][0]:'');
  it.n=nm[0].toUpperCase()+nm.slice(1);
@@ -1388,7 +1393,9 @@ function mkItem(d,bonus=0,slot,o={}){
 }
 const score=i=>(i.atk||0)*1.2+(i.def||0)+(i.hp||0)/4+(i.crit||0)*.5;
 const statStr=i=>Object.keys(STATN).filter(k=>i[k]).map(k=>k==='crit'?`+${i[k]}% crit`:`+${i[k]} ${STATN[k]}`).join(' · ')+(i.res?` · ${RESN[i.res]}`:'');
-const itemStr=i=>`${i.n} (${statStr(i)})`;
+// an item's level is the level of adventurer its strength suits, whatever its rarity
+const lvPow=p=>floorLvl(p/.8),itemLv=i=>lvPow(i.pw??Math.max(0,80*((i.tier-.35)/9)**2));
+const itemStr=i=>`${i.n} (level ${itemLv(i)}: ${statStr(i)})`;
 // the party picks up everything in sight, so gold grows more slowly the deeper it lies
 // gold found below is trimmed: barely on B1, where every coin counts, and by a quarter from B5 down
 const goldCut=d=>1-Math.min(.25,.05*d);
@@ -2171,7 +2178,7 @@ const TIPS=80;   // what the first night's drinks bring the purse up to
 function starter(){
  const need={};
  for(const t of TRK){
-  const l=PATS.filter(p=>p.base&&tradeOf(p)===t),mine=l.filter(suits),p=(mine.length?mine:l).sort((p,q)=>Object.values(p.cost).reduce((a,b)=>a+b,0)-Object.values(q.cost).reduce((a,b)=>a+b,0)||p.g-q.g)[0];
+  const l=PATS.filter(p=>p.lv===1&&tradeOf(p)===t),mine=l.filter(suits),p=(mine.length?mine:l).sort((p,q)=>Object.values(p.cost).reduce((a,b)=>a+b,0)-Object.values(q.cost).reduce((a,b)=>a+b,0)||p.g-q.g)[0];
   for(const k in p.cost)need[k]=Math.max(need[k]||0,p.cost[k])}
  return need;
 }
@@ -2277,7 +2284,7 @@ function proHire(k){
 const proRow=k=>{const p=PROS[k],c=proCost();return `<li class="pat"><img class="ic" src="${url(k)}" alt=""><div class="grow"><b style="color:${p.c}">${p.who}, ${p.n.toLowerCase()}</b><div class="sub">${p.d}</div></div><button class="go" data-act="hirepro" data-k="${k}" ${canHire()?'':'disabled'}>Hire for ${c}g</button></li>`};
 const proNote=()=>{const n=proN(),more=proLeft().length>1;return `<p class="sub">${!S.advs.length?'<b style="color:var(--bad)">Hire an adventurer before any staff.</b>':S.deepest<proDeep()?`<b style="color:var(--bad)">Reach B${proDeep()} to hire your next member of staff.</b> Word of your delves draws skilled people to the inn.`:more?'Choose whoever suits your party: you can hire in any order.':''}${more?` The hire after this costs ${PROCOST[n+1]}g and needs B${PRODEEP[n+1]}.`:''}</p>`};
 const STAFF=[
- {k:'steward',s:'steward',name:'Wick, the steward · builds beds and hires staff',x:12,y:9,spots:[[12,9],[11,10],[13,10],[12,10]],tab:'steward'},
+ {k:'steward',s:'steward',name:'Wick, the steward · builds beds, hires artisans and upgrades them',x:12,y:9,spots:[[12,9],[11,10],[13,10],[12,10]],tab:'steward'},
  {k:'keeper',s:'keeper',name:'Old Brannoc, the innkeeper · hire people and improve the recruiting board',x:3,y:20,spots:[[2,20],[3,20],[4,20],[5,20],[3,19],[4,19]],tab:'recruit'},
  {k:'cook',s:'cook',tab:'kitchen',name:'Hilde, the cook · food and drink that strengthen the party',x:6,y:19,spots:[[6,19],[6,19],[6,20],[4,19]]},
  ...TRK.map(k=>{const t=TRADES[k];return{k,s:k,name:`${t.who}, the ${t.n.toLowerCase()} · ${t.makes}`,x:t.bx,y:1,spots:[[t.bx,1],[t.bx,1],[t.bx,1],[t.bx-1,2]],tab:k,trade:t}}),
@@ -3681,6 +3688,7 @@ function fightsHTML(r){
  const worst=Object.values(f.bad).sort((a,b)=>b.c-a.c).slice(0,3);
  return`<h3 class="ih">The fights</h3><p>${f.w} of ${f.n} won, ${Math.round(f.t/f.n)} seconds on average.</p>${worst.length?`<ul class="rw">${worst.map(w=>`<li>${w.b}</li>`).join('')}</ul>`:''}<button data-openrep>Read the battle report</button>`
 }
+document.addEventListener('change',e=>{if(e.target.matches('[data-old]')){S.oldPats=e.target.checked?1:0;dirty=true}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-openrep]')){setTab(null);openReport(delves().length-1)}});
 for(const b of[$('#repBtn'),toastEl])b.addEventListener('click',()=>openReport());
 // tactics can be changed at any time, even in the middle of a fight
@@ -3696,9 +3704,9 @@ function sumHTML(){
  if(notes.length)h+=`<ul class="smn">${notes.map(([i,t])=>`<li><i aria-hidden="true">${i}</i>${t}</li>`).join('')}</ul>`;
  h+=`<h3 class="ih">The party</h3><div class="smp">${r.m.map(m=>{const a=[...S.advs,...S.fallen].find(a=>a.id===m.id);return `<div class="${m.died?'dead':''}">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b style="color:${CL[m.cls].c}">${esc(m.n)}</b> <span class="sub">${m.cls}</span>${m.l1>m.l0?` <span class="smup">▲ Level ${m.l1}</span>`:''}<div class="sub">${m.died?`Killed by ${esc(m.died.by)} on B${m.died.d}${((S.floors[m.died.d]||{}).loot||[]).some(l=>l.k==='pile'&&l.who===m.n)?'. Their pack still lies there':''}`:`${N(m.k)} slain · ${N(m.dd)} damage dealt · ${N(m.dt)} taken${m.h?` · ${N(m.h)} heal${m.h===1?'':'s'}`:''}`}</div></div><span class="smx">+${N(m.xp)} XP</span></div>`}).join('')}</div>`;
  const up=i=>{const it=S.stash.find(x=>x.id===i.id);return it&&upFor(it).length},ups=r.items.filter(up).length;
- const cell=(ic,c,t,n,u,k)=>`<span class="inv" role="img" style="--rc:${c}" data-tip="${k}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
+ const cell=(ic,c,t,n,u,k,lv)=>`<span class="inv" role="img" style="--rc:${c}" data-tip="${k}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${lv?`<span class="n lv">Lv ${lv}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
  h+=`<h3 class="ih">Brought home${ups?` <span class="smup">▲ ${ups} upgrade${ups===1?'':'s'} in the stash</span>`:''}</h3>`;
- h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i),'i:'+i.id)).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k],0,'m:'+k)).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
+ h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i),'i:'+i.id,itemLv(i))).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k],0,'m:'+k)).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
  return h+fightsHTML(r)+`<div class="row smf">${r.items.length?'<button class="go" data-tab="stash">Open the stash</button>':''}<button data-act="sumoff" aria-pressed="${!S.sumOff}" title="Summaries of Auto delves can stay on the stats board instead">Show after Auto delves: ${S.sumOff?'off':'on'}</button></div>`;
 }
 function statsHTML(){
@@ -3722,7 +3730,7 @@ function statsHTML(){
   h+='<div class="stg">'+box('The delve',[['Deepest floor','B'+S.deepest,ZONES[zoneOf(S.deepest)].n],['Trips made',N(t.runs)],['Longest trip',t.longest?days(t.longest.v):'None yet'],['Chests opened',N(t.chests)],['Traps sprung',N(t.traps)],['Gear brought home',N(t.found)],['Materials brought home',N(t.matsIn)]])
    +box('Battle',[['Monsters slain',N(sum(MON)+sum(BOSSES))],['Guardians slain',N(sum(BOSSES))],['Elites slain',N(t.elites)],['Most hunted',top?cap1(top.n):'None yet',top?N(k[top.n])+' slain':''],['Damage dealt',N(t.dealt)],['Damage taken',N(t.taken)],['Biggest hit',t.hit?N(t.hit.v):'None yet',t.hit?`${esc(t.hit.who)} on ${an(t.hit.n)}`:''],['Potions drunk',N(t.drunk)],['Heals cast',N(t.heals)],['Deaths',N(t.deaths)],...(foe?[['Deadliest foe',cap1(foe.replace(/^(an?|the) /,'')),by[foe]+(by[foe]>1?' deaths':' death')]]:[])])
    +box('Gold',[['In the purse',N(S.gold)],['Earned',N(t.earned)],['Spent',N(t.spent)],['Found in the dungeon',N(t.mined)],['Best trip',t.bestHaul?N(t.bestHaul.v):'None yet',t.bestHaul?'day '+t.bestHaul.d:''],['Gear sold',N(t.sold),t.soldG?`for ${N(t.soldG)} gold`:'']])
-   +box('Crafting',[['Gear crafted',N(made.reduce((a,b)=>a+b,0))],...made.map((n,i)=>n?[`<span style="color:${RAR[i+1][1]}">${RAR[i+1][2]}</span>`,N(n)]:null).filter(Boolean),['Potions brewed',N(t.brewed)],['Patterns known',`${PATS.filter(knows).length} of ${PATS.length}`]])+'</div>';
+   +box('Crafting',[['Gear crafted',N(made.reduce((a,b)=>a+b,0))],...made.map((n,i)=>n?[`<span style="color:${RAR[i+1][1]}">${RAR[i+1][2]}</span>`,N(n)]:null).filter(Boolean),['Potions brewed',N(t.brewed)],['Patterns known',`${PATS.filter(p=>knows(p)&&(!p.base||p.first)).length} of ${PATS.filter(p=>!p.base||p.first).length}`]])+'</div>';
  }
  return h;
 }
@@ -3767,9 +3775,14 @@ function rosterHTML(){
  if(S.dead.length)h+=`<h2 style="margin-top:16px">Memorial</h2><ul class="list">${S.dead.slice(0,12).map(d=>`<li><b class="glyph" style="color:#777">†</b><span class="grow">${esc(d.name)}, ${d.cls} Lv ${d.lvl}</span><span class="sub">killed by ${esc(d.by)} on B${d.d}, day ${d.day}${d.raised?` · ${d.raised==='healer'?'revived by the healer':'raised by the necromancer'}`:''}</span></li>`).join('')}</ul>`;
  return h;
 }
+// Wick also sees to the artisans' stations
+function upsHTML(){
+ const l=TRK.filter(hasPro),rec=RECIPES();if(!l.length)return'';
+ return`<h3 class="ih">Artisan upgrades</h3><ul class="list">${l.map(k=>{const T=TRADES[k],r=rec.find(r=>r.hall===k);return`<li class="pat"><img class="ic" src="${url(k)}" alt=""><div class="grow"><b style="color:${T.c}">${T.who}, ${T.n.toLowerCase()}</b> <span class="sub">Level ${stnOf(k)}${r?` → ${stnOf(k)+1}`:', the highest there is'}</span>${r?`<div class="sub">${r.d}</div><div class="sub">${costStr(r.cost,r.g)}</div>`:''}</div>${r?`<button class="go" data-act="craft" data-r="${r.id}" aria-label="Upgrade ${T.who}" ${canPay(r)?'':'disabled'}>Upgrade</button>`:''}</li>`}).join('')}</ul>`;
+}
 function stewardHTML(){
  const left=proLeft(),n=S.beds-S.advs.length;
- return `${recipeList('Beds',['bed'])||'<h3 class="ih">Beds</h3><p class="sub">The bedroom is full. There\'s no space for more.</p>'}<p class="sub">You have ${S.beds} of ${MAXADV} beds${S.beds?n>0?`, ${n} empty`:', all taken':''}.</p>${n>0?'<div class="row"><button data-tab="recruit">Go to the recruiting board</button></div>':''}<h3 class="ih">Staff</h3>${left.length?`${proNote()}<ul class="list">${left.map(proRow).join('')}</ul>`:'<p class="sub">Every workshop is busy. There\'s nobody left to hire.</p>'}`;
+ return `${recipeList('Beds',['bed'])||'<h3 class="ih">Beds</h3><p class="sub">The bedroom is full. There\'s no space for more.</p>'}<p class="sub">You have ${S.beds} of ${MAXADV} beds${S.beds?n>0?`, ${n} empty`:', all taken':''}.</p>${n>0?'<div class="row"><button data-tab="recruit">Go to the recruiting board</button></div>':''}<h3 class="ih">Staff</h3>${left.length?`${proNote()}<ul class="list">${left.map(proRow).join('')}</ul>`:'<p class="sub">Every workshop is busy. There\'s nobody left to hire.</p>'}${upsHTML()}`;
 }
 // the rarity of an adventurer: a box for cards and sheets, and a colour for names
 const rarBox=a=>rarQ(a)>1?`<div class="traitbox" style="--tc:${RAR[a.q][1]}"><span class="rgem" aria-hidden="true">★</span><div><b>${RAR[a.q][2]}</b><div class="tup">▲ ${rarTxt(a.q)}</div></div></div>`:'';
@@ -3787,24 +3800,25 @@ function recruitHTML(){
 // ---------- stash: a grid inventory ----------
 let invSel=null,invFilter='all',invSort='rarity';
 const INVF=[['all','All'],['weapon','Weapons'],['armor','Armor'],['jewel','Jewelry'],['supplies','Supplies']];
-const INVS=[['rarity','Rarity'],['value','Value'],['slot','Slot']];
+const INVS=[['rarity','Rarity'],['level','Level'],['value','Value'],['slot','Slot']];
 const invKind=i=>i.slot==='main'?'weapon':i.slot==='neck'||i.slot==='ring'?'jewel':'armor';
 const SLOTI=Object.fromEntries(SLOTS.map(([s],i)=>[s,i]));
 const upFor=i=>S.advs.filter(a=>better(a,i));
 const MATUSE={ore:'Forged into metal weapons and armor by the blacksmith.',hide:'Worked into bows, leather and furs by the leatherworker.',herb:'Brewed into potions by the healer, and spun and dyed by the tailor.',gem:'Cut into amulets and rings by the jeweler, and used to upgrade the crafting stations.'};
+const matWhere=k=>{const m=MATS[k],z=m.z||0;return`${ZONES[z].n.replace('The ','the ')}, ${k==='gem'?'B3–10':zoneSpan(z)}`};
 // gear nobody can use or that beats nothing they wear. The fallen count too, since they can be raised
 const spares=()=>S.advs.length?S.stash.filter(i=>!upFor(i).length&&!S.fallen.some(a=>better(a,i))):[];
 let spareOk='';const spareKey=l=>l.map(i=>i.id).join();   // a second click is needed when rare or better gear would go
 function stashHTML(){
  const items=S.stash.filter(i=>invFilter==='all'||invFilter===invKind(i));
- const cmp={rarity:(p,q)=>q.q-p.q||q.v-p.v,value:(p,q)=>q.v-p.v,slot:(p,q)=>SLOTI[p.slot]-SLOTI[q.slot]||q.q-p.q}[invSort];
+ const cmp={level:(p,q)=>itemLv(q)-itemLv(p)||q.q-p.q,rarity:(p,q)=>q.q-p.q||q.v-p.v,value:(p,q)=>q.v-p.v,slot:(p,q)=>SLOTI[p.slot]-SLOTI[q.slot]||q.q-p.q}[invSort];
  items.sort(cmp);
  const cells=[];
  if(invFilter==='all'||invFilter==='supplies'){
   for(const[k,m]of Object.entries(MATS))if(S.mats[k])cells.push({key:'m:'+k,ic:itemKey(k),n:S.mats[k],t:`${m.n}: ${S.mats[k]}`,c:m.c});
   POTS.forEach((p,t)=>{if(S.pots[t])cells.push({key:'potion:'+t,ic:itemKey('potion',p.c),n:S.pots[t],t:`${p.n}: ${S.pots[t]} · heals ${p.h}`,c:p.c})});
  }
- if(invFilter!=='supplies')for(const i of items)cells.push({key:'i:'+i.id,ic:itemIcon(i),t:`${i.n} · ${SLOTN[i.slot]} · ${typeName(i)} (${usersText(i)}) · ${statStr(i)}`,c:RAR[i.q][1],up:upFor(i).length>0});
+ if(invFilter!=='supplies')for(const i of items)cells.push({key:'i:'+i.id,ic:itemIcon(i),lv:itemLv(i),t:`${i.n} · level ${itemLv(i)} · ${SLOTN[i.slot]} · ${typeName(i)} (${usersText(i)}) · ${statStr(i)}`,c:RAR[i.q][1],up:upFor(i).length>0});
  const total=Math.max(40,Math.ceil((cells.length+1)/8)*8);
  if(invSel&&!cells.some(c=>c.key===invSel))invSel=null;
  const junk=spares(),junkR=junk.filter(i=>i.q>=3).length,junkV=junk.reduce((s,i)=>s+sellV(i),0),worth=S.stash.reduce((s,i)=>s+sellV(i),0);
@@ -3812,19 +3826,19 @@ function stashHTML(){
   <button data-act="selljunk" title="Sells every item that isn't an upgrade for any of your adventurers" ${junk.length?'':'disabled'}>${junk.length&&spareOk===spareKey(junk)?`Includes ${junkR} rare or better. Sell all ${junk.length}?`:`Sell ${junk.length} non-upgrade${junk.length===1?'':'s'}${junk.length?` · ${junkV}g`:''}`}</button></div>
  <div class="invbar"><div class="chips" role="group" aria-label="Show">${INVF.map(([k,l])=>`<button class="${invFilter===k?'on':''}" data-act="ifilt" data-f="${k}" aria-pressed="${invFilter===k}">${l}</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Sort by"><span class="sub">Sort</span>${INVS.map(([k,l])=>`<button class="${invSort===k?'on':''}" data-act="isort" data-f="${k}" aria-pressed="${invSort===k}">${l}</button>`).join('')}</div></div>
- <div class="invgrid">${cells.map(c=>`<button class="inv${invSel===c.key?' on':''}" data-act="isel" data-k="${c.key}" style="--rc:${c.c}" data-tip="${c.key}" aria-label="${esc(c.t)}"><img src="${url(c.ic)}" alt="">${c.n?`<span class="n">${c.n}</span>`:''}${c.up?'<span class="upm">▲</span>':''}</button>`).join('')}${'<span class="inv empty"></span>'.repeat(Math.max(0,total-cells.length))}</div>`;
+ <div class="invgrid">${cells.map(c=>`<button class="inv${invSel===c.key?' on':''}" data-act="isel" data-k="${c.key}" style="--rc:${c.c}" data-tip="${c.key}" aria-label="${esc(c.t)}"><img src="${url(c.ic)}" alt="">${c.n?`<span class="n">${c.n}</span>`:''}${c.lv?`<span class="n lv">Lv ${c.lv}</span>`:''}${c.up?'<span class="upm">▲</span>':''}</button>`).join('')}${'<span class="inv empty"></span>'.repeat(Math.max(0,total-cells.length))}</div>`;
  h+=`<div class="idet">${invDetail()}</div>`;
  return h;
 }
 function invDetail(){
  if(!invSel)return `<p class="sub">Select something to inspect it. Items marked <span class="up">▲</span> are an upgrade for one of your adventurers.</p>`;
  if(invSel.startsWith('m:')){const k=invSel.slice(2),m=MATS[k];
-  return `<div class="ihead"><img src="${url(itemKey(k))}" alt=""><div><b style="color:${m.c}">${m.n[0].toUpperCase()+m.n.slice(1)}</b> <span class="sub">× ${S.mats[k]}</span><div class="sub">${m.z?`Found only in ${ZONES[m.z].n} (${zoneSpan(m.z)}). That zone's ${m.r==='herb'?'herb, brewed into the '+POTS[m.z].n.toLowerCase()+' and used for its cloth gear':m.r==='ore'?'ore, for its metal gear and blacksmith upgrades':m.r==='hide'?'hide, for its leatherwork and capes':'gem, for its jewellery and station upgrades'}. The crafting stations also use it once they work ${ZONES[m.z].n.replace('The ','')} materials.`:'Crafting material. '+MATUSE[k]}</div></div></div><div class="row"><button data-tab="${roleTrade(m.r||k)}">Visit the ${TRADES[roleTrade(m.r||k)].n.toLowerCase()}</button></div>`}
+  return `<div class="ihead"><img src="${url(itemKey(k))}" alt=""><div><b style="color:${m.c}">${m.n[0].toUpperCase()+m.n.slice(1)}</b> <span class="sub">× ${S.mats[k]}</span><div class="sub">${m.z?`Found only in ${ZONES[m.z].n} (${zoneSpan(m.z)}). That zone's ${m.r==='herb'?'herb, brewed into the '+POTS[m.z].n.toLowerCase()+' and used for its cloth gear':m.r==='ore'?'ore, for its metal gear and blacksmith upgrades':m.r==='hide'?'hide, for its leatherwork and capes':'gem, for its jewellery and station upgrades'}. The crafting stations also use it once they work ${ZONES[m.z].n.replace('The ','')} materials.`:`Found in ${matWhere(k)}. ${MATUSE[k]}`}</div></div></div><div class="row"><button data-tab="${roleTrade(m.r||k)}">Visit the ${TRADES[roleTrade(m.r||k)].n.toLowerCase()}</button></div>`}
  if(invSel.startsWith('potion:')){const t=+invSel.slice(7),p=POTS[t];return `<div class="ihead"><img src="${url(itemKey('potion',p.c))}" alt=""><div><b style="color:${p.c}">${p.n}</b> <span class="sub">× ${S.pots[t]}</span><div class="sub">Heals ${p.h} HP. Each adventurer takes up to ${potsN(beltN())} when they go down, strongest first, and drinks the smallest one that covers their wounds.</div></div></div>
   ${t===0?`<div class="row"><button data-act="buypot" ${S.gold<potCost()?'disabled':''}>Buy another for ${potCost()}g</button></div>`:''}`}
  const it=S.stash.find(i=>'i:'+i.id===invSel);if(!it)return'';
  const r=RAR[it.q];
- return `<div class="ihead"><img src="${url(itemIcon(it))}" alt="" style="border-color:${r[1]}"><div><b style="color:${r[1]}">${esc(it.n)}</b><div class="sub">${r[2]} · ${SLOTN[it.slot]} · ${typeName(it)}${it.two?' · two-handed':''}</div><div class="sub">Usable by: <b>${usersText(it)}</b></div><div>${statStr(it)}</div></div><button class="sellb" data-act="sell" data-id="${it.id}">Sell ${sellV(it)}g</button></div>
+ return `<div class="ihead"><img src="${url(itemIcon(it))}" alt="" style="border-color:${r[1]}"><div><b style="color:${r[1]}">${esc(it.n)}</b><div class="sub">Level ${itemLv(it)} · ${r[2]} · ${SLOTN[it.slot]} · ${typeName(it)}${it.two?' · two-handed':''}</div><div class="sub">Usable by: <b>${usersText(it)}</b></div><div>${statStr(it)}</div></div><button class="sellb" data-act="sell" data-id="${it.id}">Sell ${sellV(it)}g</button></div>
  <h3 class="ih">Compare</h3>${S.advs.length?`<ul class="list">${S.advs.map(a=>{const cur=a.gear[it.slot],inn=a.status==='inn';return `<li><img class="ic" src="${url(advKey(a))}" alt=""><div class="grow"><b>${esc(a.name)}</b> <span class="sub">${a.cls} · ${cur?`wearing ${esc(cur.n)}`:'nothing equipped'}</span><div class="delta">${fits(a,it)?delta(it,swapOf(a,it)):`<span class="sub">${a.cls}s can't use ${typeName(it).toLowerCase()}</span>`}</div></div>${fits(a,it)?`<button class="${upFor(it).includes(a)?'go':''}" data-act="ieq" data-id="${a.id}" data-item="${it.id}" ${inn?'':'disabled'} title="${inn?'':'Away in the dungeon'}">${inn?'Equip':'Away'}</button>`:`<button disabled title="${a.cls}s can't use ${typeName(it).toLowerCase()}">Can't use</button>`}</li>`}).join('')}</ul>`:'<p class="sub">No adventurers to equip it.</p>'}`;
 }
 // ---- patterns: each makes one specific item. Some are known from the start; the rest are found in the dungeon,
@@ -3847,6 +3861,23 @@ const PATS=[
  {id:'primer',n:'Apprentice Tome',slot:'off',o:{ok:'tome'},c:'#7a5a9a',cost:{herb:3},g:8,base:1},
  {id:'quiver',n:'Hide Quiver',slot:'off',o:{ok:'quiver'},c:'#9a6a3a',cost:{hide:3},g:8,base:1},
  {id:'band',n:'Copper Band',slot:'ring',o:{},c:'#d88a4a',cost:{gem:2},g:20,base:1},
+ // the plain patterns an artisan adds at levels 2 and 3 (v)
+ {id:'spear',n:'Spear',slot:'main',o:{kind:'spear'},cost:{ore:4,hide:1},g:12,base:1,v:2},
+ {id:'gaunt',n:'Gauntlets',slot:'hands',o:{arm:'plate'},cost:{ore:3},g:8,base:1,v:2},
+ {id:'sabat',n:'Sabatons',slot:'feet',o:{arm:'plate'},cost:{ore:3},g:8,base:1,v:2},
+ {id:'waraxe',n:'Axe',slot:'main',o:{kind:'axe'},cost:{ore:5},g:12,base:1,v:3},
+ {id:'phelm',n:'Helm',slot:'head',o:{arm:'plate'},cost:{ore:4},g:10,base:1,v:3},
+ {id:'greaves',n:'Platelegs',slot:'legs',o:{arm:'plate'},cost:{ore:4},g:12,base:1,v:3},
+ {id:'lgloves',n:'Grips',slot:'hands',o:{arm:'leather'},cost:{hide:3},g:8,base:1,v:2},
+ {id:'lboots',n:'Boots',slot:'feet',o:{arm:'leather'},cost:{hide:3},g:8,base:1,v:2},
+ {id:'lcap',n:'Cap',slot:'head',o:{arm:'leather'},cost:{hide:3},g:10,base:1,v:3},
+ {id:'lleggings',n:'Leggings',slot:'legs',o:{arm:'leather'},cost:{hide:4},g:12,base:1,v:3},
+ {id:'cgloves',n:'Gloves',slot:'hands',o:{arm:'cloth'},cost:{herb:3},g:8,base:1,v:2},
+ {id:'cshoes',n:'Slippers',slot:'feet',o:{arm:'cloth'},cost:{herb:3},g:8,base:1,v:2},
+ {id:'pcape',n:'Cape',slot:'back',o:{},cost:{herb:2,hide:1},g:10,base:1,v:2},
+ {id:'chood',n:'Hood',slot:'head',o:{arm:'cloth'},cost:{herb:3},g:10,base:1,v:3},
+ {id:'ctrous',n:'Trousers',slot:'legs',o:{arm:'cloth'},cost:{herb:4},g:12,base:1,v:3},
+ {id:'amulet',n:'Amulet',slot:'neck',o:{},cost:{gem:2,ore:1},g:20,base:1,v:2},
  {id:'hood',n:'Nightstalker Hood',slot:'head',o:{arm:'leather'},c:'#4a4a6a',sig:{crit:3},cost:{hide:5,gem:1},g:25,d:2},
  {id:'helm',n:'Warden Helm',slot:'head',o:{arm:'plate'},c:'#c8b070',sig:{def:2,hp:10},cost:{ore:6},g:25,d:2},
  {id:'gloves',n:'Spellweaver Gloves',slot:'hands',o:{arm:'cloth'},c:'#7a5ac8',sig:{atk:3},cost:{herb:4,gem:1},g:25,d:3},
@@ -3864,7 +3895,7 @@ const PATS=[
  {id:'axe',n:'Bearded Axe',slot:'main',o:{kind:'axe'},c:'#b8c0c8',sig:{atk:4},cost:{ore:7,hide:1},g:50,d:7},
  {id:'oathblade',n:'Oathkeeper Greatsword',slot:'main',o:{kind:'great'},c:'#e0d8b0',sig:{atk:6,hp:15},cost:{ore:9,gem:1},g:60,d:8},
  {id:'bulwark',n:'Bulwark Plate',slot:'chest',o:{arm:'plate'},c:'#d8c890',sig:{def:3,hp:25},cost:{ore:9,gem:1},g:60,d:8},
- {id:'mantle',n:'Archmage Mantle',slot:'chest',o:{arm:'cloth'},c:'#5a7aff',sig:{atk:5,def:1},cost:{herb:7,gem:3},g:60,d:9},
+ {id:'mantle',n:'Archmage Mantle',slot:'chest',o:{arm:'cloth'},c:'#5a7aff',sig:{atk:5,hp:5},cost:{herb:7,gem:3},g:60,d:9},
  {id:'signet',n:'Barrow Signet',slot:'ring',o:{},c:'#7affe0',sig:{atk:5,crit:4},cost:{gem:5,ore:4},g:120,boss:'Barrow King'},
  {id:'gore',n:'Gorehorn Mantle',slot:'back',o:{},c:'#ff7a3a',sig:{def:4,hp:40},cost:{hide:10,gem:3},g:150,boss:'Gorehorn'},
  {id:'locket',n:'Matron\u2019s Locket',slot:'neck',o:{},c:'#c8a0ff',sig:{hp:60,crit:3},cost:{gem:8,herb:6},g:180,boss:'Hollow Matron'},
@@ -3885,15 +3916,36 @@ const PATS=[
  {id:'salamander',n:'Salamander Charm',slot:'neck',o:{},c:'#ff5a2a',sig:{hp:90,def:2},res:'burn',cost:{gem:4,hide:2},g:270,z:8},
  {id:'hellplate',n:'Hellforged Plate',slot:'chest',o:{arm:'plate'},c:'#c83a2a',sig:{def:7,hp:80},cost:{ore:7,gem:1},g:270,z:8},
  {id:'voidband',n:'Voidheart Band',slot:'ring',o:{},c:'#c84aff',sig:{atk:8,hp:70},res:'drain',cost:{gem:5,ore:2},g:300,z:9},
- {id:'abyssmantle',n:'Abyssal Mantle',slot:'chest',o:{arm:'cloth'},c:'#6a2a9a',sig:{atk:10,def:3},cost:{herb:6,gem:2},g:300,z:9},
+ {id:'abyssmantle',n:'Abyssal Mantle',slot:'chest',o:{arm:'cloth'},c:'#6a2a9a',sig:{atk:10,hp:15},cost:{herb:6,gem:2},g:300,z:9},
+ {id:'capmace',n:'Sporecap Mace',slot:'main',o:{kind:'mace'},c:'#3ac8a0',sig:{atk:4,hp:20},cost:{ore:5,gem:1},g:60,z:1},
+ {id:'mireboots',n:'Mirewalker Boots',slot:'feet',o:{arm:'leather'},c:'#6a8a3a',sig:{hp:30,crit:2},cost:{hide:5,herb:1},g:60,z:1},
+ {id:'undertow',n:'Undertow Vest',slot:'chest',o:{arm:'leather'},c:'#4a8ab0',sig:{hp:40,crit:3},cost:{hide:6,gem:1},g:90,z:2},
+ {id:'psalter',n:'Drowned Psalter',slot:'off',o:{ok:'tome'},c:'#3a9a7a',sig:{atk:5,hp:25},cost:{herb:5,gem:1},g:90,z:2},
+ {id:'shroud',n:'Mourner Hood',slot:'head',o:{arm:'cloth'},c:'#a88ac8',sig:{atk:4,hp:35},cost:{herb:5,gem:1},g:120,z:3},
+ {id:'soulring',n:'Soulkeeper Ring',slot:'ring',o:{},c:'#8affe8',sig:{atk:5,hp:35},cost:{gem:4,ore:1},g:120,z:3},
+ {id:'cinderquiv',n:'Cinderflight Quiver',slot:'off',o:{ok:'quiver'},c:'#c84a2a',sig:{atk:5,crit:4},cost:{hide:5,gem:1},g:150,z:4},
+ {id:'furnwand',n:'Furnaceheart Wand',slot:'main',o:{kind:'wand'},c:'#ff7a2a',sig:{atk:7,crit:3},cost:{herb:4,gem:2},g:150,z:4},
+ {id:'bellows',n:'Bellows Amulet',slot:'neck',o:{},c:'#e04040',sig:{hp:60,atk:3},cost:{gem:4,ore:1},g:150,z:4},
+ {id:'hoargloves',n:'Hoarfrost Gloves',slot:'hands',o:{arm:'cloth'},c:'#c8e8ff',sig:{atk:6,hp:30},cost:{herb:4,gem:1},g:180,z:5},
+ {id:'winterring',n:'Winterheart Ring',slot:'ring',o:{},c:'#9fe8ff',sig:{def:3,hp:55},cost:{gem:4,ore:1},g:180,z:5},
+ {id:'facets',n:'Facet Twinblades',slot:'main',o:{kind:'twin'},c:'#b0a8ff',sig:{atk:9,crit:5},cost:{ore:6,gem:2},g:210,z:6},
+ {id:'beetlecowl',n:'Beetleback Cowl',slot:'head',o:{arm:'leather'},c:'#9a6ac8',sig:{hp:50,crit:6},cost:{hide:5,gem:1},g:210,z:6},
+ {id:'refract',n:'Refraction Pendant',slot:'neck',o:{},c:'#f0a8ff',sig:{atk:6,crit:4},cost:{gem:4,ore:1},g:210,z:6},
+ {id:'silkxbow',n:'Silkstring Crossbow',slot:'main',o:{kind:'xbow'},c:'#e8e4f0',sig:{atk:9,crit:6},cost:{hide:5,gem:2},g:240,z:7},
+ {id:'nightsilk',n:'Nightsilk Staff',slot:'main',o:{kind:'staff'},c:'#7a5a9a',sig:{atk:10,hp:60},cost:{herb:5,gem:2},g:240,z:7},
+ {id:'houndlegs',n:'Houndmaster Leggings',slot:'legs',o:{arm:'leather'},c:'#a83a2a',sig:{hp:65,crit:5},cost:{hide:6,gem:1},g:270,z:8},
+ {id:'cinders',n:'Tome of Cinders',slot:'off',o:{ok:'tome'},c:'#ff9a3a',sig:{atk:9,hp:45},cost:{herb:5,gem:2},g:270,z:8},
+ {id:'voidcleaver',n:'Voidcleaver',slot:'main',o:{kind:'great'},c:'#8a5ac8',sig:{atk:12,hp:60},cost:{ore:8,gem:2},g:300,z:9},
+ {id:'nightfall',n:'Nightfall Bow',slot:'main',o:{kind:'bow'},c:'#6a4a9a',sig:{atk:11,crit:6},cost:{hide:6,gem:2},g:300,z:9},
  {id:'wyrm',n:'Wyrmscale Band',slot:'ring',o:{},c:'#ff4a3a',sig:{atk:8,def:3},cost:{gem:10,ore:8},g:220,boss:'Ashen Wyrm'},
 ];
+// the depth each station level's gear matches. Levels 1 to 3 work Cellars materials; after that there's one level per zone, bought with that zone's own
+// materials, so each guardian you beat opens the next upgrade
+const FORGE_D=[1,5,10,15,25,35,45,55,65,75,85,95];
 // each station has its own level, and works the materials of the zone that level matches (Cellars, then Fungal Warrens from level 4, and so on)
 const stnOf=k=>S.halls[k]||1,stnD=k=>FORGE_D[stnOf(k)-1],stnZ=k=>zoneOf(stnD(k)),topHall=()=>TRK.reduce((b,k)=>stnOf(k)>stnOf(b)?k:b);
 // the gold for a craft goes up with the artisan's level: a quarter over the list price at level 1, and half the list price more for each level after
-const craftG=p=>Math.round(p.lg*(1.25+(stnOf(tradeOf(p))-1)*.5));
-for(const p of PATS){p.rc=p.cost;p.lg=p.g;Object.defineProperty(p,'g',{get(){return craftG(p)}});Object.defineProperty(p,'cost',{get(){return roleCost(p.rc,p.z||stnZ(tradeOf(p)),matK(p.z?p.z*10+1:stnD(tradeOf(p))))}})}
-const PAT=id=>PATS.find(p=>p.id===id);
+const craftG=p=>Math.round(p.lg*(1.25+(patLv(p)-1)*.5));
 // who makes what
 const FURS=['gore','frostcloak'];
 function tradeOf(p){
@@ -3902,11 +3954,27 @@ function tradeOf(p){
  if(p.slot==='back'||p.o.arm==='cloth'||p.o.kind==='staff'||p.o.kind==='wand'||p.o.ok==='tome')return'tailor';
  return'smith';
 }
+// each level of a station brings its own version of every plain pattern, named after what it is made of. A version keeps its level (lv) for good
+const VERS={smith:['Iron','Steel','Tempered','Sporeiron','Tidesteel','Grave Iron','Emberite','Glacite','Prismsteel','Black Iron','Hellstone','Voidsteel'],leather:['Leather','Boiled Leather','Studded','Mossback','Sharkskin','Bonehide','Cinderhide','Frostpelt','Chitin','Spidersilk','Hellhound','Shadowhide'],
+ tailor:['Linen','Woollen','Silk','Glowcap','Kelpweave','Gravebloom','Ashroot','Frostbloom','Crystalmoss','Nightshade','Cinderleaf','Nightbloom'],jewel:['Copper','Silver','Gold','Amberspore','Pearl','Soulstone','Garnet','Rimeshard','Prism','Widow’s Eye','Fire Opal','Abyssal']};
+const VERC={smith:['','#c4ccd4','#8a9ab0'],leather:['','#8a5a32','#6e5034'],tailor:['','#b09a78','#c890c8'],jewel:['','#d0d8e0','#ffd36a']};
+const VERN={sword:'Sword',mace:'Mace',knife:'Dagger',bow:'Bow',staff:'Staff',claymore:'Greatsword',twins:'Twinblades',wand:'Wand',xbow:'Crossbow',cuirass:'Cuirass',jerkin:'Jerkin',robe:'Robe',buckler:'Shield',parry:'Parrying Dagger',primer:'Tome',quiver:'Quiver',band:'Band'};
+for(const p of PATS.filter(p=>p.base)){
+ const t=tradeOf(p),from=p.v||1,nn=VERN[p.id]||p.n,id=p.id,l=[];
+ for(let L=from;L<=FORGE_D.length;L++){const q=L===from?p:{...p,id:id+L};q.lv=L;if(L>1){q.n=VERS[t][L-1]+' '+nn;q.c=VERC[t][L-1]||MATS[zm(L-3,TRADES[t].role)].c}if(L>from)l.push(q)}
+ p.first=1;for(const q of l)delete q.first;PATS.push(...l);
+}
+const patLv=p=>p.lv||stnOf(tradeOf(p)),patD=p=>FORGE_D[patLv(p)-1],patZ=p=>p.z||zoneOf(patD(p)),patOld=p=>!!p.lv&&p.lv<stnOf(tradeOf(p));
+// the levels of gear a pattern can turn out
+const patPow=p=>Math.floor((patD(p)+2)*.8),patLvs=p=>{const P=patPow(p);return`${lvPow(P)}–${lvPow(P+2)}`};
+// what an artisan learns on reaching a level
+const stnLvs=L=>{const P=Math.floor((FORGE_D[L-1]+2)*.8);return`${lvPow(P)}–${lvPow(P+2)}`};
+const learnsAt=(t,L)=>PATS.filter(p=>tradeOf(p)===t&&(p.base?p.first&&p.lv===L:p.z===L-3));
+const learnStr=(t,L)=>{const l=learnsAt(t,L).map(p=>p.n);return`${VERS[t][L-1]} versions of the basic patterns${l.length?', plus '+andList(l):''}`};
+for(const p of PATS){p.rc=p.cost;p.lg=p.g;Object.defineProperty(p,'g',{get(){return craftG(p)}});Object.defineProperty(p,'cost',{get(){return roleCost(p.rc,patZ(p),matK(p.z?p.z*10+1:patD(p)))}})}
+const PAT=id=>PATS.find(p=>p.id===id);
 const roleTrade=r=>TRK.find(k=>TRADES[k].role===r)||'smith';
-const knows=p=>p.base||(p.z&&S.deepest>p.z*10)||(S.pats||[]).includes(p.id);
-// the depth each station level's gear matches. Levels 1 to 3 work Cellars materials; after that there's one level per zone, bought with that zone's own
-// materials, so each guardian you beat opens the next upgrade
-const FORGE_D=[1,5,10,15,25,35,45,55,65,75,85,95];
+const knows=p=>(p.base?stnOf(tradeOf(p))>=p.lv:p.z?stnZ(tradeOf(p))>=p.z:0)||(S.pats||[]).includes(p.id);
 const sigMul=p=>1+(stnOf(tradeOf(p))-1)*.5;
 const RESN={freeze:'can\'t be frozen',web:'never caught in webs',burn:'can\'t be set alight',drain:'monsters can\'t heal from their wounds'};
 const sigStr=p=>(p.sig?Object.entries(p.sig).map(([k,v])=>{const n=Math.round(v*sigMul(p));return k==='crit'?`+${n}% crit`:`+${n} ${STATN[k]}`}).join(' · '):'')+(p.res?` · ${RESN[p.res]}`:'');
@@ -3934,7 +4002,7 @@ function craftFanfare(it,k){
 function craftNote(it,t){
  const R0=RAR[it.q],old=document.getElementById('cfx');if(old)old.remove();
  const el=document.createElement('div');el.id='cfx';el.className='cnote q'+it.q;el.setAttribute('role','status');el.style.setProperty('--c',R0[1]);
- el.innerHTML=`<img src="${url(itemIcon(it))}" alt=""><div><div class="cfx-s">${t.who} made · ${R0[2]}</div><b class="cfx-n">${esc(it.n)}</b><div>${statStr(it)}</div></div>`;
+ el.innerHTML=`<img src="${url(itemIcon(it))}" alt=""><div><div class="cfx-s">${t.who} made · Level ${itemLv(it)} · ${R0[2]}</div><b class="cfx-n">${esc(it.n)}</b><div>${statStr(it)}</div></div>`;
  document.body.appendChild(el);
  setTimeout(()=>el.classList.add('out'),it.q>=2?2600:2000);setTimeout(()=>el.remove(),it.q>=2?2860:2260);
 }
@@ -3943,7 +4011,7 @@ function craftReveal(it){
  const old=document.getElementById('cfx');if(old)old.remove();
  const el=document.createElement('div');el.id='cfx';el.className='cfx q'+q;el.style.setProperty('--c',c);
  let parts='';const N=q>=5?70:q>=4?44:26;for(let i=0;i<N;i++){const a=Math.random()*6.283,d=110+Math.random()*(q>=5?340:q>=4?240:170);parts+=`<i style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;--s:${(.5+Math.random()).toFixed(2)};animation-delay:${(Math.random()*(q>=5?.5:.25)).toFixed(2)}s"></i>`}
- el.innerHTML=`<div class="cfx-flash"></div><div class="cfx-rays"></div><div class="cfx-parts">${parts}</div><div class="cfx-card" role="dialog" aria-modal="true" aria-label="${head}"><div class="cfx-tag">${head}</div><div class="cfx-ic"><img src="${url(itemIcon(it))}" alt=""></div><b class="cfx-n">${esc(it.n)}</b><div class="cfx-s">${R0[2]} · ${typeName(it)} · ${usersText(it)}</div><div class="cfx-st">${statStr(it)}</div><button class="go">Into the stash</button></div>`;
+ el.innerHTML=`<div class="cfx-flash"></div><div class="cfx-rays"></div><div class="cfx-parts">${parts}</div><div class="cfx-card" role="dialog" aria-modal="true" aria-label="${head}"><div class="cfx-tag">${head}</div><div class="cfx-ic"><img src="${url(itemIcon(it))}" alt=""></div><b class="cfx-n">${esc(it.n)}</b><div class="cfx-s">Level ${itemLv(it)} · ${R0[2]} · ${typeName(it)} · ${usersText(it)}</div><div class="cfx-st">${statStr(it)}</div><button class="go">Into the stash</button></div>`;
  document.body.appendChild(el);
  let done=false;const kd=e=>{if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();close()}};
  const close=()=>{if(done)return;done=true;removeEventListener('keydown',kd);el.classList.add('out');setTimeout(()=>el.remove(),260)};
@@ -3955,19 +4023,19 @@ function craftReveal(it){
 function craftQ(L,found){let r=Math.random()*100;const w=craftOdds(L,found);for(let q=0;q<5;q++)if((r-=w[q])<0)return q+1;return 2}
 // everything a craft can turn out: for each rarity its chance and the lowest and highest of each stat before the pattern's own bonus, and what a random bonus can add
 function craftRolls(p){
- const L=stnOf(tradeOf(p)),id=S.nextId,w=craftOdds(L,!p.base),P0=Math.floor((stnD(tradeOf(p))+2)*.8),wide=(o,k,v)=>{o[k]=o[k]?[Math.min(o[k][0],v),Math.max(o[k][1],v)]:[v,v]},aff={},rows=[];
+ const L=stnOf(tradeOf(p)),id=S.nextId,w=craftOdds(L,!p.base),P0=patPow(p),wide=(o,k,v)=>{o[k]=o[k]?[Math.min(o[k][0],v),Math.max(o[k][1],v)]:[v,v]},aff={},rows=[];
  w.forEach((c,i)=>{if(!c)return;const q=i+1,st={};
-  for(let P=P0;P<P0+3;P++){const it=mkItem(1,1,p.slot,{...p.o,cls:'Warrior',q,tier:P,plain:1});for(const k in STATN){if(it[k])wide(st,k,it[k]);if(q>=2)wide(aff,k,affV(k,Math.max(1,2+P*2+QB[q]),it.tier))}}
+  for(let P=P0;P<P0+3;P++){const it=mkItem(1,1,p.slot,{...p.o,cls:'Warrior',q,tier:P,plain:1});for(const k in STATN){if(it[k])wide(st,k,it[k]);if(q>=2&&(k!=='def'||!lightArm(it)))wide(aff,k,affV(k,Math.max(1,2+P*2+QB[q]),it.tier))}}
   rows.push([q,c,st])});
  S.nextId=id;return{rows,aff,two:w[3]+w[4]>0};
 }
 function craftPat(p){
- const fd=stnD(tradeOf(p))+2;let it=mkItem(fd,1,p.slot,{...p.o,cls:'Warrior',q:craftQ(stnOf(tradeOf(p)),!p.base)});
+ const fd=patD(p)+2;let it=mkItem(fd,1,p.slot,{...p.o,cls:'Warrior',q:craftQ(stnOf(tradeOf(p)),!p.base)});
  it.pat=p.id;it.col=p.c;if(p.res)it.res=p.res;
  if(p.sig){const m=sigMul(p);for(const k in p.sig)it[k]=(it[k]||0)+Math.round(p.sig[k]*m)}
  it.n=(RAR[it.q][0]?RAR[it.q][0]+' ':'')+p.n;
  // a smith's piece fetches little second-hand: never more than a third of what its materials and labour would cost at the base rate, so spare materials are no gold mine
- const worth=p.g+Object.entries(roleCost(p.rc,p.z||stnZ(tradeOf(p)))).reduce((t,[k,v])=>t+v*supPrice(MATS[k].z||0,MATS[k].r||k),0);
+ const worth=p.g+Object.entries(roleCost(p.rc,patZ(p))).reduce((t,[k,v])=>t+v*supPrice(MATS[k].z||0,MATS[k].r||k),0);
  it.v=Math.min(Math.round(score(it)**2*.7+6+it.q*10),Math.round(worth/3));
  return it;
 }
@@ -3978,7 +4046,7 @@ const RECIPES=()=>[
  ...(hasPro('tailor')&&BELTUP[(S.belt||0)+1]?[(u=>({id:'belt',n:`Sew potion belts: ${potsN(u.n)} each`,d:S.deepest>=u.d?`For the whole party. They carry ${potsN(beltN())} each now`:`Linnet needs better cloth for this: reach B${u.d}`,cost:roleCost({herb:u.herb},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(BELTUP[(S.belt||0)+1])]:[]),
  ...POTS.map((p,t)=>({id:'pot'+t,n:`Brew ${p.n.toLowerCase()}`,d:`Heals ${p.h} HP`,cost:t?{[zm(t,'herb')]:3}:{herb:2},g:t*10,t})).filter(r=>!r.t||S.deepest>r.t*10).slice(-3),
  ...TRK.filter(k=>hasPro(k)&&stnOf(k)<FORGE_D.length).map(k=>{const L=stnOf(k),to=FORGE_D[L],z=zoneOf(to),T=TRADES[k],more=Math.ceil(L/2),shut=z&&S.deepest<=z*10,need=z?z*10+1:to,lo=craftOdds(L+1)[2]?2:1,odds=n=>craftOdds(n).slice(lo).reduce((t,v)=>t+v,0);
-  return {id:'up_'+k,hall:k,n:`Upgrade the ${T.n.toLowerCase()} to level ${L+1}`,d:shut?`Needs materials from ${ZONES[z].n.replace('The ','the ')}: beat the B${z*10} boss to get there`:S.deepest<need?`Reach B${need} first`:`Gear matches B${to}, pattern bonuses grow, and ${RAR[lo+1][2]} or better goes from ${odds(L)}% to ${odds(L+1)}%. Each craft costs more gold`,cost:roleCost(k==='jewel'?{gem:1+more,ore:2}:{[T.role]:2+more,gem:1},z,matK(to)),g:40*L,need}}),
+  return {id:'up_'+k,hall:k,n:`Upgrade the ${T.n.toLowerCase()} to level ${L+1}`,d:shut?`Needs materials from ${ZONES[z].n.replace('The ','the ')}: beat the B${z*10} boss to get there`:S.deepest<need?`Reach B${need} first`:`<b>New:</b> ${learnStr(k,L+1)}.<br>Gear level ${stnLvs(L)} → ${stnLvs(L+1)} · ${RAR[lo+1][2]} or better ${odds(L)}% → ${odds(L+1)}% · Unique bonuses ×${1+(L-1)*.5} → ×${1+L*.5}`,cost:roleCost(k==='jewel'?{gem:1+more,ore:2}:{[T.role]:2+more,gem:1},z,matK(to)),g:40*L,need}}),
  ...(S.beds<MAXADV?[{id:'bed',n:S.beds?'Build another bed':'Build a bed',d:bedWait()?'Fill the beds you have first':`Room for ${S.beds+1} adventurer${S.beds?'s':''}`,cost:{},g:S.beds?BEDCOST[S.beds]:Math.min(BEDCOST[0],S.gold),shut:bedWait()}]:[]),
 ];
 const supZ=()=>ZONES.map((Z,z)=>z).filter(z=>!z||S.deepest>z*10);
@@ -3994,8 +4062,9 @@ const purseHTML=tab=>TRADES[tab]||tab==='steward'||tab==='recruit'||tab==='heal'
 function matsHTML(tab){
  if((TRADES[tab]&&!hasPro(tab))||(tab==='trade'&&!hasMet('trader')))return'';
  const ks=new Set(),add=(c,all)=>{for(const k in c)if(all||S.mats[k])ks.add(k)},rec=RECIPES();
- if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p))add(p.cost);for(const r of rec)if(r.hall===tab||(r.id==='pack'&&tab==='leather')||(r.id==='stone'&&tab==='jewel')||(r.id==='belt'&&tab==='tailor'))add(r.cost,1)}
+ if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p)&&(S.oldPats||!patOld(p)))add(p.cost);for(const r of rec)if((r.id==='pack'&&tab==='leather')||(r.id==='stone'&&tab==='jewel')||(r.id==='belt'&&tab==='tailor'))add(r.cost,1)}
  else if(tab==='heal'){for(const r of rec)if(r.t!=null)add(r.cost,1)}
+ else if(tab==='steward'){for(const r of rec)if(r.hall)add(r.cost,1)}
  else if(tab==='trade'){const m=shop().mats;for(const k in m)if(m[k]>0)ks.add(k)}
  else return'';
  let h='';
@@ -4003,7 +4072,7 @@ function matsHTML(tab){
   if(l.length)h+=`<h4 style="color:${ZONES[z].c}">${ZONES[z].n.replace('The ','')}</h4>`+l.map(k=>`<div class="mt${S.mats[k]?'':' none'}" title="${S.mats[k]||0} ${MATS[k].n}"><b>${S.mats[k]||0}</b><img src="${url(itemKey(k))}" alt=""><span>${MATS[k].n}</span></div>`).join('')}
  return h;
 }
-// things other than gear: potions at the healer, beds at the steward, station upgrades at each artisan
+// things other than gear: potions at the healer, beds at the steward, and what some artisans make for the whole party
 function recipeList(t,ids){
  const l=RECIPES().filter(r=>ids.includes(r.t!=null?'pot':r.id));
  return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(r=>`<li><span class="grow"><b>${r.n}</b><br><span class="sub">${r.d}</span><div class="sub">${costStr(r.cost,r.g)}</div></span><button class="go" data-act="craft" data-r="${r.id}" ${canPay(r)?'':'disabled'}>${r.t!=null?'Brew':r.id==='bed'?'Build':r.id==='pack'||r.id==='stone'||r.id==='belt'?'Make':'Upgrade'}</button></li>`).join('')}</ul>`:'';
@@ -4013,7 +4082,7 @@ function tradeHTML(){
  const sh=shop(),tp=traderPat(),mk=evIs('market'),n=restockIn();
  let h=`<p class="sub"><b style="color:#ffd36a">Sabira</b> picks out gear to suit your party${S.advs.length?` (this stock matches B${sh.d})`:''}. Fresh stock ${n===1?'tomorrow':`in ${n} days`}.${mk?' <b style="color:var(--gold)">Market Day: gear is a fifth off.</b>':''}</p>`;
  if(tp)h+=`<div class="calnow" style="--ec:#ffd36a"><span class="cali">⚖</span><div class="grow" data-tip="c:${tp.id}"><b>Market Day pattern</b> <span class="sub">for the ${TRADES[tradeOf(tp)].n.toLowerCase()}</span><div class="sub"><b style="color:${tp.c}">${tp.n}</b> · ${patType(tp)} · ${sigStr(tp)}</div></div><button class="cbuy${S.gold>=traderCost(tp)?' go':''}" data-act="pbuy" data-tip="c:${tp.id}" aria-label="Buy the ${tp.n} pattern for ${traderCost(tp)} gold" ${S.gold>=traderCost(tp)?'':'disabled'}><span class="pu${S.gold>=traderCost(tp)?'':' short'}">${traderCost(tp)}<img src="${url(itemKey('gold'))}" alt=""></span></button></div>`;
- h+=`<h3 class="ih">Gear</h3>${sh.items.length?`<ul class="list">${sh.items.map(it=>{const c=shopCost(it),up=upFor(it);return `<li class="pat"><img class="ic" data-tip="i:${it.id}" src="${url(itemIcon(it))}" alt=""><div class="grow" data-tip="i:${it.id}"><b style="color:${RAR[it.q][1]}">${esc(it.n)}</b><div class="sub">${RAR[it.q][2]} · ${SLOTN[it.slot]} ${typeName(it)===usersText(it)?'':` · ${typeName(it)}`}${it.two?' · two-handed':''} · ${usersText(it)}</div><div>${statStr(it)}</div>${up.length?`<div class="sub"><span class="up">▲ Upgrade for ${up.map(a=>esc(a.name)).join(', ')}</span></div>`:''}</div><button class="cbuy${S.gold>=c?' go':''}" data-act="shopbuy" data-id="${it.id}" data-tip="i:${it.id}" aria-label="Buy ${esc(it.n)} for ${c} gold" ${S.gold>=c?'':'disabled'}><span class="pu${S.gold>=c?'':' short'}">${c}<img src="${url(itemKey('gold'))}" alt=""></span></button></li>`}).join('')}</ul>`:`<p class="sub">Sold out. ${n===1?'More tomorrow.':`More in ${n} days.`}</p>`}`;
+ h+=`<h3 class="ih">Gear</h3>${sh.items.length?`<ul class="list">${sh.items.map(it=>{const c=shopCost(it),up=upFor(it);return `<li class="pat"><img class="ic" data-tip="i:${it.id}" src="${url(itemIcon(it))}" alt=""><div class="grow" data-tip="i:${it.id}"><b style="color:${RAR[it.q][1]}">${esc(it.n)}</b><div class="sub">Level ${itemLv(it)} · ${RAR[it.q][2]} · ${SLOTN[it.slot]} ${typeName(it)===usersText(it)?'':` · ${typeName(it)}`}${it.two?' · two-handed':''} · ${usersText(it)}</div><div>${statStr(it)}</div>${up.length?`<div class="sub"><span class="up">▲ Upgrade for ${up.map(a=>esc(a.name)).join(', ')}</span></div>`:''}</div><button class="cbuy${S.gold>=c?' go':''}" data-act="shopbuy" data-id="${it.id}" data-tip="i:${it.id}" aria-label="Buy ${esc(it.n)} for ${c} gold" ${S.gold>=c?'':'disabled'}><span class="pu${S.gold>=c?'':' short'}">${c}<img src="${url(itemKey('gold'))}" alt=""></span></button></li>`}).join('')}</ul>`:`<p class="sub">Sold out. ${n===1?'More tomorrow.':`More in ${n} days.`}</p>`}`;
  const zs=supZ().filter(z=>ROLES.some(r=>zm(z,r)in sh.mats));
  h+=`<h3 class="ih">Crafting materials</h3><p class="sub">Sold in bundles of ${SUPN} while they last.</p><ul class="list sup">${zs.map(z=>`<li><span class="grow"><b style="color:${ZONES[z].c}">${ZONES[z].n}</b></span>${ROLES.filter(r=>zm(z,r)in sh.mats).map(r=>{const k=zm(z,r),c=supPrice(z,r)*SUPN,left=sh.mats[k];return `<button class="mbuy" data-act="supbuy" data-z="${z}" data-r="${r}" data-tip="m:${k}" ${left&&S.gold>=c?'':'disabled'} aria-label="${left?`Buy ${SUPN} ${MATS[k].n} for ${c} gold, ${left} left`:`${cap1(MATS[k].n)}, sold out`}"><span class="pu">${SUPN}<img src="${url(itemKey(k))}" alt=""></span>${left?`<span class="pu gold">${c}<img src="${url(itemKey('gold'))}" alt=""></span><span class="sub">${left} left</span>`:'<span class="sub">sold out</span>'}</button>`}).join('')}</li>`).join('')}</ul>`;
  return h;
@@ -4049,20 +4118,22 @@ function healHTML(){
  return `<p class="sub">Sister Maren brews healing potions from herbs. If the whole party falls, she also brings back its leader, free of charge.</p>${brewBox()}${recipeList('Potions',['pot'])}`;
 }
 function craftHTML(trade){
- const T=TRADES[trade],mine=PATS.filter(p=>tradeOf(p)===trade),known=mine.filter(knows);
- const row=p=>`<li class="pat"><img class="ic" data-tip="c:${p.id}" src="${url(patIcon(p))}" alt=""><div class="grow"><div data-tip="c:${p.id}"><b style="color:${p.base?'var(--ink)':p.c}">${p.n}</b><div class="sub">${patType(p)}</div>${p.sig?`<div class="psig">${sigStr(p)}</div>`:''}</div><div class="sub">${costStr(p.cost)}</div></div><button class="cbuy${S.gold>=p.g?' go':''}" data-act="pcraft" data-p="${p.id}" data-tip="c:${p.id}" aria-label="Craft ${p.n} for ${p.g} gold" ${S.gold>=p.g&&Object.entries(p.cost).every(([k,v])=>S.mats[k]>=v)?'':'disabled'}><span class="pu${S.gold>=p.g?'':' short'}">${p.g}<img src="${url(itemKey('gold'))}" alt=""></span></button></li>`;
- const grp=(t,f)=>{const l=known.filter(f);return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(row).join('')}</ul>`:''};
+ const T=TRADES[trade],mine=PATS.filter(p=>tradeOf(p)===trade),known=mine.filter(knows),one=p=>!p.base||p.first;
+ const row=p=>`<li class="pat"><img class="ic" data-tip="c:${p.id}" src="${url(patIcon(p))}" alt=""><div class="grow"><div data-tip="c:${p.id}"><b style="color:${p.base?'var(--ink)':p.c}">${p.n}</b><div class="sub">Level ${patLvs(p)} · ${patType(p)}</div>${p.sig?`<div class="psig">${sigStr(p)}</div>`:''}</div><div class="sub">${costStr(p.cost)}</div></div><button class="cbuy${S.gold>=p.g?' go':''}" data-act="pcraft" data-p="${p.id}" data-tip="c:${p.id}" aria-label="Craft ${p.n} for ${p.g} gold" ${S.gold>=p.g&&Object.entries(p.cost).every(([k,v])=>S.mats[k]>=v)?'':'disabled'}><span class="pu${S.gold>=p.g?'':' short'}">${p.g}<img src="${url(itemKey('gold'))}" alt=""></span></button></li>`;
+ const grp=(t,f)=>{const l=known.filter(p=>!patOld(p)&&f(p));return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(row).join('')}</ul>`:''};
  const ups=RECIPES().filter(r=>r.hall);
  let h=`<div class="trades" role="group" aria-label="Artisans">${TRK.map(k=>`<button data-tab="${k}" class="${k===trade?'on':''}${hasPro(k)?'':' vacant'}" ${k===trade?'aria-current="true"':''}><img src="${url(k)}" alt=""><span>${TRADES[k].n}<small>${hasPro(k)?`Level ${stnOf(k)}`:'Not hired'}${ups.some(r=>r.hall===k&&canPay(r))?' <b title="Upgrade available">▲</b>':''}</small></span></button>`).join('')}</div>`;
  if(!hasPro(trade))return h+`<p>This workshop stands empty.</p>${askWick()}`;
  h+=`<p class="sub"><b style="color:${T.c}">${T.who}</b> makes ${T.makes}. The station is <b>level ${stnOf(trade)}</b>: it makes gear for B${stnD(trade)} and works <b style="color:${ZONES[stnZ(trade)].c}">${ZONES[stnZ(trade)].n.replace('The ','')} materials</b>.</p>`;
- h+=recipeList('Upgrade',['up_'+trade,...(trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:[])]);
+ {const u=ups.find(r=>r.hall===trade),o=known.some(patOld);if(u||o)h+=`<div class="oldp">${o?`<label><input type="checkbox" data-old ${S.oldPats?'checked':''}> Show older patterns</label>`:''}${u?`<button data-tab="steward"${canPay(u)?' class="go"':''}>${canPay(u)?'Upgrade ready: see Wick':'Upgrades: see Wick'}</button>`:''}</div>`}
+ h+=recipeList('For the whole party',trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:[]);
  if(trade==='jewel'&&S.stone)h+=`<p class="sub"><b style="color:#e8a0ff">Homeward stones</b> · ${stoneReady()?'<b class="up">ready</b>':`recharging, ready in ${stoneWait()}`}. They teleport the party home once they turn back and no monsters are near${stoneDays()?'':', with no recharge'}.</p>`;
  h+=({smith:()=>grp('Weapons',p=>!p.z&&p.slot==='main')+grp('Plate and off hands',p=>!p.z&&p.slot!=='main'),
   leather:()=>grp('Bows and quivers',p=>!p.z&&HANDS.has(p.slot))+grp('Leather and furs',p=>!p.z&&!HANDS.has(p.slot)),
   tailor:()=>grp('Cloth and capes',p=>!p.z&&(ARMS.has(p.slot)||p.slot==='back'))+grp('Staves, wands and tomes',p=>!p.z&&(p.slot==='main'||p.slot==='off')),
-  jewel:()=>grp('Rings',p=>!p.z&&p.slot==='ring')+grp('Amulets',p=>!p.z&&p.slot==='neck')})[trade]()+ZONES.map((Z,z)=>z?grp(`${Z.n} gear`,p=>p.z===z):'').join('');
- h+=`<div class="cfoot"><span>Patterns known <b>${known.length}/${mine.length}</b></span><span class="odds" title="Chance of each rarity at this station's level. Upgrading it improves them. Patterns found in the dungeon are always at least Uncommon.">${craftOdds(stnOf(trade)).map((w,q)=>w?`<span style="color:${RAR[q+1][1]}">${RAR[q+1][2]} <b>${w}%</b></span>`:'').join('')}</span></div>`;
+  jewel:()=>grp('Rings',p=>!p.z&&p.slot==='ring')+grp('Amulets',p=>!p.z&&p.slot==='neck')})[trade]()+ZONES.map((Z,z)=>z?grp(`${Z.n} gear`,p=>p.z===z):'').reverse().join('');
+ if(S.oldPats)for(let L=stnOf(trade)-1;L;L--){const l=known.filter(p=>p.lv===L);if(l.length)h+=`<h3 class="ih">Older: level ${L}</h3><ul class="list">${l.map(row).join('')}</ul>`}
+ h+=`<div class="cfoot"><span>Patterns known <b>${known.filter(one).length}/${mine.filter(one).length}</b></span><span class="odds" title="Chance of each rarity at this station's level. Upgrading it improves them. Patterns found in the dungeon are always at least Uncommon.">${craftOdds(stnOf(trade)).map((w,q)=>w?`<span style="color:${RAR[q+1][1]}">${RAR[q+1][2]} <b>${w}%</b></span>`:'').join('')}</span></div>`;
  return h;
 }
 function gearIcons(a){return SLOTS.map(([s,l])=>{const it=a.gear[s];return `<span class="gs" style="${it?`border-color:${RAR[it.q][1]}`:''}" data-tip="g:${a.id}:${s}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="${l}${it?': '+esc(it.n):': empty'}" class="${it?'':'empty'}"></span>`}).join('')}
@@ -4073,7 +4144,7 @@ const sheetHead=a=>`<div class="swrap" role="dialog" aria-modal="true" aria-labe
   <div class="sheet"><div class="sh"><img class="pt" src="${url(advKey(a))}" alt=""><div class="grow"><h2>${esc(a.name)}</h2><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div><button data-act="close" aria-label="Close">✕</button></div>
   <div class="stabs" role="tablist">${[['sum','Summary'],['gear','Equipment'],['path','Specialization']].map(([k,n])=>`<button role="tab" aria-selected="${sheetTab===k}" class="${sheetTab===k?'on':''}" data-act="stab" data-st="${k}">${n}</button>`).join('')}</div>`;
 function delta(i,cur){const out=Object.keys(STATN).map(k=>{const d=(i[k]||0)-((cur&&cur[k])||0);return d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}${k==='crit'?'%':''} ${STATN[k]}</span>`:''}).filter(Boolean);return out.length?out.join(''):'<span class="sub">Same stats</span>'}
-function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||s==='off'&&a.gear.main&&a.gear.main.two?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+' · '+statStr(it)):l+': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span></button>`}
+function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||s==='off'&&a.gear.main&&a.gear.main.two?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+' · level '+itemLv(it)+' · '+statStr(it)):l+': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span>${it?`<small>Lv ${itemLv(it)}</small>`:''}</button>`}
 function sheetHTML(){
  const a=S.advs.find(x=>x.id===sheet);if(!a)return'';
  const inn=a.status==='inn';let pk='';
@@ -4081,8 +4152,8 @@ function sheetHTML(){
  if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div></div>';
  if(sheetSlot){
   const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?[0,1].map(t=>(t?'two-handed (':'one-handed (')+uses.w.filter(k=>TWO.includes(k)==!!t).map(k=>WKIND[k].toLowerCase()).join(', ')+')').join(' or ')+' weapons':sheetSlot==='off'?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or ')+' with a one-handed weapon':ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';
-  pk=`<div class="pick"><h3>${SLOTN[sheetSlot]}</h3>${canNote?`<p class="sub">${a.cls}s use ${canNote}.${nope?` ${nope} item${nope>1?'s':''} in the stash ${nope>1?'are':'is'} for other classes.`:''}</p>`:''}${cur?`<div class="itm"><img class="ic" src="${url(itemIcon(cur))}" alt=""><div class="grow"><b style="color:${RAR[cur.q][1]}">${esc(cur.n)}</b><div class="sub">${RAR[cur.q][2]} · ${typeName(cur)} · ${statStr(cur)}${cur.two?' · two-handed':''}</div></div>${inn?`<button data-act="uneq" data-s="${sheetSlot}">Unequip</button>`:''}</div>`:`<p class="sub">${sheetSlot==='off'&&a.gear.main&&a.gear.main.two?'Their two-handed weapon takes up this hand too.':'Nothing equipped here.'}</p>`}
-  ${inn?(cands.length?`<ul class="list">${cands.map(i=>`<li><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow"><b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}${i.two?' · two-handed'+(a.gear.off?', removes off hand':''):''}${i.slot==='off'&&a.gear.main&&a.gear.main.two?' · removes two-handed weapon':''}</div><div class="delta">${delta(i,swapOf(a,i))}</div></div><button class="go" data-act="eq" data-item="${i.id}">Equip</button></li>`).join('')}</ul>`:'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
+  pk=`<div class="pick"><h3>${SLOTN[sheetSlot]}</h3>${canNote?`<p class="sub">${a.cls}s use ${canNote}.${nope?` ${nope} item${nope>1?'s':''} in the stash ${nope>1?'are':'is'} for other classes.`:''}</p>`:''}${cur?`<div class="itm"><img class="ic" src="${url(itemIcon(cur))}" alt=""><div class="grow"><b style="color:${RAR[cur.q][1]}">${esc(cur.n)}</b><div class="sub">Level ${itemLv(cur)} · ${RAR[cur.q][2]} · ${typeName(cur)} · ${statStr(cur)}${cur.two?' · two-handed':''}</div></div>${inn?`<button data-act="uneq" data-s="${sheetSlot}">Unequip</button>`:''}</div>`:`<p class="sub">${sheetSlot==='off'&&a.gear.main&&a.gear.main.two?'Their two-handed weapon takes up this hand too.':'Nothing equipped here.'}</p>`}
+  ${inn?(cands.length?`<ul class="list">${cands.map(i=>`<li><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow"><b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">Level ${itemLv(i)} · ${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}${i.two?' · two-handed'+(a.gear.off?', removes off hand':''):''}${i.slot==='off'&&a.gear.main&&a.gear.main.two?' · removes two-handed weapon':''}</div><div class="delta">${delta(i,swapOf(a,i))}</div></div><button class="go" data-act="eq" data-item="${i.id}">Equip</button></li>`).join('')}</ul>`:'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
  }
  const st=[['HP',a.maxhp,'hp'],['Attack',atkOf(a),'atk'],['Defence',`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'def'],['Crit',Math.round(critOf(a)*100)+'%','crit'],['Range',kitOf(a).range,'range'],['Level',a.lvl,'lvl']];
  return `${sheetHead(a)}
@@ -4162,7 +4233,7 @@ const TUT=[
  {id:'board',t:'Improve the recruiting board',say:'Old Brannoc, the innkeeper, looks after the recruiting board. Pay for a better one, and rarer adventurers start to answer.',goals:[['Upgrade the board to level 2',()=>boardLv()>=2]],at:'keeper',tab:'recruit',glow:'#pop [data-r=board]:not(:disabled)',more:['Rarity works like it does for gear: Common, Uncommon, Rare, Epic and Legendary.','Rarer adventurers have more health, attack and defence, and learn their abilities levels early. They also cost more to hire.','Each upgrade brings new faces right away, and at least one is Uncommon or better. The chances stay better every morning after that.','Short on gold? Send the party out again, or sell spare gear from the stash.','Each later upgrade waits until you have been deeper.']},
  {id:'third',t:'Grow the party',say:'Two is a start, but bigger parties go deeper. Build another bed and fill the gap in your team.',goals:[['Have three adventurers',()=>S.advs.length>=3,()=>`${Math.min(3,S.advs.length)}/3`]],at:()=>S.beds>S.advs.length+S.fallen.length?[9,7]:'steward',more:['The board tells you which classes your party is missing.','A Warrior in front, a Cleric behind and someone who hits hard is a solid team.','You can have five in the end.']},
  {id:'staff2',t:'Hire a second hand',say:'Word of your delves is spreading, and more skilled people will work for you. See who Wick has found.',goals:[['Have two hired staff',()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Another artisan covers more of your party\'s gear. You will be able to hire all four in time.']},
- {id:'upgrade',t:'Upgrade a workshop',say:'A higher-level artisan makes stronger gear, and good quality comes up more often.',goals:[['Upgrade any artisan to level 2',()=>TRK.some(k=>stnOf(k)>=2)]],at:()=>TRK.find(k=>hasPro(k)&&RECIPES().some(r=>r.hall===k&&canPay(r)))||TRK.find(hasPro)||'steward',tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:['Upgrades need gold, materials and gems. Each artisan levels up separately.','The window shows how your chances will change before you pay.']},
+ {id:'upgrade',t:'Upgrade a workshop',say:'Wick upgrades your artisans too. A higher level brings new patterns and stronger gear, and good quality comes up more often.',goals:[['Upgrade any artisan to level 2',()=>TRK.some(k=>stnOf(k)>=2)]],at:'steward',tab:'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:['Upgrades need gold, materials and gems. Each artisan levels up separately.','The window shows how your chances will change before you pay.']},
  {id:'stats',t:'See how you are doing',say:'The stats board keeps count of everything, with each adventurer\'s record and your trophies.',goals:[['Open the stats board',()=>tab==='stats']],at:[15,7],more:['The plaques on the left side of that wall show your proudest kills.']},
  {id:'prep',t:'Prepare for the guardian',say:'A guardian waits on B10 and blocks the stairs. It is far tougher than anything above it, so spend a few days levelling up and finding better gear first.',goals:[['Reach B9',()=>S.deepest>=9,()=>`B${Math.min(9,S.deepest)}/B9`],['Have a party of four',()=>S.advs.length>=4||S.bossKills>0,()=>`${Math.min(4,S.advs.length)}/4`],['Average level 17',()=>lvAvg()>=17||S.bossKills>0,()=>`Lv ${Math.floor(Math.min(17,lvAvg()))}/17`]],more:['Fill all the beds you can afford, and have potions ready for everyone. The tailor can sew belts that hold more.','Equip your upgrades, and serve a meal that day.','A Warrior and a Cleric make this fight much easier. Without either, expect to lose people.']},
  {id:'boss',t:'Defeat the guardian of B10',say:'Set the floor to B10 and let them at it. Red ground means a crushing blow is coming; a filling gold bar is its dread pulse, which can be interrupted. At half health he calls his fallen helpers back, and that can be interrupted too.',goals:[['Defeat the B10 guardian',()=>S.bossKills>0]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['A Guardian braces against the crushing blow. Others try to step out of it.','Its dread pulse hits everyone. Set someone\'s skill to "Hold it to interrupt or shatter" to stop it.','If it goes badly, the Battle report shows what hurt you.','It calls waves of servants as it weakens, so bring a full party.','It heals once you leave, so it has to fall in one go. If they lose, change their tactics, level up and improve their gear before trying again.']},
@@ -4364,7 +4435,7 @@ document.addEventListener('click',e=>{
  else if(act==='pbuy'){const p=traderPat();if(p&&S.gold>=traderCost(p)){S.gold-=traderCost(p);learnPat(p)}}
  else if(act==='craft'){const r=RECIPES().find(x=>x.id===b.dataset.r);if(r&&canPay(r)){S.gold-=r.g;for(const k in r.cost)S.mats[k]-=r.cost[k];
   if(r.t!=null){S.pots[r.t]++;stat('brewed')}
-  else if(r.hall){S.halls[r.hall]=stnOf(r.hall)+1;const T=TRADES[r.hall];log(`${T.who} the ${T.n.toLowerCase()} is now level ${stnOf(r.hall)}.`,'good');sfx('level');burst('inn',T.bx,T.by,T.c,16)}
+  else if(r.hall){S.halls[r.hall]=stnOf(r.hall)+1;const T=TRADES[r.hall];log(`${T.who} the ${T.n.toLowerCase()} is now level ${stnOf(r.hall)}, and can make ${learnStr(r.hall,stnOf(r.hall))}.`,'good');sfx('level');burst('inn',T.bx,T.by,T.c,16)}
   else if(r.id==='stone'){S.stone=(S.stone||0)+1;const n=stoneDays();if(S.stoneAt)S.stoneAt=n?Math.min(S.stoneAt,S.tick+n*DAY):0;
    log(S.stone===1?`Ozric cuts a homeward stone for everyone. When the party turns back, the stones carry them home as soon as no monsters are near. They take ${daysN(n)} to recharge.`:n?`Ozric recuts the homeward stones. They now recharge in ${daysN(n)}.`:'Ozric finishes the homeward stones. They never need to recharge again.','good');sfx('level')}
   else if(r.id==='belt'){S.belt=(S.belt||0)+1;log(`Linnet sews potion belts for everyone: room for ${potsN(beltN())} each.`,'good');sfx('level')}
@@ -4478,7 +4549,7 @@ const tipWho=id=>[...S.advs,...S.recruits,...S.fallen].find(a=>a.id===+id);
 const tipHead=(ic,n,c,side)=>`<div class="tph"><img src="${url(ic)}" alt=""><b style="color:${c}">${n}</b>${side?`<span>${side}</span>`:''}</div>`;
 function tipItem(it,own){
  const st=Object.keys(STATN).filter(k=>it[k]).map(k=>`<span><b>+${it[k]}${k==='crit'?'%':''}</b> ${STATN[k]}</span>`).join('');
- let t=tipHead(itemIcon(it),esc(it.n),RAR[it.q][1])+`<div class="tps">${RAR[it.q][2]} · ${SLOTN[it.slot]}${st?` · ${typeName(it)}${it.two?' · two-handed':''}`:''}</div>`;
+ let t=tipHead(itemIcon(it),esc(it.n),RAR[it.q][1],`Level ${itemLv(it)}`)+`<div class="tps">${RAR[it.q][2]} · ${SLOTN[it.slot]}${st?` · ${typeName(it)}${it.two?' · two-handed':''}`:''}</div>`;
  if(st)t+=`<div class="tpst">${st}</div>`;
  if(it.res)t+=`<div>${cap1(RESN[it.res])}</div>`;
  if(own||!S.stash.includes(it)&&!(S.shop&&S.shop.items.includes(it)))return t;
@@ -4500,7 +4571,7 @@ function tipStat(a,k){
 }
 function tipCraft(p){
  const r=craftRolls(p),rg=(k,[a,b])=>`+${a===b?a:a+'–'+b}${k==='crit'?'%':''} ${STATN[k]}`,all=o=>Object.keys(STATN).filter(k=>o[k]).map(k=>rg(k,o[k]));
- return tipHead(patIcon(p),p.n,p.base?'var(--ink)':p.c,`Level ${stnOf(tradeOf(p))} craft`)
+ return tipHead(patIcon(p),p.n,p.base?'var(--ink)':p.c,`Level ${patLvs(p)}`)
   +`<div class="tpcr">${r.rows.map(([q,c,st])=>`<b style="color:${RAR[q][1]}">${RAR[q][2]}</b><b>${c}%</b><span>${all(st).join(', ')}</span>`).join('')}</div>`
   +(p.sig?`<div class="tpc"><div><span><b style="color:${p.c}">Unique bonus:</b> ${sigStr(p)}</span></div><div class="tps">Always added on top of the stats above.</div></div>`:'')
   +(r.aff.atk?`<div class="tpc"><div><span><b>Random bonus:</b> 1 on Uncommon or Rare${r.two?', 2 on Epic or better':''}</span></div><div class="tps">${all(r.aff).join(', ').replace(/, ([^,]*)$/,' or $1')}</div></div>`:'');
@@ -4509,7 +4580,7 @@ function tipHTML(key){
  const[k,x,y]=key.split(':');
  if(k==='stone')return S.stone?tipHead('homestone','Homeward stone','#e8a0ff',stoneReady()?'Ready':`Ready in ${stoneWait()}`)+`<div>Teleports the party home once they turn back and no monsters are near.</div><div class="tps">${cap1(recharge(stoneDays()))}.</div>`:'';
  if(k==='c'){const p=PAT(x);return p?tipCraft(p):''}
- if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r||x]||''}</div>${m.z?`<div class="tps">Found in ${ZONES[m.z].n.replace('The ','the ')}.</div>`:''}`:''}
+ if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r||x]||''}</div><div class="tps">Found in ${matWhere(x)}.</div>`:''}
  if(k==='potion'){const p=POTS[x];return tipHead(itemKey('potion',p.c),p.n,p.c,`You have ${S.pots[x]}`)+`<div>Heals <b>${p.h}</b> health.</div>`}
  if(k==='i'){const it=[...S.stash,...S.advs.flatMap(G),...(S.shop?S.shop.items:[]),...(S.last?S.last.items:[])].find(i=>i.id===+x);return it?tipItem(it):''}
  const a=tipWho(x);if(!a)return'';

@@ -129,7 +129,7 @@ Guardians keep acting while frozen, and can't be blinded.
 | Ablaze | The Infernal Furnace | A hit sets you burning for 4 seconds | Salamander Charm |
 | Drained | The Abyss | A monster that hits you heals 4% of its health. Guardians don't | Voidheart Band |
 
-Your artisans learn the [patterns](patterns.md#zone-patterns) for all four when you reach those zones. Each one protects only its wearer.
+Your artisans learn the [patterns](patterns.md#zone-patterns) for all four when you [upgrade them](crafting.md#upgrade-costs) to work those zones’ materials. Each one protects only its wearer.
 
 ---
 

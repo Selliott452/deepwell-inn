@@ -24,8 +24,7 @@ Every ten floors is a new zone with its own monsters, materials, trap, guardian 
 Reaching a new zone also unlocks:
 
 - A stronger [potion](supplies.md#potions)
-- Two [patterns](patterns.md#zone-patterns)
-- The next [station upgrade](crafting.md#upgrade-costs) for every artisan
+- The next [upgrade](crafting.md#upgrade-costs) for every artisan, which brings new [patterns](patterns.md#zone-patterns)
 - A new dish or two in the [kitchen](kitchen.md)
 
 ## Loot

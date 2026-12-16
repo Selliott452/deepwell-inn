@@ -39,7 +39,7 @@ You run an inn above a hundred-floor dungeon. You build beds, hire adventurers, 
 | --- | --- |
 | [Gear](gear.md) | Slots, weapons, armor, rarity, item stats and selling |
 | [Crafting and stations](crafting.md) | The four artisans, station levels, quality chances and upgrade costs |
-| [Patterns](patterns.md) | All 57 patterns, with bonuses, costs and where to find them |
+| [Patterns](patterns.md) | All 93 patterns, with bonuses, costs and where to find them |
 | [Materials](materials.md) | The 40 materials and what each is for |
 | [Potions, belts, packs and stones](supplies.md) | Healing potions, potion belts, bigger packs and homeward stones |
 
