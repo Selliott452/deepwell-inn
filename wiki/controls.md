@@ -51,7 +51,7 @@ The bar shows the day, your gold and your deepest floor, with these controls:
 - **Battle report**, which adds up [all the fights of a delve](combat.md#the-battle-report)
 - The **gear** at the top right, which opens the settings:
   - **Sound effects** on or off
-  - **Music** on or off. It starts at your first click and stops while the game is in a background tab
+  - **Music** on or off. It starts as the page loads if your browser allows that, or else at your first click, and stops while the game is in a background tab
   - **Volume**, which opens a slider each for the sound effects and the music
   - **Export save** and **Import save**, for [moving or backing up your inn](#saving)
   - **New game**, which asks first and then erases your inn for good
