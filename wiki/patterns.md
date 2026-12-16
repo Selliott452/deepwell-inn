@@ -57,7 +57,7 @@ You know these 17 from the beginning. They have no special bonus.
 
 Each station level brings a new version of **every basic pattern** that artisan knows, stronger than the last and with its own name and colour. A version never changes: its strength, materials and gold stay those of its own level.
 
-The artisan's window shows only the newest versions. Tick **Show older patterns** to see and craft the earlier ones, which are cheaper and use the earlier zones' materials. Their quality chances are those of the artisan's level now.
+The artisan's window shows only the newest versions. Tick **Show older patterns** to see and craft the earlier ones, listed under the newest. They are cheaper and use the earlier zones' materials. Their quality chances are those of the artisan's level now.
 
 | Level | Blacksmith | Leatherworker | Tailor | Jeweler |
 | --: | --- | --- | --- | --- |

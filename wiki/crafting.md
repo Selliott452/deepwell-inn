@@ -65,7 +65,7 @@ A Rare, Epic or Legendary piece gets its own reveal. Unlike drops, crafted quali
 
 ## Upgrade costs
 
-**Wick, the steward, upgrades your artisans.** His window shows what each upgrade brings. A button in each workshop takes you to him.
+**Wick, the steward, upgrades your artisans.** His window shows what each upgrade brings. A ▲ next to an artisan’s level in the workshops means you can afford their next one.
 
 You need to have reached the floor shown, as well as paying. From level 4 on, each step needs materials from the next zone, so each guardian you beat opens another upgrade.
 
