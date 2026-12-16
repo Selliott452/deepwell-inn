@@ -23,7 +23,7 @@ Dangerous moves take a couple of seconds to wind up, so there is time to answer 
 | **Lament** | The [Hollow Matron](guardians.md#signature-moves) | No abilities for anyone for 5 seconds | Interrupt |
 | **Wyrmfire** (red ground) | The last two guardians | About twice its power on three spots, which then burn for 6 seconds | Step out or brace |
 
-People move out of red ground by themselves, if they notice in time:
+People move out of red ground by themselves, if they notice in time. The Summary tab calls this **Ground Effect Dodge**:
 
 | Who | Chance to notice |
 | --- | --: |
