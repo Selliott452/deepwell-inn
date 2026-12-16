@@ -4130,7 +4130,7 @@ function craftHTML(trade){
  let h=`<div class="trades" role="group" aria-label="Artisans">${TRK.map(k=>`<button data-tab="${k}" class="${k===trade?'on':''}${hasPro(k)?'':' vacant'}" ${k===trade?'aria-current="true"':''}><img src="${url(k)}" alt=""><span>${TRADES[k].n}<small>${hasPro(k)?`Level ${stnOf(k)}`:'Not hired'}${ups.some(r=>r.hall===k&&canPay(r))?' <b title="Upgrade available">▲</b>':''}</small></span></button>`).join('')}</div>`;
  if(!hasPro(trade))return h+`<p>This workshop stands empty.</p>${askWick()}`;
  h+=`<p class="sub"><b style="color:${T.c}">${T.who}</b> makes ${T.makes}. The station is <b>level ${stnOf(trade)}</b>: it makes gear for B${stnD(trade)} and works <b style="color:${ZONES[stnZ(trade)].c}">${ZONES[stnZ(trade)].n.replace('The ','')} materials</b>.</p>`;
- if(known.some(patOld))h+=`<div class="oldp"><label><input type="checkbox" data-old ${S.oldPats?'checked':''}> Show older patterns</label></div>`;
+ if(known.some(patOld))h+=`<div class="oldp"><label><input type="checkbox" data-old ${S.oldPats?'checked':''}> Show patterns from lower tiers</label></div>`;
  h+=recipeList('For the whole party',trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:[]);
  if(trade==='jewel'&&S.stone)h+=`<p class="sub"><b style="color:#e8a0ff">Homeward stones</b> · ${stoneReady()?'<b class="up">ready</b>':`recharging, ready in ${stoneWait()}`}. They teleport the party home once they turn back and no monsters are near${stoneDays()?'':', with no recharge'}.</p>`;
  h+=({smith:()=>grp('Weapons',p=>!p.z&&p.slot==='main')+grp('Plate and off hands',p=>!p.z&&p.slot!=='main'),
