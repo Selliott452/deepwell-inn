@@ -205,6 +205,10 @@ img.empty{opacity:.28}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .progb{display:flex;align-items:center;gap:8px;text-align:left;background:none;border-color:transparent;padding:4px 6px;min-height:34px}.progb i{flex:none;width:18px;height:18px;border:2px solid #c2ae90;border-radius:4px;display:grid;place-items:center;font:700 13px/1 sans-serif}.progb[aria-checked=true] i{background:#6fd36a;border-color:#6fd36a;color:#10200c}.progb.sub2{padding-left:32px;margin-top:-4px}.progb small{display:block;color:var(--dim);font-size:13px;line-height:1.2}
 .dhead .row{margin:6px 0 10px}.drows{display:flex;flex-direction:column;gap:6px}
+.nixt{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid #2f5a34;border-radius:10px;background:#12301c}.nixt>img{width:56px;height:56px;image-rendering:pixelated}.nixt>p{flex:1 1 150px;margin:0;min-height:2.7em;display:flex;flex-direction:column;justify-content:center}.nixt b{font-size:18px}.nixt .win{color:#8ae05a}.nixt .lose{color:#ff9a8a}
+.die{display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:52px;height:52px;padding:7px;box-sizing:border-box;background:#f4ead2;border-radius:9px;box-shadow:inset 0 -4px 0 #cdbd97,0 2px 5px #0008;margin-right:8px}.die i{width:9px;height:9px;border-radius:50%;place-self:center}.die i.p{background:#2a1810}.die.rl{animation:dieRl .22s linear infinite}.die.rl+.die.rl{animation-direction:reverse}@keyframes dieRl{0%{transform:rotate(-14deg)}50%{transform:translateY(-7px) rotate(12deg)}100%{transform:rotate(-14deg)}}@media(prefers-reduced-motion:reduce){.die.rl{animation:none}}
+.nixn{min-height:1.4em}.nixn .bad{color:var(--bad)}
+.nixc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nixc button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;line-height:1.25}.nixc b{font-size:17px}.nixc span{font-size:14px;font-weight:400;color:var(--ink,#f0e6d8)}
 .drow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#00000038;border:1px solid #ffffff1a;border-radius:8px;padding:6px 8px}
 .drow.sel{border-color:var(--acc)}.drow.empty{justify-content:center;color:var(--mut,#a99);border-style:dashed;background:transparent;font:inherit;cursor:pointer;padding:10px}
 .dwho{display:flex;align-items:center;gap:8px;flex:1 1 180px;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
@@ -361,7 +365,7 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
 </header>
 <main>
  <section id="innSide" aria-label="The inn">
-  <canvas id="innCv" aria-label="Map of the inn. Click the cellar stairs, recruiting board, stash chests, the four artisans in the crafting hall, the cook, the trader, the healer, the necromancer, the steward, the party manager, the bard or the calendar to open them."></canvas>
+  <canvas id="innCv" aria-label="Map of the inn. Click the cellar stairs, recruiting board, stash chests, the four artisans in the crafting hall, the cook, the trader, the healer, the necromancer, the goblin at the bar, the steward, the party manager, the bard or the calendar to open them."></canvas>
  </section>
  <section id="dunSide" aria-label="The dungeon">
   <div class="dhead">
@@ -2018,6 +2022,7 @@ const SFX={
  boom:()=>{noise(.5,.55,'lowpass',900,0,120);tone(110,32,.45,'sine',.4)},
  ice:()=>{tone(1500,2100,.16,'triangle',.08);noise(.25,.14,'highpass',4500)},
  holy:()=>{tone(660,0,.3,'sine',.12);tone(990,0,.35,'sine',.08,.05);tone(1320,0,.3,'sine',.05,.1)},
+ dice:()=>{for(let i=0;i<7;i++){noise(.03,.22,'highpass',1800,i*.11+Math.random()*.04);tone(500+Math.random()*300,300,.03,'square',.04,i*.11)}},
  chime:()=>{tone(880,0,.18,'sine',.1);tone(1320,0,.22,'sine',.07,.07)},
  block:()=>{tone(1300,800,.07,'square',.09);noise(.06,.2,'highpass',2500)},
  roar:()=>{tone(120,70,.32,'sawtooth',.16);noise(.3,.12,'lowpass',500)},
@@ -2071,6 +2076,36 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#optMenu,#optB
 function stat(k,n=1){const t=S.stats||(S.stats={since:S.day});t[k]=(t[k]||0)+n}
 function best(k,v,o){const t=S.stats||(S.stats={since:S.day});if(v>0&&!(t[k]&&t[k].v>=v))t[k]={v,d:S.day,...o}}
 // gold is spent and earned in many places, so the totals follow the purse itself
+// ---------- Nix the goblin: two dice for gold, once the guardian of B50 has fallen ----------
+const NIXC={low:{n:'Under 7',ch:'42%',pays:2,hit:s=>s<7},seven:{n:'Exactly 7',ch:'17%',pays:5,hit:s=>s===7},high:{n:'Over 7',ch:'42%',pays:2,hit:s=>s>7}};   // 15, 6 and 15 of the 36 ways two dice can land
+const NIXB=[['100','100g'],['1000','1,000g'],['10000','10,000g'],['half','Half'],['all','All of it']];
+let nixRoll=null;   // the last throw: {a,b,bet,won,k,on} with on while the dice are still rolling
+const nixS=()=>S.nix||(S.nix={bet:'100',due:0,won:0,lost:0});
+const nixBet=()=>{const k=nixS().bet,g=Math.max(0,S.gold);return k==='half'?Math.floor(g/2):k==='all'?g:NIXB.some(b=>b[0]===k)?+k:100};
+// winnings wait in the save until the dice stop, so closing the page halfway loses nothing. They are kept apart from gold earned and spent
+function nixPay(s){const n=s.nix;if(n&&n.due>0){if(s===S)tallyGold();s.gold+=n.due;n.due=0;if(s.stats)s.stats.last=s.gold}}
+function nixThrow(k){
+ const c=NIXC[k],bet=nixBet();if(!c||!hasMet('nix')||nixRoll&&nixRoll.on||bet<1||bet>S.gold)return;
+ const s=S,n=nixS(),a=R(1,6),b=R(1,6),won=c.hit(a+b)?bet*(c.pays-1):0;nixPay(s);tallyGold();
+ s.gold-=bet;s.stats.last=s.gold;n.due=won?bet+won:0;if(won)n.won=(n.won||0)+won;else n.lost=(n.lost||0)+bet;
+ const t=nixRoll={s,a,b,bet,won,k,on:1};save();sfx('dice');
+ setTimeout(()=>{t.on=0;nixPay(s);dirty=true;if(s!==S)return;save();sfx(won?k==='seven'?'level':'chime':'hurt');bubble('nix',won?pick(['bah!','beginner\'s luck','again!']):pick(['hee hee!','mine now!','again?']));
+  const f=tab==='dice'&&(document.activeElement===document.body||document.activeElement.closest('.nixc'));if(f){renderUI();const e=document.querySelector(`.nixc [data-k=${k}]`);if(e&&!e.disabled)e.focus({preventScroll:true})}},900);
+}
+function nixTick(){
+ if(!hasMet('nix')&&(S.deepest>50||S.trophies&&S.trophies[BOSSES[4].n]>0))newFace('nix','⚄ Word of your win on B50 has reached some odd ears. Nix, a goblin with a pocketful of dice, takes the end stool at the bar. She will gamble with you for gold.');
+ if(!(nixRoll&&nixRoll.on))nixPay(S);
+}
+const DIEP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const dieHTML=(n,rl)=>`<span class="die${rl?' rl':''}" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i${(DIEP[n]||[]).includes(i)?' class="p"':''}></i>`).join('')}</span>`;
+function diceHTML(){
+ if(!hasMet('nix'))return'<p>The end stool is empty.</p>';
+ const n=nixS(),bet=nixBet(),r=nixRoll&&nixRoll.s===S?nixRoll:null,on=nixRoll&&nixRoll.on,N=v=>v.toLocaleString('en-US'),net=(n.won||0)-(n.lost||0),can=!on&&bet>0&&bet<=S.gold;
+ return `<div class="nixt"><img src="${url('nix')}" alt=""><div>${dieHTML(r?on?5:r.a:3,r&&on)}${dieHTML(r?on?2:r.b:4,r&&on)}</div><p role="status">${!r?'"Two dice. Call it right and I pay. Call it wrong and I keep your bet."':on?`<b>${NIXC[r.k].n}…</b>`:`<b class="${r.won?'win':'lose'}">${r.won?`You win ${N(r.won)}g`:`You lose ${N(r.bet)}g`}</b><span>${r.a} + ${r.b} = ${r.a+r.b}. You called ${NIXC[r.k].n.toLowerCase()}.</span>`}</p></div>`
+ +`<h3 class="ih">Your bet</h3><div class="chips" role="group" aria-label="Your bet">${NIXB.map(([k,l])=>`<button data-act="nixbet" data-v="${k}" class="${n.bet===k?'on':''}" aria-pressed="${n.bet===k}" ${on?'disabled':''}>${l}</button>`).join('')}</div>`
+ +`<h3 class="ih">Bet ${N(bet)}g that the dice add up to</h3><div class="nixc">${Object.entries(NIXC).map(([k,c])=>`<button class="go" data-act="nixgo" data-k="${k}" ${can?'':'disabled'}><b>${c.n}</b><span>${c.ch} chance</span><span>Win ${N(bet*(c.pays-1))}g</span></button>`).join('')}</div>`
+ +`<p class="sub nixn">${on?'':bet>S.gold?`<span class="bad">You only have ${N(S.gold)}g.</span>`:bet<1?'<span class="bad">You have nothing to bet.</span>':n.won||n.lost?`So far, ${net>0?`you are ${N(net)}g up on Nix`:net<0?`Nix is ${N(-net)}g up on you`:'you are even'}.`:'A win pays this on top of your bet.'}</p>`;
+}
 function tallyGold(){const t=S.stats||(S.stats={since:S.day});if(t.last!==undefined&&t.last!==S.gold)stat(S.gold>t.last?'earned':'spent',Math.abs(S.gold-t.last));t.last=S.gold}
 function killMon(a,m,fl){
  if(m.elite)stat('elites');
@@ -2434,7 +2469,7 @@ const askWick=()=>'<div class="row"><button class="go" data-tab="steward">Talk t
 // and the trader once somebody has been to B3 or deeper and come home.
 // S.met[k] is 1 when they have just arrived (a mark shows over them) and 2 once you have spoken to them
 const TRADERMSG='⚖ Word of what lies on B3 has reached the road. Sabira the trader pulls up her wagon and opens a stall outside. She sells gear to suit your party, and crafting materials.';
-const LATER={healer:'heal',necro:'necro',trader:'trade'},hasMet=k=>!!(S.met&&S.met[k]);
+const LATER={healer:'heal',necro:'necro',trader:'trade',nix:'dice'},hasMet=k=>!!(S.met&&S.met[k]);
 const onStaff=n=>PROS[n.k]?hasPro(n.k):LATER[n.k]?hasMet(n.k):true;
 function newFace(k,msg){
  if(hasMet(k))return;
@@ -2458,6 +2493,7 @@ const STAFF=[
  {k:'healer',s:'healer',name:'Sister Maren, the healer · potions, and revives the leader if everyone falls',x:5,y:14,spots:[[5,14],[2,14],[5,16],[2,16]],tab:'heal'},
  {k:'necro',s:'necro',name:'Vesk the necromancer · pays the dead a visit, for a price',x:21,y:22,spots:[[21,22],[21,20],[20,22],[22,20]],tab:'necro'},
  {k:'trader',s:'trader',name:'Sabira, the trader · gear for your party and crafting materials',x:16,y:24,spots:[[16,24],[16,24],[15,24],[17,24]],tab:'trade'},
+ {k:'nix',s:'nix',name:'Nix, the goblin · roll dice for gold',x:5,y:22,spots:[[5,22]],seat:1,tab:'dice'},   // keeps the end stool at the bar
  {k:'cat',s:'cat',name:'Ember, the inn cat',x:12,y:14,cat:1},
 ];
 const TOWN=[];let townN=0,townInit=false;
@@ -2474,7 +2510,7 @@ function takenSet(){
  for(const a of S.advs)if((a.status==='inn'||a.status==='leaving')&&a.goal)t.add(a.goal.y*IW+a.goal.x);
  for(const a of S.res)if(a.goal)t.add(a.goal.y*IW+a.goal.x);
  for(const o of TOWN)if(o.goal)t.add(o.goal.y*IW+o.goal.x);else t.add(o.y*IW+o.x);
- for(const n of STAFF)if(onStaff(n))t.add(n.y*IW+n.x);
+ for(const n of STAFF)if(onStaff(n)){t.add(n.y*IW+n.x);if(n.seat)t.add(n.spots[0][1]*IW+n.spots[0][0])}
  return t;
 }
 const freeOf=(l,t)=>l.filter(p=>!t.has(p.y*IW+p.x));
@@ -2526,6 +2562,7 @@ function innTick(){
   if(a.goal&&!(a.ix===a.goal.x&&a.iy===a.goal.y))stepI(a,'ix','iy');
   if(a.status==='leaving'&&a.ix===STAIRS.x&&a.iy===STAIRS.y)enterDungeon(a);
  });
+ if(S.tick%20===0)nixTick();
  resTick(t);staffTick(dn);townTick(dn,t);
 }
 // the reserves keep to the adventurers' room: a turn at the dummy, a seat, the boards on the wall, or a stroll
@@ -2566,7 +2603,8 @@ function staffTick(dn){
    n.wait=n.nap?R(120,400):R(5,30);
   }else{
    if(n.trade&&dn.dl<.2){n.goal={x:n.trade.bx-1,y:3};n.wait=R(40,80);continue}
-   const s=pick(n.spots);n.goal={x:s[0],y:s[1]};n.wait=R(20,70);
+   const s=pick(n.spots);if(n.seat&&[...S.advs,...S.res].some(a=>a.status!=='dungeon'&&(a.ix===s[0]&&a.iy===s[1]||a.goal&&a.goal.x===s[0]&&a.goal.y===s[1]))||n.seat&&TOWN.some(o=>o.x===s[0]&&o.y===s[1]||o.goal&&o.goal.x===s[0]&&o.goal.y===s[1])){n.wait=10;continue}   // somebody is still in that seat
+   n.goal={x:s[0],y:s[1]};n.wait=R(20,70);
   }
  }
 }
@@ -3083,6 +3121,7 @@ spr('trader',human({skin:'#b87a4a',hair:'#1e1418',body:'#2a7a6a',robe:1,trim:'#f
 spr('bard',p=>{human({skin:'#e0ac7e',hair:'#a0622c',body:'#7a3a8a',legs:'#3a3050',cape:'#c8a040',hat:'cap',helmc:'#2a6a4a'})(p);p('#b87838',4,9,4,3);p('#d89848',4,9,4,1);p('#3a2010',5,10,2,1);p('#7a5030',8,8,4,1);p('#4a3020',12,7,1,2)},1);
 spr('healer',human({skin:'#f0c8a0',body:'#e8e4f0',robe:1,trim:'#e8b840',hat:'hood',hood:'#f4f0f8',weapon:'staff',wcol:'#c8a060',orb:'#ffe9a8',amulet:'#ffd36a'}),1);
 spr('necro',human({skin:'#b8b4c0',body:'#2a1a3a',robe:1,trim:'#9a5aff',hat:'hood',hood:'#1a1028',weapon:'staff',wcol:'#3a2a3a',orb:'#b88aff',amulet:'#b88aff',eyes:'#c89aff'}),1);
+spr('nix',p=>{human({skin:'#7ab048',ears:1,eyes:'#ffe04a',body:'#8a3a5a',legs:'#3a2a1a',belt:'#ffd36a',hat:'cap',helmc:'#4a2a6a',amulet:'#ffd36a'})(p);p('#f4ead2',13,9,2,2);p('#2a1810',13,9);p('#f4eedc',9,6)},1);
 spr('cat',p=>{const c='#d8843a',d='#a85a20';p(c,3,9,8,4);p(d,5,9,1,3);p(d,7,9,1,3);p('#f0c090',4,12,6,1);p(c,10,6,4,4);p(c,10,5);p(c,13,5);p('#2a3a10',11,7);p('#2a3a10',13,7);p('#e8a0a0',12,8);p(c,1,7,2,1);p(c,1,8,1,2);p(d,4,13);p(d,9,13)},1);
 spr('catz',p=>{const c='#d8843a',d='#a85a20';p(c,4,10,8,4);p(c,3,11,10,3);p(d,6,10,1,2);p(d,9,10,1,2);p(c,10,9,3,3);p(c,10,8);p(c,12,8);p('#6a3a10',11,10,2,1);p(c,2,12,2,2);p(d,2,13,3,1)},1);
 
@@ -3937,12 +3976,12 @@ function statsHTML(){
   if(t.since>1)h+=`<p class="sub">Most counts began on day ${t.since}, when the board went up.</p>`;
   h+='<div class="stg">'+box('The delve',[['Deepest floor','B'+S.deepest,ZONES[zoneOf(S.deepest)].n],['Trips made',N(t.runs)],['Longest trip',t.longest?days(t.longest.v):'None yet'],['Chests opened',N(t.chests)],['Traps sprung',N(t.traps)],['Gear brought home',N(t.found)],['Materials brought home',N(t.matsIn)]])
    +box('Battle',[['Monsters slain',N(sum(MON)+sum(BOSSES))],['Guardians slain',N(sum(BOSSES))],['Elites slain',N(t.elites)],['Most hunted',top?cap1(top.n):'None yet',top?N(k[top.n])+' slain':''],['Damage dealt',N(t.dealt)],['Damage taken',N(t.taken)],['Biggest hit',t.hit?N(t.hit.v):'None yet',t.hit?`${esc(t.hit.who)} on ${an(t.hit.n)}`:''],['Potions drunk',N(t.drunk)],['Heals cast',N(t.heals)],['Deaths',N(t.deaths)],...(foe?[['Deadliest foe',cap1(foe.replace(/^(an?|the) /,'')),by[foe]+(by[foe]>1?' deaths':' death')]]:[])])
-   +box('Gold',[['In the purse',N(S.gold)],['Earned',N(t.earned)],['Spent',N(t.spent)],['Found in the dungeon',N(t.mined)],['Best trip',t.bestHaul?N(t.bestHaul.v):'None yet',t.bestHaul?'day '+t.bestHaul.d:''],['Gear sold',N(t.sold),t.soldG?`for ${N(t.soldG)} gold`:'']])
+   +box('Gold',[['In the purse',N(S.gold)],['Earned',N(t.earned)],['Spent',N(t.spent)],['Found in the dungeon',N(t.mined)],['Best trip',t.bestHaul?N(t.bestHaul.v):'None yet',t.bestHaul?'day '+t.bestHaul.d:''],['Gear sold',N(t.sold),t.soldG?`for ${N(t.soldG)} gold`:''],...(hasMet('nix')?[['Won from Nix',N(S.nix&&S.nix.won)],['Lost to Nix',N(S.nix&&S.nix.lost)]]:[])])
    +box('Crafting',[['Gear crafted',N(made.reduce((a,b)=>a+b,0))],...made.map((n,i)=>n?[`<span style="color:${RAR[i+1][1]}">${RAR[i+1][2]}</span>`,N(n)]:null).filter(Boolean),['Potions brewed',N(t.brewed)],['Patterns known',`${PATS.filter(p=>knows(p)&&(!p.base||p.first)).length} of ${PATS.filter(p=>!p.base||p.first).length}`]])+'</div>';
  }
  return h;
 }
-const POPT={bard:'Pell the bard',necro:'Vesk the Necromancer',roster:'Delve',recruit:'Brannoc\'s recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
+const POPT={bard:'Pell the bard',necro:'Vesk the Necromancer',roster:'Delve',recruit:'Brannoc\'s recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',dice:'Nix the goblin',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
 let popFrom=null,lastPop='',lastPopTab=null;
 // 'roster' (or null) closes the popup; anything else opens that popup over the game
 function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.met[k]=2;const n=POPT[t]?t:null;if(n&&!tab)popFrom=document.activeElement;tab=n;dirty=true;if(!n&&popFrom&&popFrom.focus){try{popFrom.focus({preventScroll:true})}catch(e){}popFrom=null}}
@@ -4277,7 +4316,7 @@ const canPay=r=>!r.shut&&S.gold>=r.g&&Object.entries(r.cost).every(([k,v])=>(S.m
 const costStr=(c,g)=>{const one=(n,have,k,nm)=>`<span class="pu${have>=n?'':' short'}${k==='gold'?' gold':''}" title="${n} ${nm} (you have ${have})">${n}<img src="${url(itemKey(k))}" alt="${nm}"></span>`;
  return `<span class="costs">${Object.entries(c).map(([k,v])=>one(v,S.mats[k]||0,k,MATS[k].n)).join('')}${g?one(g,S.gold,'gold','gold'):''}</span>`};
 // the materials this window can use, listed down its right side by zone, deepest first. Gold stays in the header
-const purseHTML=tab=>TRADES[tab]||tab==='steward'||tab==='recruit'||tab==='heal'||tab==='trade'?`<span class="pu gold" title="Gold">${S.gold}<img src="${url(itemKey('gold'))}" alt="gold"></span>`:'';
+const purseHTML=tab=>TRADES[tab]||tab==='steward'||tab==='recruit'||tab==='heal'||tab==='trade'||tab==='dice'?`<span class="pu gold" title="Gold">${S.gold}<img src="${url(itemKey('gold'))}" alt="gold"></span>`:'';
 function matsHTML(tab){
  if((TRADES[tab]&&!hasPro(tab))||(tab==='trade'&&!hasMet('trader')))return'';
  const ks=new Set(),add=(c,all)=>{for(const k in c)if(all||S.mats[k])ks.add(k)},rec=RECIPES();
@@ -4517,6 +4556,7 @@ const SIDE=[
  {id:'kit',t:'Upgrades for everyone',when:()=>S.deepest>=5&&proN()>0,say:'Each artisan can make something for the whole party. Look for "For the whole party" at the top of their workshop.',goals:[['Look in a workshop',()=>TRK.includes(tab)]],at:()=>TRK.find(hasPro),more:['Linnet, the tailor: potion belts, so everyone carries more potions. Get these first if they keep coming home hurt.','Tove, the leatherworker: bigger packs, so more loot comes home each delve.','Ozric, the jeweler: homeward stones, which teleport the party home once it turns back.','Garrick, the blacksmith: a training dummy, which lets you keep extra adventurers in reserve.','They cover people you hire later too. Each can be improved again deeper down.']},
  {id:'reserve',sh:1,t:'People in reserve',when:()=>S.dummy>0,say:'You can now hire more people than the party holds. Reserves stay at the inn. Open the party overview and drag someone between the party and the reserves to swap them.',goals:[['Open the party overview',()=>sheet==='party']],at:'manager',more:['Reserves need no bed, board or meals, but they earn no XP.','You can only swap while the party is at the inn.','Keep someone with a different path for a guardian that needs it.']},
  {id:'zone',t:'Somewhere new',when:()=>S.deepest>=11,say:'Every ten floors is a new part of the dungeon, with its own monsters and materials. Your artisans can\'t work the new materials until Wick upgrades them.',goals:[['See what Wick needs',()=>tab==='steward']],at:'steward',tab:'steward',more:['A waystone now links B1 to B11. The party uses it by themselves, both ways, and each guardian you beat opens another.','New gear is a big step up. Replace the old pieces as soon as you can.','Maren can brew a stronger potion from the new herb.','A banner names each new part of the dungeon, and says what is different there.']},
+ {id:'dice',t:'A goblin at the bar',when:()=>hasMet('nix'),say:'Nix turned up after you beat the guardian of B50, and took the end stool at the bar. She throws two dice for gold, if you feel lucky.',goals:[['Talk to Nix',()=>tab==='dice']],at:'nix',tab:'dice',more:['Under 7 and Over 7 win as much as you bet. Exactly 7 wins four times your bet, but comes up less often.','The odds are a little in her favor, so do not bet what you need.']},
  {id:'hazard',t:'Cold, webs and fire',when:()=>S.deepest>=51,say:'From here down, some parts of the dungeon have a danger of their own. Your artisans can make a piece of gear that protects its wearer from each one.',goals:[],more:['The Frozen Deep: hits can freeze people for a moment. A Frostward Cloak stops it.','The Webbed Dark: webs hold whoever walks in. A Silkspinner Band stops it.','The Infernal Furnace: hits set people alight. A Salamander Charm stops it.','The Abyss: monsters heal by hurting you. A Voidheart Band stops it.','Upgrade the artisan to work that part\'s materials, and they learn the pattern.']},
 ];
 const tutOn=()=>!!(S.tut&&!S.tut.off&&(!S.tut.end||S.tut.side)),lessonOf=id=>TUT.find(l=>l.id===id)||SIDE.find(l=>l.id===id);
@@ -4585,7 +4625,7 @@ function drawTutArrow(ctx,over,T,ox,oy,now){
  ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#1a0a08';ctx.stroke();ctx.fillStyle='#ffd36a';ctx.fill();
 }
 // Pell's list, by subject. Every lesson but the first belongs in one of these
-const TUTG=[['Fighting',['sheet','watch','report','style','skill','ult','lead','hurt']],['Delving',['send','home','auto','b5','death']],['Gear and supplies',['stash','craft','upgrade','healer','kitchen','kit','shop']],['The inn',['beds','hire','board','third','reserve','crew','staff','staff2','cal','stats','debt']],['Guardians and beyond',['prep','boss','retry','end','zone','hazard']]];
+const TUTG=[['Fighting',['sheet','watch','report','style','skill','ult','lead','hurt']],['Delving',['send','home','auto','b5','death']],['Gear and supplies',['stash','craft','upgrade','healer','kitchen','kit','shop']],['The inn',['beds','hire','board','third','reserve','crew','staff','staff2','cal','stats','debt','dice']],['Guardians and beyond',['prep','boss','retry','end','zone','hazard']]];
 const tutMore=l=>`<ul class="tmore">${l.more.map(m=>`<li>${m}</li>`).join('')}</ul>`;
 function bardHTML(){
  const T=S.tut,l=tutNow();
@@ -4619,7 +4659,7 @@ function renderUI(){
    {const t=POPT[tab]+(tab==='recruit'?` (${S.recruits.length})`:tab==='stash'&&S.stash.length?` (${S.stash.length})`:'');if($('#popT').textContent!==t)$('#popT').textContent=t;const h=purseHTML(tab),ph=$('#popHave');if(ph.dataset.h!==h){ph.innerHTML=h;ph.dataset.h=h}const m=matsHTML(tab),pm=$('#popMats');if(pm.dataset.h!==m){pm.innerHTML=m;pm.dataset.h=m;pm.hidden=!m;pm.closest('.popbox').classList.toggle('wide',!!m)}if(opening)pm.scrollTop=pm.scrollLeft=0}
    const onOld=document.activeElement.matches('[data-old]');   // this checkbox redraws the list while it has the focus, and keeps it
    if(!pDown&&!(pb.contains(document.activeElement)&&!onOld&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName))){
-    const html=tab==='roster'?'':tab==='necro'?necroHTML():tab==='bard'?bardHTML():tab==='recruit'?recruitHTML():tab==='steward'?stewardHTML():tab==='stash'?stashHTML():tab==='cal'?calHTML():tab==='stats'?statsHTML():tab==='delve'?sumHTML():tab==='heal'?healHTML():tab==='trade'?tradeHTML():tab==='kitchen'?kitchenHTML():craftHTML(tab);
+    const html=tab==='roster'?'':tab==='necro'?necroHTML():tab==='bard'?bardHTML():tab==='recruit'?recruitHTML():tab==='steward'?stewardHTML():tab==='stash'?stashHTML():tab==='cal'?calHTML():tab==='stats'?statsHTML():tab==='delve'?sumHTML():tab==='heal'?healHTML():tab==='trade'?tradeHTML():tab==='kitchen'?kitchenHTML():tab==='dice'?diceHTML():craftHTML(tab);
     if(html!==lastPop){const st=pb.scrollTop;pb.innerHTML=html;pb.scrollTop=opening?0:st;lastPop=html;if(onOld){const c=pb.querySelector('[data-old]');if(c)c.focus({preventScroll:true})}}}
    if(opening){lastPopTab=tab;$('.popx').focus({preventScroll:true})}}}
  const maxF=Math.max(...Object.keys(S.floors).map(Number));
@@ -4713,6 +4753,8 @@ document.addEventListener('click',e=>{
  else if(act==='buypot'&&S.gold>=potCost()){S.gold-=potCost();S.pots[0]++}
  else if(act==='pcraft'){const p=PAT(b.dataset.p),pc=p&&p.cost;if(p&&knows(p)&&hasPro(tradeOf(p))&&S.gold>=p.g&&Object.entries(pc).every(([k,v])=>(S.mats[k]||0)>=v)){S.gold-=p.g;for(const k in pc)S.mats[k]-=pc[k];const it=craftPat(p);stat('craft'+it.q);S.stash.push(it);craftFanfare(it,tradeOf(p))}}
  else if(act==='pbuy'){const p=traderPat();if(p&&S.gold>=traderCost(p)){S.gold-=traderCost(p);learnPat(p)}}
+ else if(act==='nixbet'){if(!(nixRoll&&nixRoll.on)&&NIXB.some(x=>x[0]===b.dataset.v))nixS().bet=b.dataset.v}
+ else if(act==='nixgo')nixThrow(b.dataset.k);
  else if(act==='craft'){const r=RECIPES().find(x=>x.id===b.dataset.r);if(r&&canPay(r)){S.gold-=r.g;for(const k in r.cost)S.mats[k]-=r.cost[k];
   if(r.t!=null){S.pots[r.t]++;stat('brewed')}
   else if(r.hall){S.halls[r.hall]=stnOf(r.hall)+1;const T=TRADES[r.hall];log(`${T.who} the ${T.n.toLowerCase()} is now level ${stnOf(r.hall)}, and can make ${learnStr(r.hall,stnOf(r.hall))}.`,'good');sfx('level');burst('inn',T.bx,T.by,T.c,16)}

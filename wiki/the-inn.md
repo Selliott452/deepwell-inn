@@ -16,6 +16,7 @@ Anyone or anything with a blue outline can be clicked.
 | <img src="img/staff-healer.png" width="32" alt=""> | Sister Maren | Healer | After your first delve | Brews potions, and revives the party leader if everyone falls |
 | <img src="img/staff-trader.png" width="32" alt=""> | Sabira | Trader | After a party reaches B3 and comes home | Sells gear and materials from a stall outside |
 | <img src="img/staff-necro.png" width="32" alt=""> | Vesk | Necromancer | After your first death | Raises the fallen for a price |
+| <img src="img/staff-nix.png" width="32" alt=""> | Nix | Goblin | After you beat the guardian of B50 | [Rolls dice with you for gold](#dice-with-nix), from the end stool at the bar |
 
 Ember, the inn cat, also lives here, and mostly naps by the hearth.
 
@@ -66,6 +67,20 @@ Adventurers rest in their own bed when hurt. In bed they recover 1 health every 
 | Workshops, kitchen, crypt and stall | Click the person who works there |
 
 The ten plaques on the wall of the adventurers' room show your proudest kills, guardians first.
+
+## Dice with Nix
+
+Nix turns up once the guardian of B50 has fallen. Click her at the bar to play.
+
+Choose a bet: 100, 1,000 or 10,000 gold, half of what you have, or all of it. Then call what two dice will add up to.
+
+| Call | Chance | A right call wins |
+| --- | --: | --- |
+| Under 7 | 42% | As much as you bet |
+| Exactly 7 | 17% | Four times your bet |
+| Over 7 | 42% | As much as you bet |
+
+A wrong call loses the bet. Over many rolls you lose about 17 gold for every 100 you bet, whichever you call. The stats board keeps count of what you have won and lost.
 
 ## Running costs
 
