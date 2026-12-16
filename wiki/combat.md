@@ -54,7 +54,7 @@ People move out of red ground by themselves, if they notice in time. The Summary
 
 ### What defence does
 
-Defence becomes **armour**, which takes a share off every hit. The character sheet shows that share, for example "Defence stops 38% of each hit".
+Defence becomes **armour**, which takes a share off every hit. The Equipment tab shows that share beside Defence, for example "14 (24%)". Point at any stat there to see what adds up to it.
 
 Each class has a **defence modifier**, shown on the Summary tab. Armour is that modifier times how your defence compares with ordinary gear for your level, so 55 for a Warrior in ordinary gear. Ordinary gear gets much better with depth, so old armour slowly stops less. In ordinary gear:
 

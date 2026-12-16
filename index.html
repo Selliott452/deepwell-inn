@@ -296,7 +296,7 @@ body.shake{animation:cfxShake .45s}
 <style>
 #ftoast{position:absolute;left:10px;bottom:32px;max-width:calc(100% - 124px);background:#0b0405e0;z-index:1;text-align:left}#ftoast[hidden]{display:none}
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
-.g{color:var(--good)}.b{color:var(--bad)}.dstop{margin:4px 0;text-align:center}
+.g{color:var(--good)}.b{color:var(--bad)}.sts{grid-template-columns:auto auto}.sts dd{white-space:nowrap}.sts small{color:var(--dim);font-weight:400}.tpr{display:flex;justify-content:space-between;gap:18px;font-size:14px}.tpr b{white-space:nowrap}.tpr .dn{color:var(--bad)}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
 .tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
 .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptabs button,.ptabs button.on{color:var(--ink)}.ptabs button{padding:7px 10px;text-align:left;border:2px solid #ffffff1f;background:#0004}.ptabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.ptabs b{font-size:17px}.ptabs small{color:var(--dim)}.pfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -1918,7 +1918,7 @@ function aoe(f,x,y,r,c,kind){fxs.push({f,aoe:1,x,y,r,c,kind:kind||'blast',t:0,li
 // health and strength on the new scale, for this hero's class and path
 const hk=a=>hpK(a.cls)*kitOf(a).hp/HERO[a.cls].hp;
 // defence scales a class's own armour, against ordinary shop gear for the level; each hit is then cut to 100/(100+armour)
-const armOf=a=>Math.round(kitOf(a).arm*clamp(defOf(a)/(ref(a.lvl)[a.cls].def*gearUp(lvlFloor(a.lvl),3)),.5,2)),stopPc=a=>Math.round(100-1e4/(100+armOf(a)));
+const defR=a=>clamp(defOf(a)/(ref(a.lvl)[a.cls].def*gearUp(lvlFloor(a.lvl),3)),.5,2),armOf=a=>Math.round(kitOf(a).arm*defR(a)),stopPc=a=>Math.round(100-1e4/(100+armOf(a)));
 function heroStats(u,a){
  const H=kitOf(a),m=Math.round(a.maxhp*hk(a)),was=u.max;
  u.max=m;if(was!==undefined&&m>was)u.hp+=m-was;
@@ -3704,7 +3704,7 @@ function statsHTML(){
  }
  return h;
 }
-const POPT={bard:'Pell the bard',necro:'Vesk the necromancer: raise the fallen',roster:'Delve',recruit:'Brannoc\'s recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
+const POPT={bard:'Pell the bard',necro:'Vesk the Necromancer',roster:'Delve',recruit:'Brannoc\'s recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
 let popFrom=null,lastPop='',lastPopTab=null;
 // 'roster' (or null) closes the popup; anything else opens that popup over the game
 function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.met[k]=2;const n=POPT[t]?t:null;if(n&&!tab)popFrom=document.activeElement;tab=n;dirty=true;if(!n&&popFrom&&popFrom.focus){try{popFrom.focus({preventScroll:true})}catch(e){}popFrom=null}}
@@ -4054,11 +4054,11 @@ function sheetHTML(){
   pk=`<div class="pick"><h3>${SLOTN[sheetSlot]}</h3>${canNote?`<p class="sub">${a.cls}s use ${canNote}.${nope?` ${nope} item${nope>1?'s':''} in the stash ${nope>1?'are':'is'} for other classes.`:''}</p>`:''}${cur?`<div class="itm"><img class="ic" src="${url(itemIcon(cur))}" alt=""><div class="grow"><b style="color:${RAR[cur.q][1]}">${esc(cur.n)}</b><div class="sub">${RAR[cur.q][2]} · ${typeName(cur)} · ${statStr(cur)}${cur.two?' · two-handed':''}</div></div>${inn?`<button data-act="uneq" data-s="${sheetSlot}">Unequip</button>`:''}</div>`:`<p class="sub">${sheetSlot==='off'&&a.gear.main&&a.gear.main.two?'Their two-handed weapon takes up this hand too.':'Nothing equipped here.'}</p>`}
   ${inn?(cands.length?`<ul class="list">${cands.map(i=>`<li><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow"><b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}${i.two?' · two-handed'+(a.gear.off?', removes off hand':''):''}${i.slot==='off'&&a.gear.main&&a.gear.main.two?' · removes two-handed weapon':''}</div><div class="delta">${delta(i,swapOf(a,i))}</div></div><button class="go" data-act="eq" data-item="${i.id}">Equip</button></li>`).join('')}</ul>`:'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
  }
- const st=[['HP',a.maxhp],['Attack',atkOf(a)],['Defence',defOf(a)],['Crit',Math.round(critOf(a)*100)+'%'],['Range',kitOf(a).range],['Level',a.lvl]];
+ const st=[['HP',a.maxhp,'hp'],['Attack',atkOf(a),'atk'],['Defence',`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'def'],['Crit',Math.round(critOf(a)*100)+'%','crit'],['Range',kitOf(a).range,'range'],['Level',a.lvl,'lvl']];
  return `${sheetHead(a)}
   <div class="doll">
    <div class="col">${SLOTS.slice(0,5).map(([s,l])=>slotCell(a,s,l)).join('')}</div>
-   <div class="fig"><img src="${url(advKey(a))}" alt="${esc(a.name)} wearing their gear"><dl class="sts">${st.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="sub dstop">Defence stops ${stopPc(a)}% of each hit</p></div>
+   <div class="fig"><img src="${url(advKey(a))}" alt="${esc(a.name)} wearing their gear"><dl class="sts">${st.map(([k,v,t])=>`<div tabindex="0" data-tip="v:${a.id}:${t}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
    <div class="col">${SLOTS.slice(5).map(([s,l])=>slotCell(a,s,l)).join('')}</div>
   </div>
   ${inn?`<div class="eqb"><button class="disb" data-act="dis" data-id="${a.id}" title="Send them away for good; their gear goes to the stash">${confirmDis===a.id?'Confirm dismiss':'Dismiss'}</button><button class="go" data-act="auto">Equip best from stash</button></div>`:''}${pk}
@@ -4452,6 +4452,19 @@ function tipItem(it,own){
  const l=S.advs.filter(a=>fits(a,it));
  return t+(l.length?`<div class="tpc">${l.map(a=>`<div><b class="${better(a,it)?'up':''}">${better(a,it)?'▲ ':''}${esc(a.name)}</b><span class="delta">${delta(it,swapOf(a,it))}</span></div>`).join('')}</div>`:`<div class="tps">Nobody here can use it. For: ${usersText(it)}</div>`);
 }
+// what adds up to a stat: their level, rarity, gear, trait and meals. The rows always sum to the number shown
+function tipStat(a,k){
+ const K=kitOf(a),rows=[],pc=k==='crit'?'%':'',add=(n,v,c)=>{if(v)rows.push([n,(v<0?'−':rows.length?'+':'')+Math.abs(v)+pc,v<0?'dn':'',c])},gear=()=>{for(const[s]of SLOTS){const i=a.gear[s];if(i)add(esc(i.n),i[k]||0,RAR[i.q][1])}},me=`${a.cls}, level ${a.lvl}`,rar=RAR[rarQ(a)][2]+' rarity';
+ let nm,v,end='';
+ if(k==='hp'){const own=a.maxhp-gsum(a,'hp'),t=own/trHp(a),r=Math.round(t*rarM(a));nm='Health';v=a.maxhp;add(me,Math.round(t));add(rar,r-Math.round(t));add(a.trait,own-r);gear()}
+ else if(k==='atk'){const r=Math.round(a.atk*rarM(a)),g=gsum(a,'atk'),m=mealBuf('atk');nm='Attack';v=atkOf(a);const b=m?Math.round((a.atk*rarM(a)+g)*(a.trait==='Bold'?1.15:a.trait==='Cautious'?.9:1)):v;add(me,a.atk);add(rar,r-a.atk);gear();add(a.trait,b-r-g);add('Meal',v-b)}
+ else if(k==='def'){nm='Defence';v=defOf(a);add(me,a.def||0);add(rar,v-gsum(a,'def')-(a.def||0));gear();
+  end=`<div class="tpc"><div class="tpr"><span>${a.cls} Defence Modifier</span><b>${K.arm}%</b></div><div class="tpr"><span>Against ordinary gear for level ${a.lvl}</span><b>×${defR(a).toFixed(2)}</b></div><div class="tpr"><span>Stops</span><b>${stopPc(a)}% of each hit</b></div></div>`}
+ else if(k==='crit'){nm='Critical chance';v=Math.round(critOf(a)*100)+'%';add(a.cls,Math.round(K.crit*100));if(a.path==='assassin')add(K.pas.n,10);gear();add('Meal',mealBuf('crit'));if(a.status==='dungeon'&&zoneOf(a.floor)===6)add(ZONES[6].n,10)}
+ else if(k==='range'){nm='Range';v=K.range;rows.push([a.cls,`${K.range} tile${K.range===1?'':'s'}`,''])}
+ else{nm='Level';v=a.lvl;rows.push(['XP to level '+(a.lvl+1),`${Math.floor(a.xp)}/${xpNeed(a.lvl)}`,''])}
+ return `<div class="tph"><b>${nm}</b><span>${v}</span></div>`+rows.map(([n,x,c,q])=>`<div class="tpr"><span${q?` style="color:${q}"`:''}>${n}</span><b class="${c}">${x}</b></div>`).join('')+end;
+}
 function tipHTML(key){
  const[k,x,y]=key.split(':');
  if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r]||''}</div>`:''}
@@ -4459,6 +4472,7 @@ function tipHTML(key){
  if(k==='i'){const it=[...S.stash,...S.advs.flatMap(G),...(S.last?S.last.items:[])].find(i=>i.id===+x);return it?tipItem(it):''}
  const a=tipWho(x);if(!a)return'';
  if(k==='g'){const it=a.gear[y];if(it)return tipItem(it,1);return tipHead(emptyIcon(y),SLOTN[y],'var(--ink)','Empty')+(y==='off'&&a.gear.main&&a.gear.main.two?'<div class="tps">Their two-handed weapon takes up this hand too.</div>':'')}
+ if(k==='v')return tipStat(a,y);
  if(k==='t'){const t=TRAITS[a.trait];return t?tipHead('tr_'+a.trait,a.trait,t.c,'Trait')+`<div class="tup">▲ ${t.up}</div><div class="tdn">▼ ${t.dn}</div>`:''}
  if(k==='p'){
   const away=a.status!=='inn',l=POTS.map((p,t)=>[p,t]).filter(([,t])=>a.pots[t]),n=away?pN(a):Math.min(beltN(),S.pots.reduce((s,v)=>s+v,0));
