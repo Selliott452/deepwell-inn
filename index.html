@@ -1193,6 +1193,7 @@ const atkOf=a=>{const v=Math.round((a.atk*rarM(a)+gsum(a,'atk'))*(a.trait==='Bol
 const healMax=a=>CL[a.cls].heal?HEALS[isLight(a)?'mend':'base']:0,healsLeft=a=>Math.max(0,healMax(a)-(a.healed||0));
 const defOf=a=>Math.round((a.def||0)*rarM(a))+gsum(a,'def');
 const critOf=a=>kitOf(a).crit+gsum(a,'crit')/100+mealBuf('crit')/100+(a.status==='dungeon'&&zoneOf(a.floor)===6?.1:0);
+// the gear a recruit arrives with. tier here is its strength; its name and colour follow from that, as for anything found
 function kit(a,lvl){for(const[s,o]of KITS[a.cls])wear(a,mkItem(lvl,0,s,{tier:o.tier??clamp(lvl>>1,0,9),kind:o.kind,q:1,cls:a.cls}))}
 function wear(a,it){a.gear[it.slot]=it;a.maxhp+=it.hp||0;a.hp+=it.hp||0}
 function strip(a,slot){const it=a.gear[slot];if(!it)return null;a.gear[slot]=null;a.maxhp-=it.hp||0;a.hp=clamp(a.hp,1,a.maxhp);return it}
@@ -1339,7 +1340,7 @@ const MAXD=100;   // the Deepwell ends here
 function rollQ(d,bonus,r0=Math.random()){const r=r0+bonus*.05+d*.002;return r<.25?0:r<.72?1:r<.9?2:r<1?3:r<1.1?4:5}
 function mkItem(d,bonus=0,slot,o={}){
  if(!slot){let r=Math.random()*95;for(const[s,w]of SWEIGHT){if((r-=w)<0){slot=s;break}}slot=slot||'main'}
- const P=o.tier??Math.max(0,Math.floor(d*.8)+R(-1,1)+bonus),tier=o.tier!=null?clamp(o.tier,0,9):clamp(Math.floor(9*Math.sqrt(P/80)+.35),0,9),DV=P<=9?P:9+(P-9)*.4;
+ const P=o.tier??Math.max(0,Math.floor(d*.8)+R(-1,1)+bonus),tier=clamp(Math.floor(9*Math.sqrt(P/80)+.35),0,9),DV=P<=9?P:9+(P-9)*.4;
  let q=o.q,lucky=0;if(q===undefined){const cap=o.cap??qCapD(d);q=rollQ(d,bonus);for(let t=0;q>cap&&t<50;t++)q=rollQ(d,bonus);q=Math.min(q,cap);if(q<cap&&perkOn('Lucky')&&Math.random()<.15){q++;lucky=1}}
  const base=Math.max(1,2+P*2+QB[q]);
  const it={id:S.nextId++,slot,q,tier,pw:P,atk:0,def:0,hp:0,crit:0};if(lucky)it.luck=1;
