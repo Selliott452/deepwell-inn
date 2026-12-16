@@ -121,7 +121,7 @@ Garrick, the blacksmith, can build a **training dummy** in the adventurers' room
 | 4 | B40 | 20,000 | 36 grave iron |
 | 5 | B60 | 70,000 | 42 glacite |
 
-- Reserves need no bed, board or meals. They earn no XP.
+- Reserves spend their time in the adventurers' room. They need no bed, board or meals, and earn no XP.
 - They keep their gear, and you can change it and their specialization while they wait.
 - Swap people by **dragging** on the **Party** tab, which Oswin and the dummy open. You can drag the cards or the tabs beside them. The party comes first and the reserves after it, so dragging a reserve up into a full party moves its last member who is at the inn to the reserves. Dragging someone down brings the first reserve up.
 - To leave a spot in the party open, drag someone onto an **empty spot** in the reserves.

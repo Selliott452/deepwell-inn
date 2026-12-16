@@ -1121,7 +1121,7 @@ for(let y=0;y<IH;y++)for(let x=0;x<IW;x++){
 }
 const HEARTHSPOTS=[{x:11,y:13},{x:12,y:13},{x:13,y:13},{x:10,y:14},{x:11,y:14},{x:12,y:14},{x:13,y:14},{x:14,y:14}];
 const HALLSEATS=SEATS.filter(s=>s.y>HALLY);   // villagers drink in the main hall; the room above is for adventurers
-const DUMMYSPOT={x:21,y:9},RESSPOTS=[DUMMYSPOT,{x:22,y:10},{x:22,y:8},{x:21,y:10},{x:21,y:8}],BOARDSPOT={x:9,y:8},TROPHYSPOT={x:18,y:8},STATSPOT={x:15,y:8},STASHSPOT={x:21,y:14},SHOPSPOT={x:15,y:IH-1};
+const DUMMYSPOT={x:21,y:9},BOARDSPOT={x:9,y:8},TROPHYSPOT={x:18,y:8},STATSPOT={x:15,y:8},STASHSPOT={x:21,y:14},SHOPSPOT={x:15,y:IH-1};
 // wall decorations on the visible faces of walls
 const DECOR={'1,0':'sconce','3,0':'sgsmith','5,0':'tools','7,0':'sconce','9,0':'sgleather','11,0':'sconce','13,0':'sconce','15,0':'sgtailor','17,0':'sconce','19,0':'sconce','21,0':'sgjewel',
  '1,7':'sconce','2,7':'trophy0','3,7':'trophy1','4,7':'trophy2','5,7':'trophy3','6,7':'trophy4','7,7':'sconce','8,7':'chalk','10,7':'sconce','14,7':'sconce','15,7':'stats','16,7':'sconce',
@@ -1682,7 +1682,7 @@ const placesN=n=>`${n} reserve spot${n===1?'':'s'}`,advOf=id=>S.advs.find(a=>a.i
 const atInn=a=>S.advs.includes(a)&&a.status==='inn';
 function toRes(a){S.advs=S.advs.filter(x=>x!==a);a.grp=0;a.goal=null;S.res.push(a)}
 function fromRes(a){S.res=S.res.filter(x=>x!==a);a.goal=null;a.wait=0;a.doing=null;S.advs.push(a)}
-function bench(a){if(!atInn(a)||!roomR()||S.advs.length<2)return;toRes(a);log(`${a.name} moves to the reserves and takes up a spot at the training dummy.`)}
+function bench(a){if(!atInn(a)||!roomR()||S.advs.length<2)return;toRes(a);log(`${a.name} moves to the reserves.`)}
 // trade places, when someone crosses the line between them: the newcomer takes over the other's spot in the marching order, their bed and their orders
 function swapRes(a,b){
  if(!isRes(a)||!atInn(b))return;
@@ -2407,7 +2407,7 @@ function stepI(o,xk,yk){
 function takenSet(){
  const t=new Set();
  for(const a of S.advs)if((a.status==='inn'||a.status==='leaving')&&a.goal)t.add(a.goal.y*IW+a.goal.x);
- S.res.forEach((a,i)=>{const p=RESSPOTS[i];if(p)t.add(p.y*IW+p.x)});
+ for(const a of S.res)if(a.goal)t.add(a.goal.y*IW+a.goal.x);
  for(const o of TOWN)if(o.goal)t.add(o.goal.y*IW+o.goal.x);else t.add(o.y*IW+o.x);
  for(const n of STAFF)if(onStaff(n))t.add(n.y*IW+n.x);
  return t;
@@ -2461,18 +2461,25 @@ function innTick(){
   if(a.goal&&!(a.ix===a.goal.x&&a.iy===a.goal.y))stepI(a,'ix','iy');
   if(a.status==='leaving'&&a.ix===STAIRS.x&&a.iy===STAIRS.y)enterDungeon(a);
  });
- resTick();staffTick(dn);townTick(dn,t);
+ resTick(t);staffTick(dn);townTick(dn,t);
 }
-// the reserves stand round the training dummy and take turns at it
-function resTick(){
- S.res.forEach((a,i)=>{
-  const p=RESSPOTS[i]||DUMMYSPOT;a.doing='res';
-  if(!walkI(a.ix,a.iy)){a.ix=FRONT.x;a.iy=FRONT.y}
+// the reserves keep to the adventurers' room: a turn at the dummy, a seat, the boards on the wall, or a stroll
+function resTick(t){
+ for(const a of S.res){
+  if(!walkI(a.ix,a.iy)){a.ix=FRONT.x;a.iy=FRONT.y;a.goal=null}
   if(a.hp<a.maxhp&&S.tick%6===0)a.hp=Math.min(a.maxhp,a.hp+1);
-  if(a.ix!==p.x||a.iy!==p.y){a.goal=p;if(S.tick%2===0)stepI(a,'ix','iy');return}
-  const t=S.tick%(S.res.length*36);
-  if(Math.floor(t/36)===i&&t%36<24&&t%8===0){lunge('i'+a.id,22-a.ix,9-a.iy);burst('inn',22,9,'#d8b868',3)}
- });
+  const there=a.goal&&a.ix===a.goal.x&&a.iy===a.goal.y;
+  if(there&&a.wait>0){a.wait--;advDo(a);continue}
+  if(!a.goal||there){
+   const opts=[],seats=freeOf(SEATS.filter(s=>s.y>ROOMY&&s.y<HALLY),t);
+   if(seats.length)opts.push(['sit',pick(seats)],['sit',pick(seats)]);
+   for(const[d,s]of[['train',DUMMYSPOT],['train',DUMMYSPOT],['board',BOARDSPOT],['trophy',TROPHYSPOT],['stats',STATSPOT]])if(!t.has(s.y*IW+s.x))opts.push([d,s]);
+   for(let k=0;k<30;k++){const x=R(1,21),y=R(ROOMY+1,HALLY-2);if(walkI(x,y)&&innAt(x,y)!=='c'&&!t.has(y*IW+x)){opts.push(['wander',{x,y}]);break}}
+   if(!opts.length)continue;
+   const[d,g]=pick(opts);a.doing=d;a.goal={x:g.x,y:g.y};a.wait=d==='wander'?R(10,40):R(60,180);t.add(g.y*IW+g.x);if(d==='board')a.saidBoard=false;
+  }
+  if(S.tick%2===0)stepI(a,'ix','iy');
+ }
 }
 function staffTick(dn){
  for(const n of STAFF){
@@ -4285,7 +4292,7 @@ function povCard(a,lead){const g=G(a),up=a.status==='inn'?new Set(S.stash.filter
 function resHTML(c){
  if(!resN()&&!S.res.length)return'';
  const home=c.some(p=>p.status==='inn');
- return `<h3 class="ih resh">Reserves <span class="sub">${S.res.length}/${resN()}</span></h3><p class="sub">They wait at the training dummy and earn no XP. ${!S.res.length?'':roomP()?'Drag someone up to join the party.':home?'Drag someone up to swap them into the party.':'The party is away. You can swap once they are back.'}</p><div class="povs">${S.res.map(a=>povCard(a)).join('')}${roomR()?`<div class="povw" data-mve>${c.length<2?'Empty spot':'Empty spot · drag someone here'}</div>`:''}</div>`;
+ return `<h3 class="ih resh">Reserves <span class="sub">${S.res.length}/${resN()}</span></h3><p class="sub">They stay at the inn and earn no XP. ${!S.res.length?'':roomP()?'Drag someone up to join the party.':home?'Drag someone up to swap them into the party.':'The party is away. You can swap once they are back.'}</p><div class="povs">${S.res.map(a=>povCard(a)).join('')}${roomR()?`<div class="povw" data-mve>${c.length<2?'Empty spot':'Empty spot · drag someone here'}</div>`:''}</div>`;
 }
 function crewHTML(){
  const c=crewAll(),below=c.filter(a=>a.status==='dungeon').length;
