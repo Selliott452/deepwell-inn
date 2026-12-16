@@ -56,14 +56,14 @@ People move out of red ground by themselves, if they notice in time:
 
 Defence becomes **armour**, which takes a share off every hit. The character sheet shows that share, for example "Defence stops 38% of each hit".
 
-It depends on the class, and on how your defence compares with ordinary gear for your level. Ordinary gear gets much better with depth, so old armour slowly stops less. In ordinary gear:
+Each class has a **defence modifier**, shown on the Summary tab. Armour is that modifier times how your defence compares with ordinary gear for your level, so 55 for a Warrior in ordinary gear. Ordinary gear gets much better with depth, so old armour slowly stops less. In ordinary gear:
 
-| Class | Stops |
-| --- | --: |
-| Warrior | 35% |
-| Cleric | 26% |
-| Rogue, Ranger | 15% |
-| Mage | 9% |
+| Class | Defence modifier | Stops |
+| --- | --: | --: |
+| Warrior | 55% | 35% |
+| Cleric | 35% | 26% |
+| Rogue, Ranger | 18% | 15% |
+| Mage | 10% | 9% |
 
 Half the usual defence halves the armour, and double the usual defence doubles it. It goes no further either way. Better defence matters most on a Warrior, and very little on a Mage.
 
