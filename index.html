@@ -4261,7 +4261,7 @@ const KSHORT={atk:v=>`+${v}% atk`,tough:v=>`−${v}% damage`,crit:v=>`+${v}% cri
 function mealBar(){
  if(!S.advs.length)return'';
  const l=['food','drink'].map(k=>[k,menuOf(k)]),on=l.filter(([,m])=>m).map(([,m])=>m);
- return `<button class="mealbar${on.length?' fed':''}" data-tab="kitchen" title="${on.length?esc(on.map(m=>m.n+': '+mealStr(m)).join('\n')):'Choose food and drink for the party'}">${l.map(([k,m])=>`<img src="${url('meal_'+(m?m.id:k))}" alt="">`).join('')}<span>${on.length?Object.keys(KSHORT).map(k=>[k,mealBuf(k)]).filter(([,v])=>v).map(([k,v])=>KSHORT[k](v)).join(' · '):'Choose a meal for the party'}</span></button>`;
+ return `<button class="mealbar${on.length?' fed':''}" data-tab="kitchen" data-tip="meal" aria-label="${on.length?esc(on.map(m=>m.n+': '+mealStr(m)).join('. ')):'Choose food and drink for the party'}">${l.map(([k,m])=>`<img src="${url('meal_'+(m?m.id:k))}" alt="">`).join('')}<span>${on.length?Object.keys(KSHORT).map(k=>[k,mealBuf(k)]).filter(([,v])=>v).map(([k,v])=>KSHORT[k](v)).join(' · '):'Choose a meal for the party'}</span></button>`;
 }
 // the homeward stones at the end of each card's bag and gold row, once Ozric has cut them: a shade sweeps away as they recharge, with the days left
 const stoneIc=a=>{if(!S.stone)return'';const r=stoneReady();return `<span class="ab hs${r?'':' rad'}" style="--p:${Math.floor(stoneP()*50)/50}" data-tip="stone:${a.id}" role="img" aria-label="Homeward stone, ${r?'ready':'ready in '+stoneWait()}"><img src="${url('homestone')}" alt="">${r?'':`<b>${Math.ceil((S.stoneAt-S.tick)/DAY)}d</b>`}</span>`};
@@ -4631,7 +4631,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 // ---------- tooltips ----------
-// data-tip says what to explain: s:person:ability (3 is the passive), g:person:slot, i:item, m:material, potion:tier, p:person's potions, t:person's trait, x:person:item (what they have now next to that item)
+// data-tip says what to explain: s:person:ability (3 is the passive), g:person:slot, i:item, m:material, potion:tier, p:person's potions, t:person's trait, x:person:item (what they have now next to that item), meal
 const tipWho=id=>[...S.advs,...S.recruits,...S.fallen].find(a=>a.id===+id);
 const tipHead=(ic,n,c,side)=>`<div class="tph"><img src="${url(ic)}" alt=""><b style="color:${c}">${n}</b>${side?`<span>${side}</span>`:''}</div>`;
 function tipItem(it,own){
@@ -4670,8 +4670,14 @@ function tipCraft(p){
   +(p.sig?`<div class="tpc"><div><span><b style="color:${p.c}">Unique bonus:</b> ${sigStr(p)}</span></div><div class="tps">Always added on top of the stats above.</div></div>`:'')
   +(r.aff.atk?`<div class="tpc"><div><span><b>Random bonus:</b> 1 on Uncommon or Rare${r.two?', 2 on Epic or better':''}</span></div><div class="tps">${all(r.aff).join(', ').replace(/, ([^,]*)$/,' or $1')}</div></div>`:'');
 }
+// what the kitchen is serving and what it does for everyone
+function tipMeal(){
+ const l=['food','drink'].map(k=>[k,menuOf(k)]),c=l.reduce((t,[,m])=>t+(m?mealCost(m):0),0);
+ return `<div class="tph"><b>Food and drink</b>${c?`<span>${c}g a day</span>`:''}</div>`+l.map(([k,m])=>`<div class="swi"><img src="${url('meal_'+(m?m.id:k))}" alt=""><div><b${m?` style="color:${m.c}"`:''}>${m?m.n:k==='food'?'Plain fare':'Well water'}</b>${m?Object.entries(m.b).map(([b,v])=>`<div class="up">${cap1(KSTAT[b](v))}</div>`).join(''):'<div class="tps">No bonus</div>'}</div></div>`).join('')+`<div class="tps">${c?'Helps the whole party. ':''}Click to change the menu.</div>`;
+}
 function tipHTML(key){
  const[k,x,y]=key.split(':');
+ if(k==='meal')return tipMeal();
  if(k==='stone')return S.stone?tipHead('homestone','Homeward stone','#e8a0ff',stoneReady()?'Ready':`Ready in ${stoneWait()}`)+`<div>Teleports the party home once they turn back and no monsters are near.</div><div class="tps">${cap1(recharge(stoneDays()))}.</div>`:'';
  if(k==='c'){const p=PAT(x);return p?tipCraft(p):''}
  if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r||x]||''}</div><div class="tps">Found in ${matWhere(x)}.</div>`:''}
