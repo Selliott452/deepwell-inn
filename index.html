@@ -107,7 +107,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .inv .n{position:absolute;right:3px;bottom:0;font:700 13px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 .pat.older{margin-left:22px}.oldp{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:8px 0}.oldp label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .slot{position:relative}
-.slot .both{opacity:.35}.slot .both+span{white-space:normal;line-height:1.15}.itm button{flex:none}.list li.rowl{position:relative;cursor:pointer}.list li.rowl:hover{background:#ffffff12}.list li.rowl>button{position:relative;z-index:1}.rowgo,.rowgo:hover{all:unset;font-weight:700;cursor:pointer;background:none!important}.rowgo::after{content:'';position:absolute;inset:0;border-radius:6px}.rowgo:focus-visible::after{outline:2px solid var(--acc)}.swp{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}.swp>div+div{border-left:1px solid #ffffff22;padding-left:12px}.swh{color:var(--dim);font-weight:700;margin-bottom:3px}.swi{display:flex;gap:7px;line-height:1.25}.swi+.swi{margin-top:7px}.swi img{width:26px;height:26px;flex:none;image-rendering:pixelated}.vs{font-size:14px;color:var(--dim)}.vs b{font-weight:500}.cmp{display:grid;justify-items:end;text-align:right}
+.slot .both{opacity:.35}.slot .both+span{white-space:normal;line-height:1.15}.itm button{flex:none}.list li.rowl{position:relative;cursor:pointer}.list li.rowl:hover{background:#ffffff12}.list li.rowl>button,.rowl .eqs{position:relative;z-index:1}.eqs{display:grid;gap:5px;flex:none}.rowgo,.rowgo:hover{all:unset;font-weight:700;cursor:pointer;background:none!important}.rowgo::after{content:'';position:absolute;inset:0;border-radius:6px}.rowgo:focus-visible::after{outline:2px solid var(--acc)}.swp{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}.swp>div+div{border-left:1px solid #ffffff22;padding-left:12px}.swh{color:var(--dim);font-weight:700;margin-bottom:3px}.swi{display:flex;gap:7px;line-height:1.25}.swi+.swi{margin-top:7px}.swi img{width:26px;height:26px;flex:none;image-rendering:pixelated}.vs{font-size:14px;color:var(--dim)}.vs b{font-weight:500}.cmp{display:grid;justify-items:end;text-align:right}
 .inv .upm{position:absolute;left:3px;top:0;color:var(--good);font-size:11px;text-shadow:1px 1px 0 #000}
 .idet{margin-top:10px;background:#00000040;border:1px solid #ffffff14;border-radius:8px;padding:10px;min-height:60px}.idet>p{margin:0}
 .ihead{display:flex;gap:10px;align-items:center}.ihead img{width:56px;height:56px;image-rendering:pixelated;background:#0008;border:2px solid #ffffff22;border-radius:6px;flex:none}.ihead>div{flex:1}
@@ -1233,10 +1233,10 @@ function better(a,i){
  if(!HANDS.has(i.slot))return !cur||score(i)>score(cur);
  const h=handSet(a,i);return !h.stuck&&score(i)+(h.mate?score(h.mate):0)>handsNow(a);
 }
-// equip a piece along with the partner it was compared with
-function equipSet(a,i){
- const h=HANDS.has(i.slot)?handSet(a,i):{};if(h.stuck)return;
- for(const x of h.bring?i.slot==='main'?[i,h.bring]:[h.bring,i]:[i])equip(a,x);
+// equip a piece along with the partner it was compared with, or on its own
+function equipSet(a,i,solo){
+ const h=HANDS.has(i.slot)?handSet(a,i):{};if(h.stuck||solo&&!soloOk(a,i))return;
+ for(const x of h.bring&&!solo?i.slot==='main'?[i,h.bring]:[h.bring,i]:[i])equip(a,x);
 }
 function autoHands(a){
  const one=topOf(handPool(a,'main').filter(i=>!i.two)),off=topOf(handPool(a,'off')),two=topOf(handPool(a,'main').filter(i=>i.two));
@@ -1245,10 +1245,12 @@ function autoHands(a){
  let n=0;for(const i of v2>v1?[two]:[one,off])if(i&&a.gear[i.slot]!==i){equip(a,i);n++}
  return n;
 }
+// a piece that comes with a partner can go on alone, except an off hand that would leave them without a weapon
+const soloOk=(a,i)=>HANDS.has(i.slot)&&!!handSet(a,i).bring&&!(i.slot==='off'&&a.gear.main);
 // the change in stats from taking a piece, with both hands counted together
-function gain(a,i){
+function gain(a,i,solo){
  const g=a.gear,hd=HANDS.has(i.slot),o={},add=(x,m)=>{if(x)for(const k in STATN)o[k]=(o[k]||0)+m*(x[k]||0)};
- add(i,1);if(hd){add(handSet(a,i).mate,1);add(g.main,-1);add(g.off,-1)}else add(g[i.slot],-1);return o;
+ add(i,1);if(hd){const h=handSet(a,i);add(solo&&h.bring?null:h.mate,1);add(g.main,-1);add(g.off,-1)}else add(g[i.slot],-1);return o;
 }
 function autoEquip(a){
  let n=autoHands(a);
@@ -3899,7 +3901,7 @@ function invDetail(){
  const it=S.stash.find(i=>'i:'+i.id===invSel);if(!it)return'';
  const r=RAR[it.q];
  return `<div class="ihead"><img src="${url(itemIcon(it))}" alt="" style="border-color:${r[1]}"><div><b style="color:${r[1]}">${esc(it.n)}</b><div class="sub">Level ${itemLv(it)} · ${r[2]} · <b>${slotOf(it)}</b> · ${typeName(it)}</div><div class="sub">Usable by: <b>${usersText(it)}</b></div><div>${statStr(it)}</div></div><button class="sellb" data-act="sell" data-id="${it.id}">Sell ${sellV(it)}g</button></div>
- <h3 class="ih">Compare</h3>${S.advs.length?`<ul class="list">${S.advs.map(a=>{const g=a.gear,cur=HANDS.has(it.slot)?[g.main,g.off].filter(Boolean):[g[it.slot]].filter(Boolean),inn=a.status==='inn';return `<li class="rowl" data-tip="x:${a.id}:${it.id}"><img class="ic" src="${url(advKey(a))}" alt=""><div class="grow">${better(a,it)?'<span class="up" title="Upgrade">▲</span> ':''}<button class="rowgo" data-act="sheet" data-id="${a.id}" data-s="${it.slot}" aria-label="Open ${esc(a.name)}'s equipment">${esc(a.name)}</button> <span class="sub">${a.cls} · ${cur.length?`${HANDS.has(it.slot)?'holding':'wearing'} ${cur.map(x=>esc(x.n)+(x.slot==='main'?is2H(x)?' (2H)':' (1H)':'')).join(' + ')}`:'nothing equipped'}</span>${fits(a,it)?compare(a,it):`<div class="delta"><span class="sub">${a.cls}s can't use ${typeName(it).toLowerCase()}</span></div>`}</div>${fits(a,it)?`<button class="${upFor(it).includes(a)?'go':''}" data-act="ieq" data-id="${a.id}" data-item="${it.id}" ${inn&&!eqStuck(a,it)?'':'disabled'} title="${inn?'':'Away in the dungeon'}">${inn?eqWord(a,it):'Away'}</button>`:`<button disabled title="${a.cls}s can't use ${typeName(it).toLowerCase()}">Can't use</button>`}</li>`}).join('')}</ul>`:'<p class="sub">No adventurers to equip it.</p>'}`;
+ <h3 class="ih">Compare</h3>${S.advs.length?`<ul class="list">${S.advs.map(a=>{const g=a.gear,cur=HANDS.has(it.slot)?[g.main,g.off].filter(Boolean):[g[it.slot]].filter(Boolean),inn=a.status==='inn';return `<li class="rowl" data-tip="x:${a.id}:${it.id}"><img class="ic" src="${url(advKey(a))}" alt=""><div class="grow">${better(a,it)?'<span class="up" title="Upgrade">▲</span> ':''}<button class="rowgo" data-act="sheet" data-id="${a.id}" data-s="${it.slot}" aria-label="Open ${esc(a.name)}'s equipment">${esc(a.name)}</button> <span class="sub">${a.cls} · ${cur.length?`${HANDS.has(it.slot)?'holding':'wearing'} ${cur.map(x=>esc(x.n)+(x.slot==='main'?is2H(x)?' (2H)':' (1H)':'')).join(' + ')}`:'nothing equipped'}</span>${fits(a,it)?compare(a,it):`<div class="delta"><span class="sub">${a.cls}s can't use ${typeName(it).toLowerCase()}</span></div>`}</div>${fits(a,it)?`<div class="eqs"><button class="${upFor(it).includes(a)?'go':''}" data-act="ieq" data-id="${a.id}" data-item="${it.id}" ${inn&&!eqStuck(a,it)?'':'disabled'} title="${inn?'':'Away in the dungeon'}">${inn?eqWord(a,it):'Away'}</button>${inn?soloBtn(a,it,`data-act="ieq" data-id="${a.id}"`):''}</div>`:`<button disabled title="${a.cls}s can't use ${typeName(it).toLowerCase()}">Can't use</button>`}</li>`}).join('')}</ul>`:'<p class="sub">No adventurers to equip it.</p>'}`;
 }
 // ---- patterns: each makes one specific item. Some are known from the start; the rest are found in the dungeon,
 // bought from Market Day traders, or carried by the bosses
@@ -4211,8 +4213,10 @@ function compare(a,i){
   if(h.stuck)return `<div class="vs">Needs a one-handed weapon. They hold ${nm(g.main)} in both hands.</div>`;
   if(h.bring)t=`With ${nm(h.bring)} from the stash`;
   if(was)t=t?`${t}, replaces ${nm(g.main)}`:`Replaces ${nm(g.main)}. No off hand in the stash to go with it`}
- return `${t?`<div class="vs">${t}</div>`:''}<div class="delta">${delta(gain(a,i))}</div>`;
+ return `${t?`<div class="vs">${t}</div>`:''}<div class="delta">${delta(gain(a,i))}</div>${soloOk(a,i)?`<div class="delta"><span class="vs">Only this:</span>${delta(gain(a,i,1))}</div>`:''}`;
 }
+// the second button, for putting on just the piece
+const soloBtn=(a,i,at)=>soloOk(a,i)?`<button ${at} data-solo="1" data-item="${i.id}" aria-label="Equip only the ${esc(i.n)}">Only this</button>`:'';
 const canSwap=(a,i)=>fits(a,i)&&!eqStuck(a,i);
 const eqWord=(a,i)=>HANDS.has(i.slot)&&handSet(a,i).bring?'Equip both':'Equip',eqStuck=(a,i)=>i.slot==='off'&&handSet(a,i).stuck;
 function slotCell(a,s,l){const it=a.gear[s],both=s==='off'&&!it&&a.gear.main&&a.gear.main.two;return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||both?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+(s==='main'?' · '+slotOf(it):'')+' · level '+itemLv(it)+' · '+statStr(it)):l+(both?': held by the two-handed weapon':': empty')}">${both?`<img src="${url(itemIcon(a.gear.main))}" alt="" class="both"><span class="sub">Held by the two-handed weapon</span>`:`<img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span>`}</button>`}
@@ -4227,7 +4231,7 @@ function sheetHTML(){
  if(sheetSlot){
   const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?[0,1].map(t=>(t?'two-handed (':'one-handed (')+uses.w.filter(k=>TWO.includes(k)==!!t).map(k=>WKIND[k].toLowerCase()).join(', ')+')').join(' or ')+' weapons':sheetSlot==='off'?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or ')+' with a one-handed weapon':ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';
   pk=`<div class="pick"><h3>${SLOTN[sheetSlot]}</h3>${canNote?`<p class="sub">${a.cls}s use ${canNote}.${nope?` ${nope} item${nope>1?'s':''} in the stash ${nope>1?'are':'is'} for other classes.`:''}</p>`:''}${cur?`<div class="itm"><img class="ic" src="${url(itemIcon(cur))}" alt=""><div class="grow"><b style="color:${RAR[cur.q][1]}">${esc(cur.n)}</b><div class="sub">Level ${itemLv(cur)} · ${RAR[cur.q][2]}${cur.slot==='main'?` · <b>${slotOf(cur)}</b>`:''} · ${typeName(cur)} · ${statStr(cur)}</div></div>${inn?`<button data-act="uneq" data-s="${sheetSlot}">Unequip</button>`:''}</div>`:`<p class="sub">${sheetSlot==='off'&&a.gear.main&&a.gear.main.two?'Their two-handed weapon takes up this hand too. An off hand needs a one-handed weapon beside it.':'Nothing equipped here.'}</p>`}
-  ${inn?(cands.length?(sheetSlot==='main'?[['One-handed',cands.filter(i=>!i.two)],['Two-handed',cands.filter(i=>i.two)]]:[['',cands]]).filter(g=>g[1].length).map(([t,l])=>(t?`<h3 class="ih">${t}</h3>`:'')+`<ul class="list">${l.map(i=>`<li data-tip="x:${a.id}:${i.id}"><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow">${better(a,i)?'<span class="up" title="Upgrade">▲</span> ':''}<b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">Level ${itemLv(i)} · ${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}</div>${compare(a,i)}</div><button class="${better(a,i)?'go':''}" data-act="eq" data-item="${i.id}" ${eqStuck(a,i)?'disabled':''}>${eqWord(a,i)}</button></li>`).join('')}</ul>`).join(''):'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
+  ${inn?(cands.length?(sheetSlot==='main'?[['One-handed',cands.filter(i=>!i.two)],['Two-handed',cands.filter(i=>i.two)]]:[['',cands]]).filter(g=>g[1].length).map(([t,l])=>(t?`<h3 class="ih">${t}</h3>`:'')+`<ul class="list">${l.map(i=>`<li data-tip="x:${a.id}:${i.id}"><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow">${better(a,i)?'<span class="up" title="Upgrade">▲</span> ':''}<b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">Level ${itemLv(i)} · ${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}</div>${compare(a,i)}</div><div class="eqs"><button class="${better(a,i)?'go':''}" data-act="eq" data-item="${i.id}" ${eqStuck(a,i)?'disabled':''}>${eqWord(a,i)}</button>${soloBtn(a,i,'data-act="eq"')}</div></li>`).join('')}</ul>`).join(''):'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
  }
  const st=[['HP',a.maxhp,'hp'],['Attack',atkOf(a),'atk'],['Defence',`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'def'],['Crit',Math.round(critOf(a)*100)+'%','crit'],['Range',kitOf(a).range,'range'],['Level',a.lvl,'lvl']];
  return `${sheetHead(a)}
@@ -4473,7 +4477,7 @@ document.addEventListener('click',e=>{
  if(act==='path'&&sa&&sa.status==='inn'){const k=KIT[b.dataset.p];if(k&&k.cls===sa.cls){pathView=null;const t=tacOf(sa).t;sa.path=k.id;sa.tac=null;tacOf(sa).t=t;sa.ult=25;log(`${sa.name} takes up the path of the ${k.path}.`,'good')}dirty=true;return}
  if(act==='close'){sheet=null;dirty=true;return}
  if(act==='slot'){sheetSlot=sheetSlot===b.dataset.s?null:b.dataset.s;dirty=true;return}
- if(act==='eq'&&sa&&sa.status==='inn'){const it=S.stash.find(i=>i.id===+b.dataset.item);if(it)equipSet(sa,it);dirty=true;return}
+ if(act==='eq'&&sa&&sa.status==='inn'){const it=S.stash.find(i=>i.id===+b.dataset.item);if(it)equipSet(sa,it,!!b.dataset.solo);dirty=true;return}
  if(act==='uneq'&&sa&&sa.status==='inn'){unequip(sa,b.dataset.s);return}
  if(act==='auto'&&sa&&sa.status==='inn'){const n=autoEquip(sa);if(!n)log(`Nothing in the stash beats what ${sa.name} already wears.`);dirty=true;return}
  if(act==='isel'){invSel=invSel===b.dataset.k?null:b.dataset.k;dirty=true;return}
@@ -4483,7 +4487,7 @@ document.addEventListener('click',e=>{
   if(j.some(i=>i.q>=3)&&spareOk!==spareKey(j)){spareOk=spareKey(j);return}
   spareOk='';S.gold+=g;stat('sold',j.length);stat('soldG',g);S.stash=S.stash.filter(i=>!j.includes(i));log(`Sold ${j.length} item${j.length>1?'s':''} nobody needed for ${g}g.`);return}
  spareOk='';
- if(act==='ieq'){const ad=S.advs.find(x=>x.id===+b.dataset.id),it=S.stash.find(i=>i.id===+b.dataset.item);if(ad&&it&&ad.status==='inn'){const cur=ad.gear[it.slot]||ad.gear.main,b=HANDS.has(it.slot)&&handSet(ad,it).bring;equipSet(ad,it);if(ad.gear[it.slot]===it){invSel=cur&&S.stash.includes(cur)?'i:'+cur.id:null;log(`${ad.name} equips the ${it.n}${b?` and the ${b.n}`:''}.`)}}dirty=true;return}
+ if(act==='ieq'){const ad=S.advs.find(x=>x.id===+b.dataset.id),it=S.stash.find(i=>i.id===+b.dataset.item);if(ad&&it&&ad.status==='inn'){const cur=ad.gear[it.slot]||ad.gear.main,solo=!!b.dataset.solo,wb=!solo&&HANDS.has(it.slot)&&handSet(ad,it).bring;equipSet(ad,it,solo);if(ad.gear[it.slot]===it){invSel=cur&&S.stash.includes(cur)?'i:'+cur.id:null;log(`${ad.name} equips the ${it.n}${wb?` and the ${wb.n}`:''}.`)}}dirty=true;return}
  if(act==='pren'){renG=+b.dataset.g;dirty=true;return}
  const a=S.advs.find(x=>x.id===+b.dataset.id);
  if(act==='tgt'&&a){const t=clamp(a.target+ +b.dataset.v,1,Math.min(MAXD,S.deepest+1));for(const x of crewOf(a))x.target=t}
@@ -4638,7 +4642,7 @@ function tipSwap(a,i){
  const g=a.gear,hd=HANDS.has(i.slot),h=hd?handSet(a,i):{},old=(hd?[g.main,g.off]:[g[i.slot]]).filter(Boolean),now=i.slot==='off'?[h.mate,i]:[i,h.mate];
  const col=(t,l)=>`<div><div class="swh">${t}</div>${l.filter(Boolean).map(x=>`<div class="swi"><img src="${url(itemIcon(x))}" alt=""><div><b style="color:${RAR[x.q][1]}">${esc(x.n)}</b><div class="tps">Level ${itemLv(x)}${x.slot==='main'?is2H(x)?' · 2H':' · 1H':''}${x===h.bring?' · from the stash':''}</div>${Object.keys(STATN).filter(k=>x[k]).map(k=>`<div>+${x[k]}${k==='crit'?'%':''} ${STATN[k]}</div>`).join('')}${x.res?`<div>${cap1(RESN[x.res])}</div>`:''}</div></div>`).join('')||'<div class="tps">Nothing equipped</div>'}</div>`;
  if(!canSwap(a,i))return `<div class="tph"><b>${esc(a.name)}</b><span>Can't equip</span></div>${col('Now',old)}<div class="tpc"><div><span>${fits(a,i)?`The ${esc(i.n)} needs a one-handed weapon beside it.`:`${a.cls}s can't use ${typeName(i).toLowerCase()}.`}</span></div></div>`;
- return `<div class="tph"><b>${esc(a.name)}</b><span>${better(a,i)?'<span class="up">▲ Upgrade</span>':''}</span></div><div class="swp">${col('Now',old)}${col('New',now)}</div><div class="tpc"><div><b>Change</b><span class="delta">${delta(gain(a,i))}</span></div></div>`;
+ return `<div class="tph"><b>${esc(a.name)}</b><span>${better(a,i)?'<span class="up">▲ Upgrade</span>':''}</span></div><div class="swp">${col('Now',old)}${col('New',now)}</div><div class="tpc"><div><b>Change</b><span class="delta">${delta(gain(a,i))}</span></div>${soloOk(a,i)?`<div><b>Only the ${esc(i.n)}</b><span class="delta">${delta(gain(a,i,1))}</span></div>`:''}</div>`;
 }
 function tipStat(a,k){
  const K=kitOf(a),rows=[],pc=k==='crit'?'%':'',add=(n,v,c)=>{if(v)rows.push([n,(v<0?'−':rows.length?'+':'')+Math.abs(v)+pc,v<0?'dn':'',c])},gear=()=>{for(const[s]of SLOTS){const i=a.gear[s];if(i)add(esc(i.n),i[k]||0,RAR[i.q][1])}},me=`${a.cls}, level ${a.lvl}`,rar=RAR[rarQ(a)][2]+' rarity';
