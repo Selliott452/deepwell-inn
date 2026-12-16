@@ -2960,7 +2960,7 @@ const ABT={
  smoke:(d)=>`${d(.8)} damage to a group. Interrupts. For 4s, half their attacks miss`,
  jackpot:(d,h,t,a)=>`${d(2)} damage to everything within 4 tiles. Everyone else's abilities are ready, +10% ultimate`};
 // what the class itself brings to a fight, whatever their level, gear or trait
-const statStrip=a=>{const k=kitOf(a),p=v=>Math.round(v*100)+'%';return`<div class="pst"><span title="An ordinary hit does ${p(k.basic.m)} of their attack">${k.basic.n}: <b>${p(k.basic.m)}</b> attack every <b>${k.spd}s</b></span>${[[k.range,'range','In tiles'],[p(k.arm/(100+k.arm)),'base block','Damage stopped in ordinary gear for their level'],[p(k.dodge),'dodge slams','Chance to step out of red ground in time']].map(([v,n,t])=>`<span title="${t}"><b>${v}</b> ${n}</span>`).join('')}</div>`};
+const statStrip=a=>{const k=kitOf(a),p=v=>`<b>${Math.round(v*100)}%</b>`;return`<div class="pst"><span>Attacks every <b>${k.spd}s</b></span><span>Has <b>${k.range}</b> range</span><span title="Chance to step out of red ground in time">Dodges slams ${p(k.dodge)}</span><span title="Damage stopped in ordinary gear for their level. Better gear stops more">${p(k.arm/(100+k.arm))} block modifier</span></div>`};
 // what the passives are worth to this person
 const PAST={beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>. Gets up and heals between fights.`,
  scoundrel:a=>`<b>${luckOf(a)}×</b> gold from piles and chests, instead of 1.5× from piles. Grows with Jackpot's rank.`};
