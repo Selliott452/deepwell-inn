@@ -17,6 +17,10 @@
 
 On a phone, the party list runs sideways and the first card leads.
 
+## Tooltips
+
+Point at an ability, a piece of gear, a potion, a material or a trait icon to see what it does. On a touchscreen, press and hold it. Gear in the stash also shows what would change for everyone who can use it, with ▲ beside anyone it's an upgrade for.
+
 ## The party cards
 
 Down the left side of each card are four icons:

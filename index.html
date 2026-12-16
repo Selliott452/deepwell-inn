@@ -201,6 +201,12 @@ img.empty{opacity:.28}
 select.grp{font:inherit;font-size:12px;color:inherit;background:#2a1f1a;border:1px solid #ffffff2e;border-radius:6px;padding:4px 6px;cursor:pointer}select.grp:disabled{opacity:.5;cursor:default}
 .grip{cursor:grab;color:#ffffff59;font-size:16px;line-height:1;padding:4px 2px;touch-action:none;user-select:none}.grip.off{cursor:default;color:#ffffff1f}
 [data-drag]{cursor:grab}[data-drag] .dwho{cursor:pointer}.drag-on,.drag-on *{user-select:none;cursor:grabbing!important}
+#tip{position:fixed;z-index:9500;pointer-events:none;width:max-content;max-width:min(320px,calc(100vw - 12px));padding:8px 10px;background:#170a0c;border:1px solid #ffffff3a;border-radius:8px;box-shadow:0 8px 24px #000c;font-size:15px;line-height:1.35;display:grid;gap:4px}#tip[hidden]{display:none}
+.tph{display:flex;align-items:center;gap:8px;font-size:16px}.tph img{width:28px;height:28px;image-rendering:pixelated;border-radius:4px;flex:none}.tph span{margin-left:auto;padding-left:12px;font-size:13px;font-weight:700;color:var(--dim);white-space:nowrap}
+.tps{color:var(--dim);font-size:14px}.tpst{display:flex;flex-wrap:wrap;gap:2px 12px}.tpst b{font-size:17px}#tip small{color:var(--dim);font-size:13px}
+.tpf{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}.tpf .now{margin-left:auto;color:var(--gold)}
+.tpc{display:grid;gap:2px;border-top:1px solid #ffffff22;padding-top:5px}.tpc>div{display:flex;gap:10px;justify-content:space-between;font-size:14px}.tpc .delta{justify-content:flex-end}
+[data-tip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .dsrc{opacity:.35}.dghost{position:fixed;z-index:99;pointer-events:none;opacity:.92;box-shadow:0 8px 24px #000a;background:#2a1d18;transform:rotate(-1.5deg)}
 .pnew{align-items:center;justify-content:center;color:#8ae05a;border-style:dashed;padding:12px;font-size:13px;background:transparent}
 .solos{display:flex;flex-direction:column;gap:6px;border-radius:9px;transition:outline-color .15s}
@@ -2157,7 +2163,7 @@ function arrive(a,stone){
  const b=a.bag,parts=[],last=!S.advs.some(x=>x!==a&&x.status==='dungeon'),first=!S.met.healer;
  if(last&&!craftsN()){const n=starter();for(const k in n){const d=n[k]+(k==='herb'?4:0)-(S.mats[k]||0)-(b.mats[k]||0);if(d>0)b.mats[k]=(b.mats[k]||0)+d}}
  if(last&&first&&S.floors[1]){const l=S.floors[1].loot,i=l.findIndex(q=>q.gift);if(i>=0)b.items.push(l.splice(i,1)[0].it)}
- {const r=runRec(a);if(r){r.gold+=b.gold;for(const k in b.mats)if(b.mats[k])r.mats[k]=(r.mats[k]||0)+b.mats[k];r.items.push(...b.items.map(({id,n,q,slot,kind,ok,col})=>({id,n,q,slot,kind,ok,col})));leaveRun(a)}}
+ {const r=runRec(a);if(r){r.gold+=b.gold;for(const k in b.mats)if(b.mats[k])r.mats[k]=(r.mats[k]||0)+b.mats[k];r.items.push(...b.items.map(i=>({...i})));leaveRun(a)}}
  S.gold+=b.gold;if(b.gold)parts.push(b.gold+'g');
  stat('found',b.items.length);stat('mined',b.gold);stat('matsIn',Object.values(b.mats).reduce((t,v)=>t+v,0));S.stats.haul=(S.stats.haul||0)+b.gold;
  for(const k in b.mats)if(b.mats[k]){S.mats[k]=(S.mats[k]||0)+b.mats[k];parts.push(b.mats[k]+' '+MATS[k].n)}
@@ -2895,23 +2901,23 @@ const TRICON={
 };
 for(const k in TRICON)spr('tr_'+k,TRICON[k]);
 // small: the icon and name. full: with what it does, and what it has brought in so far
-const traitChip=a=>{const t=TRAITS[a.trait];if(!t)return'';return `<span class="trait" style="--tc:${t.c}" title="${a.trait}: ${t.up}. ${t.dn}."><img src="${url('tr_'+a.trait)}" alt="">${a.trait}</span>`};
+const traitChip=a=>{const t=TRAITS[a.trait];if(!t)return'';return `<span class="trait" style="--tc:${t.c}" data-tip="t:${a.id}" title=""><img src="${url('tr_'+a.trait)}" alt="">${a.trait}</span>`};
 const traitBox=a=>{const t=TRAITS[a.trait],v=Math.round(a.tval||0);if(!t)return'';return `<div class="traitbox" style="--tc:${t.c}"><img src="${url('tr_'+a.trait)}" alt=""><div><b>${a.trait}</b>${t.so&&v>0?` <span class="sub">${t.so(v.toLocaleString('en'))}</span>`:''}<div><span class="tup">▲ ${t.up}</span> <span class="tdn">▼ ${t.dn}</span></div>${t.party?'<div class="sub">Two of the same party perk don\'t add up.</div>':''}</div></div>`};
 const ABIC={aimed:['arrow','#e8d8b0'],backstab:['dagger','#e8ecf0'],blizzard:['flake','#ffffff'],bloodlust:['heart','#c8283a'],bulwark:['shield','#c8ccd4'],chill:['flake','#9fe8ff'],cleave:['sword','#ff6b57'],divine:['star','#ffffff'],fireball:['flame','#ff8a2a'],icelance:['arrow','#9fe8ff'],ignite:['flame','#ffd36a'],lucky:['coin','#7aff9a'],mend:['heart','#ffe27a'],multishot:['arrows','#e8d8b0'],nova:['star','#ff6a2a'],pack:['paw','#ffd36a'],pickpocket:['coin','#ffd36a'],poison:['drop','#8ae05a'],rampage:['flame','#ff3a2a'],rapid:['arrows','#4fe0b0'],shadowstep:['cloud','#b88aff'],smite:['star','#fff4c0'],smoke:['cloud','#b8b8c4'],snare:['ring','#c8a060'],turn:['eye','#fff4c0'],wall:['shield','#7ab8ff'],wolf:['paw','#c8c8d0'],zeal:['flame','#ffe27a'],bulwk:['shield','#ffb07a'],fury:['heart','#ff6b2a'],medic:['heart','#ffffff'],fervour:['drop','#ffe27a'],frostb:['drop','#9fe8ff'],kindle:['drop','#ff8a2a'],eagle:['eye','#4fe0b0'],loyal:['paw','#4fe0b0'],deadly:['dagger','#ff6a6a'],luck:['coin','#ffffff']};
 const abIcon=id=>{const[s,c]=ABIC[id];spr('ab_'+id,p=>{p('#1a1014',0,0,16,16);p(shade(c,-.7),1,1,14,14);ABSHAPE[s](p,c)});return'ab_'+id};
 spr('wolf',p=>{const c='#7a7a86',d='#5a5a66';p(c,3,8,9,4);p('#9a9aa6',4,8,7,1);p('#c8c8d0',5,11,5,1);p(c,10,5,4,4);p('#8a8a96',13,7,2,2);p('#1a1a1a',15,7);p(d,10,4);p(d,12,4);p('#ffd36a',12,6);p(d,1,7,2,2);p(d,0,6);p(d,4,12,1,3);p(d,6,12,1,3);p(d,9,12,1,3);p(d,11,12,1,3)},1);
 // the three abilities, dimmed while recharging, with a bar for how charged the ultimate is
 function abRow(a,cls=''){
- const k=kitOf(a),l=skLv(a),L=fightOf(a),u=L&&L.h.get(a.id),ch=Math.round(a.ult??25),r=[0,1,2].map(i=>rankAt(l,i)),im=(b,i,x='')=>`<img class="abi${x} ${cls}" src="${url(abIcon(b.ic))}" alt="" title="${esc(`${b.n} ${ROM[r[i]]}: ${b.d}`)}">`;
- return(r[0]?im(k.quick,0):'')+(r[1]?im(k.skill,1,u&&u.cdS>0?' cd':''):'')+(r[2]?`<span class="ultw${ch>=100?' on':''}" title="${ch}% charged">${im(k.ult,2)}<i><b style="width:${ch}%"></b></i></span>`:'');
+ const k=kitOf(a),l=skLv(a),L=fightOf(a),u=L&&L.h.get(a.id),ch=Math.round(a.ult??25),r=[0,1,2].map(i=>rankAt(l,i)),im=(b,i,x='')=>`<img class="abi${x} ${cls}" src="${url(abIcon(b.ic))}" alt="${esc(b.n)}" data-tip="s:${a.id}:${i}">`;
+ return(r[0]?im(k.quick,0):'')+(r[1]?im(k.skill,1,u&&u.cdS>0?' cd':''):'')+(r[2]?`<span class="ultw${ch>=100?' on':''}">${im(k.ult,2)}<i><b style="width:${ch}%"></b></i></span>`:'');
 }
 // down the side of a party card: the three abilities and the potions. tickKits moves the timers between redraws
 function kitCol(a,packs){
  const k=kitOf(a),l=skLv(a),r=[0,1,2].map(i=>rankAt(l,i)),sl=slots(k),away=a.status!=='inn',n=away?pN(a):packs,t=away?[...a.pots.keys()].filter(i=>a.pots[i]).pop():[...S.pots.keys()].filter(i=>S.pots[i]).pop();
- return `<span class="kit">${sl.map((b,i)=>{
-  if(!r[i])return `<span class="ab off" title="${esc(b.n)} unlocks at level ${LEARN[i]-early(a)}">Lv${LEARN[i]-early(a)}</span>`;
-  const u=url(abIcon(b.ic)),tt=esc(`${b.n} ${ROM[r[i]]}: ${b.d}`);
-  return i<2?`<span class="ab rad" data-t="${i}" title="${tt}"><img src="${u}" alt=""></span>`:`<span class="ab ult" data-t="2" title="${tt}"><img class="un" src="${u}" alt=""><img class="up" src="${u}" alt=""></span>`}).join('')}<span class="ab pot${away?'':' home'}${n?'':' none'}" title="${away?n?'Carrying '+potStr(a):'No potions left':n?`Packs ${potsN(n)} when they set off`:'No potions to pack'}"><img src="${url(itemKey('potion',POTS[t??0].c))}" alt=""><b aria-label="${potsN(n)}">${n}</b></span></span>`;
+ return `<span class="kit" title="">${sl.map((b,i)=>{
+  if(!r[i])return `<span class="ab off" data-tip="s:${a.id}:${i}">Lv${LEARN[i]-early(a)}</span>`;
+  const u=url(abIcon(b.ic)),tt=`data-tip="s:${a.id}:${i}"`;
+  return i<2?`<span class="ab rad" data-t="${i}" ${tt}><img src="${u}" alt="${esc(b.n)}"></span>`:`<span class="ab ult" data-t="2" ${tt}><img class="un" src="${u}" alt="${esc(b.n)}"><img class="up" src="${u}" alt=""></span>`}).join('')}<span class="ab pot${away?'':' home'}${n?'':' none'}" data-tip="p:${a.id}"><img src="${url(itemKey('potion',POTS[t??0].c))}" alt=""><b aria-label="${potsN(n)}">${n}</b></span></span>`;
 }
 const kitP=new Map();
 function tickKits(dt){
@@ -2967,14 +2973,20 @@ const statStrip=a=>{const k=kitOf(a);return`<div class="pst">${[[k.spd+'s','Atta
 const PAST={beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>${pcA(WOLF.basic.m)}. Gets up and heals between fights.`,
  scoundrel:a=>`<b>${luckOf(a)}×</b> gold from piles and chests, instead of 1.5× from piles. Grows with Jackpot's rank.`};
 let pathView=null;   // the path being looked at, when it isn't their own
+// one ability in numbers: rank, how often, what it does and when it next grows. u: heroStats of b
+const abText=(b,u,x)=>{const m=u.rk[x.n];return ABT[x.id](v=>`<b>${num(u.pow*v*m)}</b>`+pcA(v*m),v=>`<b>${num(u.hpow*v*m)}</b>`,v=>`<b>${+(v*m).toFixed(1)}s</b>`,b,u)+'.'};
+const abWhen=(a,x,i)=>i<2?`every ${+(x.cd*cdK(a)).toFixed(2)}s`:`Ultimate, charged by ${x.by}`;
+const abNext=(a,r,i)=>!r?`Unlocks at Lv ${LEARN[i]-early(a)}`:r<5?`+${UPS}% at Lv ${RANKLV[r-1][i]-early(a)}`:'Mastered';
+const pasText=(k,b,u)=>PAST[k.id]?PAST[k.id](b,u):k.pas.d;
+const pipsOf=r=>`<span class="pips" role="img" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(q=>`<i class="${q<=r?'on':''}"></i>`).join('')}</span>`;
 function pathHTML(a){
  const inn=a.status==='inn',me=kitOf(a),k=kitsOf(a.cls).find(k=>k.id===pathView)||me,own=k===me,b=own?a:{...a,path:k.id},u={},l=skLv(a);heroStats(u,b);
  const tac=ENG.tacInfo({path:k.id,cls:a.cls}),T=Object.fromEntries(tac.map(r=>[r.k||'s',r]));
- const row=(x,i)=>{const r=rankAt(l,i),m=u.rk[x.n],n=v=>`<b>${num(v)}</b>`;return`<li class="${r?'':'lock'}"><img src="${url(abIcon(x.ic))}" alt=""><div class="grow"><div class="abh"><b>${x.n}</b>${r?`<span class="pips" role="img" aria-label="Rank ${r} of 5" title="Rank ${r} of 5">${[1,2,3,4,5].map(q=>`<i class="${q<=r?'on':''}"></i>`).join('')}</span><small>${r<5?`+${UPS}% at Lv ${RANKLV[r-1][i]-early(a)}`:'Mastered'}</small>`:`<small>Unlocks at Lv ${LEARN[i]-early(a)}</small>`}<span class="cdn">${i<2?`every ${+(x.cd*cdK(a)).toFixed(2)}s`:`Ultimate, charged by ${x.by}`}</span></div>
-  <div>${ABT[x.id](v=>n(u.pow*v*m)+pcA(v*m),v=>n(u.hpow*v*m),v=>`<b>${+(v*m).toFixed(1)}s</b>`,b,u)}.</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
+ const row=(x,i)=>{const r=rankAt(l,i);return`<li class="${r?'':'lock'}"><img src="${url(abIcon(x.ic))}" alt=""><div class="grow"><div class="abh"><b>${x.n}</b>${r?pipsOf(r):''}<small>${abNext(a,r,i)}</small><span class="cdn">${abWhen(a,x,i)}</span></div>
+  <div>${abText(b,u,x)}</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
  return`<div class="ptgt">${tacRow(a,T.t)}</div>
  <div class="ptabs" role="group" aria-label="Paths">${kitsOf(a.cls).map(q=>`<button data-act="pview" data-p="${q.id}" aria-pressed="${q===k}" class="${q===k?'on':''}" style="--tc:${q.c}"><b>${q.path}</b> <small>${q.role}${q===me?' · current':''}</small></button>`).join('')}</div>
- <ul class="abl">${slots(k).map(row).join('')}<li><img src="${url(abIcon(k.pas.ic))}" alt=""><div class="grow"><div class="abh"><b>${k.pas.n}</b><span class="cdn">Passive</span></div><div>${PAST[k.id]?PAST[k.id](b,u):k.pas.d}</div></div></li></ul>
+ <ul class="abl">${slots(k).map(row).join('')}<li><img src="${url(abIcon(k.pas.ic))}" alt=""><div class="grow"><div class="abh"><b>${k.pas.n}</b><span class="cdn">Passive</span></div><div>${pasText(k,b,u)}</div></div></li></ul>
  <div class="pfoot"><p class="tacd">Damage before the monster's armour. 100% is ${num(u.pow)}, their attack on the scale fights use.</p>${own?'':`<button class="go" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button>`}</div>`;
 }
 
@@ -3662,9 +3674,9 @@ function sumHTML(){
  if(notes.length)h+=`<ul class="smn">${notes.map(([i,t])=>`<li><i aria-hidden="true">${i}</i>${t}</li>`).join('')}</ul>`;
  h+=`<h3 class="ih">The party</h3><div class="smp">${r.m.map(m=>{const a=[...S.advs,...S.fallen].find(a=>a.id===m.id);return `<div class="${m.died?'dead':''}">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b style="color:${CL[m.cls].c}">${esc(m.n)}</b> <span class="sub">${m.cls}</span>${m.l1>m.l0?` <span class="smup">▲ Level ${m.l1}</span>`:''}<div class="sub">${m.died?`Killed by ${esc(m.died.by)} on B${m.died.d}${((S.floors[m.died.d]||{}).loot||[]).some(l=>l.k==='pile'&&l.who===m.n)?'. Their pack still lies there':''}`:`${N(m.k)} slain · ${N(m.dd)} damage dealt · ${N(m.dt)} taken${m.h?` · ${N(m.h)} heal${m.h===1?'':'s'}`:''}`}</div></div><span class="smx">+${N(m.xp)} XP</span></div>`}).join('')}</div>`;
  const up=i=>{const it=S.stash.find(x=>x.id===i.id);return it&&upFor(it).length},ups=r.items.filter(up).length;
- const cell=(ic,c,t,n,u)=>`<span class="inv" role="img" style="--rc:${c}" title="${esc(t)}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
+ const cell=(ic,c,t,n,u,k)=>`<span class="inv" role="img" style="--rc:${c}" data-tip="${k}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
  h+=`<h3 class="ih">Brought home${ups?` <span class="smup">▲ ${ups} upgrade${ups===1?'':'s'} in the stash</span>`:''}</h3>`;
- h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i))).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k])).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
+ h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i),'i:'+i.id)).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k],0,'m:'+k)).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
  return h+fightsHTML(r)+`<div class="row smf">${r.items.length?'<button class="go" data-tab="stash">Open the stash</button>':''}<button data-act="sumoff" aria-pressed="${!S.sumOff}" title="Summaries of Auto delves can stay on the stats board instead">Show after Auto delves: ${S.sumOff?'off':'on'}</button></div>`;
 }
 function statsHTML(){
@@ -3746,7 +3758,7 @@ function recruitHTML(){
  const full=S.advs.length>=S.beds;
  return `<p class="sub">${waiting()?`${S.recruits.length>1?'These two':S.recruits[0].name} will wait for you. New faces come the morning after both are hired.`:'New faces pin their notes to the board each morning.'}${full?` <b style="color:var(--bad)">${!S.beds?'You need a bed before anyone can stay.':S.beds<MAXADV?'All beds are taken: build another or dismiss someone.':'All beds are taken: dismiss someone.'}</b>`:''}</p>${waiting()?'':boardHTML()}<div class="cards">${S.recruits.map((a,i)=>{return `<article class="card"${a.q>1?` style="border-color:${RAR[a.q][1]}"`:''}>
   <div class="ch"><img class="pt" src="${url(advKey(a))}" alt=""><div><b${rarC(a)}>${esc(a.name)}</b> <span class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl}</span>${S.advs.length&&!S.advs.some(b=>b.cls===a.cls)?`<div class="newcls">Your party has no ${a.cls} yet</div>`:''}</div></div>${classBox(a)}${traitBox(a)}${rarBox(a)}
-  <div class="kv">HP ${a.maxhp} · ATK ${atkOf(a)} · DEF ${defOf(a)}${kitOf(a).range>1?' · range '+kitOf(a).range:''}</div><div class="abr">${abRow(a)}<img class="abi" src="${url(abIcon(kitOf(a).pas.ic))}" alt="" title="${esc(`${kitOf(a).pas.n}: ${kitOf(a).pas.d}`)}"></div>
+  <div class="kv">HP ${a.maxhp} · ATK ${atkOf(a)} · DEF ${defOf(a)}${kitOf(a).range>1?' · range '+kitOf(a).range:''}</div><div class="abr">${abRow(a)}<img class="abi" src="${url(abIcon(kitOf(a).pas.ic))}" alt="${esc(kitOf(a).pas.n)}" data-tip="s:${a.id}:3"></div>
   <div class="gearrow ro">${gearIcons(a)}</div>
   <div class="row"><button class="go" data-act="hire" data-i="${i}" ${full||S.gold<a.cost?'disabled':''}>Hire for ${a.cost}g</button></div></article>`}).join('')||'<p>The board is bare today.</p>'}</div>`;
 }
@@ -3778,7 +3790,7 @@ function stashHTML(){
   <button data-act="selljunk" title="Sells every item that isn't an upgrade for any of your adventurers" ${junk.length?'':'disabled'}>${junk.length&&spareOk===spareKey(junk)?`Includes ${junkR} rare or better. Sell all ${junk.length}?`:`Sell ${junk.length} non-upgrade${junk.length===1?'':'s'}${junk.length?` · ${junkV}g`:''}`}</button></div>
  <div class="invbar"><div class="chips" role="group" aria-label="Show">${INVF.map(([k,l])=>`<button class="${invFilter===k?'on':''}" data-act="ifilt" data-f="${k}" aria-pressed="${invFilter===k}">${l}</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Sort by"><span class="sub">Sort</span>${INVS.map(([k,l])=>`<button class="${invSort===k?'on':''}" data-act="isort" data-f="${k}" aria-pressed="${invSort===k}">${l}</button>`).join('')}</div></div>
- <div class="invgrid">${cells.map(c=>`<button class="inv${invSel===c.key?' on':''}" data-act="isel" data-k="${c.key}" style="--rc:${c.c}" title="${esc(c.t)}" aria-label="${esc(c.t)}"><img src="${url(c.ic)}" alt="">${c.n?`<span class="n">${c.n}</span>`:''}${c.up?'<span class="upm" title="An upgrade for someone">▲</span>':''}</button>`).join('')}${'<span class="inv empty"></span>'.repeat(Math.max(0,total-cells.length))}</div>`;
+ <div class="invgrid">${cells.map(c=>`<button class="inv${invSel===c.key?' on':''}" data-act="isel" data-k="${c.key}" style="--rc:${c.c}" data-tip="${c.key}" aria-label="${esc(c.t)}"><img src="${url(c.ic)}" alt="">${c.n?`<span class="n">${c.n}</span>`:''}${c.up?'<span class="upm">▲</span>':''}</button>`).join('')}${'<span class="inv empty"></span>'.repeat(Math.max(0,total-cells.length))}</div>`;
  h+=`<div class="idet">${invDetail()}</div>`;
  return h;
 }
@@ -4023,7 +4035,7 @@ function craftHTML(trade){
  h+=`<div class="cfoot"><span>Patterns known <b>${known.length}/${mine.length}</b></span><span class="odds" title="Chance of each rarity at this station's level. Upgrading it improves them. Patterns found in the dungeon are always at least Uncommon.">${craftOdds(stnOf(trade)).map((w,q)=>w?`<span style="color:${RAR[q+1][1]}">${RAR[q+1][2]} <b>${w}%</b></span>`:'').join('')}</span></div>`;
  return h;
 }
-function gearIcons(a){return SLOTS.map(([s,l])=>{const it=a.gear[s];return `<span class="gs" style="${it?`border-color:${RAR[it.q][1]}`:''}" title="${l}${it?': '+esc(it.n):': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"></span>`}).join('')}
+function gearIcons(a){return SLOTS.map(([s,l])=>{const it=a.gear[s];return `<span class="gs" style="${it?`border-color:${RAR[it.q][1]}`:''}" data-tip="g:${a.id}:${s}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="${l}${it?': '+esc(it.n):': empty'}" class="${it?'':'empty'}"></span>`}).join('')}
 let sheet=null,sheetSlot=null,lastSheet='',sheetTab='sum';   // the sheet opens on whichever tab was used last
 const crewAll=()=>{const p=partyOf(1);return p.concat(S.advs.filter(b=>!p.includes(b)))};
 const sheetHead=a=>`<div class="swrap" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
@@ -4031,7 +4043,7 @@ const sheetHead=a=>`<div class="swrap" role="dialog" aria-modal="true" aria-labe
   <div class="sheet"><div class="sh"><img class="pt" src="${url(advKey(a))}" alt=""><div class="grow"><h2>${esc(a.name)}</h2><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div><button data-act="close" aria-label="Close">✕</button></div>
   <div class="stabs" role="tablist">${[['sum','Summary'],['gear','Equipment'],['path','Specialization']].map(([k,n])=>`<button role="tab" aria-selected="${sheetTab===k}" class="${sheetTab===k?'on':''}" data-act="stab" data-st="${k}">${n}</button>`).join('')}</div>`;
 function delta(i,cur){const out=Object.keys(STATN).map(k=>{const d=(i[k]||0)-((cur&&cur[k])||0);return d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}${k==='crit'?'%':''} ${STATN[k]}</span>`:''}).filter(Boolean);return out.length?out.join(''):'<span class="sub">Same stats</span>'}
-function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" title="${it?esc(it.n+' · '+statStr(it)):l+': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span></button>`}
+function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||s==='off'&&a.gear.main&&a.gear.main.two?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+' · '+statStr(it)):l+': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span></button>`}
 function sheetHTML(){
  const a=S.advs.find(x=>x.id===sheet);if(!a)return'';
  const inn=a.status==='inn';let pk='';
@@ -4426,6 +4438,80 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&tab){setTab(null);return}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+// ---------- tooltips ----------
+// data-tip says what to explain: s:person:ability (3 is the passive), g:person:slot, i:item, m:material, potion:tier, p:person's potions, t:person's trait
+const tipWho=id=>[...S.advs,...S.recruits,...S.fallen].find(a=>a.id===+id);
+const tipHead=(ic,n,c,side)=>`<div class="tph"><img src="${url(ic)}" alt=""><b style="color:${c}">${n}</b>${side?`<span>${side}</span>`:''}</div>`;
+function tipItem(it,own){
+ const st=Object.keys(STATN).filter(k=>it[k]).map(k=>`<span><b>+${it[k]}${k==='crit'?'%':''}</b> ${STATN[k]}</span>`).join('');
+ let t=tipHead(itemIcon(it),esc(it.n),RAR[it.q][1])+`<div class="tps">${RAR[it.q][2]} · ${SLOTN[it.slot]}${st?` · ${typeName(it)}${it.two?' · two-handed':''}`:''}</div>`;
+ if(st)t+=`<div class="tpst">${st}</div>`;
+ if(it.res)t+=`<div>${cap1(RESN[it.res])}</div>`;
+ if(own||!S.stash.includes(it))return t;
+ const l=S.advs.filter(a=>fits(a,it));
+ return t+(l.length?`<div class="tpc">${l.map(a=>`<div><b class="${better(a,it)?'up':''}">${better(a,it)?'▲ ':''}${esc(a.name)}</b><span class="delta">${delta(it,swapOf(a,it))}</span></div>`).join('')}</div>`:`<div class="tps">Nobody here can use it. For: ${usersText(it)}</div>`);
+}
+function tipHTML(key){
+ const[k,x,y]=key.split(':');
+ if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r]||''}</div>`:''}
+ if(k==='potion'){const p=POTS[x];return tipHead(itemKey('potion',p.c),p.n,p.c,`You have ${S.pots[x]}`)+`<div>Heals <b>${p.h}</b> health.</div>`}
+ if(k==='i'){const it=[...S.stash,...S.advs.flatMap(G),...(S.last?S.last.items:[])].find(i=>i.id===+x);return it?tipItem(it):''}
+ const a=tipWho(x);if(!a)return'';
+ if(k==='g'){const it=a.gear[y];if(it)return tipItem(it,1);return tipHead(emptyIcon(y),SLOTN[y],'var(--ink)','Empty')+(y==='off'&&a.gear.main&&a.gear.main.two?'<div class="tps">Their two-handed weapon takes up this hand too.</div>':'')}
+ if(k==='t'){const t=TRAITS[a.trait];return t?tipHead('tr_'+a.trait,a.trait,t.c,'Trait')+`<div class="tup">▲ ${t.up}</div><div class="tdn">▼ ${t.dn}</div>`:''}
+ if(k==='p'){
+  const away=a.status!=='inn',l=POTS.map((p,t)=>[p,t]).filter(([,t])=>a.pots[t]),n=away?pN(a):Math.min(beltN(),S.pots.reduce((s,v)=>s+v,0));
+  return tipHead(itemKey('potion',POTS[l.length?l[l.length-1][1]:0].c),'Potions','var(--ink)',away?`${n} left`:`Takes up to ${beltN()}`)+(away?l.map(([p,t])=>`<div><b>${a.pots[t]}×</b> ${p.n}, heals <b>${Math.round(potHeal(a,t))}</b></div>`).join(''):`<div class="tps">${n?'Packed when they set off.':'No potions to pack.'}</div>`);
+ }
+ const K=kitOf(a),u={},i=+y;heroStats(u,a);
+ if(i===3)return tipHead(abIcon(K.pas.ic),K.pas.n,'var(--ink)','Passive')+`<div>${pasText(K,a,u)}</div>`;
+ const b=slots(K)[i],r=rankAt(skLv(a),i),L=fightOf(a),f=L&&L.h.get(a.id),left=f&&i<2?(i?f.cdS:f.cdQ):0;
+ return tipHead(abIcon(b.ic),b.n,'var(--ink)',i<2?abWhen(a,b,i):'Ultimate')+`<div>${abText(a,u,b)}</div><div class="tpf">${r?pipsOf(r):''}<span>${abNext(a,r,i)}</span>${r?`<span class="now">${i===2?`${Math.min(100,Math.round(f?f.ult:a.ult??25))}% charged`:left>0?`Ready in ${Math.ceil(left)}s`:''}</span>`:''}</div>${i===2?`<div class="tps">Charged by ${b.by}.</div>`:''}`;
+}
+const tipEl=document.createElement('div');tipEl.id='tip';tipEl.hidden=true;tipEl.setAttribute('aria-hidden','true');document.body.append(tipEl);
+let tipHold=false,tipAt=null,tipKey='',tipT=0,tipBy='',tipOff=0,tipX=0,tipY=0,tipNo='';
+function tipPlace(){
+ const r=tipAt.getBoundingClientRect(),w=tipEl.offsetWidth,t=tipEl.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
+ // beside the party list, where above or below would hide the neighbouring icons; otherwise above, or below when there is no room
+ if(tipAt.closest('.kit')&&r.left>w+16){x=r.left-w-8;y=r.top-6}else{x=r.left+r.width/2-w/2;y=r.top-t-8;if(y<6)y=r.bottom+8}
+ tipEl.style.left=clamp(x,6,Math.max(6,vw-w-6))+'px';tipEl.style.top=clamp(y,6,Math.max(6,vh-t-6))+'px';
+}
+function tipShow(el,by){
+ clearTimeout(tipT);const c=tipHTML(el.dataset.tip);if(!c){tipHide();return}
+ tipAt=el;tipKey=el.dataset.tip;tipBy=by;tipEl.innerHTML=c;tipEl.dataset.h='';tipEl.hidden=false;tipPlace();
+}
+function tipHide(){clearTimeout(tipT);if(!tipEl.hidden)tipOff=performance.now();tipEl.hidden=true;tipAt=null;tipKey=''}
+document.addEventListener('pointerover',e=>{
+ if(e.pointerType==='touch'||tipHold)return;tipX=e.clientX;tipY=e.clientY;
+ const el=e.target.closest('[data-tip]');if(!el||pdrag&&pdrag.on){tipNo='';if(tipBy!=='key')tipHide();else clearTimeout(tipT);return}
+ if(el.dataset.tip===tipKey){tipAt=el;return}if(el.dataset.tip===tipNo)return;
+ tipNo='';clearTimeout(tipT);
+ if(!tipEl.hidden||performance.now()-tipOff<250)tipShow(el,'mouse');else tipT=setTimeout(()=>{const n=document.elementFromPoint(tipX,tipY)?.closest('[data-tip]');if(n)tipShow(n,'mouse')},180);
+});
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'){tipX=e.clientX;tipY=e.clientY}if(pdrag&&pdrag.on&&!tipEl.hidden)tipHide()});
+document.documentElement.addEventListener('pointerleave',()=>{if(tipBy!=='key')tipHide()});
+// a finger holds to see it, since a tap already does something; it stays until the next touch
+let tipHeld=false;
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('[data-tip]');tipNo=el?el.dataset.tip:'';tipHide();tipHeld=false;tipHold=e.pointerType==='touch';
+ if(e.pointerType==='touch'&&el)tipT=setTimeout(()=>{if(pdrag&&pdrag.on)return;const n=el.isConnected?el:document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-tip]');if(n){tipShow(n,'touch');tipHeld=!tipEl.hidden}},380);
+},true);
+addEventListener('pointerup',()=>{tipHold=false;if(tipEl.hidden)clearTimeout(tipT);if(tipHeld){tipHeld=false;eatClick=true;setTimeout(()=>eatClick=false,60)}});
+addEventListener('pointercancel',()=>{tipHeld=tipHold=false;tipHide()});
+document.addEventListener('contextmenu',e=>{if(tipBy==='touch'&&!tipEl.hidden&&e.target.closest('[data-tip]'))e.preventDefault()});
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-tip]:focus-visible'))tipShow(e.target,'key');else if(tipBy==='key')tipHide()});
+document.addEventListener('focusout',()=>{if(tipBy==='key')tipHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
+addEventListener('scroll',e=>{if(tipAt&&e.target.contains&&e.target.contains(tipAt))tipHide()},true);
+// the panels redraw underneath it: find the icon again, and keep the numbers current
+setInterval(()=>{
+ if(tipEl.hidden)return;
+ if(tipBy==='mouse'){const n=document.elementFromPoint(tipX,tipY)?.closest('[data-tip]');if(!n||n.dataset.tip!==tipKey){tipHide();return}tipAt=n}
+ else if(!tipAt.isConnected||!tipAt.getClientRects().length){const n=[...document.querySelectorAll('[data-tip]')].find(q=>q.dataset.tip===tipKey&&q.getClientRects().length);if(!n){tipHide();return}tipAt=n}
+ const c=tipHTML(tipKey);if(!c){tipHide();return}
+ if(c!==tipEl.dataset.h){tipEl.innerHTML=c;tipEl.dataset.h=c}tipPlace();
+},200);
 
 // ---------- loop ----------
 if(!load()){
