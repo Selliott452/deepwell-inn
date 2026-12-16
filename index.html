@@ -19,7 +19,7 @@ html,body{height:100%}
 body{margin:0;background:var(--stone);color:var(--ink);font:16px/1.4 'Alegreya Sans',system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
 button,select{font:inherit;font-variant-numeric:lining-nums;color:inherit}
 button{background:#ffffff12;border:1px solid #ffffff2a;border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer}
-button:hover:not(:disabled){background:#ffffff22}
+button:hover:not(:disabled):where(:not(.on)){background:#ffffff22}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button.go{background:color-mix(in srgb,var(--acc) 16%,transparent);border-color:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--gold);font-weight:700}
@@ -106,8 +106,8 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .inv.on{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--rc)}
 .inv .n{position:absolute;right:3px;bottom:0;font:700 13px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 .pat.older{margin-left:22px}.oldp{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:8px 0}.oldp label{display:flex;gap:8px;align-items:center;cursor:pointer}
-.inv .lv{color:#e8d8c0;font-size:11px;right:2px}.slot{position:relative}.slot small{position:absolute;left:3px;width:38px;bottom:1px;text-align:right;color:#e8d8c0;font:700 11px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-.hnd{position:absolute;right:2px;top:1px;font:700 10px/1.2 'Alegreya Sans',sans-serif;color:#cfe0ff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;font-variant-numeric:lining-nums}.hnd.h2{color:#ffc46a}.slot .hnd{right:auto;left:5px;top:3px}.slot .both{opacity:.35}.slot .both+span{white-space:normal;line-height:1.15}.itm button{flex:none}.list li.rowl{position:relative;cursor:pointer}.list li.rowl:hover{background:#ffffff12}.list li.rowl>button{position:relative;z-index:1}.rowgo,.rowgo:hover{all:unset;font-weight:700;cursor:pointer;background:none!important}.rowgo::after{content:'';position:absolute;inset:0;border-radius:6px}.rowgo:focus-visible::after{outline:2px solid var(--acc)}.swp{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}.swp>div+div{border-left:1px solid #ffffff22;padding-left:12px}.swh{color:var(--dim);font-weight:700;margin-bottom:3px}.swi{display:flex;gap:7px;line-height:1.25}.swi+.swi{margin-top:7px}.swi img{width:26px;height:26px;flex:none;image-rendering:pixelated}.vs{font-size:14px;color:var(--dim)}.vs b{font-weight:500}.cmp{display:grid;justify-items:end;text-align:right}
+.slot{position:relative}
+.slot .both{opacity:.35}.slot .both+span{white-space:normal;line-height:1.15}.itm button{flex:none}.list li.rowl{position:relative;cursor:pointer}.list li.rowl:hover{background:#ffffff12}.list li.rowl>button{position:relative;z-index:1}.rowgo,.rowgo:hover{all:unset;font-weight:700;cursor:pointer;background:none!important}.rowgo::after{content:'';position:absolute;inset:0;border-radius:6px}.rowgo:focus-visible::after{outline:2px solid var(--acc)}.swp{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}.swp>div+div{border-left:1px solid #ffffff22;padding-left:12px}.swh{color:var(--dim);font-weight:700;margin-bottom:3px}.swi{display:flex;gap:7px;line-height:1.25}.swi+.swi{margin-top:7px}.swi img{width:26px;height:26px;flex:none;image-rendering:pixelated}.vs{font-size:14px;color:var(--dim)}.vs b{font-weight:500}.cmp{display:grid;justify-items:end;text-align:right}
 .inv .upm{position:absolute;left:3px;top:0;color:var(--good);font-size:11px;text-shadow:1px 1px 0 #000}
 .idet{margin-top:10px;background:#00000040;border:1px solid #ffffff14;border-radius:8px;padding:10px;min-height:60px}.idet>p{margin:0}
 .ihead{display:flex;gap:10px;align-items:center}.ihead img{width:56px;height:56px;image-rendering:pixelated;background:#0008;border:2px solid #ffffff22;border-radius:6px;flex:none}.ihead>div{flex:1}
@@ -1045,7 +1045,7 @@ function fits(a,i){if(!i)return true;const u=CUSE[a.cls];if(!u)return true;
 const whoUses=i=>Object.keys(CUSE).filter(c=>fits({cls:c},i));
 const cap1=t=>t[0].toUpperCase()+t.slice(1);
 // weapons say how many hands they take
-const is2H=i=>i.two||TWO.includes(i.kind),slotOf=i=>i.slot==='main'?is2H(i)?'Two-handed':'One-handed':SLOTN[i.slot],handTag=i=>i&&i.slot==='main'?`<i class="hnd${is2H(i)?' h2':''}">${is2H(i)?'2H':'1H'}</i>`:'';
+const is2H=i=>i.two||TWO.includes(i.kind),slotOf=i=>i.slot==='main'?is2H(i)?'Two-handed':'One-handed':SLOTN[i.slot];
 function typeName(i){if(i.slot==='main')return WKIND[i.kind]||'Weapon';if(i.slot==='off')return OFFT[i.ok||'shield'];if(ARMS.has(i.slot))return cap1(i.arm||'plate');return'Any class'}
 function usersText(i){const u=whoUses(i);return u.length===5?'Any class':u.join(', ')}
 const WKIND={sword:'Longsword',axe:'Battleaxe',mace:'Mace',dagger:'Dagger',spear:'Spear',staff:'Staff',bow:'Shortbow',great:'Greatsword',twin:'Twin blades',wand:'Wand',xbow:'Hand crossbow'};
@@ -3764,9 +3764,9 @@ function sumHTML(){
  if(notes.length)h+=`<ul class="smn">${notes.map(([i,t])=>`<li><i aria-hidden="true">${i}</i>${t}</li>`).join('')}</ul>`;
  h+=`<h3 class="ih">The party</h3><div class="smp">${r.m.map(m=>{const a=[...S.advs,...S.fallen].find(a=>a.id===m.id);return `<div class="${m.died?'dead':''}">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b style="color:${CL[m.cls].c}">${esc(m.n)}</b> <span class="sub">${m.cls}</span>${m.l1>m.l0?` <span class="smup">▲ Level ${m.l1}</span>`:''}<div class="sub">${m.died?`Killed by ${esc(m.died.by)} on B${m.died.d}${((S.floors[m.died.d]||{}).loot||[]).some(l=>l.k==='pile'&&l.who===m.n)?'. Their pack still lies there':''}`:`${N(m.k)} slain · ${N(m.dd)} damage dealt · ${N(m.dt)} taken${m.h?` · ${N(m.h)} heal${m.h===1?'':'s'}`:''}`}</div></div><span class="smx">+${N(m.xp)} XP</span></div>`}).join('')}</div>`;
  const up=i=>{const it=S.stash.find(x=>x.id===i.id);return it&&upFor(it).length},ups=r.items.filter(up).length;
- const cell=(ic,c,t,n,u,k,lv,hd='')=>`<span class="inv" role="img" style="--rc:${c}" data-tip="${k}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${lv?`<span class="n lv">Lv ${lv}</span>`:''}${u?'<span class="upm">▲</span>':''}${hd}</span>`;
+ const cell=(ic,c,t,n,u,k)=>`<span class="inv" role="img" style="--rc:${c}" data-tip="${k}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
  h+=`<h3 class="ih">Brought home${ups?` <span class="smup">▲ ${ups} upgrade${ups===1?'':'s'} in the stash</span>`:''}</h3>`;
- h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i),'i:'+i.id,itemLv(i),handTag(i))).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k],0,'m:'+k)).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
+ h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i),'i:'+i.id)).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k],0,'m:'+k)).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
  return h+fightsHTML(r)+`<div class="row smf">${r.items.length?'<button class="go" data-tab="stash">Open the stash</button>':''}<button data-act="sumoff" aria-pressed="${!S.sumOff}" title="Summaries of Auto delves can stay on the stats board instead">Show after Auto delves: ${S.sumOff?'off':'on'}</button></div>`;
 }
 function statsHTML(){
@@ -3878,7 +3878,7 @@ function stashHTML(){
   for(const[k,m]of Object.entries(MATS))if(S.mats[k])cells.push({key:'m:'+k,ic:itemKey(k),n:S.mats[k],t:`${m.n}: ${S.mats[k]}`,c:m.c});
   POTS.forEach((p,t)=>{if(S.pots[t])cells.push({key:'potion:'+t,ic:itemKey('potion',p.c),n:S.pots[t],t:`${p.n}: ${S.pots[t]} · heals ${p.h}`,c:p.c})});
  }
- if(invFilter!=='supplies')for(const i of items)cells.push({key:'i:'+i.id,ic:itemIcon(i),lv:itemLv(i),t:`${i.n} · level ${itemLv(i)} · ${slotOf(i)} · ${typeName(i)} (${usersText(i)}) · ${statStr(i)}`,c:RAR[i.q][1],hd:handTag(i),up:upFor(i).length>0});
+ if(invFilter!=='supplies')for(const i of items)cells.push({key:'i:'+i.id,ic:itemIcon(i),t:`${i.n} · level ${itemLv(i)} · ${slotOf(i)} · ${typeName(i)} (${usersText(i)}) · ${statStr(i)}`,c:RAR[i.q][1],up:upFor(i).length>0});
  const total=Math.max(40,Math.ceil((cells.length+1)/8)*8);
  if(invSel&&!cells.some(c=>c.key===invSel))invSel=null;
  const junk=spares(),junkR=junk.filter(i=>i.q>=3).length,junkV=junk.reduce((s,i)=>s+sellV(i),0),worth=S.stash.reduce((s,i)=>s+sellV(i),0);
@@ -3886,7 +3886,7 @@ function stashHTML(){
   <button data-act="selljunk" title="Sells every item that isn't an upgrade for any of your adventurers" ${junk.length?'':'disabled'}>${junk.length&&spareOk===spareKey(junk)?`Includes ${junkR} rare or better. Sell all ${junk.length}?`:`Sell ${junk.length} non-upgrade${junk.length===1?'':'s'}${junk.length?` · ${junkV}g`:''}`}</button></div>
  <div class="invbar"><div class="chips" role="group" aria-label="Show">${INVF.map(([k,l])=>`<button class="${invFilter===k?'on':''}" data-act="ifilt" data-f="${k}" aria-pressed="${invFilter===k}">${l}</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Sort by"><span class="sub">Sort</span>${INVS.map(([k,l])=>`<button class="${invSort===k?'on':''}" data-act="isort" data-f="${k}" aria-pressed="${invSort===k}">${l}</button>`).join('')}</div></div>
- <div class="invgrid">${cells.map(c=>`<button class="inv${invSel===c.key?' on':''}" data-act="isel" data-k="${c.key}" style="--rc:${c.c}" data-tip="${c.key}" aria-label="${esc(c.t)}"><img src="${url(c.ic)}" alt="">${c.n?`<span class="n">${c.n}</span>`:''}${c.lv?`<span class="n lv">Lv ${c.lv}</span>`:''}${c.up?'<span class="upm">▲</span>':''}${c.hd||''}</button>`).join('')}${'<span class="inv empty"></span>'.repeat(Math.max(0,total-cells.length))}</div>`;
+ <div class="invgrid">${cells.map(c=>`<button class="inv${invSel===c.key?' on':''}" data-act="isel" data-k="${c.key}" style="--rc:${c.c}" data-tip="${c.key}" aria-label="${esc(c.t)}"><img src="${url(c.ic)}" alt="">${c.n?`<span class="n">${c.n}</span>`:''}${c.up?'<span class="upm">▲</span>':''}</button>`).join('')}${'<span class="inv empty"></span>'.repeat(Math.max(0,total-cells.length))}</div>`;
  h+=`<div class="idet">${invDetail()}</div>`;
  return h;
 }
@@ -4215,7 +4215,7 @@ function compare(a,i){
 }
 const canSwap=(a,i)=>fits(a,i)&&!eqStuck(a,i);
 const eqWord=(a,i)=>HANDS.has(i.slot)&&handSet(a,i).bring?'Equip both':'Equip',eqStuck=(a,i)=>i.slot==='off'&&handSet(a,i).stuck;
-function slotCell(a,s,l){const it=a.gear[s],both=s==='off'&&!it&&a.gear.main&&a.gear.main.two;return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||both?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+(s==='main'?' · '+slotOf(it):'')+' · level '+itemLv(it)+' · '+statStr(it)):l+(both?': held by the two-handed weapon':': empty')}">${both?`<img src="${url(itemIcon(a.gear.main))}" alt="" class="both"><span class="sub">Held by the two-handed weapon</span>`:`<img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}">${handTag(it)}<span>${it?esc(it.n):l}</span>${it?`<small>Lv ${itemLv(it)}</small>`:''}`}</button>`}
+function slotCell(a,s,l){const it=a.gear[s],both=s==='off'&&!it&&a.gear.main&&a.gear.main.two;return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||both?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+(s==='main'?' · '+slotOf(it):'')+' · level '+itemLv(it)+' · '+statStr(it)):l+(both?': held by the two-handed weapon':': empty')}">${both?`<img src="${url(itemIcon(a.gear.main))}" alt="" class="both"><span class="sub">Held by the two-handed weapon</span>`:`<img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span>`}</button>`}
 // letting someone go, at the foot of their summary. It asks first, and says what happens to their gear
 const gearBack=a=>{const n=G(a).length;return n?`${n>1?`All ${n} pieces of their gear go`:'Their one piece of gear goes'} back to the stash.`:'They have no gear to return.'};
 const disBox=a=>confirmDis===a.id?`<div class="disq" role="alertdialog" aria-label="Dismiss ${esc(a.name)}?"><p><b>Dismiss ${esc(a.name)} for good?</b><br>${gearBack(a)}</p><button data-act="keep">Keep them</button><button class="bad" data-act="dis" data-id="${a.id}">Dismiss</button></div>`:`<div class="disq"><button data-act="dis" data-id="${a.id}">Dismiss</button></div>`;

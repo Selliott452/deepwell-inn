@@ -33,7 +33,7 @@ Every class can fight with a one-handed weapon and an off hand, or with a two-ha
 | <img src="img/off-knife.png" width="32" alt=""> | Parrying dagger | Rogue | Attack and crit |
 | <img src="img/off-quiver.png" width="32" alt=""> | Quiver | Ranger | Attack and crit |
 
-Icons are tagged **1H** or **2H**, and item text says One-handed or Two-handed.
+Item text says One-handed or Two-handed. Point at any gear icon to see that and its level.
 
 A two-handed weapon leaves no room for an off hand, so the game always compares it with **both** hands together:
 
