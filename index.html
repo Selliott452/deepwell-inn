@@ -2076,7 +2076,7 @@ function syncFight(L){
 const REPN=['ults','intr','shat','comb','six','setup','dodge','brace','pots'];
 function tally(L){
  const r=L.rec,F=L.F;if(!r)return;
- const f=r.f||(r.f={n:0,w:0,t:0,lo:L.d,hi:L.d,h:{},m:{},bad:{}}),add=(o,k,v)=>{if(v)o[k]=(o[k]||0)+v},foe=n=>f.m[n]||(f.m[n]={s:0,g:0,d:{},x:[]});
+ const f=r.f||(r.f={n:0,w:0,t:0,lo:L.d,hi:L.d,h:{},m:{}}),add=(o,k,v)=>{if(v)o[k]=(o[k]||0)+v},foe=n=>f.m[n]||(f.m[n]={s:0,g:0,d:{},x:[]});
  f.n++;if(F.over==='win')f.w++;f.t+=F.t;f.lo=Math.min(f.lo,L.d);f.hi=Math.max(f.hi,L.d);
  for(const u of F.u)if(u.gm){const o=foe(u.n);o.k=u.gm.n;if(PROPN[u.k])o.p=1;else if(u.dead)o.s++;o.g+=u.got||0}
  for(const u of L.h.values()){
@@ -2085,7 +2085,6 @@ function tally(L){
   for(const k in R.taken){const v=R.taken[k]*u.show,i=k.indexOf(': ');add(o.taken,k,v);add(foe(i<0?k:k.slice(0,i)).d,i<0?'Attack':k.slice(i+2),v)}
   if(u.dead){o.fell=L.d;if(R.slay)foe(R.slay).x.push(u.n)}
  }
- if(F.over)for(const[ok,b]of ENG.verdicts(F))if(!ok){const k=(b.match(/<b>(.*?)<\/b>/)||[,b])[1].replace(/[\d,.]+/g,'#');(f.bad[k]=f.bad[k]||{c:0,b}).c++}
 }
 function endFight(L){
  fights.delete(L.d);L.fl.mons=L.fl.mons.filter(m=>!PROPN[m.k]);const F=L.F,hs=[...L.h.values()];for(const u of hs)if(!u.dead)u.adv.foe=null;
@@ -3752,14 +3751,7 @@ let rdrag=null;
 document.addEventListener('pointerdown',e=>{const G=e.target.closest('.rgrid');if(G&&e.pointerType!=='touch'&&e.button===0&&e.clientY<G.getBoundingClientRect().top+G.clientHeight)rdrag={G,x:e.clientX,s:G.scrollLeft}});
 document.addEventListener('pointermove',e=>{if(!rdrag)return;const{G,x,s}=rdrag;if(!(e.buttons&1)){G.classList.remove('drag');rdrag=null;return}G.classList.add('drag');G.scrollLeft=s-(e.clientX-x)});
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(rdrag)rdrag.G.classList.remove('drag');rdrag=null});
-// how the fights of the last delve went, for its summary
-function fightsHTML(r){
- const f=r.f;if(!f)return'';
- const worst=Object.values(f.bad).sort((a,b)=>b.c-a.c).slice(0,3);
- return`<h3 class="ih">The fights</h3><p>${f.w} of ${f.n} won, ${Math.round(f.t/f.n)} seconds on average.</p>${worst.length?`<ul class="rw">${worst.map(w=>`<li>${w.b}</li>`).join('')}</ul>`:''}<button data-openrep>Read the battle report</button>`
-}
 document.addEventListener('change',e=>{if(e.target.matches('[data-old]')){S.oldPats=e.target.checked?1:0;dirty=true}});
-document.addEventListener('click',e=>{if(e.target.closest('[data-openrep]')){setTab(null);openReport(delves().length-1)}});
 for(const b of[$('#repBtn'),toastEl])b.addEventListener('click',()=>openReport());
 // tactics can be changed at any time, even in the middle of a fight
 addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.tac,a=k&&S.advs.find(x=>x.id===sheet);if(!a)return;const t=tacOf(a);t[k]=e.target.value;(a.tacs||(a.tacs={}))[a.path]={...t};$('#tacd-'+k).textContent=ENG.tacInfo({path:a.path,cls:a.cls}).find(r=>r.k===k).o[t[k]][1];dirty=true;save()});
@@ -3777,7 +3769,7 @@ function sumHTML(){
  const cell=(ic,c,t,n,u,k)=>`<span class="inv" role="img" style="--rc:${c}" data-tip="${k}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
  h+=`<h3 class="ih">Brought home${ups?` <span class="smup">▲ ${ups} upgrade${ups===1?'':'s'} in the stash</span>`:''}</h3>`;
  h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i),'i:'+i.id)).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k],0,'m:'+k)).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
- return h+fightsHTML(r)+`<div class="row smf">${r.items.length?'<button class="go" data-tab="stash">Open the stash</button>':''}<button data-act="sumoff" aria-pressed="${!S.sumOff}" title="Summaries of Auto delves can stay on the stats board instead">Show after Auto delves: ${S.sumOff?'off':'on'}</button></div>`;
+ return h+`<div class="row smf">${r.items.length?'<button class="go" data-tab="stash">Open the stash</button>':''}<button data-act="sumoff" aria-pressed="${!S.sumOff}" title="Summaries of Auto delves can stay on the stats board instead">Show after Auto delves: ${S.sumOff?'off':'on'}</button></div>`;
 }
 function statsHTML(){
  const t=S.stats||{},k=S.trophies||{},N=v=>Math.round(v||0).toLocaleString('en-US'),sum=l=>l.reduce((a,m)=>a+(k[m.n]||0),0);
