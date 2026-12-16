@@ -27,6 +27,20 @@ Health is on the same scale as the damage numbers you see in a fight.
 | **Enraged** | Below a quarter health it hits 25% harder, and faster | Potions, heals and ultimates saved for the end |
 | **Heals** | Left alone, it recovers 0.4% of its health each turn | Finish it in one attempt |
 
+### Signature moves
+
+Some guardians have a move of their own as well.
+
+| Guardian | Move | What happens | What helps |
+| --- | --- | --- | --- |
+| **Barrow King** | Grave call | Once a fight, below half health, he winds up for nearly 3 seconds. Then up to six of his fallen helpers rise at half health | **Interrupt it**, and the bones crumble for good |
+| **Sporemother** | Spore pods | She plants four pods around the party. Each hatches into two sporelings after 7 seconds | Kill the pods while they are closed. They have little health, so someone set to "The weakest monster" goes straight for them |
+| **Deepwell Heart** | Echoes | It uses other guardians' moves: spore pods from the start, the grave call below 70% health, and **Wyrmfire** below half | All of the above. Wyrmfire marks red ground under three people, hits hard, and leaves it burning for 6 seconds |
+
+The Heart uses the grave call again and again, and calls for aid three times instead of twice: at 85%, 60% and 30% health.
+
+The other guardians fight with the shared moves only.
+
 It takes turns between the crushing blow and the dread pulse. Freezing doesn't stop a guardian, but a frozen one can be shattered. An interrupted guardian reels for 1.6 seconds and takes 40% more damage.
 
 ## Getting ready

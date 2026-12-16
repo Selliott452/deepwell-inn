@@ -19,6 +19,8 @@ Dangerous moves take a couple of seconds to wind up, so there is time to answer 
 | **Healing chant** | Shamans | Every monster within 7 tiles gets back 16% of its health, or 5% for a guardian | Interrupt, or kill shamans first |
 | **Piercing shot** | Archers | 4.2 times its power, aimed at whoever is worst hurt | Interrupt, or kill archers first |
 | **Dread pulse** | Guardians | Twice its power to everyone in the fight | Interrupt |
+| **Grave call** | [Some guardians](guardians.md#signature-moves) | Brings back fallen monsters at half health | Interrupt |
+| **Wyrmfire** (red ground) | The last guardian | 2.2 times its power on three spots, which then burn for 6 seconds | Step out or brace |
 
 People move out of red ground by themselves, if they notice in time:
 

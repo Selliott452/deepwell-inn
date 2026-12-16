@@ -108,7 +108,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .mat{background:#00000040;border-radius:6px;padding:6px 12px;display:flex;gap:8px;align-items:center;font-size:17px}
 .mat .g{font:700 20px 'Noto Sans Mono',monospace}
 .dhead{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--stone2);border-bottom:1px solid #ffffff14}
-.dhead .tabs{padding:0}
+.dhead .tabs{padding:0}#floors{flex:1 1 200px;max-height:88px;overflow-y:auto;scrollbar-width:thin}
 .dhead .tabs button{border-radius:6px;border-bottom:1px solid #ffffff2a;padding:6px 10px}
 #chips{display:flex;flex-wrap:wrap;gap:4px}
 #chips button{display:flex;gap:6px;align-items:center;padding:4px 10px;font-size:15px}
@@ -434,6 +434,7 @@ const FOE={
  archer:{hp:340,pow:24,arm:10,spd:1.6,range:7,mv:.28},
  shaman:{hp:520,pow:16,arm:10,spd:1.7,range:5,mv:.28},
  king:{hp:9000,pow:74,arm:45,spd:1.8,range:1,mv:.36},   // every guardian
+ pod:{hp:260,pow:0,arm:0,spd:9,range:1,mv:.2},   // a spore pod: does nothing but hatch
 };
 const TARGETS={near:'Whatever is closest',weak:'The weakest monster',cast:'Shamans and archers first',back:'Whoever threatens the back line',big:'The biggest monster'};
 const ULTS={now:'As soon as it is ready',need:'When it matters most',save:'Save for brutes and guardians'};
@@ -445,11 +446,11 @@ const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 
 // cfg: the map (w, h, free, see), and what the game adds: spawn for servants, harm and hurt for perks and dangers, turn for potions and webs
 function newFight(cfg){
- const rnd=rngOf(cfg.seed),F={t:0,rnd,u:[],ev:[],zones:[],key:[],hp:[],over:null,cfg,nid:1,max0:1,S:tally(),...cfg.map};
+ const rnd=rngOf(cfg.seed),F={t:0,rnd,u:[],ev:[],zones:[],graves:[],key:[],hp:[],over:null,cfg,nid:1,max0:1,S:tally(),...cfg.map};
  F.add=(o,x,y)=>{const u={id:F.nid++,x,y,px:x,py:y,mv:0,mvT:1,cdA:.3+rnd()*.7,cdS:1+rnd()*1.5,cdQ:.5+rnd(),psn:0,psT:0,lock:0,cast:null,chill:0,chT:0,frozen:0,frzCd:0,stag:0,mark:0,taunt:0,tby:0,dead:0,run:o.boss?0:1,born:F.t,face:o.side==='h'?1:-1,seen:new Set(),...o};F.u.push(u);return u};
  return F;
 }
-const tally=()=>({casts:{},landed:{},stopped:{},foeHeal:0,froze:0,leaps:0,comb:0,miss:0});
+const tally=()=>({casts:{},landed:{},stopped:{},foeHeal:0,froze:0,leaps:0,comb:0,miss:0,pods:0,hatch:0,raised:0});
 // what the report keeps about a hero
 const record=()=>({dmg:{},heal:{},over:0,taken:{},by:{},cut:0,intr:0,shat:0,dodge:0,brace:0,ults:0,ready:0,down:0,pots:0,recent:[]});
 const foes=F=>F.u.filter(u=>u.side==='m'&&!u.dead),heroes=F=>F.u.filter(u=>u.side==='h'&&!u.dead);
@@ -467,8 +468,9 @@ const DIR8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 const inRoom=(F,p)=>p.x>=0&&p.y>=0&&p.x<F.w&&p.y<F.h;
 const beside=(F,o,me)=>DIR8.map(([a,b])=>({x:o.x+a,y:o.y+b})).filter(p=>inRoom(F,p)&&!occupied(F,p.x,p.y,me));
 // first step of the shortest way to a tile that passes the test
-function pathTo(F,u,ok,max=22){
+function pathTo(F,u,ok,max=22,thru){
  const GW=F.w,GH=F.h,seen=new Uint8Array(GW*GH),q=[[u.x,u.y,0,null]];seen[u.y*GW+u.x]=1;
+ if(u.side==='h'&&!thru)for(const z of F.zones)if(z.k==='wfire')for(let y=z.y-2;y<=z.y+2;y++)for(let x=z.x-2;x<=z.x+2;x++)if(x>=0&&y>=0&&x<GW&&y<GH&&inArea({x,y},z))seen[y*GW+x]=1;   // nobody walks into a guardian's fire
  for(const o of F.u)if(!o.dead&&o!==u)seen[o.y*GW+o.x]=1;
  for(let i=0;i<q.length;i++){const[x,y,d,f]=q[i];if(d&&ok(x,y))return{x:f[0],y:f[1],d};if(d>=max)continue;
   for(const[a,b]of DIR8){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(seen[n]||!F.free(nx,ny)||a&&b&&(!F.free(x,ny)||!F.free(nx,y)))continue;seen[n]=1;q.push([nx,ny,d+1,f||[nx,ny]])}}
@@ -518,8 +520,11 @@ function fall(F,t,s){
  if(t.temp){t.dead=1;t.hp=0;t.dieT=F.t;emit(F,{k:'gone',u:t});return}
  t.dead=1;t.hp=0;t.cast=null;t.dieT=F.t;emit(F,{k:'die',u:t,s});
  if(t.side==='h'){const by={};for(const[at,k,d]of t.R.recent)if(F.t-at<=4)by[k]=(by[k]||0)+d;t.R.down=F.t;t.R.why=Object.entries(by).sort((a,b)=>b[1]-a[1]);note(F,{k:'down',s:`${t.n} falls`,bad:1})}
- else{if(t.boss||t.k==='brute'||t.k==='shaman')note(F,{k:'kill',s:`${t.n} dies`,good:1});if(s.path==='assassin')charge(F,s,14)}
+ else if(t.k!=='pod'){if(t.boss)for(const o of F.u)if(o.k==='pod'&&!o.dead)wither(F,o);
+  if(!t.boss&&!t.risen)F.graves.push({k:t.k,x:t.x,y:t.y});
+  if(t.boss||t.k==='brute'||t.k==='shaman')note(F,{k:'kill',s:`${t.n} dies`,good:1});if(s.path==='assassin')charge(F,s,14)}
 }
+const wither=(F,o)=>{o.dead=1;o.hp=0;o.dieT=F.t;emit(F,{k:'gone',u:o})};
 // the other heals are a share of damage, which ranks have already raised
 const RKHEAL=new Set(['Mend','Glimmer','Sanctuary','Wrath']);
 function heal(F,s,t,v,ab){if(t.dead)return;if(s.rk&&RKHEAL.has(ab))v*=s.rk[ab]||1;const h=Math.round(v*(.95+F.rnd()*.1)),real=Math.min(h,t.max-t.hp);t.hp+=real;if(real)emit(F,{k:'heal',s,u:t,d:real});
@@ -537,7 +542,7 @@ function shatter(F,s,t){
 }
 function interrupt(F,s,t){
  if(!castable(t))return;
- const c=t.cast;t.cast=null;t.stag=t.boss?1.6:2.5;t.cdS=c.cd;s.R.intr++;F.S.stopped[c.k]=(F.S.stopped[c.k]||0)+1;
+ const c=t.cast;t.cast=null;t.stag=t.boss?1.6:2.5;t.cdS=c.cd;if(c.k==='grave')F.graves=[];s.R.intr++;F.S.stopped[c.k]=(F.S.stopped[c.k]||0)+1;
  emit(F,{k:'combo',u:t,s:'INTERRUPTED',c:'#ffd36a',r:.8});note(F,{k:'intr',s:`${s.n} interrupts the ${c.n.toLowerCase()}`,good:1});
 }
 function heavy(F,s,t,m,ab,o={}){const ice=t.frozen>0;if(o.intr)interrupt(F,s,t);wound(F,s,t,s.pow*m,ab,{sure:o.sure,big:1});if(ice)shatter(F,s,t)}
@@ -602,8 +607,10 @@ function heroTurn(F,h){
  if(F.cfg.turn(h))return;
  if(h.draw){const m=F.u.find(u=>u.id===h.draw.id);h.draw.t-=DT;if(m.dead){h.draw=null;h.cdS=1}else if(h.draw.t<=0){h.draw=null;emit(F,{k:'shot',s:h,u:m,c:'#fff4c0',big:1});heavy(F,h,m,H.skill.m,H.skill.n,{intr:1});m.mark=5}return}
  // red ground: step out of it, if they notice in time
- for(const m of l){const c=m.cast;if(!c||!c.area||c.age<.5||h.seen.has(c.id)||!inArea(h,c))continue;h.seen.add(c.id);if(F.rnd()<H.dodge)h.flee=c.id}
- if(h.flee){const m=l.find(m=>m.cast&&m.cast.id===h.flee);if(m&&inArea(h,m.cast)&&stepTo(h,pathTo(F,h,(x,y)=>!inArea({x,y},m.cast),5),.85))return;if(m&&!inArea(h,m.cast))(m.cast.dodged=m.cast.dodged||new Set()).add(h.id);h.flee=0}
+ const red=[...l.filter(m=>m.cast&&m.cast.area).map(m=>m.cast),...F.zones.filter(z=>z.k==='wwarn')];
+ for(const c of red){if(c.age<.5||h.seen.has(c.id)||!inArea(h,c))continue;h.seen.add(c.id);if(F.rnd()<H.dodge)h.flee=c.id}
+ if(h.flee){const c=red.find(c=>c.id===h.flee);if(c&&inArea(h,c)&&stepTo(h,pathTo(F,h,(x,y)=>!red.some(r=>inArea({x,y},r)),6),.85))return;if(c&&!inArea(h,c))(c.dodged=c.dodged||new Set()).add(h.id);h.flee=0}
+ if(F.zones.some(z=>z.k==='wfire'&&inArea(h,z))&&stepTo(h,pathTo(F,h,(x,y)=>!F.zones.some(z=>z.k==='wfire'&&inArea({x,y},z)),6,1),.85))return;
  if(h.ult>=100){const o=wantUlt(F,h);if(o){castUlt(F,h,o);return}}
  const t=aim(F,h),sk=H.skill;if(!t)return;h.tgt=t.id;
  if(h.cdS<=0&&!h.noS){
@@ -657,15 +664,36 @@ function endCast(F,m,hs){
  const c=m.cast;m.cast=null;m.cdS=c.cd;m.lock=.4;F.S.landed[c.k]=(F.S.landed[c.k]||0)+1;
  if(c.area){emit(F,{k:'area',x:c.x,y:c.y,r:c.r,c:'#ff5a3a',big:1});let hit=0;for(const h of hs){if(inArea(h,c)){hit++;wound(F,m,h,m.pow*c.m,'',{what:c.n,brace:1,big:1})}else if(c.dodged&&c.dodged.has(h.id)){h.R.dodge++;emit(F,{k:'word',u:h,s:'Dodged',c:'#c8ffd8'})}}if(hit)note(F,{k:'slam',s:`${m.n}: ${c.n} hits ${hit}`,bad:1})}
  if(c.k==='pulse'){emit(F,{k:'area',x:m.x,y:m.y,r:8,c:'#b84aff',big:1});for(const h of hs)wound(F,m,h,m.pow*c.m,'',{what:c.n,big:1});note(F,{k:'slam',s:'Dread pulse hits everyone',bad:1})}
+ if(c.k==='grave'){const g=F.graves.slice(-6);F.graves=[];let n=0;
+  for(const o of g){const p=!occupied(F,o.x,o.y)?o:beside(F,o)[0];if(!p)continue;const u=F.cfg.spawn(o.k,p.x,p.y);if(!u)continue;u.risen=1;u.hp=Math.round(u.max*.5);u.gm.xp=1;n++;emit(F,{k:'rise',u})}
+  F.S.raised+=n;emit(F,{k:'area',x:m.x,y:m.y,r:8,c:'#7affe0',big:1});note(F,{k:'sum',s:`${m.n} raises ${n} of the fallen`,bad:1})}
+ if(c.k==='pods'){let n=0;for(let i=0;i<4;i++){const h=hs[F.rnd()*hs.length|0],l=[];for(let y=h.y-3;y<=h.y+3;y++)for(let x=h.x-3;x<=h.x+3;x++)if(inRoom(F,{x,y})&&dist(h,{x,y})>=2&&!occupied(F,x,y)&&F.see(m.x,m.y,x,y))l.push({x,y});const p=l[F.rnd()*l.length|0];if(p){F.cfg.spawn('pod',p.x,p.y);n++}}F.S.pods+=n;note(F,{k:'sum',s:`${m.n} plants ${n} spore pods`,bad:1})}
  if(c.k==='pierce'){const h=hs.find(h=>h.id===c.at);if(h){emit(F,{k:'shot',s:m,u:h,c:'#ff8a6a',big:1});wound(F,m,h,m.pow*c.m,'',{what:c.n,big:1})}}
  if(c.k==='chant'){let s=0;for(const o of foes(F))if(dist(o,m)<=7){const v=Math.min(o.max-o.hp,Math.round(o.max*(o.boss?.05:.16)));o.hp+=v;s+=v;if(v)emit(F,{k:'heal',u:o,s:m,d:v})}F.S.foeHeal+=s;if(s>0)note(F,{k:'mheal',s:`${m.n} heals ${s.toLocaleString('en')}`,bad:1})}
 }
+// a guardian's own moves. once: only that many times a fight
+const SIGS={
+ grave:{n:'Grave call',T:2.8,cd:1.5,intr:1},
+ pods:{n:'Spore pods',T:1,cd:1},
+ fire:{n:'Wyrmfire',T:.8,cd:1.5},
+};
+// which of them it has by now, and whether there is any point
+function sigOf(F,m){
+ const f=m.hp/m.max,can=k=>k==='grave'?F.graves.length>=2:k==='pods'?foes(F).filter(o=>o.k==='pod').length<2&&foes(F).length<14:true;
+ if(m.sig==='barrow')return f<=.5&&!m.raised&&can('grave')?'grave':null;
+ if(m.sig==='spore')return can('pods')?'pods':null;
+ if(m.sig!=='heart')return null;
+ const l=['pods',...(f<=.7?['grave']:[]),...(f<=.5?['fire']:[])].filter(can),last=l.indexOf(m.lastSig);return l.find(k=>!(m.told&&m.told[k]))||(l.length?l[(last+1)%l.length]:null);   // a new one comes the moment it can
+}
+const HATCH=7;
 function foeTurn(F,m){
  const hs=heroes(F);if(!hs.length)return;
  if(m.blind>0)m.blind-=DT;if(m.root>0)m.root-=DT;if(m.jud>0)m.jud-=DT;if(m.taunt>0)m.taunt-=DT;if(m.mark>0)m.mark-=DT;if(m.frzCd>0)m.frzCd-=DT;
  if(m.chT>0&&(m.chT-=DT)<=0)m.chill=0;
  if(m.stag>0){m.stag-=DT;return}
  if(m.frozen>0){m.frozen-=DT;if(!m.boss)return}
+ if(m.k==='pod'){if((m.hat=(m.hat===undefined?HATCH:m.hat)-DT)>0)return;wither(F,m);F.S.hatch++;emit(F,{k:'word',u:m,s:'Hatched',c:'#c8ffe8'});
+  for(let i=0;i<2;i++){const p=i||occupied(F,m.x,m.y)?beside(F,m)[0]:m;if(p)F.cfg.spawn('swarm',p.x,p.y)}return}
  if(m.mv>0){m.mv-=DT;return}
  if(m.lock>0){m.lock-=DT;return}
  if(m.cast){m.cast.age+=DT;if((m.cast.t-=DT)<=0)endCast(F,m,hs);return}
@@ -677,11 +705,17 @@ function foeTurn(F,m){
  if(!t){const v=h=>dist(m,h)-(kit(h).hold||0)-(h.id===m.tgt?1:0);t=hs.slice().sort((a,b)=>v(a)-v(b))[0]}
  m.tgt=t.id;
  if(m.boss){const f=m.hp/m.max;
-  if((m.waves||0)<2&&f<[.7,.35][m.waves||0]){m.waves=(m.waves||0)+1;emit(F,{k:'combo',u:m,s:'RISE!',c:'#7affe0',r:2});note(F,{k:'sum',s:`The ${m.n} calls for aid`,bad:1});for(const k of['swarm','swarm','swarm','swarm',m.waves>1?'shaman':'archer'])for(let i=0;i<60;i++){const x=m.x-5+(F.rnd()*11|0),y=m.y-5+(F.rnd()*11|0);if(inRoom(F,{x,y})&&!occupied(F,x,y)&&F.see(m.x,m.y,x,y)&&!hs.some(h=>dist(h,{x,y})<=1)){F.cfg.spawn(k,x,y);break}}m.lock=1;return}
+  if(f<((m.sig==='heart'?[.85,.6,.3]:[.7,.35])[m.waves||0]||0)){m.waves=(m.waves||0)+1;emit(F,{k:'combo',u:m,s:'RISE!',c:'#7affe0',r:2});note(F,{k:'sum',s:`The ${m.n} calls for aid`,bad:1});for(const k of['swarm','swarm','swarm','swarm',m.waves>1?'shaman':'archer'])for(let i=0;i<60;i++){const x=m.x-5+(F.rnd()*11|0),y=m.y-5+(F.rnd()*11|0);if(inRoom(F,{x,y})&&!occupied(F,x,y)&&F.see(m.x,m.y,x,y)&&!hs.some(h=>dist(h,{x,y})<=1)){F.cfg.spawn(k,x,y);break}}m.lock=1;return}
   if(!m.rage&&f<.25){m.rage=1;m.pow*=1.25;m.spd*=.85;emit(F,{k:'combo',u:m,s:'ENRAGED',c:'#ff5e4d',r:1.5});note(F,{k:'rage',s:`The ${m.n} is enraged`,bad:1})}}
  if(m.cdS<=0){
   if(m.k==='brute'&&dist(m,t)<=2){startCast(F,m,{k:'slam',n:'Slam',T:1.9,cd:7,area:1,x:t.x,y:t.y,r:1,m:3.6,intr:1});return}
-  if(m.k==='king'&&dist(m,t)<=3){m.alt=!m.alt;startCast(F,m,m.alt?{k:'crush',n:'Crushing blow',T:2,cd:4.5,area:1,x:t.x,y:t.y,r:1,m:3.8}:{k:'pulse',n:'Dread pulse',T:2.6,cd:5,m:2,intr:1});return}
+  if(m.boss&&m.sig){const k=sigOf(F,m);if(k&&((m.beat||0)>=2||!(m.told&&m.told[k]))){m.beat=0;m.lastSig=k;const c=SIGS[k];
+   if(k==='grave')m.raised=1;
+   if(!(m.told=m.told||{})[k]){m.told[k]=1;if(m.sig==='heart')emit(F,{k:'combo',u:m,s:{pods:'SPOREMOTHER’S ECHO',grave:'BARROW KING’S ECHO',fire:'ASHEN WYRM’S ECHO'}[k],c:m.gm&&m.gm.c||'#ff3ad8',r:2})}
+   startCast(F,m,{k,...c});
+   if(k==='fire')for(const h of hs.filter(isHero).sort(()=>F.rnd()-.5).slice(0,3))F.zones.push({k:'wwarn',id:F.nid++,x:h.x,y:h.y,r:1,T:1.9,t:1.9,age:0,by:m,n:99});
+   return}}
+  if(m.k==='king'&&dist(m,t)<=3){m.beat=(m.beat||0)+1;m.alt=!m.alt;startCast(F,m,m.alt?{k:'crush',n:'Crushing blow',T:2,cd:4.5,area:1,x:t.x,y:t.y,r:1,m:3.8}:{k:'pulse',n:'Dread pulse',T:2.6,cd:5,m:2,intr:1});return}
   if(m.k==='shaman'&&foes(F).some(o=>o.hp<o.max*.8&&dist(o,m)<=7)){startCast(F,m,{k:'chant',n:'Healing chant',T:2.3,cd:5,intr:1});return}
   if(m.k==='archer'){const v=low.find(h=>reaches(F,m,h,9));if(v){startCast(F,m,{k:'pierce',n:'Piercing shot',T:1.8,cd:7,at:v.id,m:4.2,intr:1});m.prey=v.id;return}}
   if(m.k==='stalker'&&!(m.taunt>0)&&!(m.root>0)){const prey=soft[0];m.prey=prey.id;m.cdS=9;const p=beside(F,prey,m)[0];if(dist(m,prey)>1&&reaches(F,m,prey,9)&&p){emit(F,{k:'leap',u:m});stepTo(m,p);m.mvT=m.mv=.4;m.leap=F.t;m.cdA=.3;F.S.leaps++}return}
@@ -690,16 +724,18 @@ function foeTurn(F,m){
  else if(!(m.root>0))stepTo(m,pathTo(F,m,(x,y)=>reaches(F,{x,y},t,m.range))||nudge(F,m,t));
 }
 // no free side next to the target: shuffle closer anyway
-function nudge(F,u,t){let b=null,bd=Math.hypot(u.x-t.x,u.y-t.y)-.2;for(const p of beside(F,u,u)){const d=Math.hypot(p.x-t.x,p.y-t.y);if(d<bd){bd=d;b=p}}return b}
+function nudge(F,u,t){let b=null,bd=Math.hypot(u.x-t.x,u.y-t.y)-.2;for(const p of beside(F,u,u)){if(u.side==='h'&&F.zones.some(z=>z.k==='wfire'&&inArea(p,z)))continue;const d=Math.hypot(p.x-t.x,p.y-t.y);if(d<bd){bd=d;b=p}}return b}
 
 function step(F){
  if(F.over)return;F.t=Math.round((F.t+DT)*10)/10;
  for(const z of F.zones){z.t-=DT;z.n-=DT;if(z.n<=0){z.n=.5;
   if(z.k==='sanct')for(const h of heroes(F))if(inArea(h,z))heal(F,z.by,h,(z.by.hpow||z.by.pow)*.5,'Sanctuary');
   if(z.k==='fire')for(const m of foes(F))if(inArea(m,z)){wound(F,z.by,m,z.by.pow*.35,'Burning ground',{dot:1,u:1});ignite(F,z.by,m)}
+  if(z.k==='wfire'&&!z.by.dead)for(const h of heroes(F))if(inArea(h,z))wound(F,z.by,h,z.by.pow*.28,'',{dot:1,what:'Burning ground'});
   if(z.k==='bliz')for(const m of foes(F))if(inArea(m,z)){wound(F,z.by,m,z.by.pow*.8,'Blizzard');chill(F,z.by,m,1)}}}
  for(const z of F.zones)if(z.k==='meteor'&&z.t<=0){const U=ALT.Mage.ult;emit(F,{k:'area',x:z.x,y:z.y,r:z.r,c:'#ff8a3a',big:1});for(const m of foes(F))if(inArea(m,z)){wound(F,z.by,m,z.by.pow*4.2,U.n,{big:1,u:1});ignite(F,z.by,m)}F.zones.push({k:'fire',x:z.x,y:z.y,r:z.r,T:4,t:4,by:z.by,n:.5})}
- F.zones=F.zones.filter(z=>z.t>0);
+ for(const z of F.zones)if(z.k==='wwarn'){z.age+=DT;if(z.t<=0&&!z.by.dead){emit(F,{k:'area',x:z.x,y:z.y,r:z.r,c:'#ff5a1a',big:1});for(const h of heroes(F)){if(inArea(h,z))wound(F,z.by,h,z.by.pow*2.2,'',{what:'Wyrmfire',brace:1,big:1});else if(z.dodged&&z.dodged.has(h.id)&&h.R)h.R.dodge++}F.zones.push({k:'wfire',x:z.x,y:z.y,r:z.r,T:6,t:6,by:z.by,n:.5})}}
+ F.zones=F.zones.filter(z=>z.t>0&&!(z.by&&z.by.dead&&(z.k==='wfire'||z.k==='wwarn')));
  const l=F.u.filter(u=>!u.dead);for(let i=l.length-1;i>0;i--){const j=F.rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}
  for(const u of l){if(u.dead)continue;const st=u.stag>0||u.frozen>0&&!u.boss;if(u.psn){venom(F,u);if(u.dead)continue}if(u.burn>0){burning(F,u);if(u.dead)continue}if(u.cdA>0)u.cdA-=DT;if(u.cdQ>0)u.cdQ-=DT;if(u.cdS>0&&!st&&!u.cast)u.cdS-=DT;if(u.kite>0)u.kite-=DT;if(u.side==='h')heroTurn(F,u);else foeTurn(F,u)}
  if(Math.round(F.t*10)%5===0)F.hp.push([F.t,party(F).reduce((t,u)=>t+u.hp,0)/F.max0,foes(F).reduce((t,u)=>t+u.hp,0)]);
@@ -718,6 +754,9 @@ function verdicts(F){
  if(C.slam||C.crush){const p=pc('bruteSlam')+pc('kingCrushing blow'),d=add(h=>h.R.dodge),b=add(h=>h.R.brace);
   if(p>=25)bad(`<b>Slams did ${p}% of all damage taken.</b> ${hs.some(h=>h.path==='guardian')?'Try interrupting more of them, or using Unbreakable sooner.':'A Guardian braces and takes less than half.'}`);else if(d+b+(X.slam||0)>=2)good(`<b>Slams handled well:</b> ${andL([X.slam&&X.slam+' interrupted',d&&d+' dodged',b&&b+' braced'].filter(Boolean))}.`)}
  if(C.pulse){const x=X.pulse||0;if(x>=C.pulse*.6)good(`<b>${x} of ${C.pulse} dread pulses interrupted.</b>`);else bad(`<b>Dread pulse went off ${S.landed.pulse||0} of ${C.pulse} times</b> for ${N(taken['kingDread pulse']||0)} damage. ${!intr.length?none:intr.some(h=>h.tac.s==='now')?'Try setting a skill to “Hold it to interrupt or shatter”.':'The holders were busy or down when it came: a second one may help.'}`)}
+ if(C.grave){if(X.grave)good(`<b>Grave call interrupted${X.grave>1?` ${X.grave} times`:''}.</b> The dead stayed down.`);if(S.raised)bad(`<b>Grave call brought back ${S.raised} fallen monsters.</b> ${!intr.length?none:'Interrupt it: keep someone on “Hold it to interrupt or shatter”.'}`)}
+ if(S.pods){const k=S.pods-S.hatch;if(S.hatch>=S.pods*.5)bad(`<b>${S.hatch} of ${S.pods} spore pods hatched.</b> They are weak but quick to open: set someone to “The weakest monster”, or bring damage to groups.`);else good(`<b>${k} of ${S.pods} spore pods stopped</b> before they hatched.`)}
+ {const p=pc('kingWyrmfire')+pc('kingBurning ground');if(p>=20)bad(`<b>Wyrmfire did ${p}% of the damage taken.</b> Rogues and Rangers nearly always step clear, and a Guardian braces.`)}
  if(pc('archerPiercing shot')>=20)bad(`<b>Piercing shots did ${pc('archerPiercing shot')}% of the damage taken.</b> ${hs.some(h=>h.tac.t==='cast'&&['Rogue','Ranger'].includes(h.cls))?'Interrupting the draw stops them: try “Hold it to interrupt or shatter”.':'A Rogue or Ranger on “Shamans and archers first” reaches them sooner.'}`);
  if(pc('stalker')>=40&&hs.some(isBack))bad(`<b>Monsters that leap at the back line did ${pc('stalker')}% of the damage taken.</b> ${hs.some(h=>h.tac.t==='back')?'Your guard needs help: try a second one, or a Warrior.':'Try setting someone to “Whoever threatens the back line”.'}`);
  const sh=add(h=>h.R.shat);if(sh)good(`<b>${sh} shatter combo${sh>1?'s':''}</b> for ${N(add(h=>h.R.dmg.Shatter||0))} damage.`);
@@ -750,7 +789,7 @@ const TACU={
  exec:['To finish a wounded monster','Strikes the current target the moment it is charged, at any health. Execute only hits double below 40%, so this often wastes it.','Waits for a monster below 40% health, where Execute hits double. Skips ones so weak that an ordinary hit would do.','waits for that big one to drop below 40% health, where Execute hits double.'],
  jackpot:['When others need their skills','Used the moment it is charged and a monster is within 4 tiles.','Waits until two friends are waiting on their skills, with 3 or more monsters, or a brute or guardian, in the fight.','used once any monster is within 4 tiles.']};
 TACU.meteor=TACU.bliz;
-const STOPS='a brute’s slam, a shaman’s healing chant, an archer’s piercing shot or a guardian’s dread pulse';
+const STOPS='a brute’s slam, a shaman’s healing chant, an archer’s piercing shot, or a guardian’s dread pulse or grave call';
 // skills without a setting still follow a rule worth knowing
 const TACF={
  mend:'Heals the worst hurt person in reach as soon as anyone is below 78% health.',
@@ -1371,9 +1410,9 @@ const ease=d=>[1,.42,.5,.6,.75,.8,.85,.9,.95][d]||1+.3*clamp((d-10)/60,0,1);   /
 const ZMON=z=>MON.filter(m=>m.z===z),byN=n=>MON.find(m=>m.n===n);
 function roster(d){const z=zoneOf(d);if(z){const[s,m,b,x]=ZMON(z);return{swarm:[s],archer:[m],shaman:[m],brute:[b],stalker:[x]}}
  return{swarm:d<3?['rat','bat']:['rat','bat','kobold'],archer:['skeleton'],shaman:['goblin'],brute:[d<7?'orc':'troll'],stalker:['giant spider']}}
-const COST={swarm:1,archer:2,stalker:2.6,shaman:3,brute:4},KXP={swarm:.8,archer:1.4,stalker:1.6,shaman:2,brute:3.5};
+const COST={swarm:1,archer:2,stalker:2.6,shaman:3,brute:4},KXP={swarm:.8,archer:1.4,stalker:1.6,shaman:2,brute:3.5,pod:.1},SIGNAME={'Barrow King':'barrow',Sporemother:'spore','Deepwell Heart':'heart'};
 function mkFoe(fl,k,p){
- const d=fl.d,z=zoneOf(d),o=pick(roster(d)[k]),b=typeof o==='string'?byN(o):o,hp=Math.round(FOE[k].hp*HARD.hp*ease(d)*powF(d)*(z===4?.85:1)*(evIs('moon')?1.3:1)),pool=z?ZMON(z):MON.filter(m=>!m.z&&m.d<=d&&m.d>=d-3),sc=1+(d-pool[0].d)*DEPTH_SC;
+ const d=fl.d,z=zoneOf(d),o=k==='pod'?{n:'spore pod',g:'o',c:'#c86a9a',spd:10}:pick(roster(d)[k]),b=typeof o==='string'?byN(o):o,hp=Math.round(FOE[k].hp*HARD.hp*ease(d)*powF(d)*(z===4?.85:1)*(evIs('moon')?1.3:1)),pool=z?ZMON(z):MON.filter(m=>!m.z&&m.d<=d&&m.d>=d-3),sc=1+(d-pool[0].d)*DEPTH_SC;
  const el=k==='brute'&&d>=4&&Math.random()<.12,m={id:S.nextId++,n:b.n,g:b.g,c:b.c,k,hp:hp*(el?1.6:1)|0,maxhp:hp*(el?1.6:1)|0,xp:Math.max(2,Math.round(pool.reduce((t,q)=>t+q.xp,0)/pool.length*Math.max(1,sc)*KXP[k]*clamp(1.45-(d-9)*.15,.85,1.45)*(el?2:1))),spd:b.spd,en:R(0,9),x:p.x,y:p.y};
  if(el)m.elite=1;fl.mons.push(m);return m;
 }
@@ -1401,9 +1440,9 @@ const bands=d=>isBossFloor(d)?2:Math.min(5,2+Math.ceil(d/4));
 
 // ---------- bosses: one guards the stairs down on every 10th floor ----------
 // a guardian left alone soon heals, so it has to be beaten in one go: come back stronger rather than sooner.
-const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace'},{n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell'}];   // one per ten floors; the last waits on B100
+const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne',tip:'It is said it can call its fallen back to their feet, unless someone stops it in time.'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden',tip:'She plants spore pods that hatch within seconds. Kill them while they are closed.'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace'},{n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell',tip:'It remembers every guardian that fell above it, and their tricks with them.'}];   // one per ten floors; the last waits on B100
 const hallOf=b=>(BOSSES.find(o=>o.n===b.n)||{hall:'the guardian\'s hall'}).hall;
-function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} waits on its throne before the stairs down.`,'deep')}}
+function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} waits on its throne before the stairs down.${(t=>t?' '+t:'')((BOSSES.find(o=>o.n===b.n)||{}).tip)}`,'deep')}}
 const isBossFloor=d=>d>0&&d%10===0;
 const bossOf=fl=>fl&&fl.mons.find(m=>m.boss);
 const sealed=fl=>!!(fl&&isBossFloor(fl.d)&&bossOf(fl));
@@ -1737,8 +1776,8 @@ function killMon(a,m,fl){
  if(m.elite)stat('elites');
  fl.mons.splice(fl.mons.indexOf(m),1);burst(fl.d,m.x,m.y,m.c,14);
  corpse(fl.d,m);stain(fl.d,m.x,m.y,'#5a0a0a',4);impact(fl.d,m.x,m.y,m.c,true);kick(fl.d,m.boss||m.k==='brute'?9:4,m.boss||m.k==='brute'?130:55);sfx('kill',fl.d);
- const tr=S.trophies||(S.trophies={});tr[m.n]=(tr[m.n]||0)+1;
- if(!m.boss){
+ if(m.k!=='pod'){const tr=S.trophies||(S.trophies={});tr[m.n]=(tr[m.n]||0)+1}
+ if(!m.boss&&m.k!=='pod'){
   const lean=m.drawn?.25:1;   // monsters drawn by the noise carry little worth taking
   if(m.elite?Math.random()<BAL.elite*lean:Math.random()<.025*lean)fl.loot.push({x:m.x,y:m.y,k:'item',it:mkItem(fl.d,m.elite?2:0)});
   else if(Math.random()<.12*lean){const z=zoneOf(fl.d);fl.loot.push({x:m.x,y:m.y,k:'mat',m:zm(z,pick(fl.d>=3?ROLES:['ore','herb','hide'])),n:R(1,2)})}
@@ -1794,7 +1833,7 @@ function addHero(L,a){
  L.F.max0=[...L.h.values()].reduce((t,u)=>t+u.max,0);return u;
 }
 function addFoe(L,m){
- const D=FOE[m.k],d=L.fl.d,f=hpF(d),u=L.F.add({side:'m',k:m.k,n:cap1(foeName(m)),gm:m,max:m.maxhp,hp:m.hp,pow:D.pow*f*HARD.pow*ease(d)*(m.boss?HARD.boss:1)*(m.rage?1.25:1)*(m.elite?1.15:1),arm:D.arm+(zoneOf(d)===4?15:0),crit:zoneOf(d)===6?.1:0,range:D.range,spd:D.spd,mvS:D.mv,boss:m.boss,rage:m.rage,waves:m.adds||0,
+ const D=FOE[m.k],d=L.fl.d,f=hpF(d),u=L.F.add({side:'m',k:m.k,n:cap1(foeName(m)),gm:m,max:m.maxhp,hp:m.hp,pow:D.pow*f*HARD.pow*ease(d)*(m.boss?HARD.boss:1)*(m.rage?1.25:1)*(m.elite?1.15:1),arm:D.arm+(zoneOf(d)===4?15:0),crit:zoneOf(d)===6?.1:0,range:D.range,spd:D.spd,mvS:D.mv,boss:m.boss,rage:m.rage,waves:m.adds||0,sig:m.boss?SIGNAME[m.n]:null,raised:m.raised,
   cdS:m.k==='stalker'?1.2+Math.random():m.k==='king'?4:2.5+Math.random()*2.5},m.x,m.y);L.m.set(m.id,u);m.met=1;return u;
 }
 function startFight(fl,hs,first){
@@ -1829,19 +1868,20 @@ function fightTick(){
  }
 }
 function syncFight(L){
- const put=u=>{if(u.pet){const p=!u.temp&&u.owner.adv.pet;if(p){p.x=u.x;p.y=u.y;p.f=L.d;p.dead=false;p.hp=Math.max(1,Math.round(p.maxhp*u.hp/u.max))}return}const o=u.adv||u.gm;o.x=u.x;o.y=u.y;if(u.adv){o.hp=clamp(Math.ceil(u.hp*u.show),1,o.maxhp);o.ult=u.ult}else{o.hp=Math.max(0,u.hp);o.rage=u.rage?1:0;if(u.boss)o.adds=u.waves||0}};
+ const put=u=>{if(u.pet){const p=!u.temp&&u.owner.adv.pet;if(p){p.x=u.x;p.y=u.y;p.f=L.d;p.dead=false;p.hp=Math.max(1,Math.round(p.maxhp*u.hp/u.max))}return}const o=u.adv||u.gm;o.x=u.x;o.y=u.y;if(u.adv){o.hp=clamp(Math.ceil(u.hp*u.show),1,o.maxhp);o.ult=u.ult}else{o.hp=Math.max(0,u.hp);o.rage=u.rage?1:0;if(u.boss){o.adds=u.waves||0;o.raised=u.raised}}};
  const evs=L.F.ev.splice(0);
  for(const e of evs)if(e.k==='hit'&&e.s.side==='h'){const a=(e.s.owner||e.s).adv;a.dealt=(a.dealt||0)+e.d;stat('dealt',e.d);if(a.trait==='Bold')trVal(a,e.d*.13);best('hit',e.d,{who:a.name,n:e.u.gm.n})}else if(e.k==='hit'&&e.u.adv){const v=Math.round(e.d*e.u.show);e.u.adv.taken=(e.u.adv.taken||0)+v;stat('taken',v)}
  for(const u of L.F.u)if(!u.dead)put(u);
  for(const e of evs){
   showEvent(L,e);if(e.k==='coin'){const a=e.u.adv,g=Math.max(1,Math.round(R(1,3)*L.d*goldCut(L.d)));a.bag.gold+=g;fx(L.d,e.u.x,e.u.y,`+${g}g`,'#ffd36a');continue}
+  if(e.k==='gone'&&e.u.gm){const i=L.fl.mons.indexOf(e.u.gm);if(i>=0)L.fl.mons.splice(i,1);continue}
   if(e.k!=='die')continue;const u=e.u;if(u.pet){const p=u.owner.adv.pet;if(p){p.dead=true;p.hp=0}log(`${u.n} goes down, whimpering.`,'bad','d');continue}
   if(u.gm){u.gm.x=u.x;u.gm.y=u.y;const al=[...L.h.values()].filter(h=>!h.dead).map(h=>h.adv),q=(e.s.owner||e.s).adv,k=q&&al.includes(q)?q:al[0];if(L.fl.mons.includes(u.gm))killMon(k,u.gm,L.fl);for(const h of L.h.values())if(!h.dead)heroStats(h,h.adv)}
   else{const a=u.adv;u.pic=url(advKey(a));a.ult=0;a.hp=0;a.x=u.x;a.y=u.y;u.lvl=a.lvl;die(a,L.fl,e.s.boss?'the '+e.s.n:an(e.s.n.toLowerCase()))}
  }
 }
 function endFight(L){
- fights.delete(L.d);const F=L.F,hs=[...L.h.values()];for(const u of hs){if(!u.pic)u.pic=url(advKey(u.adv));if(!u.dead)u.adv.foe=null}
+ fights.delete(L.d);L.fl.mons=L.fl.mons.filter(m=>m.k!=='pod');const F=L.F,hs=[...L.h.values()];for(const u of hs){if(!u.pic)u.pic=url(advKey(u.adv));if(!u.dead)u.adv.foe=null}
  const r={d:L.d,day:S.day,t0:L.t0,win:F.over==='win',t:F.t,up:hs.filter(u=>!u.dead).length,n:hs.length,v:ENG.verdicts(F),F,hs,max:Math.max(1,...F.hp.map(p=>p[2]))};
  if(F.over==='time')log(`The fight on B${L.d} breaks off.`,'','d');
  if(F.over!=='time'&&(F.t>=3||L.m.size>2)){reports.unshift(r);reports.length=Math.min(reports.length,25);toast(r);log(r.win?`The fight on B${L.d} is won in ${Math.round(F.t)} seconds${r.up<r.n?`, with ${r.up} of ${r.n} standing`:''}.`:`The party loses the fight on B${L.d}.`,r.win?'good':'bad','d')}
@@ -2026,6 +2066,7 @@ function enterDungeon(a){
 // ---------- monsters ----------
 // what a monster does until the fight reaches it: it closes in on whoever it sees, and the fight starts once they see it too (see fightTick)
 function actMon(m,fl,advs){
+ if(m.k==='pod')return;
  const pets=advs.filter(a=>a.pet&&!a.pet.dead&&a.pet.f===fl.d).map(a=>a.pet),occ=[...advs,...pets];
  let t=null,td=1e9;
  for(const a of occ){if(m.boss&&a.ret)continue;const d=cheb(m,a);if(d<td&&d<=7&&los(fl,m.x,m.y,a.x,a.y)){t=a;td=d}}
@@ -2035,7 +2076,7 @@ function actMon(m,fl,advs){
  else if(!t){if(m.tgT>0)m.tgT--;
   const al=!m.boss&&fl.mons.find(o=>o!==m&&o.tgT>0&&cheb(o,m)<=5);   // a guardian never leaves its hall to answer a call
   if(al){const c=advs.find(a=>a.id===al.tg);if(c&&cheb(m,c)<=12){if(!(m.tgT>0))fx(fl.d,m.x,m.y,'!','#ff5e4d');t=c;td=cheb(m,c);m.tg=c.id;m.tgT=4}}}
- if(!t&&m.boss){if(m.hp<m.maxhp){m.hp=Math.min(m.maxhp,m.hp+Math.ceil(m.maxhp*BAL.mend));if(m.hp===m.maxhp){m.adds=0;m.rage=0}}if(m.x!==m.hx||m.y!==m.hy){let best=null,bd=cheb(m,{x:m.hx,y:m.hy});for(const[dx,dy]of DIRS){const nx=m.x+dx,ny=m.y+dy;if(!walkM(fl,nx,ny,occ))continue;const d=cheb({x:nx,y:ny},{x:m.hx,y:m.hy});if(d<bd){bd=d;best=[nx,ny]}}if(!best){const g=m.hy*W+m.hx,p=bfs(W,H,m.x,m.y,n=>n===g,n=>walkM(fl,n%W,(n/W)|0,occ));if(p)best=[p.step%W,(p.step/W)|0]}if(best){m.x=best[0];m.y=best[1]}}return}
+ if(!t&&m.boss){if(m.hp<m.maxhp){m.hp=Math.min(m.maxhp,m.hp+Math.ceil(m.maxhp*BAL.mend));if(m.hp===m.maxhp){m.adds=0;m.rage=0;m.raised=0}}if(m.x!==m.hx||m.y!==m.hy){let best=null,bd=cheb(m,{x:m.hx,y:m.hy});for(const[dx,dy]of DIRS){const nx=m.x+dx,ny=m.y+dy;if(!walkM(fl,nx,ny,occ))continue;const d=cheb({x:nx,y:ny},{x:m.hx,y:m.hy});if(d<bd){bd=d;best=[nx,ny]}}if(!best){const g=m.hy*W+m.hx,p=bfs(W,H,m.x,m.y,n=>n===g,n=>walkM(fl,n%W,(n/W)|0,occ));if(p)best=[p.step%W,(p.step/W)|0]}if(best){m.x=best[0];m.y=best[1]}}return}
  if(!t&&m.drawn&&advs.length){const n=towards(fl,advs,m);if(n>=0&&walkM(fl,n%W,(n/W)|0,occ)){m.x=n%W;m.y=(n/W)|0}return}
  if(!t){if(Math.random()<.15){const[dx,dy]=pick(DIRS);if(walkM(fl,m.x+dx,m.y+dy,occ)){m.x+=dx;m.y+=dy}}return}
  if(td<=1)return;
@@ -2389,6 +2430,7 @@ const MK={
 };
 Object.assign(CUSTOM,{
  sporeling:MK.shroom('#3ac8a0','#c8ffe8','#e8e0c8','#1a1010'),myconid:MK.shroom('#c86a9a','#ffd8f0','#d8ccb0','#3a0a2a'),glowmoth:MK.bat('#8af0d0','#ffffff'),
+ pod:p=>{p('#3a1a30',4,5,8,9);p('#8a3a6a',5,4,6,10);p('#c86a9a',5,5,5,7);p('#e8a0c8',6,5,2,4);p('#c8ffe8',9,8,1,1);p('#c8ffe8',7,11,1,1);p('#c8ffe8',10,11,1,1);p('#5a8a4a',3,13,10,2);p('#3a6a3a',5,14,7,1)},
  sporemother:MK.shroom('#e86ac8','#fff0a0','#c8bca0','#ff3a6a'),
  brine:MK.slime('#3aa89a','#e8fff8'),crab:MK.crab('#c8603a','#e8804a','#1a1010'),
  bonebat:MK.bat('#e6e0cc','#ff5a2a'),banshee:MK.wraith('#d8d0f0','#ffffff'),
@@ -2434,7 +2476,7 @@ const MLOOK={
  Gorehorn:{skin:'#9a3a22',body:'#4a2018',legs:'#2a1410',horns:'#f0e4c8',tusk:1,weapon:'axe',s:1.85},
  'Hollow Matron':{custom:'wraith',s:1.8},
  'Ashen Wyrm':{custom:'dragon',s:2.1},
- sporeling:{custom:'sporeling',s:.8},myconid:{custom:'myconid',s:1.15},'moss troll':{skin:'#4a7a3a',body:'#3a5a2a',legs:'#2a3a1a',tusk:1,hair:'#6fd36a',beard:1,weapon:'club',s:1.4},glowmoth:{custom:'glowmoth',s:.9},
+ 'spore pod':{custom:'pod',s:.95},sporeling:{custom:'sporeling',s:.8},myconid:{custom:'myconid',s:1.15},'moss troll':{skin:'#4a7a3a',body:'#3a5a2a',legs:'#2a3a1a',tusk:1,hair:'#6fd36a',beard:1,weapon:'club',s:1.4},glowmoth:{custom:'glowmoth',s:.9},
  'brine ooze':{custom:'brine',s:.9},drowned:{skin:'#8ab0a0',body:'#2a4a4a',legs:'#1a3030',eyes:'#e8fff8',hair:'#3a6a4a',weapon:'sword'},'shellback crab':{custom:'crab',s:1.3},merrow:{skin:'#3a8ac8',body:'#2a5a7a',legs:'#1a3a5a',ears:1,eyes:'#ffe04a',weapon:'spear',s:1.1},
  'bone bat':{custom:'bonebat',s:.85},ghast:{skin:'#c8b8e0',body:'#3a2a4a',legs:'#2a1a3a',eyes:'#ff5aff'},'bone knight':{skin:'#e6e0cc',body:'#5a5a6a',legs:'#d8d2bc',ribs:1,eyes:'#a89aff',weapon:'sword',hat:'helm',helmc:'#7a7a8a',shield:'#4a3a6a',s:1.2},banshee:{custom:'banshee',s:1.1},
  'slag imp':{skin:'#c85a2a',body:'#5a2a1a',legs:'#3a1a0a',horns:'#2a1a10',ears:1,eyes:'#ffd36a',s:.75},duergar:{skin:'#8a8e94',body:'#4a4a52',legs:'#3a3a40',hair:'#2a2a2a',beard:1,hat:'helm',helmc:'#5a5e66',weapon:'mace',s:.95},'iron golem':{custom:'golemIron',s:1.45},'magma hound':{custom:'hound',s:1.1},
@@ -3115,16 +3157,18 @@ function showEvent(L,e){
  if(e.k==='word')add({k:'word',x:p.x,y:p.y-TS*.7,s:e.s,c:e.c,d:.9});
  if(e.k==='skill')add({k:'word',x:p.x,y:p.y-TS*.85,s:e.s,c:e.c,d:.8});
  if(e.k==='freeze'){impact(f,u.x,u.y,'#9fe8ff',true);sfx('ice',f)}
+ if(e.k==='rise'){burst(f,u.x,u.y,'#7affe0',14);add({k:'word',x:p.x,y:p.y-TS*.7,s:'Rises',c:'#7affe0',d:1})}
  if(e.k==='gone')burst(f,u.x,u.y,'#c8d8ff',8);
  if(e.k==='blink'){burst(f,e.x,e.y,u.pet?'#c8d8ff':'#c6f05a',12);sfx('whoosh',f)}
  if(e.k==='leap'){burst(f,u.x,u.y,'#d8d8d8',8);sfx('whoosh',f)}
  if(e.k==='ult'){V.banner={t:vt,s:e.s,c:e.c,pic:advKey(u.adv)};impact(f,u.x,u.y,e.c,true);burst(f,u.x,u.y,e.c,14);kick(f,5,calm?0:140);sfx('level',f)}
 }
 // ground effects, and what is going on with a fighter
-const ZONEC={sanct:['#ffe27a2e','#ffe27a','#ffe9a0'],bliz:['#9fd8ff30','#9fe8ff','#e8f8ff'],meteor:['#ff8a3a38','#ffb04a','#ffd36a'],fire:['#ff5a2a44','#ff8a3a','#ffc04a'],smoke:['#a8a8b89c','#d8d8e8','#e0e0ea']};
+const ZONEC={sanct:['#ffe27a2e','#ffe27a','#ffe9a0'],bliz:['#9fd8ff30','#9fe8ff','#e8f8ff'],meteor:['#ff8a3a38','#ffb04a','#ffd36a'],fire:['#ff5a2a44','#ff8a3a','#ffc04a'],smoke:['#a8a8b89c','#d8d8e8','#e0e0ea'],wwarn:['#ff3a2a38','#ff6a4a','#ff8a3a'],wfire:['#ff3a1a55','#ff6a2a','#ffc04a']};
 function zoneArt(g,z,S,vt){
- const x=(z.x+.5)*S,y=(z.y+.5)*S,r=(z.r+.5)*S,[a,b,c]=ZONEC[z.k],up=z.k==='sanct'||z.k==='fire',slow=up||z.k==='smoke';
+ const x=(z.x+.5)*S,y=(z.y+.5)*S,r=(z.r+.5)*S,[a,b,c]=ZONEC[z.k],up=z.k==='sanct'||z.k==='fire'||z.k==='wfire',slow=up||z.k==='smoke';
  g.fillStyle=a;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle=b;g.lineWidth=3;g.setLineDash([10,8]);g.lineDashOffset=-vt*30;g.stroke();g.setLineDash([]);
+ if(z.k==='wwarn'){g.fillStyle='#ff3a2a66';g.beginPath();g.arc(x,y,r*(1-Math.max(0,z.t)/z.T),0,7);g.fill();return}
  if(z.k==='meteor'){const f=Math.max(0,z.t/z.T),q=y-f*S*7,w=S*.5;g.fillStyle='#ff6a2a';g.beginPath();g.arc(x+f*S*2,q,w,0,7);g.fill();g.fillStyle='#ffd36a';g.beginPath();g.arc(x+f*S*2,q,w*.55,0,7);g.fill();g.fillStyle='#ff8a3a90';for(let i=1;i<5;i++)g.fillRect(x+f*S*2+i*7-6,q-i*S*.35,12-i*2,12-i*2);return}
  g.fillStyle=c;for(let i=0;i<(slow?14:26);i++){const t=i*2.4,d=r*Math.sqrt((i*.618)%1),q=(vt*(slow?.6:1.3)+i*.37)%1,n=z.k==='smoke'?9:z.k==='fire'?4:3;g.fillRect(x+Math.cos(t)*d+(up?0:(q-.5)*-30),y+Math.sin(t)*d+(up?-q*26:(q-.5)*(z.k==='smoke'?-20:50)),n,n)}
 }
@@ -3144,6 +3188,10 @@ function word(g,s,x,y,z,c,al,FZ){const q=z*(z<24?FZ:Math.min(FZ,1.3));g.globalAl
 function drawUnder(ctx,fl,T,ox,oy){
  const L=fights.get(fl.d);if(!L)return;if(speed>0)L.view.vt+=frameDt/1000*speed;const vt=L.view.vt;
  viewCtx(ctx,T,ox,oy,g=>{
+  // bones a guardian could still call back, glowing while it does
+  {const b=L.F.u.find(u=>u.boss&&!u.dead&&(u.sig==='barrow'&&!u.raised||u.sig==='heart'||u.cast&&u.cast.k==='grave')),lit=b&&b.cast&&b.cast.k==='grave';if(b)for(const o of L.F.graves.slice(-6)){if(!(fl.vis&&fl.vis[o.y*W+o.x]))continue;const x=(o.x+.5)*TS,y=(o.y+.7)*TS;
+   if(lit){g.globalAlpha=.35+.25*Math.sin(vt*9);g.fillStyle='#7affe0';g.beginPath();g.ellipse(x,y,TS*.42,TS*.22,0,0,7);g.fill();g.globalAlpha=1}
+   g.fillStyle='#1a1410';g.fillRect(x-13,y-3,26,8);g.fillStyle=lit?'#c8fff0':'#d8d2bc';g.fillRect(x-12,y-2,14,3);g.fillRect(x-4,y+1,15,3);g.fillRect(x+3,y-8,8,7);g.fillStyle='#1a1410';g.fillRect(x+4,y-6,2,2);g.fillRect(x+8,y-6,2,2)}}
   for(const z of L.F.zones)zoneArt(g,z,TS,vt);
   for(const m of L.F.u){const c=m.cast;if(m.dead||!c||!c.area||!(fl.vis&&fl.vis[c.y*W+c.x]))continue;const x=(c.x+.5)*TS,y=(c.y+.5)*TS,r=(c.r+.5)*TS;g.fillStyle='#ff3a2a38';ring(g,x,y,r);g.fill();g.fillStyle='#ff3a2a66';ring(g,x,y,r*(1-c.t/c.T));g.fill();g.strokeStyle='#ff6a4a';g.lineWidth=3;ring(g,x,y,r);g.stroke()}
  });
@@ -3154,6 +3202,7 @@ function drawOver(ctx,fl,T,ox,oy){
   for(const u of l){const p=at(u),s=szOf(u),x=p.x,y=p.y,bot=y+TS*.46,top=bot-s;
    if(u.adv&&u.ult>=100){g.strokeStyle='#ffd36a';g.globalAlpha=.5+.4*Math.sin(vt*7);g.lineWidth=3;g.beginPath();g.ellipse(x,y+TS*.42,TS*.46,TS*.19,0,0,7);g.stroke();g.globalAlpha=1}
    if(u.k==='archer'){const f=u.face;g.strokeStyle='#c98a4a';g.lineWidth=3;g.beginPath();g.arc(x+f*s*.2,y,s*.32,f>0?-1.2:Math.PI-1.2,f>0?1.2:Math.PI+1.2);g.stroke();g.strokeStyle='#f0e8d8';g.lineWidth=1;g.beginPath();g.moveTo(x+f*s*.31,y-s*.3);g.lineTo(x+f*(u.cast?-s*.1:s*.31),y);g.lineTo(x+f*s*.31,y+s*.3);g.stroke()}
+   if(u.k==='pod'){const q=1-(u.hat===undefined?7:u.hat)/7;g.strokeStyle='#0a0405';g.lineWidth=6;ring(g,x,y+6,TS*.42);g.stroke();g.strokeStyle=q>.65?'#ff6a4a':'#c8ffe8';g.lineWidth=4;g.beginPath();g.arc(x,y+6,TS*.42,-1.57,-1.57+6.28*q);g.stroke()}
    if(u.k==='shaman'){const q=x+u.face*s*.4;g.fillStyle='#8a5a34';g.fillRect(q-2,y-s*.4,4,s*.8);g.fillStyle=u.cast?'#d8ffa0':'#7fe06a';ring(g,q,y-s*.42,u.cast?8:5);g.fill()}
    unitMarks(g,u,x,y,s,TS,vt);
    if(u.frozen>0){g.fillStyle='#8fdcff70';g.fillRect(x-s*.42,top+s*.05,s*.84,s*.95);g.strokeStyle='#d8f6ff';g.lineWidth=2;g.strokeRect(x-s*.42,top+s*.05,s*.84,s*.95)}
@@ -3818,7 +3867,7 @@ const TUT=[
  {id:'upgrade',t:'Upgrade a workshop',say:'A higher-level artisan makes stronger gear, and good quality comes up more often.',goals:[['Upgrade any artisan to level 2',()=>TRK.some(k=>stnOf(k)>=2)]],at:()=>TRK.find(k=>hasPro(k)&&RECIPES().some(r=>r.hall===k&&canPay(r)))||TRK.find(hasPro)||'steward',tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:['Upgrades need gold, materials and gems. Each artisan levels up separately.','The window shows how your chances will change before you pay.']},
  {id:'stats',t:'See how you are doing',say:'The stats board keeps count of everything, with each adventurer\'s record and your trophies.',goals:[['Open the stats board',()=>tab==='stats']],at:[15,7],more:['The plaques on the left side of that wall show your proudest kills.']},
  {id:'prep',t:'Prepare for the guardian',say:'A guardian waits on B10 and blocks the stairs. It is far tougher than anything above it, so spend a few days levelling up and finding better gear first.',goals:[['Reach B9',()=>S.deepest>=9,()=>`B${Math.min(9,S.deepest)}/B9`],['Have a party of four',()=>S.advs.length>=4||S.bossKills>0,()=>`${Math.min(4,S.advs.length)}/4`],['Average level 17',()=>lvAvg()>=17||S.bossKills>0,()=>`Lv ${Math.floor(Math.min(17,lvAvg()))}/17`]],more:['Fill all the beds you can afford, and have potions ready for everyone. The tailor can sew belts that hold more.','Equip your upgrades, and serve a meal that day.','A Warrior and a Cleric make this fight much easier. Without either, expect to lose people.']},
- {id:'boss',t:'Defeat the guardian of B10',say:'Set the floor to B10 and let them at it. Red ground means a crushing blow is coming; a filling gold bar is its dread pulse, which can be interrupted.',goals:[['Defeat the B10 guardian',()=>S.bossKills>0]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['A Guardian braces against the crushing blow. Others try to step out of it.','Its dread pulse hits everyone. Set someone\'s skill to "Hold it to interrupt or shatter" to stop it.','If it goes badly, the Fight report says why.','It calls waves of servants as it weakens, so bring a full party.','It heals once you leave, so it has to fall in one go. If they lose, change their tactics, level up and improve their gear before trying again.']},
+ {id:'boss',t:'Defeat the guardian of B10',say:'Set the floor to B10 and let them at it. Red ground means a crushing blow is coming; a filling gold bar is its dread pulse, which can be interrupted. At half health he calls his fallen helpers back, and that can be interrupted too.',goals:[['Defeat the B10 guardian',()=>S.bossKills>0]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['A Guardian braces against the crushing blow. Others try to step out of it.','Its dread pulse hits everyone. Set someone\'s skill to "Hold it to interrupt or shatter" to stop it.','If it goes badly, the Fight report says why.','It calls waves of servants as it weakens, so bring a full party.','It heals once you leave, so it has to fall in one go. If they lose, change their tactics, level up and improve their gear before trying again.']},
  {id:'end',t:'The Deepwell is yours',say:'You did it! The Deepwell goes down 100 floors, with a guardian on every tenth. Beat one and a portal opens past the floors you have cleared, into a new part of the dungeon with its own resources.',goals:[],more:['Portals: beating the B10 guardian links B1 straight to B11. The B20 guardian links B11 to B21, and so on down. The party uses these waystones on their own, both going down and coming home.','Resources: every ten floors has its own ore, herb, hide and gem, found nowhere else. They make stronger gear and potions, and let you upgrade your workshops further.','Dangers: each part has new monsters and a twist of its own, such as freezing cold or webs. A banner tells you when the party arrives.','Rare gear starts to appear now, epic from B50 and legendary from B70.','The last guardian waits on B100. Come and ask me if you want to hear any of this again.']},
 ];
 // lessons that wait for something to happen, and then go first
@@ -3925,7 +3974,8 @@ function renderUI(){
    if(opening){lastPopTab=tab;$('.popx').focus({preventScroll:true})}}}
  const maxF=Math.max(...Object.keys(S.floors).map(Number));
  let fh='';for(let d=1;d<=maxF;d++){const n=S.advs.filter(a=>a.status==='dungeon'&&a.floor===d).length;const zz=ZONES[zoneOf(d)];fh+=`<button data-floor="${d}" class="${S.view===d?'on':''}" style="box-shadow:inset 0 -2px 0 ${zz.c}" title="${zz.n}${sealed(S.floors[d])?` · the ${bossOf(S.floors[d]).n} guards the stairs down`:''}">B${d}${sealed(S.floors[d])?' ☠':''}${S.floors[d]&&(portalTo(S.floors[d],true)||portalTo(S.floors[d],false))?' ◈':''}${n?' · '+n+' @':''}</button>`}
- $('#floors').innerHTML=fh;
+ // a hundred floors would crowd out the map, so the buttons scroll, and follow the floor on show
+ {const F=$('#floors'),k=S.view+'/'+maxF;if(F.dataset.h!==fh){const st=F.scrollTop;F.innerHTML=fh;F.scrollTop=st;F.dataset.h=fh}if(F.dataset.k!==k){F.dataset.k=k;const b=F.querySelector('.on');if(b)F.scrollTop=b.offsetTop-F.offsetTop-F.clientHeight/2+b.offsetHeight/2}}
  if(!pDown){const html=partyHTML();if(html!==lastParty){$('#party').innerHTML=html;lastParty=html}}
  const fl=S.floors[S.view];
  $('#hint').textContent=fl&&fl.seen.some(Boolean)?'':S.advs.length?'Unexplored. Click the cellar stairs in the inn to send your party down.':S.beds?'Nobody to send down yet. Click the recruiting board in the inn to hire adventurers.':'Nobody to send down yet. Talk to Wick, the steward, in the inn to build a bed.';
