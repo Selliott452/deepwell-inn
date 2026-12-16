@@ -55,7 +55,7 @@ The bar shows the day, your gold and your deepest floor, with four buttons:
 
 | Window | What's in it |
 | --- | --- |
-| Character sheet | **Summary** for their trait, rarity, class and what that class brings before gear, **Equipment** for what they wear, and **Specialization** for both paths, their four abilities and [tactics](classes.md#tactics). It opens on the tab you used last. The tabs down its left side (along the top on a phone) switch between adventurers. The gold **Party** tab, set apart from the rest, sums up everyone: health, experience, attack, defence, crit, average gear level and upgrades waiting in the stash. [Reserves](adventurers.md#reserves) are listed and swapped there too |
+| Character sheet | **Summary** for their trait, rarity, class and what that class brings before gear, **Equipment** for what they wear, and **Specialization** for both paths, their four abilities and [tactics](classes.md#tactics). It opens on the tab you used last. The tabs down its left side (along the top on a phone) switch between adventurers, with the reserves after the party. The gold **Party** tab, set apart from the rest, sums up everyone: health, experience, attack, defence, crit, average gear level and upgrades waiting in the stash. [Reserves](adventurers.md#reserves) are listed and swapped there too |
 | Battle report | What the party and the enemies did over a whole delve |
 | Stash | Everything you own, with filters, sorting and comparisons |
 | Stats board | **Overview**, **Last delve**, **Adventurers** and **Trophies** |
