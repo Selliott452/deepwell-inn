@@ -17,6 +17,18 @@
 
 On a phone, the party list runs sideways and the first card leads.
 
+## The party cards
+
+Down the left side of each card are four icons:
+
+| Icon | Shows |
+| --- | --- |
+| First and second ability | A dark shade that sweeps away like a clock as the ability recharges in a fight |
+| Ultimate | Fills with colour from the bottom up. A gold frame means it is ready |
+| Potion | How many potions they carry. At the inn, how many they will pack when they set off |
+
+An ability they haven't learned yet shows the level it unlocks at. Beside the [trait](adventurers.md) are the gear in their pack and the gold they carry, while they are away. Clerics also show their heals left (✚), and ↻ means Auto is on.
+
 ## Keyboard
 
 | Key | Does |

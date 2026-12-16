@@ -34,16 +34,23 @@ h1{font:700 30px/1.05 'Pixelify Sans',sans-serif;margin:0;color:var(--acc)}
 .daybar i{display:block;height:100%;background:var(--gold)}
 .speed{display:flex;gap:4px;margin-left:auto}
 .speed button{padding:6px 10px}#playBtn{min-width:84px}
-main{display:grid;grid-template-columns:min(calc((100dvh - 58px)*.92),42vw) minmax(0,1fr) 220px;height:calc(100dvh - 58px)}
+main{display:grid;grid-template-columns:min(calc((100dvh - 58px)*.92),42vw) minmax(0,1fr) 250px;height:calc(100dvh - 58px)}
 #party{background:#140809;border-left:3px solid #000;display:flex;flex-direction:column;gap:6px;padding:8px;overflow:auto;min-height:0}
 #party h2{font-size:17px;margin:2px 2px 2px;display:flex;justify-content:space-between}
 .dock{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#1d0d0e;border-top:2px solid #ffffff24;display:flex;flex-direction:column;gap:6px;flex:none;z-index:2}
 .dock .step{justify-content:space-between}.dock .step span{font-size:18px}.dock .dact button{flex:1 1 auto}.dock .dact .go{flex-basis:100%}
-.pf{display:grid;grid-template-columns:44px minmax(0,1fr);gap:3px 8px;align-items:center;text-align:left;padding:6px;border:2px solid #ffffff1a;border-radius:8px;background:#ffffff0a;flex:none}
-.pf .abr{grid-column:1/-1;display:flex;gap:3px;min-height:0}.pf img.abi,.abr img.abi,.gearrow img.abi{width:22px;height:22px;grid-row:auto;border-radius:4px;image-rendering:pixelated;background:none}
+.pf{display:grid;grid-template-columns:28px 44px minmax(0,1fr);gap:4px 8px;align-items:center;text-align:left;padding:6px;border:2px solid #ffffff1a;border-radius:8px;background:#ffffff0a;flex:none}
+.pf .kit{grid-row:1/4;display:flex;flex-direction:column;gap:3px;align-self:start}
+.ab{position:relative;display:block;width:28px;height:28px;border-radius:5px;overflow:hidden;background:#0008;--p:1}.pf .ab img{position:absolute;inset:0;width:28px;height:28px;border-radius:0;background:none;image-rendering:pixelated}
+.ab.rad::after{content:'';position:absolute;inset:0;background:conic-gradient(#0000 calc(var(--p)*360deg),#0a0405c8 0)}
+.ab.ult .un{filter:grayscale(1) brightness(.4)}.ab.ult .up{clip-path:inset(calc((1 - var(--p))*100%) 0 0 0)}.ab.ult::after{content:'';position:absolute;left:0;right:0;bottom:calc(var(--p)*100%);height:2px;margin-bottom:-1px;background:#ffd36a}.ab.ult.full{box-shadow:0 0 0 2px #ffd36a,0 0 8px #ffd36a}.ab.ult.full::after{display:none}
+.ab.off{border:1px dashed #ffffff30;display:grid;place-items:center;font-size:11px;color:var(--dim);line-height:1}
+.ab.pot b{position:absolute;right:1px;bottom:0;font-size:13px;line-height:1;color:#fff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000,0 0 3px #000}.ab.pot.home img{opacity:.55}.ab.pot.none img{filter:grayscale(1);opacity:.45}.ab.pot.none b{color:#ff7a6a}
+.pf .who{display:grid;gap:1px;min-width:0}.pf .tline{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);white-space:nowrap;min-width:0}.pf .tline .full{color:#ffb070;font-weight:700}.pf .tline .gp{color:#ffd36a}
+.pf .abr{display:flex}.abr img.abi,.gearrow img.abi{width:22px;height:22px;grid-row:auto;border-radius:4px;image-rendering:pixelated;background:none}
 img.abi.cd{opacity:.35;filter:grayscale(.7)}
 .abr{display:flex;gap:4px;flex-wrap:wrap}
-.trait{display:inline-flex;align-items:center;gap:3px;padding:0 7px 0 3px;height:22px;border-radius:4px;font-size:13px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);white-space:nowrap}.trait img,.pf .trait img{width:18px;height:18px;grid-row:auto;background:none;border-radius:0;image-rendering:pixelated}
+.trait{display:inline-flex;align-items:center;gap:3px;padding:0 7px 0 3px;height:22px;border-radius:4px;font-size:13px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);white-space:nowrap}.trait img{width:18px;height:18px;grid-row:auto;background:none;border-radius:0;image-rendering:pixelated}
 .clsbox{border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 9%,transparent);padding:8px 10px;font-size:15px;line-height:1.35}.clsbox b{color:var(--tc);font-size:17px}.clsbox p{margin:2px 0 4px}.clsbox ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}.clsbox li{padding-left:18px;position:relative}.clsbox li::before{position:absolute;left:1px;font-weight:700}.clsbox li.up{color:inherit}.clsbox li.dn{color:#ffb3a6}.clsbox li.up::before{content:'+';color:var(--good)}.clsbox li.dn::before{content:'−';color:#ff9a8a}.rolet{margin-left:8px;padding:1px 8px;border-radius:4px;background:var(--tc);color:#1a0d10;font-size:13px;font-weight:700}.newcls{color:var(--good);font-size:14px}
 .traitbox{display:flex;gap:10px;align-items:center;padding:6px 10px;margin:8px 0;border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 10%,transparent);font-size:15px;line-height:1.35}.traitbox>img{width:32px;height:32px;image-rendering:pixelated;flex:none}.traitbox b{color:var(--tc)}.tup{color:var(--good);margin-right:8px}.tdn{color:#ff9a8a}
 .stabs{display:flex;gap:6px;border-bottom:1px solid #ffffff22}.stabs button{border-radius:6px 6px 0 0;border-bottom:none}.stabs button.on{background:var(--acc);color:#1a0c08;font-weight:700}
@@ -55,11 +62,11 @@ img.abi.cd{opacity:.35;filter:grayscale(.7)}
 .abl img{width:32px;height:32px;image-rendering:pixelated;border-radius:5px;flex:none}.abl small{color:var(--dim)}
 @media(max-width:540px){.paths{grid-template-columns:1fr}}
 .pf.cur{border-color:var(--acc);background:#ff8a3d1f}
-.pf img{width:44px;height:44px;image-rendering:pixelated;background:#0008;border-radius:6px;grid-row:1/3}
+.pf>img{width:44px;height:44px;image-rendering:pixelated;background:#0008;border-radius:6px}
 .pf .nm{font-weight:700;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pf .nm small{font-weight:400;color:var(--dim);font-size:13px}
-.pf .loc{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pf .bars{grid-column:1/-1;gap:6px;font-size:13px}
+.pf .cl{font-size:13px;line-height:1.15;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf .cl .out{color:#ff7a6a}
+.pf .loc{font-size:13px;color:var(--dim);white-space:nowrap;display:flex;align-items:center;min-width:0}.pf .loc .dot{flex:none}.pf .loc>span:not(.xpdr){overflow:hidden;text-overflow:ellipsis}
+.pf .bars{grid-column:2/-1;gap:6px;font-size:13px}
 .pf.empty{display:flex;align-items:center;justify-content:center;color:var(--dim);border-style:dashed;font-size:14px;min-height:72px;background:transparent}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .dot.inn{background:var(--good)}.dot.dun{background:var(--acc)}.dot.ret{background:#7fb2ff}.dot.go{background:var(--gold)}
@@ -120,7 +127,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 #log{list-style:none;margin:0;padding:6px 12px 8px;height:140px;overflow:auto;background:#07080a;font-size:15px}
 #log li{padding:1px 0;color:#cdbfa8}
 #log .good{color:var(--good)}#log .bad{color:var(--bad)}#log .sys{color:var(--gold)}#log .deep{color:#a9c4ff}
-.xpdr{display:inline-block;font-size:12px;font-weight:700;color:#ffb35c;margin-left:4px}.xpdr.none{color:#ff7a5a}.pf .abr{align-items:center}.pf .xpdr{margin-left:auto;padding:1px 6px;border-radius:4px;background:#ffb35c1f;white-space:nowrap}.pf .xpdr.none{background:#ff7a5a1f}#log .fest{color:#ffb35c;font-weight:700}
+.xpdr{display:inline-block;font-size:12px;font-weight:700;color:#ffb35c;margin-left:4px}.xpdr.none{color:#ff7a5a}.pf .xpdr{margin:0;padding:0 5px;border-radius:4px;background:#ffb35c1f;white-space:nowrap}.pf .xpdr.none{background:#ff7a5a1f}#log .fest{color:#ffb35c;font-weight:700}
 .evchip{margin-left:8px;padding:2px 8px;border-radius:10px;font:700 13px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;color:var(--ec);background:color-mix(in srgb,var(--ec) 16%,transparent);border:1px solid color-mix(in srgb,var(--ec) 55%,transparent);vertical-align:middle;cursor:pointer}
 .calhead{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.calm{font:700 22px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;color:var(--gold)}
 .calnow{display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ec) 60%,transparent);background:color-mix(in srgb,var(--ec) 12%,#00000040)}
@@ -173,7 +180,7 @@ img.empty{opacity:.28}
  #dunSide{border-left:0;border-top:3px solid #000}
  #party{flex-direction:row;overflow-x:auto;border-left:0;border-top:3px solid #000;order:-1}
  #party h2{display:none}
- .pf{width:210px}.pf.insb::after,.pf.insa::after{left:auto;right:auto;top:-2px;bottom:-2px;width:4px;height:auto}.pf.insb::after{left:-7px}.pf.insa::after{right:-7px}
+ .pf{width:240px}.pf.insb::after,.pf.insa::after{left:auto;right:auto;top:-2px;bottom:-2px;width:4px;height:auto}.pf.insb::after{left:-7px}.pf.insa::after{right:-7px}
  .dock{order:-1;position:static;margin:0;width:210px;border:2px solid #ffffff24;border-radius:8px;justify-content:center}
  #innCv{flex:none;height:auto;aspect-ratio:24/29}
  .cvwrap{height:62vh}
@@ -202,7 +209,7 @@ select.grp{font:inherit;font-size:12px;color:inherit;background:#2a1f1a;border:1
 .pname{background:none;border:0;padding:2px 4px;margin:-2px -4px;border-radius:6px;font:inherit;color:inherit;cursor:pointer}.pname b{color:#8ae05a}.pname span{color:#ffffff59;font-size:12px}.pname:hover{background:#ffffff12}.pname:hover span{color:#8ae05a}
 input.pren{font:inherit;font-weight:700;color:#dfffd8;background:#0d1a10;border:1px solid #6fd36a;border-radius:6px;padding:3px 6px;width:150px}
 .lead{color:#ffd36a;font-size:12px;font-weight:700;white-space:nowrap;padding:0 4px}
-.plist{display:contents}.pf{position:relative}.pf[data-drag]{cursor:pointer}.pf .grip{position:absolute;top:1px;right:1px;width:26px;height:28px;border-radius:5px;padding:0;display:grid;place-items:center;font-size:18px;color:#ffffff73;cursor:grab}.pf:hover .grip{color:#ffd36a}.pf .grip~.nm{padding-right:22px}@media(pointer:coarse){.pf .grip{width:38px;height:38px;font-size:22px}.pf .grip~.nm,.pf .grip~.loc{padding-right:34px}}.crown{color:#ffd36a}.drag-on #party{outline:2px dashed #ffffff2e;outline-offset:-3px}.pf.dghost{position:fixed;background:#2a1d18}.pf.insb::after,.pf.insa::after{content:'';position:absolute;left:-2px;right:-2px;height:4px;border-radius:2px;background:#8ae05a}.pf.insb::after{top:-7px}.pf.insa::after{bottom:-7px}.pblock .drow.insb{box-shadow:0 -3px 0 #8ae05a}.pblock .drow.insa{box-shadow:0 3px 0 #8ae05a}.pblock.dover.at0 .phead{box-shadow:0 3px 0 #8ae05a;border-radius:4px}
+.plist{display:contents}.pf{position:relative}.pf[data-drag]{cursor:pointer}.pf .grip{position:absolute;top:1px;right:1px;width:26px;height:28px;border-radius:5px;padding:0;display:grid;place-items:center;font-size:18px;color:#ffffff73;cursor:grab}.pf:hover .grip{color:#ffd36a}.pf .grip~.who .nm{padding-right:22px}@media(pointer:coarse){.pf .grip{width:38px;height:38px;font-size:22px}.pf .grip~.who .nm,.pf .grip~.who .cl{padding-right:34px}}.crown{color:#ffd36a}.drag-on #party{outline:2px dashed #ffffff2e;outline-offset:-3px}.pf.dghost{position:fixed;background:#2a1d18}.pf.insb::after,.pf.insa::after{content:'';position:absolute;left:-2px;right:-2px;height:4px;border-radius:2px;background:#8ae05a}.pf.insb::after{top:-7px}.pf.insa::after{bottom:-7px}.pblock .drow.insb{box-shadow:0 -3px 0 #8ae05a}.pblock .drow.insa{box-shadow:0 3px 0 #8ae05a}.pblock.dover.at0 .phead{box-shadow:0 3px 0 #8ae05a;border-radius:4px}
 .retday{background:#2a1a3a;border:1px solid #9a5aff66;border-radius:8px;padding:8px 10px;color:#e0ccff}
 .cday{position:relative}.cday .cr{position:absolute;right:3px;top:1px;color:#b88aff;font-size:12px}
 .pblock.pc2{border-color:#6fb8ff59;background:#121a2433}.pc2 .pname b{color:#7fc4ff}.ptag.p2{color:#7fc4ff}
@@ -210,7 +217,7 @@ input.pren{font:inherit;font-weight:700;color:#dfffd8;background:#0d1a10;border:
 .pblock.pc4{border-color:#e07aff59;background:#1e122433}.pc4 .pname b{color:#e8a0ff}.ptag.p4{color:#e8a0ff}
 .pblock.pc5{border-color:#ff7a8a59;background:#24121633}.pc5 .pname b{color:#ff9aa6}.ptag.p5{color:#ff9aa6}
 .pf .pxp{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);white-space:nowrap}.pf .pxp b{flex:1;height:5px;border-radius:3px;background:#0000008c;overflow:hidden}.pf .pxp i{display:block;height:100%;background:#ffd36a}
-.pf .pkit{grid-column:1/-1;display:flex;gap:10px;font-size:12px;color:var(--dim);white-space:nowrap}.pf .pkit .out{color:#ff7a6a}.pf .pkit .full{color:#ffb070;font-weight:700}
+
 
 .cfx{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 22%,transparent),rgba(0,0,0,.74) 62%);animation:cfxIn .25s ease-out}
 .cfx.out{animation:cfxOut .26s ease-in forwards}
@@ -2884,6 +2891,24 @@ function abRow(a,cls=''){
  const k=kitOf(a),l=skLv(a),L=fightOf(a),u=L&&L.h.get(a.id),ch=Math.round(a.ult??25),r=[0,1,2].map(i=>rankAt(l,i)),im=(b,i,x='')=>`<img class="abi${x} ${cls}" src="${url(abIcon(b.ic))}" alt="" title="${esc(`${b.n} ${ROM[r[i]]}: ${b.d}`)}">`;
  return(r[0]?im(k.quick,0):'')+(r[1]?im(k.skill,1,u&&u.cdS>0?' cd':''):'')+(r[2]?`<span class="ultw${ch>=100?' on':''}" title="${ch}% charged">${im(k.ult,2)}<i><b style="width:${ch}%"></b></i></span>`:'');
 }
+// down the side of a party card: the three abilities and the potions. tickKits moves the timers between redraws
+function kitCol(a,packs){
+ const k=kitOf(a),l=skLv(a),r=[0,1,2].map(i=>rankAt(l,i)),sl=slots(k),away=a.status!=='inn',n=away?pN(a):packs,t=away?[...a.pots.keys()].filter(i=>a.pots[i]).pop():[...S.pots.keys()].filter(i=>S.pots[i]).pop();
+ return `<span class="kit">${sl.map((b,i)=>{
+  if(!r[i])return `<span class="ab off" title="${esc(b.n)} unlocks at level ${LEARN[i]-early(a)}">Lv${LEARN[i]-early(a)}</span>`;
+  const u=url(abIcon(b.ic)),tt=esc(`${b.n} ${ROM[r[i]]}: ${b.d}`);
+  return i<2?`<span class="ab rad" data-t="${i}" title="${tt}"><img src="${u}" alt=""></span>`:`<span class="ab ult" data-t="2" title="${tt}"><img class="un" src="${u}" alt=""><img class="up" src="${u}" alt=""></span>`}).join('')}<span class="ab pot${away?'':' home'}${n?'':' none'}" title="${away?n?'Carrying '+potStr(a):'No potions left':n?`Packs ${potsN(n)} when they set off`:'No potions to pack'}"><img src="${url(itemKey('potion',POTS[t??0].c))}" alt=""><b aria-label="${potsN(n)}">${n}</b></span></span>`;
+}
+const kitP=new Map();
+function tickKits(dt){
+ for(const c of document.querySelectorAll('.pf[data-id]')){
+  const a=S.advs.find(a=>a.id===+c.dataset.id);if(!a)continue;const L=fightOf(a),u=L&&L.h.get(a.id),k=kitOf(a);
+  for(const e of c.querySelectorAll('.ab[data-t]')){
+   const i=+e.dataset.t,key=a.id+'/'+i,to=i===2?clamp((u?u.ult:a.ult??25)/100,0,1):u?1-clamp((i?u.cdS:u.cdQ)/slots(k)[i].cd,0,1):1;
+   let p=kitP.get(key)??to;p=i<2&&to<p-.3?to:p+(to-p)*Math.min(1,dt/90);if(Math.abs(to-p)<.004)p=to;kitP.set(key,p);
+   const v=p.toFixed(3);if(e.dataset.v!==v){e.dataset.v=v;e.style.setProperty('--p',v);if(i===2)e.classList.toggle('full',p>=1)}
+  }}
+}
 // what a class is for, in plain words
 const classBox=a=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div><p>${c.sum}</p><ul>${c.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${c.bad}</li></ul></div>`};
 // each setting with what the chosen option does, word for word what the engine follows
@@ -3990,11 +4015,11 @@ function mealBar(){
 }
 function partyHTML(){
  const below=S.advs.filter(a=>a.status==='dungeon').length;
- const order=crewAll(),many=order.length>1;
+ const order=crewAll(),many=order.length>1,packs={};let left=pN(S);for(const a of order)if(a.status==='inn'){packs[a.id]=Math.min(beltN(),left);left-=packs[a.id]}
  const pf=order.map((a,i)=>{
   const dun=a.status==='dungeon',dc=a.ret?'ret':dun?'dun':a.status==='leaving'?'go':'inn';
   const loc=dun||a.status==='leaving'?statusText(a):'Inn · '+statusText(a);
-  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}"><img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span> <small title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</small>${false?` <small class="ptag p${a.grp}" title="${esc(pname(a.grp))}">⚑${a.grp}</small>`:''}${a.auto?` <small class="autotag" title="Auto-delving B${a.target}">↻ B${a.target}</small>`:''}</span><span class="loc"><i class="dot ${dc}"></i>${esc(loc)}</span><span class="abr">${traitChip(a)}${abRow(a)}${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:''})()}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span>${dun?`<span class="pkit"><span class="${pN(a)?'':'out'}" title="${pN(a)?potStr(a):'No potions left'}">⚗ ${pN(a)} potion${pN(a)===1?'':'s'}</span>${healMax(a)?`<span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span title="Gold carried">${a.bag.gold}g</span></span>`:''}</button>`;
+  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}${a.auto?` <small class="autotag" title="Auto-delving B${a.target}">↻</small>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?(a.bag.gold/1e3).toFixed(1)+'k':a.bag.gold+'g'}</span>`:''}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
  });
  for(let i=S.advs.length;i<MAXADV;i++)pf.push(i<S.beds?'<button class="pf empty" data-tab="recruit">Empty bed · hire someone</button>':'<button class="pf empty" data-tab="steward">No bed yet · build one</button>');
  return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+`<div class="plist" data-drop="1">${pf.join('')}</div>`+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
@@ -4153,7 +4178,7 @@ function renderUI(){
  let fh='';for(let d=1;d<=maxF;d++){const n=S.advs.filter(a=>a.status==='dungeon'&&a.floor===d).length;const zz=ZONES[zoneOf(d)];fh+=`<button data-floor="${d}" class="${S.view===d?'on':''}" style="box-shadow:inset 0 -2px 0 ${zz.c}" title="${zz.n}${sealed(S.floors[d])?` · the ${bossOf(S.floors[d]).n} guards the stairs down`:''}">B${d}${sealed(S.floors[d])?' ☠':''}${S.floors[d]&&(portalTo(S.floors[d],true)||portalTo(S.floors[d],false))?' ◈':''}${n?' · '+n+' @':''}</button>`}
  // a hundred floors would crowd out the map, so the buttons scroll, and follow the floor on show
  {const F=$('#floors'),k=S.view+'/'+maxF;if(F.dataset.h!==fh&&!fdrag){const st=F.scrollLeft;F.innerHTML=fh;F.scrollLeft=st;F.dataset.h=fh;floorEnds()}if(F.dataset.k!==k&&!fdrag){F.dataset.k=k;const b=F.querySelector('.on');if(b){const r=b.getBoundingClientRect(),q=F.getBoundingClientRect();F.scrollLeft+=r.left-q.left-(q.width-r.width)/2}}}
- if(!pDown){const html=partyHTML();if(html!==lastParty){$('#party').innerHTML=html;lastParty=html}}
+ if(!pDown){const html=partyHTML();if(html!==lastParty){$('#party').innerHTML=html;lastParty=html;tickKits(0)}}
  const fl=S.floors[S.view];
  $('#hint').textContent=fl&&fl.seen.some(Boolean)?'':S.advs.length?'Unexplored. Click the cellar stairs in the inn to send your party down.':S.beds?'Nobody to send down yet. Click the recruiting board in the inn to hire adventurers.':'Nobody to send down yet. Talk to Wick, the steward, in the inn to build a bed.';
  renderSheet();
@@ -4300,7 +4325,7 @@ $('#party').addEventListener('keydown',e=>{
  const up=e.key==='ArrowUp'||e.key==='ArrowLeft',r=e.target.closest('[data-drag]');if(!e.altKey||!r||!(up||e.key==='ArrowDown'||e.key==='ArrowRight'))return;
  e.preventDefault();const a=S.advs.find(x=>x.id===+r.dataset.drag);if(!a||!a.grp)return;
  const i=partyOf(a.grp).indexOf(a)+(up?-1:1);if(i<0||i>=partyOf(a.grp).length)return;
- placeAt(a,a.grp,i);lastParty=partyHTML();$('#party').innerHTML=lastParty;$(`#party [data-drag="${a.id}"]`)?.focus();
+ placeAt(a,a.grp,i);lastParty=partyHTML();$('#party').innerHTML=lastParty;tickKits(0);$(`#party [data-drag="${a.id}"]`)?.focus();
 });
 addEventListener('pointermove',e=>{
  if(!pdrag)return;
@@ -4364,6 +4389,7 @@ function frame(now){
  for(const e of fxs)e.t+=dt;fxs=fxs.filter(e=>e.t<(e.life||900));
  drawInn(now);drawDun(now);
  if(dirty||now-lastUI>450){renderUI();lastUI=now}
+ tickKits(dt);
  if(logDirty)renderLog();
  requestAnimationFrame(frame);
 }
