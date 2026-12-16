@@ -48,7 +48,7 @@ Monsters drawn by [noise](dungeon.md#noise) give 30% of the normal amount.
 
 ## Personality traits
 
-Everyone has one, with a perk and a catch. They all take effect in the dungeon.
+About two in three recruits have one, with a perk and a catch that take effect in the dungeon. The rest have no trait. Your first two recruits always have one.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Trait | Perk | Catch | Helps |
 | :-: | --- | --- | --- | --- |
