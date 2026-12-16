@@ -54,13 +54,10 @@ img.abi.cd{opacity:.35;filter:grayscale(.7)}
 .clsbox{border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 9%,transparent);padding:8px 10px;font-size:15px;line-height:1.35}.clsbox b{color:var(--tc);font-size:17px}.clsbox p{margin:2px 0 4px}.clsbox ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}.clsbox li{padding-left:18px;position:relative}.clsbox li::before{position:absolute;left:1px;font-weight:700}.clsbox li.up{color:inherit}.clsbox li.dn{color:#ffb3a6}.clsbox li.up::before{content:'+';color:var(--good)}.clsbox li.dn::before{content:'−';color:#ff9a8a}.rolet{margin-left:8px;padding:1px 8px;border-radius:4px;background:var(--tc);color:#1a0d10;font-size:13px;font-weight:700}.newcls{color:var(--good);font-size:14px}
 .traitbox{display:flex;gap:10px;align-items:center;padding:6px 10px;margin:8px 0;border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 10%,transparent);font-size:15px;line-height:1.35}.traitbox>img{width:32px;height:32px;image-rendering:pixelated;flex:none}.traitbox b{color:var(--tc)}.tup{color:var(--good);margin-right:8px}.tdn{color:#ff9a8a}
 .stabs{display:flex;gap:6px;border-bottom:1px solid #ffffff22}.stabs button{border-radius:6px 6px 0 0;border-bottom:none}.stabs button.on{background:var(--acc);color:#1a0c08;font-weight:700}
-.paths{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pathc{border:2px solid #ffffff1f;border-radius:8px;padding:10px;background:#0004;display:flex;flex-direction:column;gap:4px}.pathc.on{border-color:var(--acc);background:#ff8a3d14}
-.pathc .ph{display:flex;align-items:center;justify-content:space-between;gap:8px}.pathc .ph b{font:700 18px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums}.pathc p{margin:0}
 .tag{font-size:12px;font-weight:700;color:var(--acc)}
 .abl{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.abl li{display:flex;gap:8px;align-items:flex-start}.abl li.lock{opacity:.5}
-.rk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);margin-top:2px}.pips{display:inline-flex;gap:3px}.pips i{width:9px;height:9px;border-radius:2px;background:#ffffff22}.pips i.on{background:var(--acc)}.nextab{display:flex;gap:10px;align-items:center;margin:8px 0 12px;padding:8px 10px;border-radius:4px;background:#00000040}.nextab img{width:28px;height:28px;image-rendering:pixelated;border-radius:4px}
+.pips{display:inline-flex;gap:3px}.pips i{width:9px;height:9px;border-radius:2px;background:#ffffff22}.pips i.on{background:var(--acc)}
 .abl img{width:32px;height:32px;image-rendering:pixelated;border-radius:5px;flex:none}.abl small{color:var(--dim)}
-@media(max-width:540px){.paths{grid-template-columns:1fr}}
 .pf.cur{border-color:var(--acc);background:#ff8a3d1f}
 .pf>img{width:44px;height:44px;image-rendering:pixelated;background:#0008;border-radius:6px}
 .pf .nm{font-weight:700;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -295,9 +292,10 @@ body.shake{animation:cfxShake .45s}
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
 .g{color:var(--good)}.b{color:var(--bad)}.dstop{margin:4px 0;text-align:center}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
-.tpaths{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));align-items:start}
-.tacs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}.tacs label{color:var(--dim);font-size:15px}.tacs select{display:block;width:100%;color:var(--ink);margin-top:2px}
-.tac1{border:1px solid var(--line,#ffffff22);border-radius:8px;padding:10px 12px;display:grid;gap:6px;align-content:start}.tac1 p{margin:0;font-size:15px;line-height:1.4}.tac1 b{font-weight:600}
+.tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptabs button,.ptabs button.on{color:var(--ink)}.ptabs button{padding:7px 10px;text-align:left;border:2px solid #ffffff1f;background:#0004}.ptabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.ptabs b{font-size:17px}.ptabs small{color:var(--dim)}.pswap{align-self:flex-start}
+.pst{display:flex;flex-wrap:wrap;gap:6px}.pst span{padding:2px 9px;border-radius:4px;background:#0004;color:var(--dim);font-size:14px}.pst b,.abl li div>b{color:#ffd36a}.ptgt .tac1{margin:0}
+.abh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.abl .abh>b{color:var(--ink);font-size:17px}.cdn{margin-left:auto;font-size:13px;font-weight:700;color:var(--dim)}.sheet .abl{gap:6px}.sheet .abl li{padding:8px 10px;border-radius:6px;background:#0004;line-height:1.35}.sheet .abl .grow{flex:1;min-width:0}
 .dlg.rep{z-index:20;padding:10px}.dlg.rep>div{max-width:1000px;width:100%;max-height:calc(100dvh - 20px);overflow:auto;display:grid;gap:10px}.dlg.rep h2,.dlg.rep h3,.dlg.rep p{margin:0}.dlg.rep .row{display:flex;flex-wrap:wrap;gap:8px}
 .dlg.rep [aria-pressed=true]{background:var(--ink);color:#1d0a05}.dlg.rep [aria-pressed=true] span{color:inherit}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.rnav button{padding:4px 10px}
@@ -859,44 +857,43 @@ function verdicts(F){
 }
 // what each tactic really does, in words: keep in step with aim(), wantUlt() and the skill rules in heroTurn()
 const TACT={
- near:'Attacks the nearest monster and sticks with it until it dies or another gets clearly closer.',
- weak:'Attacks the monster with the least health left, to thin the crowd quickly. Nearer ones win ties.',
- cast:'Attacks the monsters that heal first, the ones with green crosses around them, then those that shoot from afar. With neither around, the nearest monster.',
- back:['Attacks whatever is right on top of the healer, mage or ranger, then leapers such as spiders, then the nearest. Each hit also drags the monster off them for 3 seconds.','Attacks whatever is right on top of the healer, mage or ranger, then leapers such as spiders, then the nearest.'],
- big:'Attacks the guardian or the monster with the most full health first, and leaves small ones to the others.'};
-const BIGS='Never used unless a brute (the big ones that slam) or a guardian is in the fight. Then ';
+ near:'The nearest monster, until it dies.',
+ weak:'The one with the least health left.',
+ cast:'Healers, then shooters, then the nearest.',
+ back:['Whatever is on the healer, mage or ranger. Each hit pulls it away for 3s.','Whatever is on the healer, mage or ranger.'],
+ big:'The guardian, or whatever has the most health.'};
+const BIGS='Only if a brute or guardian is in the fight';
 // [name of the middle choice, as soon as ready, when it counts, saved]
 const TACU={
- wall:['When someone is in trouble','Used the moment it is charged and a monster is within 3 tiles.','Waits until the Warrior is below 55% health, or a friend below 50% has a monster beside them. A monster must be within 3 tiles.','used once any monster is within 3 tiles.'],
- rage:['When hurt or outnumbered','Used the moment it is charged and a monster is within 2 tiles.','Waits for any one of these: below 60% health, 4 or more monsters, or a brute or guardian in the fight. A monster must be within 2 tiles.','used once any monster is within 2 tiles.'],
- sanct:['When the party is badly hurt','Used once anyone drops below 90% health, centred on whoever is worst hurt.','Waits until two people are below 60% health, or one is below 35%. Centred on whoever is worst hurt.','used once anyone drops below 90% health.'],
- wrath:['On a crowd, or to save someone','Dropped on the biggest group in reach the moment it is charged, even if that is one monster.','Waits for any one of these: 3 monsters close together, two people below 60% health, or one below 35%. A brute or guardian counts as two monsters.','dropped on the biggest group in reach at once.'],
- bliz:['On a crowd','Dropped on the biggest group in reach the moment it is charged, even if that is one monster.','Waits for 3 monsters close together. A brute or guardian counts as two, and is enough alone once only 1 or 2 monsters are left.','dropped on the biggest group in reach at once.'],
- storm:['Against 4 or more, or a big one','Used the moment it is charged and a monster is in reach.','Waits until there are 4 or more monsters, or a brute or guardian, in the fight.','used at once.'],
- pack:['Against 3 or more, or a big one','Calls the wolves the moment it is charged.','Waits until there are 3 or more monsters, or a brute or guardian, in the fight.','calls the wolves at once.'],
- exec:['To finish a wounded monster','Strikes the current target the moment it is charged, at any health. Execute only hits double below 40%, so this often wastes it.','Waits for a monster below 40% health, where Execute hits double. Skips ones so weak that an ordinary hit would do.','waits for that big one to drop below 40% health, where Execute hits double.'],
- jackpot:['When others need their skills','Used the moment it is charged and a monster is within 4 tiles.','Waits until two friends are waiting on their skills, with 3 or more monsters, or a brute or guardian, in the fight.','used once any monster is within 4 tiles.']};
+ wall:['When someone is in trouble','Once a monster is within 3 tiles.','Below 55% health, or a friend below 50% is under attack.','.'],
+ rage:['When hurt or outnumbered','Once a monster is within 2 tiles.','Below 60% health, 4+ monsters, or a brute or guardian.','.'],
+ sanct:['When the party is badly hurt','Once anyone is below 90% health.','Two people below 60% health, or one below 35%.',', once anyone is below 90% health.'],
+ wrath:['On a crowd, or to save someone','On the biggest group in reach.','3+ monsters together, two people below 60% health, or one below 35%. Brutes and guardians count as 2.',', on the biggest group.'],
+ bliz:['On a crowd','On the biggest group in reach.','3+ monsters together. Brutes and guardians count as 2, or are enough once 2 or fewer monsters are left.',', on the biggest group.'],
+ storm:['Against 4 or more, or a big one','Once a monster is in reach.','4+ monsters, or a brute or guardian.','.'],
+ pack:['Against 3 or more, or a big one','In any fight.','3+ monsters, or a brute or guardian.','.'],
+ exec:['To finish a wounded monster','On the current target, at any health.','On a monster below 40% health, unless it is nearly dead.',', and once it is below 40% health.'],
+ jackpot:['When others need their skills','Once a monster is within 4 tiles.','Two friends are recharging, and there are 3+ monsters, or a brute or guardian.','.']};
 TACU.meteor=TACU.bliz;
-const STOPS='a brute’s slam, a monster’s heal, a big shot from afar, or a guardian’s dread pulse, grave call or Lament';
 // skills without a setting still follow a rule worth knowing
 const TACF={
- mend:'Heals the worst hurt person in reach as soon as anyone is below 78% health.',
- whirl:'Used whenever it is ready and at least one monster is right beside them.',
- fireball:'Thrown as soon as it is ready at the spot that catches the most monsters. Burning ones count for nearly double, so it looks for combustions.',
- burst:'Thrown as soon as it is ready at the spot that catches the most monsters that aren’t already frozen.'};
+ mend:'Used once anyone is below 78% health.',
+ whirl:'Used once a monster is adjacent.',
+ fireball:'Aims for the most monsters, burning ones first.',
+ burst:'Aims for the most monsters not yet frozen.'};
 // every setting for one hero: [key, heading, {choice:[name, what it does]}], or a plain note
 function tacInfo(h){
  const K=kit(h),U=TACU[K.ult.id],s=K.skill,n=s.n;
  const L=[{k:'t',h:'Who to attack',o:Object.fromEntries(Object.keys(TARGETS).map(k=>[k,[TARGETS[k],k==='back'?TACT.back[K.front?0:1]:TACT[k]]]))},
   {k:'u',h:`When to use ${K.ult.n}`,o:{now:[ULTS.now,U[1]],need:[U[0],U[2]],save:[ULTS.save,BIGS+U[3]]}}];
- L.push(s.intr?{k:'s',h:`When to use ${n}`,o:{now:[SKILLS.now,`Used on the current target whenever it is ready. If a monster in reach is winding up ${STOPS}, it goes there instead. It may be recharging when the next one starts.`],
-  hold:[SKILLS.hold,`Kept back until a monster in reach winds up ${STOPS}, then used to stop it. Also used on a frozen monster, to shatter it. Less damage, more interrupts.`]}}:{h:`When ${n} is used`,d:TACF[s.id]});
+ L.push(s.intr?{k:'s',h:`When to use ${n}`,o:{now:[SKILLS.now,'On their target, or on a monster it can interrupt.'],
+  hold:[SKILLS.hold,'Only to interrupt slams, heals, big shots and guardian moves, or to shatter ice.']}}:{h:`When ${n} is used`,d:TACF[s.id]});
  return L;
 }
 return{DT,HERO,ALT,KIT,FOE,kit,defTac,newFight,step,addWolf,ignite,emit,note,record,verdicts,tacInfo,sum};
 })();
 // ---------- paths & abilities ----------
-const{HERO,ALT,KIT,FOE,kit:kitOf}=ENG,kitsOf=c=>[HERO[c],ALT[c]],slots=k=>[k.quick,k.skill,k.ult];
+const{HERO,ALT,KIT,FOE,kit:kitOf}=ENG,WOLF=KIT.wolf,kitsOf=c=>[HERO[c],ALT[c]],slots=k=>[k.quick,k.skill,k.ult];
 // the quick ability comes at level 1, the skill at 3 and the ultimate at 6; after that one of the three goes up a rank at each of these levels, 6% stronger each time
 const PATHD={guardian:'A wall of steel that keeps the party alive.',berserker:'Wades into crowds and feeds on the fight.',assassin:'Strikes hard, from the shadows.',scoundrel:'In it for the coin, and luckier than most.',pyro:'Fire, and lots of it.',frost:'Slows the fight down until nothing can reach them.',light:'The party healer, devoted to keeping everyone breathing.',inquisitor:'A battle priest who heals by hurting monsters.',marksman:'Every arrow counts, from as far away as possible.',beast:'Never hunts alone: a loyal wolf fights at their side.'};
 const LEARN=[1,3,6],RANKLV=[[10,15,20],[30,40,50],[65,80,95],[110,125,140]],ROM=['','I','II','III','IV','V'],UPS=6,upAt=r=>1+UPS/100*(Math.max(1,r)-1);
@@ -904,9 +901,8 @@ const rankAt=(l,i)=>l<LEARN[i]?0:1+RANKLV.filter(r=>l>=r[i]).length;
 // what a path still does outside a fight goes by the rank of one of its abilities; 0 if they aren't on that path, or haven't learned it yet
 const perk=(a,path,i)=>a.path===path?rankAt(skLv(a),i):0;
 const luckOf=a=>(r=>r?2+.25*(r-1):0)(perk(a,'scoundrel',2)),farSight=a=>perk(a,'marksman',2)?2:0,isLight=a=>a.path==='light',hasWolf=a=>a.path==='beast';
-// what the last level taught them, and what comes next
+// what the last level taught them
 const learned=a=>{const l=skLv(a),i=[0,1,2].find(i=>rankAt(l,i)>rankAt(l-1,i));return i===undefined?[null,0]:[{n:slots(kitOf(a))[i].n,c:kitOf(a).c},rankAt(l,i)]};
-const nextUp=a=>{const c=[];slots(kitOf(a)).forEach((b,i)=>{const r=rankAt(skLv(a),i);if(!r)c.push({b,lv:LEARN[i]-early(a),r:1});else if(r<5)c.push({b,lv:RANKLV[r-1][i]-early(a),r:r+1})});return c.sort((p,q)=>p.lv-q.lv)[0]};
 // each hero's tactics, remembered for each path (a.tacs)
 const tacOf=a=>a.tac||(a.tac={...ENG.defTac(a.cls,a.path),...(a.tacs||{})[a.path]});
 // one perk and one catch each. The three that help the whole party don't stack, so a mix beats five of the same
@@ -2923,19 +2919,65 @@ function tickKits(dt){
 }
 // what a class is for, in plain words
 const classBox=a=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div><p>${c.sum}</p><ul>${c.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${c.bad}</li></ul></div>`};
-// each setting with what the chosen option does, word for word what the engine follows
-const tacRow=(a,r)=>r.o?`<div class="tac1"><label>${r.h}<select id="tac-${r.k}" data-tac="${r.k}" aria-describedby="tacd-${r.k}">${Object.entries(r.o).map(([v,[n]])=>`<option value="${v}"${tacOf(a)[r.k]===v?' selected':''}>${n}</option>`).join('')}</select></label><p id="tacd-${r.k}">${r.o[tacOf(a)[r.k]][1]}</p></div>`:`<div class="tac1"><b>${r.h}</b><p>${r.d}</p></div>`;
-// like classBox, for the second path of a class
-const pathBox=a=>{const k=kitOf(a);if(!k.sum)return classBox(a);return`<div class="clsbox" style="--tc:${k.c}"><div><b>${a.cls}</b><span class="rolet">${k.role}</span></div><p>${k.sum}</p><ul>${k.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${k.bad}</li></ul></div>`};
-// what a path still does outside a fight
-const EXTRA={light:a=>`Tends wounds between fights, ${HEALS.mend} times a delve`,inquisitor:()=>`Tends wounds between fights, ${HEALS.base} times a delve`,marksman:()=>'Sees 2 tiles farther from level 6',scoundrel:a=>luckOf(a)?`${luckOf(a)}× gold from piles and chests`:'50% more gold from piles'};
+// each setting with what the chosen option does: keep in step with what the engine follows
+const tacRow=(a,r)=>r.o?`<label class="tac1"><span>${r.k==='t'?'Attacks':'Use'}</span><select id="tac-${r.k}" data-tac="${r.k}" aria-label="${esc(r.h)}" aria-describedby="tacd-${r.k}">${Object.entries(r.o).map(([v,[n]])=>`<option value="${v}"${tacOf(a)[r.k]===v?' selected':''}>${n}</option>`).join('')}</select></label><p class="tacd" id="tacd-${r.k}">${r.o[tacOf(a)[r.k]][1]}</p>`:`<p class="tacd">${r.d}</p>`;
+// what each ability does, in numbers. d: damage at so many times their strength, h: healing, t: seconds, which ranks stretch
+const ABT={
+ cleave:(d)=>`${d(.6)} damage to everything adjacent`,
+ slam:(d)=>`${d(2.6)} damage. Interrupts, and taunts for 3s`,
+ wall:(d,h,t)=>`Taunts everything within 5 tiles and takes 60% less damage for ${t(6)}`,
+ blood:(d)=>`${d(.95)} damage. Heals self for 45% of it`,
+ whirl:(d)=>`${d(1.5)} damage to everything adjacent. Shatters frozen monsters`,
+ rage:(d,h,t)=>`For ${t(8)}: attacks twice as fast, +35% damage, can't fall`,
+ glim:(d,h)=>`${d(.6)} damage, and heals the worst hurt for ${h(.4)}`,
+ mend:(d,h)=>`Heals the worst hurt for ${h(3)}`,
+ sanct:(d,h)=>`A 5s zone: heals ${h(1)} a second, 30% less damage taken`,
+ smite:(d)=>`${d(.8)} damage. Heals the worst hurt for 80% of it`,
+ judge:(d)=>`${d(2.2)} damage. Interrupts. For 5s, hitting the target heals for 10% of the damage`,
+ wrath:(d,h)=>`${d(2.6)} damage to a group, stunned for 2s. Heals everyone for ${h(2.4)}`,
+ lance:(d)=>`${d(.6)} damage, or ${d(1.08)} if chilled, ${d(1.8)} if frozen`,
+ burst:(d)=>`${d(1.5)} damage and 2 chills to a group. 3 chills freeze for 2.8s`,
+ bliz:(d)=>`${d(1.6)} damage and 2 chills a second to a group, for 4s`,
+ scorch:(d)=>`${d(.45)} damage, then burns for ${d(.3)} a second for 4s`,
+ fireball:(d)=>`${d(1.2)} damage to a group, and sets it alight. Already burning: +${d(1.5)}`,
+ meteor:(d)=>`${d(4.2)} damage to a group, then burning ground for ${d(.7)} a second for 4s`,
+ rapid:(d)=>`${d(.4)} damage, +25% per hit in a row on one target, up to ${d(.9)}`,
+ aimed:(d)=>`${d(4)} damage. Interrupts. Target takes +20% damage for 5s`,
+ storm:(d)=>`14 arrows at ${d(1.2)} damage each, spread over everything in range`,
+ sic:(d)=>`${d(.4)} damage, and the wolf bites for ${d(1.1)}`,
+ snare:(d)=>`${d(1.6)} damage. Interrupts, and roots for 4s`,
+ pack:(d,h,t)=>`2 more wolves for ${t(10)}. Revives your wolf, or heals half its health`,
+ venom:(d)=>`${d(.3)} damage, plus poison: ${d(.1)} a second for 5s. Stacks 5 times`,
+ step:(d)=>`Teleports up to 9 tiles for ${d(5.4)} damage, a sure crit. Interrupts`,
+ exec:(d)=>`${d(9)} damage, a sure crit. Doubled below 40% health. A kill refunds half the charge`,
+ dice:(d)=>`Rolls a die: ${d(.17)} damage × the roll. A 6 crits and steals gold`,
+ smoke:(d)=>`${d(.8)} damage to a group. Interrupts. For 4s, half their attacks miss`,
+ jackpot:(d)=>`${d(2)} damage to everything within 4 tiles. Everyone else's abilities are ready, +10% ultimate`};
+// and what else sets the path apart
+const FACT={
+ guardian:()=>'Draws monsters. Slams hurt 55% less.',
+ berserker:()=>'Up to +60% damage as health drops. No interrupt.',
+ light:()=>`${HEALS.mend} heals between fights each delve.`,
+ inquisitor:()=>`${HEALS.base} heals between fights each delve.`,
+ frost:()=>'Frostbolts chill too. A heavy blow shatters frozen monsters. No interrupt.',
+ pyro:()=>'Best against crowds. No interrupt.',
+ marksman:a=>`Sees 2 tiles farther from level ${LEARN[2]-early(a)}.`,
+ beast:(a,u)=>`Wolf: ${num(WOLF.hp*u.hpow/kitOf(a).pow)} health, bites for ${num(u.pow*WOLF.basic.m)}. Gets up after each fight.`,
+ assassin:()=>'Disarms traps. +50% gold from piles.',
+ scoundrel:a=>`Disarms traps. ${luckOf(a)||1.5}× gold from piles${luckOf(a)?' and chests':''}.`};
+let pathView=null;   // the path being looked at, when it isn't their own
 function pathHTML(a){
- const inn=a.status==='inn',me=kitOf(a),l=skLv(a),n=nextUp(a),by=['quick','skill','ult'];
- const ab=(k,i)=>{const b=slots(k)[i],r=rankAt(l,i);return`<li class="${r?'':'lock'}"><img src="${url(abIcon(b.ic))}" alt=""><div><b>${b.n}${r?' '+ROM[r]:''}</b> <small>${r?i<2?`every ${b.cd} seconds`:`ultimate, charges by ${b.by}`:`unlocks at Lv ${LEARN[i]-early(a)}`}</small><div class="sub">${b.d}</div>${r?`<div class="rk"><span class="pips" role="img" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(k=>`<i class="${k<=r?'on':''}"></i>`).join('')}</span>${r<5?`Lv ${RANKLV[r-1][i]-early(a)}: ${UPS}% ${/^(wall|rage|pack)$/.test(b.id)?'longer':'stronger'}`:'Fully mastered'}</div>`:''}</div></li>`};
- return`${pathBox(a)}<h3 class="ih">Tactics</h3><p class="sub">How ${esc(a.name)} fights. Change these whenever you like, even in the middle of a fight.</p><div class="tacs">${ENG.tacInfo({path:me.id,cls:a.cls}).filter(r=>r.k==='u'?rankAt(l,2):r.k==='t'||rankAt(l,1)).map(r=>tacRow(a,r)).join('')}</div>
- <h3 class="ih">Path</h3><p class="sub">Abilities unlock at levels 1, 3 and 6, then take turns growing stronger, all the way to level 140.${early(a)?` Being ${RAR[a.q][2]}, ${esc(a.name)} gets each one ${early(a)} levels early.`:''}${inn?'':' Paths can only be changed at the inn.'}</p>
- ${n?`<div class="nextab"><img src="${url(abIcon(n.b.ic))}" alt=""><div>Next at <b>level ${n.lv}</b>: ${n.r===1?`learns <b>${n.b.n}</b>`:`<b>${n.b.n}</b> reaches rank ${ROM[n.r]}`} <span class="sub">${n.lv-a.lvl} level${n.lv-a.lvl===1?'':'s'} to go</span></div></div>`:'<div class="nextab"><div>Every ability on this path is fully mastered.</div></div>'}
- <div class="tpaths">${kitsOf(a.cls).map(k=>{const on=k===me;return`<div class="pathc${on?' on':''}"><div class="ph"><b>${k.path}</b>${on?'<span class="tag">Current path</span>':`<button class="go" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>Choose</button>`}</div>${EXTRA[k.id]?`<p class="sub">${EXTRA[k.id](on?a:{...a,path:k.id})}.</p>`:''}<ul class="abl">${by.map((_,i)=>ab(k,i)).join('')}</ul></div>`}).join('')}</div>`;
+ const inn=a.status==='inn',me=kitOf(a),k=kitsOf(a.cls).find(k=>k.id===pathView)||me,own=k===me,b=own?a:{...a,path:k.id},u={},l=skLv(a);heroStats(u,b);
+ const tac=ENG.tacInfo({path:k.id,cls:a.cls}),T=Object.fromEntries(tac.map(r=>[r.k||'s',r]));
+ const row=(x,i)=>{const r=rankAt(l,i),m=u.rk[x.n],n=v=>`<b>${num(v)}</b>`;return`<li class="${r?'':'lock'}"><img src="${url(abIcon(x.ic))}" alt=""><div class="grow"><div class="abh"><b>${x.n}</b>${r?`<span class="pips" role="img" aria-label="Rank ${r} of 5" title="Rank ${r} of 5">${[1,2,3,4,5].map(q=>`<i class="${q<=r?'on':''}"></i>`).join('')}</span><small>${r<5?`+${UPS}% at Lv ${RANKLV[r-1][i]-early(a)}`:'Mastered'}</small>`:`<small>Unlocks at Lv ${LEARN[i]-early(a)}</small>`}<span class="cdn">${i<2?`every ${x.cd}s`:`Ultimate, charged by ${x.by}`}</span></div>
+  <div>${ABT[x.id](v=>n(u.pow*v*m),v=>n(u.hpow*v*m),v=>`<b>${+(v*m).toFixed(1)}s</b>`)}.</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
+ return`<div class="ptabs" role="group" aria-label="Paths">${kitsOf(a.cls).map(q=>`<button data-act="pview" data-p="${q.id}" aria-pressed="${q===k}" class="${q===k?'on':''}" style="--tc:${q.c}"><b>${q.path}</b> <small>${q.role}${q===me?' · current':''}</small></button>`).join('')}</div>
+ ${own?'':`<button class="go pswap" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button>`}
+ <div class="pst"><span><b>${num(u.pow*k.basic.m)}</b> ${k.basic.n} every ${k.spd}s</span><span><b>${k.range}</b> range</span><span><b>${stopPc(b)}%</b> damage blocked</span><span title="Chance to step out of red ground in time"><b>${Math.round(k.dodge*100)}%</b> dodge slams</span></div>
+ <p class="tacd">${FACT[k.id](b,u)}</p>
+ ${own?`<div class="ptgt">${tacRow(a,T.t)}</div>`:''}
+ <ul class="abl">${slots(k).map(row).join('')}</ul>
+ <p class="tacd">Numbers are as seen in fights, before armour.</p>`;
 }
 
 // draw a character or monster, interpolated, with shadow, lunge and hit flash
@@ -4227,7 +4269,8 @@ document.addEventListener('click',e=>{
  if(act==='mute'){muted=!muted;try{localStorage.setItem('deepwell-mute',muted?'1':'0')}catch(e){}if(!muted){initAudio();if(actx)actx.resume()}setMuteUI();return}
  const sa=S.advs.find(x=>x.id===sheet);
  // switching member keeps the open page and slot, so the same gear is easy to compare
- if(act==='smember'){sheet=+b.dataset.id;S.sel=sheet;confirmDis=null;dirty=true;return}
+ if(act==='pview'){pathView=b.dataset.p;dirty=true;return}
+ if(act==='smember'){pathView=null;sheet=+b.dataset.id;S.sel=sheet;confirmDis=null;dirty=true;return}
  if(act==='sheet'){sheet=+b.dataset.id;sheetSlot=null;sheetTab=b.dataset.st||'gear';S.sel=sheet;dirty=true;return}
  // party panel: first click focuses (follows them below, or picks them out at the inn); a second click opens their sheet
  if(act==='pf'){const p=S.advs.find(x=>x.id===+b.dataset.id);if(!p)return;const dun=p.status==='dungeon';
@@ -4235,8 +4278,8 @@ document.addEventListener('click',e=>{
   else if((dun?S.focus:S.sel)===p.id){sheet=p.id;sheetSlot=null;sheetTab='gear'}
   else{S.sel=p.id;if(dun){if(S.view!==p.floor){const r=rpm.get('da'+p.id)||p;cam.x=r.x+.5;cam.y=r.y+.5}S.focus=p.id;S.view=p.floor}}
   dirty=true;return}
- if(act==='stab'){sheetTab=b.dataset.st;dirty=true;return}
- if(act==='path'&&sa&&sa.status==='inn'){const k=KIT[b.dataset.p];if(k&&k.cls===sa.cls){sa.path=k.id;sa.tac=null;sa.ult=25;log(`${sa.name} takes up the path of the ${k.path}.`,'good')}dirty=true;return}
+ if(act==='stab'){pathView=null;sheetTab=b.dataset.st;dirty=true;return}
+ if(act==='path'&&sa&&sa.status==='inn'){const k=KIT[b.dataset.p];if(k&&k.cls===sa.cls){pathView=null;sa.path=k.id;sa.tac=null;sa.ult=25;log(`${sa.name} takes up the path of the ${k.path}.`,'good')}dirty=true;return}
  if(act==='close'){sheet=null;dirty=true;return}
  if(act==='slot'){sheetSlot=sheetSlot===b.dataset.s?null:b.dataset.s;dirty=true;return}
  if(act==='eq'&&sa&&sa.status==='inn'){const it=S.stash.find(i=>i.id===+b.dataset.item);if(it)equip(sa,it);return}
