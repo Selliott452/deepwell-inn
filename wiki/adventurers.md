@@ -113,7 +113,7 @@ Each upgrade brings **new faces right away**, replacing whoever was on the board
 
 Garrick, the blacksmith, can build a **training dummy** in the adventurers' room. It keeps extra adventurers at the inn, outside the party of five.
 
-| Reserve places | Reach | Gold | Materials |
+| Reserve spots | Reach | Gold | Materials |
 | --: | :-: | --: | --- |
 | 1 | B5 | 300 | 9 ore |
 | 2 | B12 | 1,500 | 24 sporeiron |
@@ -124,7 +124,7 @@ Garrick, the blacksmith, can build a **training dummy** in the adventurers' room
 - Reserves need no bed, board or meals. They earn no XP.
 - They keep their gear, and you can change it and their specialization while they wait.
 - Swap people by **dragging** on the **Party** tab, which Oswin and the dummy open. You can drag the cards or the tabs beside them. The party comes first and the reserves after it, so dragging a reserve up into a full party moves its last member who is at the inn to the reserves. Dragging someone down brings the first reserve up.
-- To leave a place in the party open, drag someone onto an **empty place** in the reserves.
+- To leave a spot in the party open, drag someone onto an **empty spot** in the reserves.
 - Only people who are at the inn can move out of the party.
 - When the party has no free bed, new hires and anyone Vesk raises join the reserves instead.
 

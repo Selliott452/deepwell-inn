@@ -1678,11 +1678,11 @@ const PACKUP=[{n:8},{n:10,g:150,hide:4,d:5},{n:12,g:800,hide:6,d:12},{n:14,g:400
 // about delves, beds, board or meals counts them. They need no bed and cost nothing to keep, but earn nothing either
 const RESUP=[{n:0},{n:1,g:300,ore:6,d:5},{n:2,g:1500,ore:8,d:12},{n:3,g:6000,ore:10,d:25},{n:4,g:20000,ore:12,d:40},{n:5,g:70000,ore:14,d:60}];
 const resN=()=>RESUP[S.dummy||0].n,roomP=()=>S.advs.length<Math.min(S.beds,MAXADV),roomR=()=>S.res.length<resN(),isRes=a=>S.res.includes(a);
-const placesN=n=>`${n} reserve place${n===1?'':'s'}`,advOf=id=>S.advs.find(a=>a.id===+id)||S.res.find(a=>a.id===+id);
+const placesN=n=>`${n} reserve spot${n===1?'':'s'}`,advOf=id=>S.advs.find(a=>a.id===+id)||S.res.find(a=>a.id===+id);
 const atInn=a=>S.advs.includes(a)&&a.status==='inn';
 function toRes(a){S.advs=S.advs.filter(x=>x!==a);a.grp=0;a.goal=null;S.res.push(a)}
 function fromRes(a){S.res=S.res.filter(x=>x!==a);a.goal=null;a.wait=0;a.doing=null;S.advs.push(a)}
-function bench(a){if(!atInn(a)||!roomR()||S.advs.length<2)return;toRes(a);log(`${a.name} moves to the reserves and takes up a place at the training dummy.`)}
+function bench(a){if(!atInn(a)||!roomR()||S.advs.length<2)return;toRes(a);log(`${a.name} moves to the reserves and takes up a spot at the training dummy.`)}
 // trade places, when someone crosses the line between them: the newcomer takes over the other's spot in the marching order, their bed and their orders
 function swapRes(a,b){
  if(!isRes(a)||!atInn(b))return;
@@ -1690,7 +1690,7 @@ function swapRes(a,b){
  a.grp=b.grp;a.pord=b.pord;a.target=b.target;b.grp=0;a.goal=b.goal=null;a.wait=0;a.doing=null;
  log(`${a.name} joins the party in place of ${b.name}, who moves to the reserves.`,'good');
 }
-// the party and the reserves are one list with a line across it. z is the side someone lands on ('p', 'r', or 'e' for an empty reserve place),
+// the party and the reserves are one list with a line across it. z is the side someone lands on ('p', 'r', or 'e' for an empty reserve spot),
 // i how many on that side come before them. The party keeps its size: whoever is nearest the line crosses it the other way
 const bumped=a=>roomP()?null:partyOf(1).filter(b=>b!==a&&b.status==='inn').pop();
 function crewMove(a,z,i){
@@ -3927,7 +3927,7 @@ function boardHTML(){const L=boardLv(),o=BOARD[L-1].o;
  return `<div class="boardup"><p class="sub"><b>Board level ${L}${L===BOARD.length?', the best there is':''}.</b> Each new face: ${o.map((v,i)=>v?`<span style="color:${RAR[i+1][1]}">${RAR[i+1][2]} ${v}%</span>`:'').filter(Boolean).join(' · ')}.${L<2?' Rarer adventurers are stronger and learn their abilities sooner.':''}</p>${recipeList('Improve the board',['board'])}</div><h3 class="ih">Looking for a room</h3>`}
 function recruitHTML(){
  const toR=!roomP()&&roomR(),full=!roomP()&&!toR;
- return `<p class="sub">${waiting()?`${S.recruits.length>1?'These two':S.recruits[0].name} will wait for you. New faces come the morning after both are hired.`:'New faces pin their notes to the board each morning.'}${full?` <b style="color:var(--bad)">${!S.beds?'You need a bed before anyone can stay.':S.beds<MAXADV?'All beds are taken: build another or dismiss someone.':'All beds are taken: dismiss someone.'}</b>${S.beds<MAXADV?'':!S.dummy?' Or have Garrick, the blacksmith, build a training dummy to keep extra people in reserve.':RESUP[S.dummy+1]?' Or have Garrick improve the training dummy for another reserve place.':''}`:toR?' <b style="color:var(--gold)">The party has no free bed, so anyone you hire now joins the reserves.</b>':''}</p>${waiting()?'':boardHTML()}<div class="cards">${S.recruits.map((a,i)=>{return `<article class="card"${a.q>1?` style="border-color:${RAR[a.q][1]}"`:''}>
+ return `<p class="sub">${waiting()?`${S.recruits.length>1?'These two':S.recruits[0].name} will wait for you. New faces come the morning after both are hired.`:'New faces pin their notes to the board each morning.'}${full?` <b style="color:var(--bad)">${!S.beds?'You need a bed before anyone can stay.':S.beds<MAXADV?'All beds are taken: build another or dismiss someone.':'All beds are taken: dismiss someone.'}</b>${S.beds<MAXADV?'':!S.dummy?' Or have Garrick, the blacksmith, build a training dummy to keep extra people in reserve.':RESUP[S.dummy+1]?' Or have Garrick improve the training dummy for another reserve spot.':''}`:toR?' <b style="color:var(--gold)">The party has no free bed, so anyone you hire now joins the reserves.</b>':''}</p>${waiting()?'':boardHTML()}<div class="cards">${S.recruits.map((a,i)=>{return `<article class="card"${a.q>1?` style="border-color:${RAR[a.q][1]}"`:''}>
   <div class="ch"><img class="pt" src="${url(advKey(a))}" alt=""><div><b${rarC(a)}>${esc(a.name)}</b> <span class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl}</span>${S.advs.length&&!S.advs.some(b=>b.cls===a.cls)?`<div class="newcls">Your party has no ${a.cls} yet</div>`:''}</div></div>${classBox(a)}${traitBox(a)}${rarBox(a)}
   <div class="kv">HP ${a.maxhp} · ATK ${atkOf(a)} · DEF ${defOf(a)}${kitOf(a).range>1?' · range '+kitOf(a).range:''}</div><div class="abr">${abRow(a)}<img class="abi" src="${url(abIcon(kitOf(a).pas.ic))}" alt="${esc(kitOf(a).pas.n)}" data-tip="s:${a.id}:3"></div>
   <div class="gearrow ro">${gearIcons(a)}</div>
@@ -4285,7 +4285,7 @@ function povCard(a,lead){const g=G(a),up=a.status==='inn'?new Set(S.stash.filter
 function resHTML(c){
  if(!resN()&&!S.res.length)return'';
  const home=c.some(p=>p.status==='inn');
- return `<h3 class="ih resh">Reserves <span class="sub">${S.res.length}/${resN()}</span></h3><p class="sub">They wait at the training dummy and earn no XP. ${!S.res.length?'':roomP()?'Drag someone up to join the party.':home?'Drag someone up to swap them into the party.':'The party is away. You can swap once they are back.'}</p><div class="povs">${S.res.map(a=>povCard(a)).join('')}${roomR()?`<div class="povw" data-mve>${c.length<2?'Empty place':'Empty place · drag someone here'}</div>`:''}</div>`;
+ return `<h3 class="ih resh">Reserves <span class="sub">${S.res.length}/${resN()}</span></h3><p class="sub">They wait at the training dummy and earn no XP. ${!S.res.length?'':roomP()?'Drag someone up to join the party.':home?'Drag someone up to swap them into the party.':'The party is away. You can swap once they are back.'}</p><div class="povs">${S.res.map(a=>povCard(a)).join('')}${roomR()?`<div class="povw" data-mve>${c.length<2?'Empty spot':'Empty spot · drag someone here'}</div>`:''}</div>`;
 }
 function crewHTML(){
  const c=crewAll(),below=c.filter(a=>a.status==='dungeon').length;
