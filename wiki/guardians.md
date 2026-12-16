@@ -42,9 +42,25 @@ Every guardian has a move of its own as well.
 | **Prismatic Warden** | Split light | Three times a fight (near the start, 65% and 35% health) it splits into itself and three images, and changes places with one. Each image standing takes 20% off every hit on the Warden | Kill the images first: "The weakest monster" goes for them |
 | **Brood Queen** | Cocoon | She wraps one person in silk for 6 seconds, or two once she is below half health, and calls two of her brood. Someone in silk can't act, but takes half damage | Cut the cocoon beside them. "The weakest monster" and "Whoever threatens the back line" go for it. Silk-proof gear keeps its wearer free |
 | **Ashen Wyrm** | Wyrmfire | Red ground under two people, or three once it is below half health. It bursts for 1.8 times its power and burns for 9 seconds | Step out or brace. Nobody walks into the flames by choice, so the hall gets smaller as the fight goes on |
-| **Deepwell Heart** | Echoes | It uses other guardians' moves: spore pods from the start, the grave call below 70% health, and **Wyrmfire** below half | All of the above. Wyrmfire marks red ground under three people, hits hard, and leaves it burning for 6 seconds |
+| **Deepwell Heart** | Echoes | It remembers all nine guardians above it, and uses every one of their moves. See below | All of the above |
 
-The Heart uses the grave call again and again, and calls for aid three times instead of twice: at 85%, 60% and 30% health.
+#### The Deepwell Heart
+
+Each move arrives when the Heart drops to a certain health, with the ghost of its old owner above it. After that, the moves take turns.
+
+| From | Echo of | Move |
+| --: | --- | --- |
+| The start | Sporemother | Spore pods |
+| 92% | Barrow King | Grave call, again and again if there are fallen monsters to raise |
+| 88% | Tidecaller | Tidal wave |
+| 81% | Hollow Matron | Lament |
+| 74% | Gorehorn | Bull charge. Only the ghost runs, but if it hits nobody, the Heart still reels |
+| 67% | Rime Colossus | Ice armour, once |
+| 59% | Prismatic Warden | Split light, once, into three false hearts |
+| 52% | Brood Queen | Cocoon |
+| 45% | Ashen Wyrm | Wyrmfire under three people, which burns for 6 seconds |
+
+A party that does a lot of damage at once can finish it before it has shown them all. It also calls for aid at 70% and 30% health.
 
 Between these, a guardian takes turns between the crushing blow and the dread pulse. Freezing doesn't stop a guardian, but a frozen one can be shattered. An interrupted guardian reels for 1.6 seconds and takes 40% more damage.
 

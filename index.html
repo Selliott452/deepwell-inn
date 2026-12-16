@@ -499,7 +499,7 @@ function wound(F,s,t,raw,ab,o={}){if(!(o&&o.dot)){s.run=0;if(dist(s,t)<=1)t.run=
  let d=raw*(.92+F.rnd()*.16)*100/(100+(o.dot?0:t.arm))*(crit?1.8:1),saved=0;
  if(s.path==='berserker')d*=(1+.6*(1-s.hp/s.max))*(s.rage>0?1.35:1);
  if(t.side==='m'){if(t.mark>0)d*=1.2;if(t.stag>0)d*=1.4;
-  if(t.sig==='warden')d*=1-.2*foes(F).filter(o=>o.k==='image').length;
+  if(t.sig==='warden'||t.sig==='heart')d*=1-.2*foes(F).filter(o=>o.k==='image').length;
  }
  else{
   if(o.brace&&t.path==='guardian'){saved+=d*.55;d*=.45;t.R.brace++;emit(F,{k:'word',u:t,s:'Braced',c:'#9fd0ff'})}
@@ -684,12 +684,12 @@ function endCast(F,m,hs){
   F.S.raised+=n;emit(F,{k:'area',x:m.x,y:m.y,r:8,c:'#7affe0',big:1});note(F,{k:'sum',s:`${m.n} raises ${n} of the fallen`,bad:1})}
  if(c.k==='pods'){let n=0;for(let i=0;i<4;i++){const h=hs[F.rnd()*hs.length|0],l=[];for(let y=h.y-3;y<=h.y+3;y++)for(let x=h.x-3;x<=h.x+3;x++)if(inRoom(F,{x,y})&&dist(h,{x,y})>=2&&!occupied(F,x,y)&&F.see(m.x,m.y,x,y))l.push({x,y});const p=l[F.rnd()*l.length|0];if(p){F.cfg.spawn('pod',p.x,p.y);n++}}F.S.pods+=n;note(F,{k:'sum',s:`${m.n} plants ${n} spore pods`,bad:1})}
  if(c.k==='hush'){emit(F,{k:'area',x:m.x,y:m.y,r:8,c:'#c8a0ff',big:1});for(const h of hs.filter(isHero)){h.hush=5;h.draw=null;F.S.hush++;emit(F,{k:'word',u:h,s:'Silenced',c:'#c8a0ff'})}
-  const n=near(F,m,['stalker'],2,5);note(F,{k:'sum',s:`${m.n} silences the party${n?`, and one of the dead answers her`:''}`,bad:1})}
+  const n=near(F,m,['stalker'],2,5);note(F,{k:'sum',s:`${m.n} silences the party${n?`, and one of the dead answers`:''}`,bad:1})}
  if(c.k==='ice'){m.ice=m.iceM=Math.round(m.max*.14);m.shT=1;F.S.ice++;emit(F,{k:'area',x:m.x,y:m.y,r:1.5,c:'#9fe8ff'});note(F,{k:'sum',s:`${m.n} grows ice armour`,bad:1})}
  if(c.k==='mirror'){const n=near(F,m,['image','image','image'],2,5);F.S.img+=n;const l=foes(F).filter(o=>o.k==='image'),o=l[F.rnd()*l.length|0];
   if(o){const x=m.x,y=m.y;m.x=m.px=o.x;m.y=m.py=o.y;o.x=o.px=x;o.y=o.py=y;for(const u of[m,...l])emit(F,{k:'blink',u,x:u.x,y:u.y})}note(F,{k:'sum',s:`${m.n} splits into ${n+1}`,bad:1})}
  if(c.k==='web'){const l=party(F),n=Math.min(m.hp<m.max*.5?2:1,l.length-1);let k=0;for(const h of l.filter(h=>!h.web&&!(F.cfg.resist&&F.cfg.resist(h,'web'))).sort(()=>F.rnd()-.5)){if(k>=n)break;const p=beside(F,h)[F.rnd()*2|0]||beside(F,h)[0];if(!p)continue;const u=F.cfg.spawn('web',p.x,p.y);if(!u)continue;u.holds=h.id;h.web=u.id;h.draw=null;k++;emit(F,{k:'shot',s:m,u:h,c:'#e8e4f0',big:1});emit(F,{k:'word',u:h,s:'Webbed',c:'#e8e4f0'})}
-  F.S.webs+=k;const q=near(F,m,['swarm','swarm'],1,4);note(F,{k:'sum',s:`${m.n} webs ${k} of the party${q?' and calls her brood':''}`,bad:1})}
+  F.S.webs+=k;const q=near(F,m,['swarm','swarm'],1,4);note(F,{k:'sum',s:`${m.n} webs ${k} of the party${q?m.sig==='heart'?' and calls the brood':' and calls her brood':''}`,bad:1})}
  if(c.k==='pierce'){const h=hs.find(h=>h.id===c.at);if(h){emit(F,{k:'shot',s:m,u:h,c:m.act?m.act.c:'#ff8a6a',big:1});wound(F,m,h,m.pow*c.m,'',{what:c.n,id:'Piercing shot',big:1})}}
  if(c.k==='chant'){let s=0;for(const o of foes(F))if(dist(o,m)<=7){const v=Math.min(o.max-o.hp,Math.round(o.max*(o.boss?.05:.16)));o.hp+=v;s+=v;if(v)emit(F,{k:'heal',u:o,s:m,d:v})}F.S.foeHeal+=s;emit(F,{k:'mend',u:m});if(s>0)note(F,{k:'mheal',s:`${m.n} heals ${s.toLocaleString('en')}`,bad:1})}
 }
@@ -703,9 +703,9 @@ function bullLine(F,m,t){
 }
 function gore(F,m,c,hs){
  let n=0;F.S.bull++;for(const h of hs){if(inArea(h,c)){n++;wound(F,m,h,m.pow*c.m,'',{what:c.n,brace:1,big:1});if(!h.dead&&h.path!=='guardian'){const p=beside(F,h,h).filter(p=>!inArea(p,c))[0];if(p){stepTo(h,p);h.mv=h.mvT=.35}h.lock=Math.max(h.lock,.6)}}else if(c.dodged&&c.dodged.has(h.id)){h.R.dodge++;emit(F,{k:'word',u:h,s:'Dodged',c:'#c8ffd8'})}}
- const to=c.run.slice().reverse().find(p=>!occupied(F,p.x,p.y,m));emit(F,{k:'leap',u:m});if(to){m.px=m.x;m.py=m.y;m.face=to.x>m.x?1:-1;m.x=to.x;m.y=to.y;m.mv=m.mvT=.3}
+ const to=c.run.slice().reverse().find(p=>!occupied(F,p.x,p.y,m));if(m.sig==='heart')emit(F,{k:'ghost',u:m,x:c.x1,y:c.y1});else emit(F,{k:'leap',u:m});if(to&&m.sig!=='heart'){m.px=m.x;m.py=m.y;m.face=to.x>m.x?1:-1;m.x=to.x;m.y=to.y;m.mv=m.mvT=.3}
  F.S.gored+=n;if(n){note(F,{k:'slam',s:`${m.n}: ${c.n} hits ${n}`,bad:1});return}
- F.S.crash++;m.stag=2.5;emit(F,{k:'combo',u:m,s:'CRASH!',c:'#ffd36a',r:1.5});note(F,{k:'intr',s:`${m.n} charges into the wall and reels`,good:1});
+ F.S.crash++;m.stag=2.5;emit(F,{k:'combo',u:m,s:'CRASH!',c:'#ffd36a',r:1.5});note(F,{k:'intr',s:m.sig==='heart'?'Gorehorn’s echo breaks on the wall, and the Heart reels':`${m.n} charges into the wall and reels`,good:1});
 }
 // a wave crosses the whole hall, except for three rows of calm water
 function wave(F,m){
@@ -733,6 +733,8 @@ const SIGS={
  mirror:{n:'Split light',T:1,cd:1.5},
  web:{n:'Cocoon',T:1.4,cd:1.5},
 };
+// the Heart's echoes: the move, the share of health from which it comes, and whose it was
+const HEART=[['pods',1,'SPOREMOTHER’S'],['grave',.92,'BARROW KING’S'],['wave',.88,'TIDECALLER’S'],['hush',.81,'HOLLOW MATRON’S'],['bull',.74,'GOREHORN’S'],['ice',.67,'RIME COLOSSUS’S'],['mirror',.59,'PRISMATIC WARDEN’S'],['web',.52,'BROOD QUEEN’S'],['fire',.45,'ASHEN WYRM’S']];
 // which of them it has by now, and whether there is any point
 function sigOf(F,m){
  const f=m.hp/m.max,can=k=>k==='grave'?F.graves.length>=2:k==='pods'?foes(F).filter(o=>o.k==='pod').length<2&&foes(F).length<14:true;
@@ -746,7 +748,10 @@ function sigOf(F,m){
  if(m.sig==='warden')return f<=([.95,.65,.35][m.split||0]||-1)&&!foes(F).some(o=>o.k==='image')?'mirror':null;
  if(m.sig==='queen')return party(F).length>1&&!foes(F).some(o=>o.k==='web')?'web':null;
  if(m.sig!=='heart')return null;
- const l=['pods',...(f<=.7?['grave']:[]),...(f<=.5?['fire']:[])].filter(can),last=l.indexOf(m.lastSig);return l.find(k=>!(m.told&&m.told[k]))||(l.length?l[(last+1)%l.length]:null);   // a new one comes the moment it can
+ // the Heart remembers all of them: each echo waits for its share of the fight, then they take turns
+ const N=HEART.length,ok=([k,at])=>f<=at&&can(k)&&(k==='wave'?F.cfg.hall&&!F.zones.some(z=>z.k==='tide'):k==='ice'?!m.iced:k==='mirror'?!m.split:k==='web'?party(F).length>1&&!foes(F).some(o=>o.k==='web'):true);
+ const fresh=HEART.find(e=>!(m.told&&m.told[e[0]])&&ok(e));if(fresh)return fresh[0];
+ const at=HEART.findIndex(e=>e[0]===m.lastSig);for(let i=1;i<=N;i++){const e=HEART[(at+i)%N];if(ok(e))return e[0]}return null;
 }
 const HATCH=7,WEBBED=6;
 function foeTurn(F,m){
@@ -770,13 +775,13 @@ function foeTurn(F,m){
  if(!t){const v=h=>dist(m,h)-(kit(h).hold||0)-(h.id===m.tgt?1:0);t=hs.slice().sort((a,b)=>v(a)-v(b))[0]}
  m.tgt=t.id;
  if(m.boss){const f=m.hp/m.max;
-  if(f<((m.sig==='heart'?[.85,.6,.3]:[.7,.35])[m.waves||0]||0)){m.waves=(m.waves||0)+1;emit(F,{k:'combo',u:m,s:'RISE!',c:'#7affe0',r:2});note(F,{k:'sum',s:`The ${m.n} calls for aid`,bad:1});for(const k of['swarm','swarm','swarm','swarm',m.waves>1?'shaman':'archer'])for(let i=0;i<60;i++){const x=m.x-5+(F.rnd()*11|0),y=m.y-5+(F.rnd()*11|0);if(inRoom(F,{x,y})&&!occupied(F,x,y)&&F.see(m.x,m.y,x,y)&&!hs.some(h=>dist(h,{x,y})<=1)){F.cfg.spawn(k,x,y);break}}m.lock=1;return}
+  if(f<((m.sig==='heart'?[.7,.3]:[.7,.35])[m.waves||0]||0)){m.waves=(m.waves||0)+1;emit(F,{k:'combo',u:m,s:'RISE!',c:'#7affe0',r:2});note(F,{k:'sum',s:`The ${m.n} calls for aid`,bad:1});for(const k of['swarm','swarm','swarm','swarm',m.waves>1?'shaman':'archer'])for(let i=0;i<60;i++){const x=m.x-5+(F.rnd()*11|0),y=m.y-5+(F.rnd()*11|0);if(inRoom(F,{x,y})&&!occupied(F,x,y)&&F.see(m.x,m.y,x,y)&&!hs.some(h=>dist(h,{x,y})<=1)){F.cfg.spawn(k,x,y);break}}m.lock=1;return}
   if(!m.rage&&f<.25){m.rage=1;m.pow*=1.25;m.spd*=.85;emit(F,{k:'combo',u:m,s:'ENRAGED',c:'#ff5e4d',r:1.5});note(F,{k:'rage',s:`The ${m.n} is enraged`,bad:1})}}
  if(m.cdS<=0){
   if(m.k==='brute'&&dist(m,t)<=2){startCast(F,m,{k:'slam',n:'Slam',T:1.9,cd:7,area:1,x:t.x,y:t.y,r:1,m:3.6,intr:1});return}
   if(m.boss&&m.sig){const k=sigOf(F,m);if(k&&((m.beat||0)>=2||!(m.told&&m.told[k]))){m.beat=0;m.lastSig=k;const c=SIGS[k];
    if(k==='grave')m.raised=1;if(k==='ice')m.iced=(m.iced||0)+1;if(k==='mirror')m.split=(m.split||0)+1;if(k==='wave')wave(F,m);
-   if(!(m.told=m.told||{})[k]){m.told[k]=1;if(m.sig==='heart')emit(F,{k:'combo',u:m,s:{pods:'SPOREMOTHER’S ECHO',grave:'BARROW KING’S ECHO',fire:'ASHEN WYRM’S ECHO'}[k],c:m.gm&&m.gm.c||'#ff3ad8',r:2})}
+   if(!(m.told=m.told||{})[k]){m.told[k]=1;if(m.sig==='heart')emit(F,{k:'combo',u:m,s:HEART.find(e=>e[0]===k)[2]+' ECHO',c:m.gm&&m.gm.c||'#ff3ad8',r:2})}
    startCast(F,m,{k,...c,...(k==='bull'?bullLine(F,m,hs.filter(isHero).sort((a,b)=>Math.hypot(b.x-m.x,b.y-m.y)-Math.hypot(a.x-m.x,a.y-m.y))[0]||t):{})});
    if(k==='fire')for(const h of hs.filter(isHero).sort(()=>F.rnd()-.5).slice(0,m.sig==='wyrm'&&m.hp>m.max*.5?2:3))F.zones.push({k:'wwarn',id:F.nid++,x:h.x,y:h.y,r:1,T:1.9,t:1.9,age:0,by:m,n:99});
    return}}
@@ -799,7 +804,7 @@ function step(F){
   if(z.k==='wfire'&&!z.by.dead)for(const h of heroes(F))if(inArea(h,z))wound(F,z.by,h,z.by.pow*.28,'',{dot:1,what:'Burning ground'});
   if(z.k==='bliz')for(const m of foes(F))if(inArea(m,z)){wound(F,z.by,m,z.by.pow*.8,'Blizzard');chill(F,z.by,m,1)}}}
  for(const z of F.zones)if(z.k==='meteor'&&z.t<=0){const U=ALT.Mage.ult;emit(F,{k:'area',x:z.x,y:z.y,r:z.r,c:'#ff8a3a',big:1});for(const m of foes(F))if(inArea(m,z)){wound(F,z.by,m,z.by.pow*4.2,U.n,{big:1,u:1});ignite(F,z.by,m)}F.zones.push({k:'fire',x:z.x,y:z.y,r:z.r,T:4,t:4,by:z.by,n:.5})}
- for(const z of F.zones)if(z.k==='wwarn'){z.age+=DT;if(z.t<=0&&!z.by.dead){emit(F,{k:'area',x:z.x,y:z.y,r:z.r,c:'#ff5a1a',big:1});for(const h of heroes(F)){if(inArea(h,z))wound(F,z.by,h,z.by.pow*(z.by.sig==='wyrm'?1.8:2.2),'',{what:'Wyrmfire',brace:1,big:1});else if(z.dodged&&z.dodged.has(h.id)&&h.R)h.R.dodge++}const T=z.by.sig==='wyrm'?9:6;F.zones.push({k:'wfire',x:z.x,y:z.y,r:z.r,T,t:T,by:z.by,n:.5})}}
+ for(const z of F.zones)if(z.k==='wwarn'){z.age+=DT;if(z.t<=0&&!z.by.dead){emit(F,{k:'area',x:z.x,y:z.y,r:z.r,c:'#ff5a1a',big:1});for(const h of heroes(F)){if(inArea(h,z))wound(F,z.by,h,z.by.pow*1.8,'',{what:'Wyrmfire',brace:1,big:1});else if(z.dodged&&z.dodged.has(h.id)&&h.R)h.R.dodge++}const T=z.by.sig==='wyrm'?9:6;F.zones.push({k:'wfire',x:z.x,y:z.y,r:z.r,T,t:T,by:z.by,n:.5})}}
  for(const z of F.zones)if(z.k==='tide'){z.age+=DT;flood(F,z)}
  F.zones=F.zones.filter(z=>z.t>0&&!(z.by&&z.by.dead&&(z.k==='wfire'||z.k==='wwarn'||z.k==='tide')));
  const l=F.u.filter(u=>!u.dead);for(let i=l.length-1;i>0;i--){const j=F.rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}
@@ -1485,8 +1490,9 @@ function roster(d){const z=zoneOf(d);if(z){const[s,m,b,x]=ZMON(z);return{swarm:[
 const COST={swarm:1,archer:2,stalker:2.6,shaman:3,brute:4},KXP={swarm:.8,archer:1.4,stalker:1.6,shaman:2,brute:3.5,pod:.1,web:.1,image:.6},SIGNAME={'Barrow King':'barrow',Sporemother:'spore',Tidecaller:'tide','Hollow Matron':'matron',Gorehorn:'gore','Rime Colossus':'rime','Prismatic Warden':'warden','Brood Queen':'queen','Ashen Wyrm':'wyrm','Deepwell Heart':'heart'};
 // things a guardian makes: no trophies, no loot, and nothing left behind after the fight
 const PROPN={pod:{n:'spore pod',g:'o',c:'#c86a9a',spd:10},web:{n:'silk cocoon',g:'o',c:'#e8e4f0',spd:10},image:{n:'mirror image',g:'w',c:'#5ee6ec',spd:10}};
+const FALSEHEART={n:'false heart',g:'w',c:'#ff3ad8',spd:10};
 function mkFoe(fl,k,p){
- const d=fl.d,z=zoneOf(d),o=PROPN[k]||pick(roster(d)[k]),b=typeof o==='string'?byN(o):o,hp=Math.round(FOE[k].hp*HARD.hp*ease(d)*powF(d)*(z===4?.85:1)*(evIs('moon')?1.3:1)),pool=z?ZMON(z):MON.filter(m=>!m.z&&m.d<=d&&m.d>=d-3),sc=1+(d-pool[0].d)*DEPTH_SC;
+ const d=fl.d,z=zoneOf(d),o=k==='image'&&d>=MAXD?FALSEHEART:PROPN[k]||pick(roster(d)[k]),b=typeof o==='string'?byN(o):o,hp=Math.round(FOE[k].hp*HARD.hp*ease(d)*powF(d)*(z===4?.85:1)*(evIs('moon')?1.3:1)),pool=z?ZMON(z):MON.filter(m=>!m.z&&m.d<=d&&m.d>=d-3),sc=1+(d-pool[0].d)*DEPTH_SC;
  const el=k==='brute'&&d>=4&&Math.random()<.12,m={id:S.nextId++,n:b.n,g:b.g,c:b.c,k,hp:hp*(el?1.6:1)|0,maxhp:hp*(el?1.6:1)|0,xp:Math.max(2,Math.round(pool.reduce((t,q)=>t+q.xp,0)/pool.length*Math.max(1,sc)*KXP[k]*clamp(1.45-(d-9)*.15,.85,1.45)*(el?2:1))),spd:b.spd,en:R(0,9),x:p.x,y:p.y};
  if(el)m.elite=1;fl.mons.push(m);return m;
 }
@@ -1529,7 +1535,7 @@ const bands=d=>isBossFloor(d)?2:Math.min(5,2+Math.ceil(d/4));
 
 // ---------- bosses: one guards the stairs down on every 10th floor ----------
 // a guardian left alone soon heals, so it has to be beaten in one go: come back stronger rather than sooner.
-const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne',tip:'It is said it can call its fallen back to their feet, unless someone stops it in time.'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden',tip:'She plants spore pods that hatch within seconds. Kill them while they are closed.'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel',tip:'The water in the hall rises and falls. When the wave comes, only a few rows of it stay calm.'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall',tip:'When she laments, every spell and skill falls silent, and the dead come to listen.'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena',tip:'It charges whoever stands furthest away. Step aside, and it meets the wall.'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault',tip:'Its ice armour sheds monsters until it breaks. Fire and heavy blows crack it best.'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall',tip:'It splits into images of itself, and is hard to hurt while any of them stand.'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral',tip:'She wraps people in silk. Cut the cocoon beside them to set them free.'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace',tip:'It sets the floor alight, and the floor stays alight.'},{n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell',tip:'It remembers every guardian that fell above it, and their tricks with them.'}];   // one per ten floors; the last waits on B100
+const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne',tip:'It is said it can call its fallen back to their feet, unless someone stops it in time.'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden',tip:'She plants spore pods that hatch within seconds. Kill them while they are closed.'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel',tip:'The water in the hall rises and falls. When the wave comes, only a few rows of it stay calm.'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall',tip:'When she laments, every spell and skill falls silent, and the dead come to listen.'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena',tip:'It charges whoever stands furthest away. Step aside, and it meets the wall.'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault',tip:'Its ice armour sheds monsters until it breaks. Fire and heavy blows crack it best.'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall',tip:'It splits into images of itself, and is hard to hurt while any of them stand.'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral',tip:'She wraps people in silk. Cut the cocoon beside them to set them free.'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace',tip:'It sets the floor alight, and the floor stays alight.'},{n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell',tip:'It remembers every guardian that fell above it, and uses all their tricks, one after another.'}];   // one per ten floors; the last waits on B100
 const hallOf=b=>(BOSSES.find(o=>o.n===b.n)||{hall:'the guardian\'s hall'}).hall;
 function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} waits on its throne before the stairs down.${(t=>t?' '+t:'')((BOSSES.find(o=>o.n===b.n)||{}).tip)}`,'deep')}}
 const isBossFloor=d=>d>0&&d%10===0;
@@ -2567,7 +2573,7 @@ const MLOOK={
  Gorehorn:{skin:'#9a3a22',body:'#4a2018',legs:'#2a1410',horns:'#f0e4c8',tusk:1,weapon:'axe',s:1.85},
  'Hollow Matron':{custom:'wraith',s:1.8},
  'Ashen Wyrm':{custom:'dragon',s:2.1},
- 'spore pod':{custom:'pod',s:.95},'silk cocoon':{custom:'cocoon',s:1},'mirror image':{custom:'warden',s:1.35},sporeling:{custom:'sporeling',s:.8},myconid:{custom:'myconid',s:1.15},'moss troll':{skin:'#4a7a3a',body:'#3a5a2a',legs:'#2a3a1a',tusk:1,hair:'#6fd36a',beard:1,weapon:'club',s:1.4},glowmoth:{custom:'glowmoth',s:.9},
+ 'spore pod':{custom:'pod',s:.95},'silk cocoon':{custom:'cocoon',s:1},'mirror image':{custom:'warden',s:1.35},'false heart':{custom:'deepheart',s:2},sporeling:{custom:'sporeling',s:.8},myconid:{custom:'myconid',s:1.15},'moss troll':{skin:'#4a7a3a',body:'#3a5a2a',legs:'#2a3a1a',tusk:1,hair:'#6fd36a',beard:1,weapon:'club',s:1.4},glowmoth:{custom:'glowmoth',s:.9},
  'brine ooze':{custom:'brine',s:.9},drowned:{skin:'#8ab0a0',body:'#2a4a4a',legs:'#1a3030',eyes:'#e8fff8',hair:'#3a6a4a'},'shellback crab':{custom:'crab',s:1.3},merrow:{skin:'#3a8ac8',body:'#2a5a7a',legs:'#1a3a5a',ears:1,eyes:'#ffe04a',weapon:'spear',s:1.1},
  'bone bat':{custom:'bonebat',s:.85},ghast:{skin:'#c8b8e0',body:'#3a2a4a',legs:'#2a1a3a',eyes:'#ff5aff'},'bone knight':{skin:'#e6e0cc',body:'#5a5a6a',legs:'#d8d2bc',ribs:1,eyes:'#a89aff',weapon:'sword',hat:'helm',helmc:'#7a7a8a',shield:'#4a3a6a',s:1.2},banshee:{custom:'banshee',s:1.1},
  'slag imp':{skin:'#c85a2a',body:'#5a2a1a',legs:'#3a1a0a',horns:'#2a1a10',ears:1,eyes:'#ffd36a',s:.75},duergar:{skin:'#8a8e94',body:'#4a4a52',legs:'#3a3a40',hair:'#2a2a2a',beard:1,hat:'helm',helmc:'#5a5e66',s:.95},'iron golem':{custom:'golemIron',s:1.45},'magma hound':{custom:'hound',s:1.1},
@@ -3241,6 +3247,7 @@ function showEvent(L,e){
   if(e.big&&u.adv){kick(f,7,90);if(u.adv.id===S.focus&&onView(f))dmgFlash=.3}else if(e.big)kick(f,4,40);
  }
  if(e.k==='heal'){const d=u.adv?Math.max(1,Math.round(e.d*u.show)):e.d,cur=u.hl;if(cur&&vt-cur.t<.7){cur.v+=d;cur.bump=vt}else{u.hl={k:'num',t:vt,d:1.1,x:p.x+12,y:p.y-TS*.3,v:d,heal:1,small:1,c:u.adv?'#97d96f':'#c8f09a'};V.fx.push(u.hl)}if(u.adv)sfx('chime',f)}
+ if(e.k==='ghost')fxs.push({f,ghost:'Gorehorn',x:u.x,y:u.y,x1:e.x,y1:e.y,t:0});
  if(e.k==='mend'){const a=u.act||{c:'#97d96f'};sfx('chime',f);for(const o of L.F.u)if(o.side==='m'&&!o.dead&&cheb(o,u)<=7)burst(f,o.x,o.y,a.c,7)}
  if(e.k==='shot'){bolt(f,e.s,u,e.c,e.s.act&&e.s.act.art,e.big);if(e.s.cls==='Mage')sfx(e.big?'boom':'zap',f)}
  if(e.k==='swing'){lunge(who(e.s),u.x-e.s.x,u.y-e.s.y);slash(f,e.s,u,e.c||(e.s.side==='h'?kitOf(e.s).c:'#ff9a86'))}
@@ -3271,6 +3278,9 @@ function shotArt(g,art,c,z,t){
  else o(c,0,0,7);
  g.restore();
 }
+// a fallen guardian, remembered by the Heart
+const ECHOOF={pods:'Sporemother',grave:'Barrow King',wave:'Tidecaller',hush:'Hollow Matron',bull:'Gorehorn',ice:'Rime Colossus',mirror:'Prismatic Warden',web:'Brood Queen',fire:'Ashen Wyrm'};
+function ghostOf(g,n,x,by,s,al,left){const k=monKey({n},0);g.save();g.translate(x,by);if(left)g.scale(-1,1);const c=(BOSSES.find(b=>b.n===n)||{c:'#ff3ad8'}).c,e=s/PX;g.globalAlpha=al*.5;for(const[a,b]of[[e,0],[-e,0],[0,e],[0,-e]])g.drawImage(tintOf(k,c),-s/2+a,-s+b,s,s);g.globalAlpha=al*.75;g.drawImage(cache.get(k),-s/2,-s,s,s);g.globalAlpha=al*.25;g.drawImage(tintOf(k,c),-s/2,-s,s,s);g.restore();g.globalAlpha=1}
 function missile(g,art,c,x0,y0,x1,y1,p,z){
  const a=Math.atan2(y1-y0,x1-x0);
  if(art==='beam'){const n=z>.8?3:1;g.lineCap='round';for(let i=0;i<n;i++){const w=(i-(n-1)/2)*5;g.globalAlpha=1-p*p;g.strokeStyle=n>1?['#ff9ad8','#ffffff','#7af0f0'][i]:c;g.lineWidth=z*(i===1?6:5);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-Math.sin(a)*w,y1+Math.cos(a)*w);g.stroke()}return}
@@ -3355,6 +3365,7 @@ function drawOver(ctx,fl,T,ox,oy){
    if(u.k==='archer')aimArt(g,u,u.cast&&(v=>v&&at(v))(L.F.u.find(o=>o.id===u.cast.at&&!o.dead)),x,y,s,vt);
    if(u.k==='pod'){const q=1-(u.hat===undefined?7:u.hat)/7;g.strokeStyle='#0a0405';g.lineWidth=6;ring(g,x,y+6,TS*.42);g.stroke();g.strokeStyle=q>.65?'#ff6a4a':'#c8ffe8';g.lineWidth=4;g.beginPath();g.arc(x,y+6,TS*.42,-1.57,-1.57+6.28*q);g.stroke()}
    if(u.k==='web'){const h=L.F.u.find(o=>o.id===u.holds);if(h&&!h.dead){const q=at(h);g.strokeStyle='#f0ecf8';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(q.x,q.y);g.stroke()}const f=Math.max(0,(u.hat===undefined?6:u.hat)/6);g.strokeStyle='#f0ecf8';g.lineWidth=4;g.beginPath();g.arc(x,y,TS*.44,-1.57,-1.57+6.28*f);g.stroke()}
+   if(u.sig==='heart'&&u.cast&&ECHOOF[u.cast.k]){const q=1-Math.max(0,u.cast.t)/u.cast.T;ghostOf(g,ECHOOF[u.cast.k],x,top-46-q*10+Math.sin(vt*5)*3,TS*2.2,Math.min(1,q*4))}
    if(u.k==='image'){const b=L.F.u.find(o=>o.boss&&!o.dead);if(b){const q=at(b);g.globalAlpha=.35+.2*Math.sin(vt*5+u.id);g.strokeStyle=['#5ee6ec','#f0a8ff','#ffe27a'][u.id%3];g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(q.x,q.y);g.stroke();g.globalAlpha=1}}
    if(u.k==='shaman')mendArt(g,u,x,y,s,vt);
    unitMarks(g,u,x,y,s,TS,vt);
@@ -3448,6 +3459,7 @@ function drawMini(ctx,fl,w,h,P){
 function drawFx(ctx,f,T,ox,oy){
  for(const e of fxs){
   if(e.f!==f)continue;
+  if(e.ghost){const q=e.t/380;if(q>1)continue;ghostOf(ctx,e.ghost,ox+(e.x+(e.x1-e.x)*q+.5)*T,oy+(e.y+(e.y1-e.y)*q+1)*T,T*2,.75*(1-q*q*.6),e.x1<e.x);continue}
   if(e.bolt&&e.art){const D=e.big?300:210,p=e.t/D;if(p>1)continue;const q=T/48,x0=ox+(e.x+.5)*T,y0=oy+(e.y+.45)*T,x1=ox+(e.x1+.5)*T,y1=oy+(e.y1+.45)*T;ctx.save();ctx.scale(q,q);missile(ctx,e.art,e.c,x0/q,y0/q,x1/q,y1/q,p,e.big?1:.55);ctx.restore();ctx.globalAlpha=1;continue}
   if(e.bolt){const p=e.t/170;if(p>1)continue;const L=(a,b,t)=>a+(b-a)*t,q=Math.max(0,p-.35);
    const x=ox+(L(e.x,e.x1,p)+.5)*T,y=oy+(L(e.y,e.y1,p)+.45)*T,tx=ox+(L(e.x,e.x1,q)+.5)*T,ty=oy+(L(e.y,e.y1,q)+.45)*T;
