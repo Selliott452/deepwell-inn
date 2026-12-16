@@ -521,13 +521,13 @@ const DIR8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 const inRoom=(F,p)=>p.x>=0&&p.y>=0&&p.x<F.w&&p.y<F.h;
 const beside=(F,o,me)=>DIR8.map(([a,b])=>({x:o.x+a,y:o.y+b})).filter(p=>inRoom(F,p)&&!occupied(F,p.x,p.y,me));
 // first step of the shortest way to a tile that passes the test
-function pathTo(F,u,ok,max=22,thru,ghost){
- const GW=F.w,GH=F.h,seen=new Uint8Array(GW*GH),q=[[u.x,u.y,0,null]];seen[u.y*GW+u.x]=1;
+function pathTo(F,u,ok,max=22,thru,ghost,risk){
+ const free=risk&&F.trap?(x,y)=>F.free(x,y)||F.trap(x,y):F.free,GW=F.w,GH=F.h,seen=new Uint8Array(GW*GH),q=[[u.x,u.y,0,null]];seen[u.y*GW+u.x]=1;
  if(u.side==='h'&&!thru)for(const z of F.zones)if(z.k==='wfire')for(let y=z.y-2;y<=z.y+2;y++)for(let x=z.x-2;x<=z.x+2;x++)if(x>=0&&y>=0&&x<GW&&y<GH&&inArea({x,y},z))seen[y*GW+x]=1;   // nobody walks into a guardian's fire
  if(u.side==='h'&&!thru)for(const z of F.zones)if(z.k==='tide'){const A=z.A;for(let y=A.y;y<A.y+A.h;y++)for(let x=A.x;x<A.x+A.w;x++)if(inArea({x,y},z))seen[y*GW+x]=1}   // or in front of a wave
  if(!ghost)for(const o of F.u)if(!o.dead&&o!==u)seen[o.y*GW+o.x]=1;
  for(let i=0;i<q.length;i++){const[x,y,d,f]=q[i];if(d&&ok(x,y))return{x:f[0],y:f[1],d};if(d>=max)continue;
-  for(const[a,b]of DIR8){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(seen[n]||!F.free(nx,ny)||a&&b&&(!F.free(x,ny)||!F.free(nx,y)))continue;seen[n]=1;q.push([nx,ny,d+1,f||[nx,ny]])}}
+  for(const[a,b]of DIR8){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(seen[n]||!free(nx,ny)||a&&b&&(!free(x,ny)||!free(nx,y)))continue;seen[n]=1;q.push([nx,ny,d+1,f||[nx,ny]])}}
  return null;
 }
 // whoever hasn't reached the fight yet runs in at the pace everybody walks the dungeon (a tile every .14 seconds), so nothing slows down when a fight starts
@@ -853,11 +853,13 @@ function way(F,u,l){
  let p=pathTo(F,u,(x,y)=>at(x,y)(t));if(p)return{t,p};
  const near=l.find(at(u.x,u.y));if(near)return{t:near};
  if(l.length>1){let o;p=pathTo(F,u,(x,y)=>o=l.find(at(x,y)));if(p)return{t:o,p}}
+ // nobody can get to the first choice at all: take one that can be reached, however long the walk
+ if(l.length>1&&!pathTo(F,u,(x,y)=>at(x,y)(t),999,0,1)){let o;if(pathTo(F,u,(x,y)=>o=l.find(at(x,y)),999,0,1))return{t:o,p:squeeze(F,u,o)}}
  return{t,p:squeeze(F,u,t)};
 }
 // everybody is in the way: queue up, and change places with a friend who loses nothing by it
 function squeeze(F,u,t){
- const p=pathTo(F,u,(x,y)=>reaches(F,{x,y},t,u.range),999,0,1);if(!p)return nudge(F,u,t);
+ const go=(x,y)=>reaches(F,{x,y},t,u.range),p=pathTo(F,u,go,999,0,1)||pathTo(F,u,go,999,0,1,1);if(!p)return nudge(F,u,t);   // a hidden trap may be all that keeps them apart: then they walk over it
  const v=F.u.find(o=>!o.dead&&o!==u&&o.x===p.x&&o.y===p.y);if(!v)return p;
  const en=F.u.filter(o=>!o.dead&&o.side!==u.side),hits=(w,q)=>en.some(o=>reaches(F,q,o,w.range));
  if(v.side===u.side&&(v.range>u.range||hits(u,v))&&(hits(v,u)||!hits(v,v))&&!v.boss&&v.k!=='pod'&&v.k!=='web'&&!(u.root>0||v.root>0||v.mv>0||v.lock>0||v.stag>0||v.frozen>0||v.cast||v.draw||v.web)){stepTo(v,{x:u.x,y:u.y});return p}
@@ -2146,6 +2148,12 @@ function ranksInto(u,a){
  u.noQ=!r[0];u.noS=!r[1];u.noU=!r[2];if(u.noU)u.ult=0;
 }
 // personalities, hearty meals and what each part of the dungeon does to people
+// somebody in a fight walks onto a hidden trap: it hurts, but never kills
+function stepTrap(u){
+ const d=u.adv.floor,fl=S.floors[d],i=u.y*W+u.x;if(fl.t[i]!==5||fl.kp.includes(i))return;
+ fl.kp.push(i);const[nm,c]=TRAPN[zoneOf(d)],v=Math.min(u.hp-1,Math.round(u.max*R(10,18)/100*(1-mealBuf('tough')/100)));u.hp-=v;stat('traps');stat('taken',Math.round(v*u.show));
+ ENG.emit(fightOf(u.adv).F,{k:'word',u,s:cap1(nm)+'!',c});burst(d,u.x,u.y,c,14);sfx('hurt',d);
+}
 const HAZARD={
  harm(F,s,t,d,o={}){const a=(t.owner||t).adv;if(!a)return d;d*=(1-mealBuf('tough')/100)*(1+outK(a));if(t.pet)return d;
   if(a.trait==='Cautious'){trVal(a,d*.15*t.show);d*=.85}else if(a.trait==='Bold')d*=1.1;
@@ -2156,7 +2164,7 @@ const HAZARD={
   if(z===8&&!(t.burn>0)&&!resists(a,'burn')){ENG.ignite(F,{...s,owner:null,pow:s.pow*.25},t);ENG.emit(F,{k:'word',u:t,s:'Ablaze',c:'#ff8a2a'})}
   if(z===9&&!s.boss&&!s.dead&&s.hp<s.max&&!resists(a,'drain')){const h=Math.min(s.max-s.hp,Math.round(s.max*.04));s.hp+=h;ENG.emit(F,{k:'heal',u:s,s,d:h})}},
  resist:(u,k)=>!!u.adv&&!!resists(u.adv,k),
- turn(u){if(u.adv&&zoneOf(u.adv.floor)===7&&!resists(u.adv,'web')){const fl=S.floors[u.adv.floor],i=u.y*W+u.x;if(u.webI!==i&&isDeco(fl,u.x,u.y)){u.webI=i;u.lock=1;ENG.emit(fightOf(u.adv).F,{k:'word',u,s:'Webbed',c:'#d8d4e0'});return true}}return drinkUp(u)},
+ turn(u){if(u.adv)stepTrap(u);if(u.adv&&zoneOf(u.adv.floor)===7&&!resists(u.adv,'web')){const fl=S.floors[u.adv.floor],i=u.y*W+u.x;if(u.webI!==i&&isDeco(fl,u.x,u.y)){u.webI=i;u.lock=1;ENG.emit(fightOf(u.adv).F,{k:'word',u,s:'Webbed',c:'#d8d4e0'});return true}}return drinkUp(u)},
 };
 // a fight starts when somebody sees a monster, draws in everything nearby, and runs until one side is gone
 const fights=new Map();
@@ -2176,7 +2184,7 @@ function addFoe(L,m){
 function startFight(fl,hs,first){
  const L={fl,d:fl.d,h:new Map(),m:new Map(),acc:0,view:newView(),rec:runRec(hs[0])};
  const spawn=(k,x,y)=>{const m=mkFoe(fl,k,{x,y});m.xp=Math.max(1,Math.round(m.xp*.4));m.drawn=1;return addFoe(L,m)};
- L.F=ENG.newFight({seed:Math.random()*1e9|0,spawn,wet:zoneOf(fl.d)===2,hall:fl.arena,...HAZARD,map:{w:W,h:H,free:(x,y)=>{const t=fl.t[y*W+x];return t>0&&(t!==5||fl.kp.includes(y*W+x))},see:(a,b,c,d)=>los(fl,a,b,c,d)}});
+ L.F=ENG.newFight({seed:Math.random()*1e9|0,spawn,wet:zoneOf(fl.d)===2,hall:fl.arena,...HAZARD,map:{w:W,h:H,free:(x,y)=>{const t=fl.t[y*W+x];return t>0&&(t!==5||fl.kp.includes(y*W+x))},trap:(x,y)=>fl.t[y*W+x]===5,see:(a,b,c,d)=>los(fl,a,b,c,d)}});
  for(const a of hs)addHero(L,a);
  const q=[first],got=new Set(q);while(q.length){const m=q.pop();addFoe(L,m);for(const o of fl.mons)if(!got.has(o)&&!!o.boss===!!m.boss&&cheb(o,m)<=4&&los(fl,m.x,m.y,o.x,o.y)){got.add(o);q.push(o)}}
  L.max=[...L.m.values()].reduce((t,u)=>t+u.max,0);fights.set(fl.d,L);

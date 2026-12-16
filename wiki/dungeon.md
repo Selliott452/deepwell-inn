@@ -44,7 +44,7 @@ Monsters drop things too. An ordinary one has a 2.5% chance of gear, and an [eli
 
 ## Traps
 
-Floors hide up to four traps. Guardian floors have none. The first person to step on one loses **10% to 18% of their health**, and then it is spent. Food that reduces damage helps. A **Rogue** disarms any trap they can see within 3 tiles.
+Floors hide up to four traps. Guardian floors have none. The first person to step on one loses **10% to 18% of their health**, and then it is spent. Food that reduces damage helps. A **Rogue** disarms any trap they can see within 3 tiles. In a fight, people only walk over a hidden trap when there is no other way to reach a monster.
 
 ## New monsters and loot
 
