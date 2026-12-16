@@ -1,6 +1,6 @@
 # The party and delving
 
-Everyone you hire is in one party of up to five, and the party follows one set of orders. You choose how deep they go. They do the rest.
+Your adventurers go down as one party of up to five, and the party follows one set of orders. You choose how deep they go. They do the rest. Anyone beyond five waits at the inn [in reserve](adventurers.md#reserves).
 
 ## The leader
 

@@ -13,7 +13,7 @@ Death is a setback, not the end of someone's story.
 
 <img src="img/staff-necro.png" width="48" alt="">
 
-Talk to Vesk. You need a free bed.
+Talk to Vesk. You need a free bed, or a free [reserve place](adventurers.md#reserves).
 
 | Level | 5 | 10 | 17 | 30 | 50 | 80 | 120 | 150 |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |

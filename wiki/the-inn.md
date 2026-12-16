@@ -43,7 +43,7 @@ See [Crafting and stations](crafting.md) for station levels and upgrades.
 
 ## Beds
 
-One bed houses one adventurer, up to five.
+One bed houses one adventurer, up to five. [Reserves](adventurers.md#reserves) don't need one.
 
 | Bed | 1st | 2nd | 3rd | 4th | 5th |
 | --- | --: | --: | --: | --: | --: |
@@ -61,6 +61,7 @@ Adventurers rest in their own bed when hurt. In bed they recover 1 health every 
 | Recruiting board | New adventurers to hire, fresh every dawn, and the board's [upgrades](adventurers.md#upgrading-the-board) |
 | Stash chests | Everything you own: gear, materials and potions |
 | Calendar, on the wall of the adventurers' room | The month and its festivals |
+| Training dummy, once Garrick has built it | The party overview, with your [reserves](adventurers.md#reserves) |
 | Stats board | Totals for your inn, the last delve, each adventurer's record, and trophies |
 | Workshops, kitchen, crypt and stall | Click the person who works there |
 
@@ -70,7 +71,7 @@ The ten plaques on the wall of the adventurers' room show your proudest kills, g
 
 | Cost | Amount |
 | --- | --- |
-| Board | 2 gold per adventurer each dawn |
+| Board | 2 gold per adventurer in the party each dawn |
 | Board on Landlord's Due (day 20) | 6 gold per adventurer |
 | Food and drink | Depends on the dish. See [The kitchen](kitchen.md) |
 

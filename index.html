@@ -147,6 +147,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 /* the whole party's tab stands apart from the people's: gold, with a gap and a line under it */
 .mtabs .ptab{--cc:#ffd36a;background:#3a2a14;border-color:#ffd36a66;border-right-color:transparent;border-left-color:#ffd36a88;margin-bottom:21px;position:relative}.mtabs .ptab:hover{background:#4a3618}.mtabs .ptab.on{background:#4a3618;border-left-color:#ffd36a}.mtabs .ptab::after{content:'';position:absolute;left:0;right:8px;bottom:-15px;height:2px;background:#ffd36a55;pointer-events:none}.mtabs .ptab>i{flex:none;width:30px;font:700 20px/30px sans-serif;text-align:center;color:#ffd36a}
 .povs{display:grid;gap:8px}.pov{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 12px;align-items:center;text-align:left;padding:10px 12px;background:#0004;border:1px solid #ffffff1f;border-left:4px solid var(--cc);border-radius:8px}.pov>img{width:48px;height:48px;image-rendering:pixelated;grid-row:span 2;align-self:start}.povn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.povn b{font-size:17px}.povn .up{margin-left:auto;font-size:14px;font-weight:700}
+.povw{border-radius:8px;background:#0003;border:1px solid #ffffff14}.povw .pov{width:100%}.povw.open{border-style:dashed;border-color:#ffffff33}.povr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px}.povr button{font-size:14px;padding:5px 11px;min-height:34px;display:inline-flex;align-items:center;gap:6px}.povr button img{width:20px;height:20px;image-rendering:pixelated}.resh{margin:18px 0 0}.resh+.sub{margin:2px 0 10px}
 .povb{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-top:4px}.povs .povt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;font-size:13px;color:var(--dim)}.povt b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:lining-nums}.povt small{font-size:13px;font-weight:400;color:var(--dim)}
 @media (max-width:779px){.swrap{flex-direction:column;align-items:center}.mtabs{flex-direction:row;gap:4px;width:min(584px,calc(100vw - 36px));margin:0 0 -1px}.mtabs button{flex:1 1 0;margin:6px 0 0;border:1px solid #ffffff33;border-bottom-color:transparent;border-top:3px solid color-mix(in srgb,var(--cc) 45%,transparent);border-radius:8px 8px 0 0}.mtabs button.on{margin:0;border-top-color:var(--cc);border-left-color:#ffffff33}.mtabs .ptab{margin:6px 12px 0 0;border-color:#ffd36a66;border-bottom-color:transparent;border-top-color:#ffd36a88}.mtabs .ptab.on{margin:0 12px 0 0;border-top-color:#ffd36a;border-left-color:#ffd36a66}.mtabs .ptab::after{left:auto;right:-9px;top:4px;bottom:4px;width:2px;height:auto}.mtabs+.sheet{max-height:calc(100dvh - 88px)!important}}
 @media (max-width:560px){.mtabs button{flex-direction:column;gap:2px;padding:4px 2px;text-align:center}.mtabs span{max-width:100%}.mtabs b{font-size:13px}.mtabs small{display:none}}
@@ -1117,7 +1118,7 @@ for(let y=0;y<IH;y++)for(let x=0;x<IW;x++){
 }
 const HEARTHSPOTS=[{x:11,y:13},{x:12,y:13},{x:13,y:13},{x:10,y:14},{x:11,y:14},{x:12,y:14},{x:13,y:14},{x:14,y:14}];
 const HALLSEATS=SEATS.filter(s=>s.y>HALLY);   // villagers drink in the main hall; the room above is for adventurers
-const DUMMYSPOT={x:21,y:9},BOARDSPOT={x:9,y:8},TROPHYSPOT={x:18,y:8},STATSPOT={x:15,y:8},STASHSPOT={x:21,y:14},SHOPSPOT={x:15,y:IH-1};
+const DUMMYSPOT={x:21,y:9},RESSPOTS=[DUMMYSPOT,{x:22,y:10},{x:22,y:8},{x:21,y:10},{x:21,y:8}],BOARDSPOT={x:9,y:8},TROPHYSPOT={x:18,y:8},STATSPOT={x:15,y:8},STASHSPOT={x:21,y:14},SHOPSPOT={x:15,y:IH-1};
 // wall decorations on the visible faces of walls
 const DECOR={'1,0':'sconce','3,0':'sgsmith','5,0':'tools','7,0':'sconce','9,0':'sgleather','11,0':'sconce','13,0':'sconce','15,0':'sgtailor','17,0':'sconce','19,0':'sconce','21,0':'sgjewel',
  '1,7':'sconce','2,7':'trophy0','3,7':'trophy1','4,7':'trophy2','5,7':'trophy3','6,7':'trophy4','7,7':'sconce','8,7':'chalk','10,7':'sconce','14,7':'sconce','15,7':'stats','16,7':'sconce',
@@ -1149,7 +1150,7 @@ let inDeep=false;
 function log(msg,cls='',w=inDeep?'d':'i'){S.log.unshift({d:S.day,msg,cls,w});const same=S.log.filter(l=>l.w===w);if(same.length>100)S.log.splice(S.log.lastIndexOf(same[same.length-1]),1);logDirty=true}
 let logDirty=true;
 
-function uniqName(){const used=new Set([...S.advs,...S.recruits].map(a=>a.name));for(let i=0;i<50;i++){const n=pick(NAMES);if(!used.has(n))return n}return pick(NAMES)}
+function uniqName(){const used=new Set([...S.advs,...S.res,...S.recruits].map(a=>a.name));for(let i=0;i<50;i++){const n=pick(NAMES);if(!used.has(n))return n}return pick(NAMES)}
 function newBag(){return{gold:0,mats:noMats(),items:[]}}
 function mkAdv(cls,lvl,trait,q=1){
  const c=CL[cls];
@@ -1339,7 +1340,7 @@ function rollRecruits(fresh){
  for(let i=0;i<(feast?5:3);i++){const top=S.deepest<=10?Math.ceil(S.deepest/2)+1:Math.round(floorLvl(S.deepest)*.65),lvl=clamp(R(Math.max(1,Math.round(top*.6)),top),1,200);const a=mkAdv(pick(Object.keys(CL)),lvl,null,fresh&&!i?Math.max(2,rollRar()):rollRar());a.cost=Math.round((15+lvl*22+lvl*lvl/3+R(0,10))*RARE.cost[a.q]*(feast?.6:1));S.recruits.push(a)}
  {const b=S.recruits.reduce((x,y)=>y.q>x.q?y:x);if(b.q>2)log(`${RAR[b.q][2]} talent on the recruiting board: ${b.name} the ${b.cls}.`,'fest','i')}
  // an empty inn can always take someone on: one of the faces on the board settles for whatever is in the purse
- if(!S.advs.length&&!S.fallen.length){const a=S.recruits.reduce((x,y)=>y.cost<x.cost?y:x);a.cost=Math.min(a.cost,Math.max(0,S.gold-(S.beds?0:20)))}
+ if(!S.advs.length&&!S.fallen.length&&!S.res.length){const a=S.recruits.reduce((x,y)=>y.cost<x.cost?y:x);a.cost=Math.min(a.cost,Math.max(0,S.gold-(S.beds?0:20)))}
 }
 // somewhere on B1 of a new inn lies a chest plate for that Warrior. If the first trip ends before anyone finds it, they spot it on the way out (see arrive)
 function firstGift(fl){
@@ -1349,7 +1350,7 @@ function firstGift(fl){
 }
 function newGame(){
  sumDue=false;logStick=true;
- S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},pros:{},met:{},board:1,duo:1,tut:{id:'meet',f:{},seen:[]},logTab:'t',deepest:1,floors:{},advs:[],recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
+ S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},pros:{},met:{},board:1,duo:1,tut:{id:'meet',f:{},seen:[]},logTab:'t',deepest:1,floors:{},advs:[],res:[],dummy:0,recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
  // the starting gold covers two beds and the first two faces on the board, a Warrior and a Cleric, who wait there until both are hired
  const trs=Object.keys(TRAITS).sort(()=>Math.random()-.5);
  S.recruits=['Warrior','Cleric'].map((c,i)=>{const a=mkAdv(c,1,trs[i]);a.cost=R(38,46);a.path=HERO[c].id;return a});
@@ -1359,7 +1360,7 @@ function newGame(){
  dirty=true;logDirty=true;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='vis'?undefined:v))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1&&s.advs){S=s;return true}}catch(e){}return false}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1&&s.advs){S=s;S.res=S.res||[];return true}}catch(e){}return false}
 
 // ---------- items & loot ----------
 // rarity ceilings: drops can't beat the depth they come from (rare from B10, epic from B50, legendary from B70),
@@ -1670,6 +1671,23 @@ const BELTUP=[{n:1},{n:2,g:200,herb:4,d:4},{n:3,g:1200,herb:6,d:11},{n:4,g:5000,
 const beltN=()=>BELTUP[S.belt||0].n,potsN=n=>`${n} potion${n===1?'':'s'}`;
 // a pack holds packN() pieces of gear, more once the leatherworker has made bigger ones; gold, potions and materials weigh nothing. The party shares the load, so packs are only full when everyone's is.
 const PACKUP=[{n:8},{n:10,g:150,hide:4,d:5},{n:12,g:800,hide:6,d:12},{n:14,g:4000,hide:8,d:25},{n:16,g:20000,hide:10,d:40},{n:18,g:70000,hide:12,d:60}];
+// the blacksmith's training dummy keeps adventurers in reserve: at the inn, outside the party. They have a list of their own, S.res, so nothing
+// about delves, beds, board or meals counts them. They need no bed and cost nothing to keep, but earn nothing either
+const RESUP=[{n:0},{n:1,g:300,ore:6,d:5},{n:2,g:1500,ore:8,d:12},{n:3,g:6000,ore:10,d:25},{n:4,g:20000,ore:12,d:40},{n:5,g:70000,ore:14,d:60}];
+const resN=()=>RESUP[S.dummy||0].n,roomP=()=>S.advs.length<Math.min(S.beds,MAXADV),roomR=()=>S.res.length<resN(),isRes=a=>S.res.includes(a);
+const placesN=n=>`${n} reserve place${n===1?'':'s'}`,advOf=id=>S.advs.find(a=>a.id===+id)||S.res.find(a=>a.id===+id);
+const atInn=a=>S.advs.includes(a)&&a.status==='inn';
+function toRes(a){S.advs=S.advs.filter(x=>x!==a);a.grp=0;a.goal=null;S.res.push(a)}
+function fromRes(a){S.res=S.res.filter(x=>x!==a);a.goal=null;a.wait=0;a.doing=null;S.advs.push(a)}
+function bench(a){if(!atInn(a)||!roomR()||S.advs.length<2)return;toRes(a);log(`${a.name} moves to the reserves and takes up a place at the training dummy.`)}
+function unbench(a){if(!isRes(a)||!roomP())return;fromRes(a);ensureParties();log(`${a.name} leaves the reserves and joins the party.`,'good')}
+// trade places: the newcomer takes over the other's spot in the marching order, their bed and their orders
+function swapRes(a,b){
+ if(!isRes(a)||!atInn(b))return;
+ const i=S.advs.indexOf(b),j=S.res.indexOf(a);S.advs[i]=a;S.res[j]=b;
+ a.grp=b.grp;a.pord=b.pord;a.target=b.target;b.grp=0;a.goal=b.goal=null;a.wait=0;a.doing=null;
+ log(`${a.name} joins the party in place of ${b.name}, who moves to the reserves.`,'good');
+}
 // the jeweler's homeward stones: once a party has turned back, a few quiet turns with no monster close by carry everyone on that floor home together.
 // they keep walking meanwhile, and anything chasing them breaks the spell, so a bad fight still has to be escaped first
 // each use leaves them spent for some days; better cuts recharge faster, and the last needs no rest at all
@@ -2206,7 +2224,7 @@ function raise(a,how){
  S.fallen=S.fallen.filter(x=>x!==a);
  a.status='inn';a.hp=how==='healer'?Math.ceil(a.maxhp*.3):Math.ceil(a.maxhp*.5);a.ix=FRONT.x;a.iy=FRONT.y;a.goal=null;a.wait=8;a.ret=null;a.act='';a.pt=null;
  a.frz=0;a.grp=0;delete a.diedBy;delete a.diedD;delete a.diedDay;
- S.advs.push(a);ensureParties();
+ if(roomP()||!roomR()){S.advs.push(a);ensureParties()}else S.res.push(a);
  const m=S.dead.find(d=>d.id===a.id&&!d.raised);if(m)m.raised=how;
  innFx(a,how==='healer'?'revived':'risen',how==='healer'?'#ffe9a8':'#b88aff');burst('inn',a.ix,a.iy,how==='healer'?'#ffe9a8':'#b88aff',18);dirty=true;
 }
@@ -2368,6 +2386,7 @@ function stepI(o,xk,yk){
 function takenSet(){
  const t=new Set();
  for(const a of S.advs)if((a.status==='inn'||a.status==='leaving')&&a.goal)t.add(a.goal.y*IW+a.goal.x);
+ S.res.forEach((a,i)=>{const p=RESSPOTS[i];if(p)t.add(p.y*IW+p.x)});
  for(const o of TOWN)if(o.goal)t.add(o.goal.y*IW+o.goal.x);else t.add(o.y*IW+o.x);
  for(const n of STAFF)if(onStaff(n))t.add(n.y*IW+n.x);
  return t;
@@ -2377,7 +2396,7 @@ function pickAct(a,t){
  const opts=[],seats=freeOf(SEATS,t),hearth=freeOf(HEARTHSPOTS,t);
  if(seats.length)opts.push(['sit',pick(seats)],['sit',pick(seats)],['sit',pick(seats)]);
  if(hearth.length)opts.push(['warm',pick(hearth)]);
- for(const[d,s]of[['train',DUMMYSPOT],['board',BOARDSPOT],['trophy',TROPHYSPOT],['stats',STATSPOT],['stash',STASHSPOT],...(hasMet('trader')?[['shop',SHOPSPOT]]:[])])if(!t.has(s.y*IW+s.x))opts.push([d,s]);
+ for(const[d,s]of[...(S.dummy?[['train',DUMMYSPOT]]:[]),['board',BOARDSPOT],['trophy',TROPHYSPOT],['stats',STATSPOT],['stash',STASHSPOT],...(hasMet('trader')?[['shop',SHOPSPOT]]:[])])if(!t.has(s.y*IW+s.x))opts.push([d,s]);
  {const b=freeOf(TRK.filter(hasPro).map(k=>({x:TRADES[k].bx,y:3})),t);if(b.length)opts.push(['browse',pick(b)])}
  for(let k=0;k<30;k++){const x=R(3,16),y=R(8,FY-1);if(walkI(x,y)&&innAt(x,y)!=='c'){opts.push(['wander',{x,y}]);break}}
  const[d,g]=pick(opts);a.doing=d;a.goal={x:g.x,y:g.y};a.wait=d==='wander'?R(10,40):R(60,180);t.add(g.y*IW+g.x);
@@ -2390,7 +2409,7 @@ function advDo(a){
  else if(a.doing==='warm'&&Math.random()<.004)bubble(k,'ahh…');
  else if(a.doing==='board'&&!a.saidBoard){a.saidBoard=true;bubble(k,S.recruits.length?'new faces…':'nothing today')}
 }
-const DOING={sit:'Having a drink',warm:'Warming up by the hearth',train:'Training at the dummy',board:'Reading the recruiting board',trophy:'Admiring the trophies',stats:'Reading the stats board',stash:'Rummaging in the stash',browse:'Watching the artisans at work',shop:'Browsing the trader\'s stall',wander:'Wandering the inn'};
+const DOING={sit:'Having a drink',warm:'Warming up by the hearth',train:'Training at the dummy',res:'In reserve',board:'Reading the recruiting board',trophy:'Admiring the trophies',stats:'Reading the stats board',stash:'Rummaging in the stash',browse:'Watching the artisans at work',shop:'Browsing the trader\'s stall',wander:'Wandering the inn'};
 // the party gathers round the cellar stairs, and the leader goes down first. True while this one should stand and wait
 function atCellar(a){
  const near=b=>cheb({x:b.ix,y:b.iy},STAIRS)<=2,go=crewOf(a).filter(b=>b.status==='leaving');
@@ -2421,7 +2440,18 @@ function innTick(){
   if(a.goal&&!(a.ix===a.goal.x&&a.iy===a.goal.y))stepI(a,'ix','iy');
   if(a.status==='leaving'&&a.ix===STAIRS.x&&a.iy===STAIRS.y)enterDungeon(a);
  });
- staffTick(dn);townTick(dn,t);
+ resTick();staffTick(dn);townTick(dn,t);
+}
+// the reserves stand round the training dummy and take turns at it
+function resTick(){
+ S.res.forEach((a,i)=>{
+  const p=RESSPOTS[i]||DUMMYSPOT;a.doing='res';
+  if(!walkI(a.ix,a.iy)){a.ix=FRONT.x;a.iy=FRONT.y}
+  if(a.hp<a.maxhp&&S.tick%6===0)a.hp=Math.min(a.maxhp,a.hp+1);
+  if(a.ix!==p.x||a.iy!==p.y){a.goal=p;if(S.tick%2===0)stepI(a,'ix','iy');return}
+  const t=S.tick%(S.res.length*36);
+  if(Math.floor(t/36)===i&&t%36<24&&t%8===0){lunge('i'+a.id,22-a.ix,9-a.iy);burst('inn',22,9,'#d8b868',3)}
+ });
 }
 function staffTick(dn){
  for(const n of STAFF){
@@ -3132,7 +3162,7 @@ function innEnts(){
  const ents=[];
  for(const n of STAFF){if(!onStaff(n))continue;const nap=n.cat&&n.nap&&n.goal&&n.x===n.goal.x&&n.y===n.goal.y;ents.push({s:nap?'catz':n.s,k:n.k,x:n.x,y:n.y,sc:n.cat?.7:1,npc:n})}
  for(const o of TOWN)ents.push({s:o.s,k:'t'+o.id,x:o.x,y:o.y,sc:1,town:o});
- for(const a of S.advs)if(a.status==='inn'||a.status==='leaving'){ents.push({s:advKey(a),k:'i'+a.id,x:a.ix,y:a.iy,sc:1,a});if(hasWolf(a))ents.push({s:'wolf',k:'iw'+a.id,x:a.ix-.45,y:a.iy+.15,sc:.7,npc:{}})}
+ for(const a of [...S.advs,...S.res])if(a.status==='inn'||a.status==='leaving'){ents.push({s:advKey(a),k:'i'+a.id,x:a.ix,y:a.iy,sc:1,a});if(hasWolf(a))ents.push({s:'wolf',k:'iw'+a.id,x:a.ix-.45,y:a.iy+.15,sc:.7,npc:{}})}
  return ents;
 }
 function drawInn(now){
@@ -3170,11 +3200,11 @@ function drawInn(now){
   if(y<=FY){if(isWallI(innAt(x,y-1))){ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(ox+x*T,oy+y*T,T,T*.28)}
    if(isWallI(innAt(x-1,y))){ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(ox+x*T,oy+y*T,T*.14,T)}}
   else if(y===FY+1&&isWallI(innAt(x,y-1))){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(ox+x*T,oy+y*T,T,T*.22)}
-  if('TckxwKpRD'.includes(c)){ctx.fillStyle='rgba(10,4,2,.38)';ctx.beginPath();ctx.ellipse(ox+(x+.5)*T,oy+(y+(c==='c'?.82:c==='p'?.87:.9))*T,T*(c==='c'?.3:c==='p'?.24:.52),T*(c==='c'?.12:c==='p'?.1:.17),0,0,7);ctx.fill()}
+  if('TckxwKpRD'.includes(c)&&(c!=='D'||S.dummy)){ctx.fillStyle='rgba(10,4,2,.38)';ctx.beginPath();ctx.ellipse(ox+(x+.5)*T,oy+(y+(c==='c'?.82:c==='p'?.87:.9))*T,T*(c==='c'?.3:c==='p'?.24:.52),T*(c==='c'?.12:c==='p'?.1:.17),0,0,7);ctx.fill()}
   if(c==='B'){if(bedN<S.beds)D(bedSpr(BLANK[bedN]),x,y);else{ctx.strokeStyle='rgba(255,220,180,.2)';ctx.setLineDash([2,2]);ctx.strokeRect(ox+x*T+2.5,oy+y*T+2.5,T-5,T-5);ctx.setLineDash([])}bedN++}
   else if(c==='F'||c==='A'||c==='S'||c==='K'||c==='c'||c==='>')D(FURN[c](),x,y);
   else if(c==='=')D(barSpr(hsh(x,y,9)>.55?1:0),x,y);
-  else if(INNP[c]&&(hasMet('trader')||!'QqZz'.includes(c)))D(INNP[c],x,y);
+  else if(INNP[c]&&(c!=='D'||S.dummy)&&(hasMet('trader')||!'QqZz'.includes(c)))D(INNP[c],x,y);
   if(c==='T'){
    if(x===5&&y===9){px(x,y,1,5,6,5,'#4a2c16');px(x,y,1,5,3,4,'#f4ecd8');px(x,y,4,5,3,4,'#e4d8bc');px(x,y,2,6,1,1,'#8a7a60');px(x,y,2,8,1,1,'#8a7a60');px(x,y,5,6,1,1,'#8a7a60');px(x,y,5,8,1,1,'#8a7a60')}   // the party manager's ledger
    if(sitting.has(y*IW+x-1)){px(x,y,2,6,2,3,'#c89040');px(x,y,2,6,2,1,'#f8f0e0')}
@@ -3265,7 +3295,7 @@ function innTileAt(e){const r=innCv.getBoundingClientRect(),{T,ox,oy}=innGeo;ret
 let innOver=[],innHP=null;
 function innPick(e){
  const r=innCv.getBoundingClientRect(),{T}=innGeo,x=e.clientX-r.left,y=e.clientY-r.top,p=innTileAt(e),c=innAt(p.x,p.y),dk=DECOR[p.x+','+p.y];
- const thing=dk==='chalk'?'cal':dk==='stats'?'stats':!bayAt(p.x,p.y)&&SPOTTAB[c]||null,near=Math.max(T*.9,e.pointerType==='touch'?24:14);
+ const thing=dk==='chalk'?'cal':dk==='stats'?'stats':c==='D'&&S.dummy?'crew':!bayAt(p.x,p.y)&&SPOTTAB[c]||null,near=Math.max(T*.9,e.pointerType==='touch'?24:14);
  let who=null,bd=1e9;
  for(const o of innOver){if(o.npc&&!o.npc.name)continue;const mid=o.top+T*.5,dx=Math.abs(x-o.cx),dy=Math.abs(y-mid),on=dx<=T*.5&&dy<=T*.6,d=Math.hypot(dx,dy)-(on?1e3:0)-(o.npc&&o.npc.tab?T*.3:0);
   if((on||(!thing&&(o.a||(o.npc&&o.npc.tab))&&Math.hypot(dx,dy)<=near))&&d<bd){bd=d;who=o}}
@@ -3278,6 +3308,7 @@ innCv.addEventListener('pointermove',e=>{
  else if(o)innHover=o.st==='pass'?'A traveller on the road':'A villager';
  else if(bay)innHover=hasPro(bay)?`${TRADES[bay].who}'s workshop`:'An empty workshop';
  else if(c==='B'){const i=BEDS.findIndex(b=>b.x===p.x&&b.y===p.y);innHover=i>=S.beds?'Room for another bed':S.advs[i]?`${S.advs[i].name}'s bed`:'An empty bed'}
+ else if(c==='D')innHover=S.dummy?`Training dummy · ${S.res.length} of ${placesN(resN())} taken`:'Room for a training dummy';
  else if(dk==='chalk'){const ev=evOn(S.day);innHover=`Calendar · ${monthOf(S.day)}, day ${dayOfMonth(S.day)}${ev?' · today: '+ev.n:''}`}
  else if(dk==='stats')innHover=`Stats board · day ${S.day}, deepest B${S.deepest}`;
  else if(dk&&dk.startsWith('trophy')){const t=trophies()[+dk.slice(6)];innHover=t?`Trophy: ${t}, slain ${S.trophies[t]} time${S.trophies[t]>1?'s':''}`:'An empty trophy plaque'}
@@ -3288,14 +3319,14 @@ innCv.addEventListener('pointermove',e=>{
 innCv.addEventListener('pointerleave',()=>{innHover=null;innHT=null;innHP=null});
 // the party manager opens the overview of everyone, or the only one there is
 function openCrew(){
- if(!S.advs.length){bubble('manager','nobody to manage yet');log('Oswin has no party to manage yet. Hire someone from the recruiting board first.');return}
- sheet=S.advs.length>1?'party':S.sel=S.advs[0].id;sheetSlot=null;pathView=null;dirty=true;
+ if(!S.advs.length&&!S.res.length){bubble('manager','nobody to manage yet');log('Oswin has no party to manage yet. Hire someone from the recruiting board first.');return}
+ sheet=crewTab()?'party':S.sel=S.advs[0].id;sheetSlot=null;pathView=null;dirty=true;
 }
 innCv.addEventListener('click',e=>{
  const{a,n,thing}=innPick(e);
  if(a){S.sel=sheet=a.id;sheetSlot=null;pathView=null;dirty=true;return}
  if(thing==='stats'&&!(n&&n.tab))statTab='all';
- if(n&&n.tab==='crew'){openCrew();return}
+ if(n&&n.tab==='crew'||thing==='crew'&&!(n&&n.tab)){openCrew();return}
  setTab(n&&n.tab||thing);
 });
 
@@ -3693,11 +3724,12 @@ dunCv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom+(e.deltaY<0?1
 
 // ---------- UI ----------
 function necroHTML(){
- const free=raiseFree(),beds=Math.min(S.beds,MAXADV),room=S.advs.length<beds,nx=5-S.day%5;
+ const free=raiseFree(),room=roomP()||roomR(),nx=5-S.day%5;
  let h=`<p class="sub">Vesk keeps the bodies of the fallen in the crypt below the stairs, with the gear they died in. For a price, he will send one back to the inn to rejoin the party.</p>`;
  h+=free?`<p class="retday">☥ <b>Day of Returning.</b> The veil is thin: every raising is free today.</p>`:`<p class="sub">☥ The next Day of Returning, when raisings are free, is ${nx===1?'tomorrow':'in '+nx+' days'} (day ${S.day+nx}).</p>`;
  if(!S.fallen.length)return h+`<p>The crypt is empty. Long may it stay that way.</p>`;
- if(!room)h+=`<p style="color:var(--bad)">Every bed is taken. ${S.beds<MAXADV?'Build another or dismiss someone':'Dismiss someone'} before raising anyone.</p>`;
+ if(room&&!roomP())h+=`<p class="sub">The party has no free bed, so anyone raised now joins the reserves.</p>`;
+ if(!room)h+=`<p style="color:var(--bad)">Every bed is taken${resN()?' and the reserves are full':''}. ${S.beds<MAXADV?'Build another or dismiss someone':'Dismiss someone'} before raising anyone.</p>`;
  h+=`<div class="drows">`+S.fallen.map(a=>{const c=raiseCost(a),ok=room&&S.gold>=c;
   return `<div class="drow"><img class="ic" src="${url(advKey(a))}" alt="" style="filter:grayscale(.7) brightness(.8)"><span class="grow"><b>${esc(a.name)}</b> <small>${a.cls} ${a.lvl}</small><br><span class="sub">killed by ${esc(a.diedBy||'the dungeon')} on B${a.diedD||'?'}, day ${a.diedDay||'?'} · ${G(a).length} piece${G(a).length===1?'':'s'} of gear</span></span>`+
    `<div class="dact"><button class="go" data-act="raise" data-id="${a.id}" ${ok?'':'disabled'}>${c?`Raise · ${c}g`:'Raise · free'}</button><button data-act="rest" data-id="${a.id}" title="Bury ${esc(a.name)} for good; their gear goes to the stash">Lay to rest</button></div></div>`}).join('')+`</div>`;
@@ -3733,7 +3765,7 @@ function repHTML(i){
  return`<div class="rhead"><h2>Battle report</h2><button data-x>Close</button></div>
  ${l.length>1?`<div class="row rnav">${l.map(([,n],j)=>`<button data-r="${j}" aria-pressed="${i===j}">${n}</button>`).join('')}</div>`:''}
  <p class="sub">${nm}${nm==='This delve'?' so far':''} · ${f.lo===f.hi?'B'+f.lo:`B${f.lo} to B${f.hi}`} · ${f.w} of ${f.n} fight${f.n===1?'':'s'} won · ${secStr(f.t)} of fighting</p>
- <h3 class="ih">The party</h3><div class="rgrid" tabindex="0" role="group" aria-label="The party">${hs.sort((a,b)=>dealt(b[1])-dealt(a[1])).map(([id,o])=>{const a=[...S.advs,...S.fallen].find(a=>a.id===+id),c=o.c,hl=rows(o.heal),tk=rows(o.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[c.ults,'ultimates'],[c.intr,'interrupts'],[c.shat,'shatters'],[c.comb,'combustions'],[c.six,'sixes rolled'],[c.setup,'freezes shattered'],[c.dodge,'slams dodged'],[c.brace,'slams braced'],[c.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).join(' · ');
+ <h3 class="ih">The party</h3><div class="rgrid" tabindex="0" role="group" aria-label="The party">${hs.sort((a,b)=>dealt(b[1])-dealt(a[1])).map(([id,o])=>{const a=[...S.advs,...S.res,...S.fallen].find(a=>a.id===+id),c=o.c,hl=rows(o.heal),tk=rows(o.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[c.ults,'ultimates'],[c.intr,'interrupts'],[c.shat,'shatters'],[c.comb,'combustions'],[c.six,'sixes rolled'],[c.setup,'freezes shattered'],[c.dodge,'slams dodged'],[c.brace,'slams braced'],[c.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).join(' · ');
   return`<section><div class="rwho">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b>${o.n}</b> <span class="sub">${o.cls}, ${kitOf(o).path}${o.fell?`, fell on B${o.fell}`:''}</span><div class="sub">${ch}</div></div></div>
   <b>${num(dealt(o))} damage${pct(dealt(o),all)}</b>${rows(o.dmg).map(([n,x])=>line(n,x,'var(--acc)',top)).join('')}
   ${hl.length?`<b>${num(sum(o.heal))} healing</b>${hl.map(([n,x])=>line(n,x,'var(--good)',hm)).join('')}`:''}
@@ -3775,7 +3807,7 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(
 document.addEventListener('change',e=>{if(e.target.matches('[data-old]')){S.oldPats=e.target.checked?1:0;dirty=true}});
 for(const b of[$('#repBtn'),toastEl])b.addEventListener('click',()=>openReport());
 // tactics can be changed at any time, even in the middle of a fight
-addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.tac,a=k&&S.advs.find(x=>x.id===sheet);if(!a)return;const t=tacOf(a);t[k]=e.target.value;(a.tacs||(a.tacs={}))[a.path]={...t};$('#tacd-'+k).textContent=ENG.tacInfo({path:a.path,cls:a.cls}).find(r=>r.k===k).o[t[k]][1];dirty=true;save()});
+addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.tac,a=k&&advOf(sheet);if(!a)return;const t=tacOf(a);t[k]=e.target.value;(a.tacs||(a.tacs={}))[a.path]={...t};$('#tacd-'+k).textContent=ENG.tacInfo({path:a.path,cls:a.cls}).find(r=>r.k===k).o[t[k]][1];dirty=true;save()});
 function sumHTML(){
  const r=S.last;if(!r)return '<p class="sub">Nobody has finished a delve yet. The summary appears here when the party comes home.</p>';
  const N=v=>Math.round(v||0).toLocaleString('en-US'),dead=r.m.filter(m=>m.died),all=dead.length===r.m.length,mk=MATK.filter(k=>r.mats[k]),mn=mk.reduce((t,k)=>t+r.mats[k],0),kills=r.m.reduce((t,m)=>t+m.k,0);
@@ -3785,7 +3817,7 @@ function sumHTML(){
  let h=`<div class="smh${dead.length?' bad':''}"><b>${head}</b><span class="sub">Day ${r.day} · ${spanStr(r.t)} below${r.why&&!all?' · '+esc(cap1(r.why)):''}</span></div>
  <div class="smt">${tile('B'+r.deep,'deepest floor')}${tile(N(kills),kills===1?'monster slain':'monsters slain')}${tile(N(r.gold),'gold','var(--gold)')}${tile(r.items.length,r.items.length===1?'piece of gear':'pieces of gear')}${tile(N(mn),'materials')}</div>`;
  if(notes.length)h+=`<ul class="smn">${notes.map(([i,t])=>`<li><i aria-hidden="true">${i}</i>${t}</li>`).join('')}</ul>`;
- h+=`<h3 class="ih">The party</h3><div class="smp">${r.m.map(m=>{const a=[...S.advs,...S.fallen].find(a=>a.id===m.id);return `<div class="${m.died?'dead':''}">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b style="color:${CL[m.cls].c}">${esc(m.n)}</b> <span class="sub">${m.cls}</span>${m.l1>m.l0?` <span class="smup">▲ Level ${m.l1}</span>`:''}<div class="sub">${m.died?`Killed by ${esc(m.died.by)} on B${m.died.d}${((S.floors[m.died.d]||{}).loot||[]).some(l=>l.k==='pile'&&l.who===m.n)?'. Their pack still lies there':''}`:`${N(m.k)} slain · ${N(m.dd)} damage dealt · ${N(m.dt)} taken${m.h?` · ${N(m.h)} heal${m.h===1?'':'s'}`:''}`}</div></div><span class="smx">+${N(m.xp)} XP</span></div>`}).join('')}</div>`;
+ h+=`<h3 class="ih">The party</h3><div class="smp">${r.m.map(m=>{const a=[...S.advs,...S.res,...S.fallen].find(a=>a.id===m.id);return `<div class="${m.died?'dead':''}">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b style="color:${CL[m.cls].c}">${esc(m.n)}</b> <span class="sub">${m.cls}</span>${m.l1>m.l0?` <span class="smup">▲ Level ${m.l1}</span>`:''}<div class="sub">${m.died?`Killed by ${esc(m.died.by)} on B${m.died.d}${((S.floors[m.died.d]||{}).loot||[]).some(l=>l.k==='pile'&&l.who===m.n)?'. Their pack still lies there':''}`:`${N(m.k)} slain · ${N(m.dd)} damage dealt · ${N(m.dt)} taken${m.h?` · ${N(m.h)} heal${m.h===1?'':'s'}`:''}`}</div></div><span class="smx">+${N(m.xp)} XP</span></div>`}).join('')}</div>`;
  const up=i=>{const it=S.stash.find(x=>x.id===i.id);return it&&upFor(it).length},ups=r.items.filter(up).length;
  const cell=(ic,c,t,n,u,k)=>`<span class="inv" role="img" style="--rc:${c}" data-tip="${k}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
  h+=`<h3 class="ih">Brought home${ups?` <span class="smup">▲ ${ups} upgrade${ups===1?'':'s'} in the stash</span>`:''}</h3>`;
@@ -3798,8 +3830,8 @@ function statsHTML(){
  const box=(n,l)=>`<section><h3 class="ih">${n}</h3><dl class="stl">${l.map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}${c?`<small>${c}</small>`:''}</dd></div>`).join('')}</dl></section>`;
  if(statTab==='last')return h+sumHTML();
  if(statTab==='party'){
-  const l=[...S.advs,...S.fallen].sort((a,b)=>b.kills-a.kills);
-  h+=`<div class="stw"><table class="stt"><thead><tr><th>Name</th><th>Level</th><th>Kills</th><th>Damage dealt</th><th>Damage taken</th><th>Trips</th><th>Deaths</th></tr></thead><tbody>${l.map(a=>`<tr><td><img src="${url(advKey(a))}" alt=""><span><b style="color:${CL[a.cls].c}">${esc(a.name)}</b><small>${a.cls}${S.fallen.includes(a)?' · in the crypt':''}</small></span></td><td>${a.lvl}</td><td>${N(a.kills)}</td><td>${N(a.dealt)}</td><td>${N(a.taken)}</td><td>${N(a.trips)}</td><td>${N(a.deaths)}</td></tr>`).join('')}</tbody></table></div>`;
+  const l=[...S.advs,...S.res,...S.fallen].sort((a,b)=>b.kills-a.kills);
+  h+=`<div class="stw"><table class="stt"><thead><tr><th>Name</th><th>Level</th><th>Kills</th><th>Damage dealt</th><th>Damage taken</th><th>Trips</th><th>Deaths</th></tr></thead><tbody>${l.map(a=>`<tr><td><img src="${url(advKey(a))}" alt=""><span><b style="color:${CL[a.cls].c}">${esc(a.name)}</b><small>${a.cls}${S.fallen.includes(a)?' · in the crypt':isRes(a)?' · in reserve':''}</small></span></td><td>${a.lvl}</td><td>${N(a.kills)}</td><td>${N(a.dealt)}</td><td>${N(a.taken)}</td><td>${N(a.trips)}</td><td>${N(a.deaths)}</td></tr>`).join('')}</tbody></table></div>`;
  }else if(statTab==='trophies'){
   h+=`<p class="sub">${N(sum(MON)+sum(BOSSES))} monsters slain, of ${[...MON,...BOSSES].filter(m=>k[m.n]).length} kinds.</p>`;
   for(let z=zoneOf(S.deepest);z>=0;z--){
@@ -3872,12 +3904,12 @@ const rarC=a=>rarQ(a)>1?` style="color:${RAR[a.q][1]}" title="${RAR[a.q][2]}: ${
 function boardHTML(){const L=boardLv(),o=BOARD[L-1].o;
  return `<div class="boardup"><p class="sub"><b>Board level ${L}${L===BOARD.length?', the best there is':''}.</b> Each new face: ${o.map((v,i)=>v?`<span style="color:${RAR[i+1][1]}">${RAR[i+1][2]} ${v}%</span>`:'').filter(Boolean).join(' · ')}.${L<2?' Rarer adventurers are stronger and learn their abilities sooner.':''}</p>${recipeList('Improve the board',['board'])}</div><h3 class="ih">Looking for a room</h3>`}
 function recruitHTML(){
- const full=S.advs.length>=S.beds;
- return `<p class="sub">${waiting()?`${S.recruits.length>1?'These two':S.recruits[0].name} will wait for you. New faces come the morning after both are hired.`:'New faces pin their notes to the board each morning.'}${full?` <b style="color:var(--bad)">${!S.beds?'You need a bed before anyone can stay.':S.beds<MAXADV?'All beds are taken: build another or dismiss someone.':'All beds are taken: dismiss someone.'}</b>`:''}</p>${waiting()?'':boardHTML()}<div class="cards">${S.recruits.map((a,i)=>{return `<article class="card"${a.q>1?` style="border-color:${RAR[a.q][1]}"`:''}>
+ const toR=!roomP()&&roomR(),full=!roomP()&&!toR;
+ return `<p class="sub">${waiting()?`${S.recruits.length>1?'These two':S.recruits[0].name} will wait for you. New faces come the morning after both are hired.`:'New faces pin their notes to the board each morning.'}${full?` <b style="color:var(--bad)">${!S.beds?'You need a bed before anyone can stay.':S.beds<MAXADV?'All beds are taken: build another or dismiss someone.':'All beds are taken: dismiss someone.'}</b>${S.beds<MAXADV?'':!S.dummy?' Or have Garrick, the blacksmith, build a training dummy to keep extra people in reserve.':RESUP[S.dummy+1]?' Or have Garrick improve the training dummy for another reserve place.':''}`:toR?' <b style="color:var(--gold)">The party has no free bed, so anyone you hire now joins the reserves.</b>':''}</p>${waiting()?'':boardHTML()}<div class="cards">${S.recruits.map((a,i)=>{return `<article class="card"${a.q>1?` style="border-color:${RAR[a.q][1]}"`:''}>
   <div class="ch"><img class="pt" src="${url(advKey(a))}" alt=""><div><b${rarC(a)}>${esc(a.name)}</b> <span class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl}</span>${S.advs.length&&!S.advs.some(b=>b.cls===a.cls)?`<div class="newcls">Your party has no ${a.cls} yet</div>`:''}</div></div>${classBox(a)}${traitBox(a)}${rarBox(a)}
   <div class="kv">HP ${a.maxhp} · ATK ${atkOf(a)} · DEF ${defOf(a)}${kitOf(a).range>1?' · range '+kitOf(a).range:''}</div><div class="abr">${abRow(a)}<img class="abi" src="${url(abIcon(kitOf(a).pas.ic))}" alt="${esc(kitOf(a).pas.n)}" data-tip="s:${a.id}:3"></div>
   <div class="gearrow ro">${gearIcons(a)}</div>
-  <div class="row"><button class="go" data-act="hire" data-i="${i}" ${full||S.gold<a.cost?'disabled':''}>Hire for ${a.cost}g</button></div></article>`}).join('')||'<p>The board is bare today.</p>'}</div>`;
+  <div class="row"><button class="go" data-act="hire" data-i="${i}" ${full||S.gold<a.cost?'disabled':''}>${toR?'Hire as a reserve':'Hire'} for ${a.cost}g</button></div></article>`}).join('')||'<p>The board is bare today.</p>'}</div>`;
 }
 // ---------- stash: a grid inventory ----------
 let invSel=null,invFilter='all',invSort='rarity';
@@ -3888,8 +3920,8 @@ const SLOTI=Object.fromEntries(SLOTS.map(([s],i)=>[s,i]));
 const upFor=i=>S.advs.filter(a=>better(a,i));
 const MATUSE={ore:'Forged into metal weapons and armor by the blacksmith.',hide:'Worked into bows, leather and furs by the leatherworker.',herb:'Brewed into potions by the healer, and spun and dyed by the tailor.',gem:'Cut into amulets and rings by the jeweler, and used to upgrade the crafting stations.'};
 const matWhere=k=>{const m=MATS[k],z=m.z||0;return`${ZONES[z].n.replace('The ','the ')}, ${k==='gem'?'B3–10':zoneSpan(z)}`};
-// gear nobody can use or that beats nothing they wear. The fallen count too, since they can be raised
-const spares=()=>S.advs.length?S.stash.filter(i=>!upFor(i).length&&!S.fallen.some(a=>better(a,i))):[];
+// gear nobody can use or that beats nothing they wear. The fallen and the reserves count too
+const spares=()=>S.advs.length?S.stash.filter(i=>!upFor(i).length&&![...S.fallen,...S.res].some(a=>better(a,i))):[];
 let spareOk='';const spareKey=l=>l.map(i=>i.id).join();   // a second click is needed when rare or better gear would go
 function stashHTML(){
  const items=S.stash.filter(i=>invFilter==='all'||invFilter===invKind(i));
@@ -4123,6 +4155,7 @@ function craftPat(p){
 }
 const RECIPES=()=>[
  ...(L=>L<BOARD.length?[(u=>({id:'board',n:`Upgrade the recruiting board to level ${L+1}`,d:S.deepest<u.d?`Reach B${u.d} first, so word of the inn spreads further`:`${(q=>`${RAR[q][2]}${q<5?' or better':''}: ${boardOdds(L,q)}% → ${boardOdds(L+1,q)}%`)(L<2?2:L<4?3:L<6?4:5)}. New faces come right away, at least one of them Uncommon or better`,cost:{},g:u.g,need:u.d}))(BOARD[L])]:[])(boardLv()),
+ ...(hasPro('smith')&&RESUP[(S.dummy||0)+1]?[(u=>({id:'dummy',n:`${S.dummy?'Improve the':'Build a'} training dummy: ${placesN(u.n)}`,d:S.deepest<u.d?`Garrick needs better ore for this: reach B${u.d}`:S.dummy?`Room for ${resN()} in reserve now`:'Keeps an extra adventurer at the inn, outside the party. Swap them in between delves',cost:roleCost({ore:u.ore},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(RESUP[(S.dummy||0)+1])]:[]),
  ...(hasPro('leather')&&PACKUP[(S.pack||0)+1]?[(u=>({id:'pack',n:`Stitch bigger packs: ${u.n} pieces of gear each`,d:S.deepest>=u.d?`For the whole party. They carry ${packN()} each now. Gold, potions and materials don't take up space`:`Tove needs better hide for this: reach B${u.d}`,cost:roleCost({hide:u.hide},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(PACKUP[(S.pack||0)+1])]:[]),
  ...(hasPro('jewel')&&STONEUP[(S.stone||0)+1]?[(u=>({id:'stone',n:S.stone?`Recut the homeward stones: ${u.days?`recharge in ${daysN(u.days)}`:'no recharge at all'}`:'Cut homeward stones',d:S.deepest<u.d?`Ozric needs better gems for this: reach B${u.d}`:S.stone?`They take ${daysN(stoneDays())} to recharge now`:`For the whole party. Once they turn back from a delve, the stones teleport them home as soon as no monsters are near. ${cap1(recharge(u.days))}`,cost:roleCost({gem:u.gem},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(STONEUP[(S.stone||0)+1])]:[]),
  ...(hasPro('tailor')&&BELTUP[(S.belt||0)+1]?[(u=>({id:'belt',n:`Sew potion belts: ${potsN(u.n)} each`,d:S.deepest>=u.d?`For the whole party. They carry ${potsN(beltN())} each now`:`Linnet needs better cloth for this: reach B${u.d}`,cost:roleCost({herb:u.herb},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(BELTUP[(S.belt||0)+1])]:[]),
@@ -4144,7 +4177,7 @@ const purseHTML=tab=>TRADES[tab]||tab==='steward'||tab==='recruit'||tab==='heal'
 function matsHTML(tab){
  if((TRADES[tab]&&!hasPro(tab))||(tab==='trade'&&!hasMet('trader')))return'';
  const ks=new Set(),add=(c,all)=>{for(const k in c)if(all||S.mats[k])ks.add(k)},rec=RECIPES();
- if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p)&&(S.oldPats||!patOld(p)))add(p.cost);for(const r of rec)if((r.id==='pack'&&tab==='leather')||(r.id==='stone'&&tab==='jewel')||(r.id==='belt'&&tab==='tailor'))add(r.cost,1)}
+ if(TRADES[tab]){add(roleCost({ore:1,herb:1,hide:1,gem:1},stnZ(tab)),1);for(const p of PATS)if(tradeOf(p)===tab&&knows(p)&&(S.oldPats||!patOld(p)))add(p.cost);for(const r of rec)if((r.id==='dummy'&&tab==='smith')||(r.id==='pack'&&tab==='leather')||(r.id==='stone'&&tab==='jewel')||(r.id==='belt'&&tab==='tailor'))add(r.cost,1)}
  else if(tab==='heal'){for(const r of rec)if(r.t!=null)add(r.cost,1)}
  else if(tab==='steward'){for(const r of rec)if(r.hall)add(r.cost,1)}
  else if(tab==='trade'){const m=shop().mats;for(const k in m)if(m[k]>0)ks.add(k)}
@@ -4157,7 +4190,7 @@ function matsHTML(tab){
 // things other than gear: potions at the healer, beds at the steward, and what some artisans make for the whole party
 function recipeList(t,ids){
  const l=RECIPES().filter(r=>ids.includes(r.t!=null?'pot':r.id));
- return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(r=>`<li><span class="grow"><b>${r.n}</b><br><span class="sub">${r.d}</span><div class="sub">${costStr(r.cost,r.g)}</div></span><button class="go" data-act="craft" data-r="${r.id}" ${canPay(r)?'':'disabled'}>${r.t!=null?'Brew':r.id==='bed'?'Build':r.id==='pack'||r.id==='stone'||r.id==='belt'?'Make':'Upgrade'}</button></li>`).join('')}</ul>`:'';
+ return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(r=>`<li><span class="grow"><b>${r.n}</b><br><span class="sub">${r.d}</span><div class="sub">${costStr(r.cost,r.g)}</div></span><button class="go" data-act="craft" data-r="${r.id}" ${canPay(r)?'':'disabled'}>${r.t!=null?'Brew':r.id==='bed'||r.id==='dummy'&&!S.dummy?'Build':r.id==='pack'||r.id==='stone'||r.id==='belt'?'Make':'Upgrade'}</button></li>`).join('')}</ul>`:'';
 }
 function tradeHTML(){
  if(!hasMet('trader'))return '<p>Nobody runs the stall outside yet. A trader will turn up once your party has been to B3 and made it home.</p>';
@@ -4208,7 +4241,7 @@ function craftHTML(trade){
  if(!hasPro(trade))return h+`<p>This workshop stands empty.</p>${askWick()}`;
  h+=`<p class="sub"><b style="color:${T.c}">${T.who}</b> makes ${T.makes}. The station is <b>level ${stnOf(trade)}</b>: it makes gear for B${stnD(trade)} and works <b style="color:${ZONES[stnZ(trade)].c}">${ZONES[stnZ(trade)].n.replace('The ','')} materials</b>.</p>`;
  if(known.some(patOld))h+=`<div class="oldp"><label><input type="checkbox" data-old ${S.oldPats?'checked':''}> Show patterns from lower tiers</label></div>`;
- h+=recipeList('For the whole party',trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:[]);
+ h+=recipeList('For the whole party',trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:['dummy']);
  if(trade==='jewel'&&S.stone)h+=`<p class="sub"><b style="color:#e8a0ff">Homeward stones</b> · ${stoneReady()?'<b class="up">ready</b>':`recharging, ready in ${stoneWait()}`}. They teleport the party home once they turn back and no monsters are near${stoneDays()?'':', with no recharge'}.</p>`;
  h+=({smith:()=>grp('Weapons',p=>!p.z&&p.slot==='main')+grp('Plate and off hands',p=>!p.z&&p.slot!=='main'),
   leather:()=>grp('Bows and quivers',p=>!p.z&&HANDS.has(p.slot))+grp('Leather and furs',p=>!p.z&&!HANDS.has(p.slot)),
@@ -4220,14 +4253,24 @@ function craftHTML(trade){
 function gearIcons(a){return SLOTS.map(([s,l])=>{const it=a.gear[s];return `<span class="gs" style="${it?`border-color:${RAR[it.q][1]}`:''}" data-tip="g:${a.id}:${s}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="${l}${it?': '+esc(it.n):': empty'}" class="${it?'':'empty'}"></span>`}).join('')}
 let sheet=null,sheetSlot=null,lastSheet='',sheetTab='sum';   // the sheet opens on whichever tab was used last
 const crewAll=()=>{const p=partyOf(1);return p.concat(S.advs.filter(b=>!p.includes(b)))};
-const memTabs=a=>S.advs.length>1?`<div class="mtabs" role="tablist" aria-label="Party members"><button role="tab" aria-selected="${!a}" class="ptab${a?'':' on'}" data-act="smember" data-id="party" title="Everyone at a glance"><i aria-hidden="true">⚑</i><span><b>Party</b><small>Overview</small></span></button>${crewAll().map(b=>`<button role="tab" aria-selected="${b===a}" class="${b===a?'on':''}" style="--cc:${CL[b.cls].c}" data-act="smember" data-id="${b.id}" title="${esc(b.name)} · ${b.cls} Lv ${b.lvl}"><img src="${url(advKey(b))}" alt=""><span><b>${esc(b.name)}</b><small>${b.cls} ${b.lvl}</small></span></button>`).join('')}</div>`:'';
+const crewTab=()=>S.advs.length>1||resN()>0||S.res.length>0;
+const memTabs=a=>crewTab()?`<div class="mtabs" role="tablist" aria-label="Party members"><button role="tab" aria-selected="${!a}" class="ptab${a?'':' on'}" data-act="smember" data-id="party" title="Everyone at a glance"><i aria-hidden="true">⚑</i><span><b>Party</b><small>Overview</small></span></button>${crewAll().concat(a&&isRes(a)?[a]:[]).map(b=>`<button role="tab" aria-selected="${b===a}" class="${b===a?'on':''}" style="--cc:${CL[b.cls].c}" data-act="smember" data-id="${b.id}" title="${esc(b.name)} · ${b.cls} Lv ${b.lvl}"><img src="${url(advKey(b))}" alt=""><span><b>${esc(b.name)}</b><small>${isRes(b)?'In reserve':b.cls+' '+b.lvl}</small></span></button>`).join('')}</div>`:'';
 // the whole party at a glance: sheet is 'party' while it shows. Click anyone to open their own tabs
+function povCard(a,lead){const g=G(a),up=a.status==='inn'?new Set(S.stash.filter(x=>better(a,x)).map(x=>x.slot)).size:0;
+  return `<button class="pov" style="--cc:${CL[a.cls].c}" data-act="smember" data-id="${a.id}" aria-label="Open ${esc(a.name)}'s character sheet"><img src="${url(advKey(a))}" alt=""><div><div class="povn">${!lead?'':'<span class="crown" title="Party leader">♛</span>'}<b${rarC(a)}>${esc(a.name)}</b>${traitChip(a)}${up?`<span class="up">▲ ${up} upgrade${up>1?'s':''}</span>`:''}</div><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>
+  <div><div class="povb"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></div><div class="povt">${[[atkOf(a),'Attack'],[`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'Defence'],[Math.round(critOf(a)*100)+'%','Crit'],[g.length?Math.round(g.reduce((t,x)=>t+itemLv(x),0)/g.length):'–','Gear level']].map(([v,n])=>`<span><b>${v}</b>${n}</span>`).join('')}</div></div></button>`}
+// the reserves, under the party. resPick: which of them, or 'new' for an empty place, is being given a swap
+let resPick=null;
+const pickRow=(t,l,act,at='')=>`<div class="povr"><span class="sub">${t}</span>${l.map(p=>`<button data-act="${act}" data-id="${p.id}"${at} ${p.status==='inn'?'':'disabled'}><img src="${url(advKey(p))}" alt="">${esc(p.name)}</button>`).join('')}<button data-act="respick" data-p="${resPick}">Cancel</button></div>`;
+function resHTML(c){
+ if(!resN()&&!S.res.length)return'';
+ const home=c.some(p=>p.status==='inn'),away='<span class="sub">The party is away. You can swap once they are back.</span>';
+ return `<h3 class="ih resh">Reserves <span class="sub">${S.res.length}/${resN()}</span></h3><p class="sub">They wait at the training dummy. They need no bed or board, but earn no XP.</p><div class="povs">${S.res.map(a=>`<div class="povw">${povCard(a)}${roomP()?`<div class="povr"><button class="go" data-act="unbench" data-id="${a.id}">Join the party</button></div>`:!home?`<div class="povr">${away}</div>`:resPick===String(a.id)?pickRow('Swap with',c,'swapres',` data-r="${a.id}"`):`<div class="povr"><button data-act="respick" data-p="${a.id}">Swap into the party</button></div>`}</div>`).join('')}${roomR()?c.length<2?'<div class="povw open"><div class="povr"><span class="sub">Empty place. The party needs at least one person</span></div></div>':`<div class="povw open">${!home?`<div class="povr">${away}</div>`:resPick==='new'?pickRow('Move to the reserves',c,'bench'):'<div class="povr"><button data-act="respick" data-p="new">Empty place · move someone here</button></div>'}</div>`:''}</div>`;
+}
 function crewHTML(){
  const c=crewAll(),below=c.filter(a=>a.status==='dungeon').length;
- return `<div class="swrap" role="dialog" aria-modal="true" aria-label="The party">${memTabs(null)}<div class="sheet"><div class="sh"><div class="grow"><h2>${esc(pname(1))}</h2><div class="sub">${c.length} adventurers · average level ${Math.round(crewLv(c))}${below?` · ${below} in the dungeon`:''}</div></div><button data-act="close" aria-label="Close">✕</button></div>
- <div class="povs">${c.map((a,i)=>{const g=G(a),up=a.status==='inn'?new Set(S.stash.filter(x=>better(a,x)).map(x=>x.slot)).size:0;
-  return `<button class="pov" style="--cc:${CL[a.cls].c}" data-act="smember" data-id="${a.id}" aria-label="Open ${esc(a.name)}'s character sheet"><img src="${url(advKey(a))}" alt=""><div><div class="povn">${i?'':'<span class="crown" title="Party leader">♛</span>'}<b${rarC(a)}>${esc(a.name)}</b>${traitChip(a)}${up?`<span class="up">▲ ${up} upgrade${up>1?'s':''}</span>`:''}</div><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>
-  <div><div class="povb"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></div><div class="povt">${[[atkOf(a),'Attack'],[`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'Defence'],[Math.round(critOf(a)*100)+'%','Crit'],[g.length?Math.round(g.reduce((t,x)=>t+itemLv(x),0)/g.length):'–','Gear level']].map(([v,n])=>`<span><b>${v}</b>${n}</span>`).join('')}</div></div></button>`}).join('')}</div></div></div>`;
+ return `<div class="swrap" role="dialog" aria-modal="true" aria-label="The party">${memTabs(null)}<div class="sheet"><div class="sh"><div class="grow"><h2>${esc(pname(1))}</h2><div class="sub">${c.length} adventurer${c.length===1?'':'s'}${c.length?` · average level ${Math.round(crewLv(c))}`:''}${below?` · ${below} in the dungeon`:''}</div></div><button data-act="close" aria-label="Close">✕</button></div>
+ <div class="povs">${c.map((a,i)=>povCard(a,!i)).join('')}</div>${resHTML(c)}</div></div>`;
 }
 const sheetHead=a=>`<div class="swrap" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
   ${memTabs(a)}
@@ -4258,10 +4301,10 @@ const eqWord=(a,i)=>HANDS.has(i.slot)&&handSet(a,i).bring?'Equip both':'Equip',e
 function slotCell(a,s,l){const it=a.gear[s],both=s==='off'&&!it&&a.gear.main&&a.gear.main.two;return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||both?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+(s==='main'?' · '+slotOf(it):'')+' · level '+itemLv(it)+' · '+statStr(it)):l+(both?': held by the two-handed weapon':': empty')}">${both?`<img src="${url(itemIcon(a.gear.main))}" alt="" class="both"><span class="sub">Held by the two-handed weapon</span>`:`<img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span>`}</button>`}
 // letting someone go, at the foot of their summary. It asks first, and says what happens to their gear
 const gearBack=a=>{const n=G(a).length;return n?`${n>1?`All ${n} pieces of their gear go`:'Their one piece of gear goes'} back to the stash.`:'They have no gear to return.'};
-const disBox=a=>confirmDis===a.id?`<div class="disq" role="alertdialog" aria-label="Dismiss ${esc(a.name)}?"><p><b>Dismiss ${esc(a.name)} for good?</b><br>${gearBack(a)}</p><button data-act="keep">Keep them</button><button class="bad" data-act="dis" data-id="${a.id}">Dismiss</button></div>`:`<div class="disq"><button data-act="dis" data-id="${a.id}">Dismiss</button></div>`;
+const disBox=a=>confirmDis===a.id?`<div class="disq" role="alertdialog" aria-label="Dismiss ${esc(a.name)}?"><p><b>Dismiss ${esc(a.name)} for good?</b><br>${gearBack(a)}</p><button data-act="keep">Keep them</button><button class="bad" data-act="dis" data-id="${a.id}">Dismiss</button></div>`:`<div class="disq"><button data-act="dis" data-id="${a.id}">Dismiss</button>${isRes(a)?roomP()?`<button data-act="unbench" data-id="${a.id}">Join the party</button>`:S.advs.some(p=>p.status==='inn')?resPick===String(a.id)?pickRow('Swap with',crewAll(),'swapres',` data-r="${a.id}"`):`<button data-act="respick" data-p="${a.id}">Swap into the party</button>`:'':roomR()&&S.advs.length>1?`<button data-act="bench" data-id="${a.id}">Move to the reserves</button>`:''}</div>`;
 function sheetHTML(){
  if(sheet==='party')return crewHTML();
- const a=S.advs.find(x=>x.id===sheet);if(!a)return'';
+ const a=advOf(sheet);if(!a)return'';
  const inn=a.status==='inn';let pk='';
  if(sheetTab==='sum')return sheetHead(a)+rarBox(a)+traitBox(a)+classBox(a,statStrip(a))+(inn?disBox(a):'')+'</div></div>';
  if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div></div>';
@@ -4282,10 +4325,10 @@ function sheetHTML(){
 }
 function renderSheet(){
  const sh=$('#sheet');
- if(sheet==='party'?S.advs.length>1:sheet&&S.advs.some(x=>x.id===sheet)){
+ if(sheet==='party'?crewTab():sheet&&advOf(sheet)){
   sh.hidden=false;
   if(!pDown&&!(sh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){const html=sheetHTML();if(html!==lastSheet){const st=(sh.querySelector('.sheet')||{}).scrollTop||0;sh.innerHTML=html;lastSheet=html;const c=sh.querySelector('.sheet');if(c)c.scrollTop=st}}
- }else{sh.hidden=true;sheet=null;lastSheet=''}
+ }else{sh.hidden=true;sheet=null;lastSheet='';resPick=null}
 }
 const KSHORT={atk:v=>`+${v}% atk`,tough:v=>`−${v}% damage`,crit:v=>`+${v}% crit`,mats:v=>`+${v}% mats`,rest:v=>`+${v}% rest`,xp:v=>`+${v}% XP`,pot:v=>`+${v}% potions`,spd:v=>`+${v}% speed`};
 function mealBar(){
@@ -4499,7 +4542,7 @@ document.addEventListener('click',e=>{
  if(act==='mute'){muted=!muted;try{localStorage.setItem('deepwell-mute',muted?'1':'0')}catch(e){}if(!muted){initAudio();if(actx)actx.resume()}setMuteUI();return}
  if(act!=='dis'&&confirmDis){confirmDis=null;dirty=true}
  if(act==='keep')return;
- const sa=S.advs.find(x=>x.id===sheet);
+ const sa=advOf(sheet);
  // switching member keeps the open page and slot, so the same gear is easy to compare
  if(act==='pview'){pathView=b.dataset.p;dirty=true;return}
  if(act==='smember'){pathView=null;sheet=b.dataset.id==='party'?'party':+b.dataset.id;if(sheet!=='party')S.sel=sheet;dirty=true;return}
@@ -4526,7 +4569,7 @@ document.addEventListener('click',e=>{
  spareOk='';
  if(act==='ieq'){const ad=S.advs.find(x=>x.id===+b.dataset.id),it=S.stash.find(i=>i.id===+b.dataset.item);if(ad&&it&&ad.status==='inn'){const cur=ad.gear[it.slot]||ad.gear.main,solo=!!b.dataset.solo,wb=!solo&&HANDS.has(it.slot)&&handSet(ad,it).bring;equipSet(ad,it,solo);if(ad.gear[it.slot]===it){invSel=cur&&S.stash.includes(cur)?'i:'+cur.id:null;log(`${ad.name} equips the ${it.n}${wb?` and the ${wb.n}`:''}.`)}}dirty=true;return}
  if(act==='pren'){renG=+b.dataset.g;dirty=true;return}
- const a=S.advs.find(x=>x.id===+b.dataset.id);
+ const a=advOf(b.dataset.id);
  if(act==='tgt'&&a){const t=clamp(a.target+ +b.dataset.v,1,Math.min(MAXD,S.deepest+1));for(const x of crewOf(a))x.target=t}
  else if(act==='floors'&&a){openFloors(a);return}
  else if(act==='send'&&a){for(const x of crewOf(a))if(x.status==='inn'){x.status='leaving';x.goal=STAIRS}S.sel=a.id}
@@ -4534,15 +4577,19 @@ document.addEventListener('click',e=>{
  else if(act==='sendall'){for(const x of S.advs)if(x.status==='inn'){x.status='leaving';x.goal=STAIRS}}
  else if(act==='recall'&&a){const d=crewOf(a).find(x=>x.status==='dungeon'&&!x.ret);if(d)goHome(d,'recalled by the innkeeper')}
  else if(act==='follow'&&a){S.focus=a.id;S.sel=a.id;S.view=a.floor}
- else if(act==='dis'&&a&&a.status==='inn'){if(confirmDis!==a.id)confirmDis=a.id;else{log(`${a.name} packs up and leaves the inn. ${gearBack(a)}`);for(const[k]of SLOTS){const it=strip(a,k);if(it)S.stash.push(it)}S.advs=S.advs.filter(x=>x!==a);confirmDis=null}}
+ else if(act==='dis'&&a&&a.status==='inn'){if(confirmDis!==a.id)confirmDis=a.id;else{log(`${a.name} packs up and leaves the inn. ${gearBack(a)}`);for(const[k]of SLOTS){const it=strip(a,k);if(it)S.stash.push(it)}S.advs=S.advs.filter(x=>x!==a);S.res=S.res.filter(x=>x!==a);confirmDis=null}}
+ else if(act==='bench'&&a){bench(a);resPick=null}
+ else if(act==='unbench'&&a){unbench(a);resPick=null}
+ else if(act==='swapres'&&a){const r=advOf(b.dataset.r);if(r)swapRes(r,a);resPick=null}
+ else if(act==='respick')resPick=resPick===b.dataset.p?null:b.dataset.p;
  else if(act==='supbuy'){const z=+b.dataset.z,r=b.dataset.r,c=supPrice(z,r)*SUPN;const k=zm(z,r),sm=shop().mats;if(supZ().includes(z)&&ROLES.includes(r)&&sm[k]>0&&S.gold>=c){S.gold-=c;sm[k]--;S.mats[k]=(S.mats[k]||0)+SUPN}}
  else if(act==='shopbuy'){const sh=shop(),i=sh.items.findIndex(x=>x.id===+b.dataset.id),it=sh.items[i];if(it&&S.gold>=shopCost(it)){S.gold-=shopCost(it);sh.items.splice(i,1);S.stash.push(it);log(`Bought ${itemStr(it)} from Sabira. It's in the stash.`,'good');sfx('chime')}}
  else if(act==='menu'){const k=b.dataset.k,m=MENU[k]&&MENU[k].find(x=>x.id===b.dataset.m);S.menu=S.menu||{};
   if(!b.dataset.m)S.menu[k]=null;
   else if(m&&mealOpen(m)&&S.advs.length&&(mealPaid(m.id)||S.gold>=mealCost(m))){if(!mealPaid(m.id))payMeal(m);S.menu[k]=m.id;log(`Hilde serves ${m.n.toLowerCase()}: ${mealStr(m)}.`,'good');sfx('chime')}}
- else if(act==='raise'){const f=S.fallen.find(x=>x.id===+b.dataset.id);if(f){const c=raiseCost(f);if(S.gold>=c&&S.advs.length<Math.min(S.beds,MAXADV)){S.gold-=c;raise(f,'necro');log(`☥ Vesk the necromancer ${c?`takes ${c}g and `:''}calls ${f.name} back from the crypt. ${f.name} rejoins the party.`,'fest');sfx('ice')}}}
+ else if(act==='raise'){const f=S.fallen.find(x=>x.id===+b.dataset.id);if(f){const c=raiseCost(f);if(S.gold>=c&&(roomP()||roomR())){S.gold-=c;raise(f,'necro');log(`☥ Vesk the necromancer ${c?`takes ${c}g and `:''}calls ${f.name} back from the crypt. ${f.name} ${isRes(f)?'joins the reserves':'rejoins the party'}.`,'fest');sfx('ice')}}}
  else if(act==='rest'){const f=S.fallen.find(x=>x.id===+b.dataset.id);if(f){const g=G(f);S.stash.push(...g);f.gear={};S.fallen=S.fallen.filter(x=>x!==f);log(`${f.name} is laid to rest${g.length?`; their gear (${g.length} piece${g.length>1?'s':''}) goes to the stash`:''}.`)}}
- else if(act==='hire'){const r=S.recruits[+b.dataset.i];if(r&&S.gold>=r.cost&&S.advs.length<Math.min(S.beds,MAXADV)){S.gold-=r.cost;S.recruits.splice(+b.dataset.i,1);r.ix=FRONT.x;r.iy=FRONT.y;r.goal=null;r.wait=0;S.advs.push(r);ensureParties();S.sel=r.id;log(`${r.name} the ${rarQ(r)>1?RAR[r.q][2]+' ':''}${r.cls} takes a room at the inn and joins ${S.advs.length>1?pname(1).replace(/^The /,'the '):'you'}.`,'good')}}
+ else if(act==='hire'){const r=S.recruits[+b.dataset.i];if(r&&S.gold>=r.cost&&(roomP()||roomR())){const res=!roomP();S.gold-=r.cost;S.recruits.splice(+b.dataset.i,1);r.ix=FRONT.x;r.iy=FRONT.y;r.goal=null;r.wait=0;if(res){S.res.push(r);log(`${r.name} the ${rarQ(r)>1?RAR[r.q][2]+' ':''}${r.cls} joins the reserves at the inn.`,'good')}else{S.advs.push(r);ensureParties();S.sel=r.id;log(`${r.name} the ${rarQ(r)>1?RAR[r.q][2]+' ':''}${r.cls} takes a room at the inn and joins ${S.advs.length>1?pname(1).replace(/^The /,'the '):'you'}.`,'good')}}}
  else if(act==='sell'){const i=S.stash.findIndex(x=>x.id===+b.dataset.id);if(i>=0){S.gold+=sellV(S.stash[i]);stat('sold');stat('soldG',sellV(S.stash[i]));S.stash.splice(i,1)}}
  else if(act==='hirepro')proHire(b.dataset.k);
  else if(act==='autopot'){S.autoPot=+b.dataset.v?1:0;autoBrew()}
@@ -4555,6 +4602,7 @@ document.addEventListener('click',e=>{
   else if(r.id==='stone'){S.stone=(S.stone||0)+1;const n=stoneDays();if(S.stoneAt)S.stoneAt=n?Math.min(S.stoneAt,S.tick+n*DAY):0;
    log(S.stone===1?`Ozric cuts a homeward stone for everyone. When the party turns back, the stones carry them home as soon as no monsters are near. They take ${daysN(n)} to recharge.`:n?`Ozric recuts the homeward stones. They now recharge in ${daysN(n)}.`:'Ozric finishes the homeward stones. They never need to recharge again.','good');sfx('level')}
   else if(r.id==='belt'){S.belt=(S.belt||0)+1;log(`Linnet sews potion belts for everyone: room for ${potsN(beltN())} each.`,'good');sfx('level')}
+  else if(r.id==='dummy'){S.dummy=(S.dummy||0)+1;log(S.dummy===1?'Garrick builds a training dummy in the adventurers\' room. One adventurer can now stay there in reserve: open the Party tab to move someone.':`Garrick improves the training dummy. Up to ${resN()} adventurers can now stay in reserve.`,'good');sfx('level');burst('inn',22,9,'#ffb35c',16)}
   else if(r.id==='pack'){S.pack=(S.pack||0)+1;log(`Tove stitches bigger packs for everyone: room for ${packN()} pieces of gear each.`,'good');sfx('level')}
   else if(r.id==='board'){S.board=boardLv()+1;log(`Old Brannoc improves the recruiting board to level ${S.board}, and new faces turn up at once.`,'good');rollRecruits(1);sfx('level');burst('inn',BOARDSPOT.x,BOARDSPOT.y-1,'#ffd36a',16)}
   else if(r.id==='bed'){S.beds++;log('A new bed is built upstairs.','good')}}}
@@ -4662,7 +4710,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 // ---------- tooltips ----------
 // data-tip says what to explain: s:person:ability (3 is the passive), g:person:slot, i:item, m:material, potion:tier, p:person's potions, t:person's trait, x:person:item (what they have now next to that item), meal
-const tipWho=id=>[...S.advs,...S.recruits,...S.fallen].find(a=>a.id===+id);
+const tipWho=id=>[...S.advs,...S.res,...S.recruits,...S.fallen].find(a=>a.id===+id);
 const tipHead=(ic,n,c,side)=>`<div class="tph"><img src="${url(ic)}" alt=""><b style="color:${c}">${n}</b>${side?`<span>${side}</span>`:''}</div>`;
 function tipItem(it,own){
  const st=Object.keys(STATN).filter(k=>it[k]).map(k=>`<span><b>+${it[k]}${k==='crit'?'%':''}</b> ${STATN[k]}</span>`).join('');
@@ -4712,7 +4760,7 @@ function tipHTML(key){
  if(k==='c'){const p=PAT(x);return p?tipCraft(p):''}
  if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r||x]||''}</div><div class="tps">Found in ${matWhere(x)}.</div>`:''}
  if(k==='potion'){const p=POTS[x];return tipHead(itemKey('potion',p.c),p.n,p.c,`You have ${S.pots[x]}`)+`<div>Heals <b>${p.h}</b> health.</div>`}
- if(k==='i'){const it=[...S.stash,...S.advs.flatMap(G),...(S.shop?S.shop.items:[]),...(S.last?S.last.items:[])].find(i=>i.id===+x);return it?tipItem(it):''}
+ if(k==='i'){const it=[...S.stash,...S.advs.flatMap(G),...S.res.flatMap(G),...(S.shop?S.shop.items:[]),...(S.last?S.last.items:[])].find(i=>i.id===+x);return it?tipItem(it):''}
  const a=tipWho(x);if(!a)return'';
  if(k==='g'){const it=a.gear[y];if(it)return tipItem(it,1);return tipHead(emptyIcon(y),SLOTN[y],'var(--ink)','Empty')+(y==='off'&&a.gear.main&&a.gear.main.two?'<div class="tps">Their two-handed weapon takes up this hand too.</div>':'')}
  if(k==='x'){const it=S.stash.find(i=>i.id===+y);return it?tipSwap(a,it):''}

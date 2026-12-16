@@ -109,6 +109,25 @@ Old Brannoc, the innkeeper, improves the board for gold. Click him or the board 
 
 Each upgrade brings **new faces right away**, replacing whoever was on the board. At least one of them is Uncommon or better, so hire anyone you want to keep first.
 
+## Reserves
+
+Garrick, the blacksmith, can build a **training dummy** in the adventurers' room. It keeps extra adventurers at the inn, outside the party of five.
+
+| Reserve places | Reach | Gold | Materials |
+| --: | :-: | --: | --- |
+| 1 | B5 | 300 | 9 ore |
+| 2 | B12 | 1,500 | 24 sporeiron |
+| 3 | B25 | 6,000 | 30 tidesteel |
+| 4 | B40 | 20,000 | 36 grave iron |
+| 5 | B60 | 70,000 | 42 glacite |
+
+- Reserves need no bed, board or meals. They earn no XP.
+- They keep their gear, and you can change it and their specialization while they wait.
+- Swap people on the **Party** tab: click Oswin or the dummy to open it. Anyone swapping in must trade places with someone who is at the inn, and takes their spot in the marching order.
+- When the party has no free bed, new hires and anyone Vesk raises join the reserves instead.
+
+## Letting someone go
+
 To let someone go, open their character sheet while they are at the inn and choose **Dismiss**, at the bottom of the Summary tab. It asks you to confirm, and all their gear goes back to the stash.
 
 ---
