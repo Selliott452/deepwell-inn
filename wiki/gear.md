@@ -33,7 +33,18 @@ Every class can fight with a one-handed weapon and an off hand, or with a two-ha
 | <img src="img/off-knife.png" width="32" alt=""> | Parrying dagger | Rogue | Attack and crit |
 | <img src="img/off-quiver.png" width="32" alt=""> | Quiver | Ranger | Attack and crit |
 
-A two-handed weapon leaves no room for an off hand, so the game always compares it with **both** hands together. The ▲ marks and **Equip best from stash** already take that into account.
+Icons are tagged **1H** or **2H**, and item text says One-handed or Two-handed.
+
+A two-handed weapon leaves no room for an off hand, so the game always compares it with **both** hands together:
+
+| They hold | You look at | What is compared |
+| --- | --- | --- |
+| One-handed weapon and off hand | Two-handed weapon | It replaces both pieces |
+| One-handed weapon and off hand | One-handed weapon, or off hand | It replaces that one piece, and the other stays |
+| Two-handed weapon | One-handed weapon | It is paired with the best off hand in the stash, if there is one |
+| Two-handed weapon | Off hand | It is paired with the best one-handed weapon in the stash. Without one, it can't be equipped |
+
+When a partner comes from the stash, the comparison names it and the button says **Equip both**. The ▲ marks and **Equip best from stash** follow the same rules.
 
 ## Armor
 
