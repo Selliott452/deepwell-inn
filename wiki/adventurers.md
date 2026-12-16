@@ -109,7 +109,7 @@ Old Brannoc, the innkeeper, improves the board for gold. Click him or the board 
 
 Each upgrade brings **new faces right away**, replacing whoever was on the board. At least one of them is Uncommon or better, so hire anyone you want to keep first.
 
-To let someone go, open their character sheet while they are at the inn and choose **Dismiss**. Their gear goes to the stash.
+To let someone go, open their character sheet while they are at the inn and choose **Dismiss**, at the bottom left of the Equipment tab. Their gear goes to the stash.
 
 ---
 

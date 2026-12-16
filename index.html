@@ -176,7 +176,7 @@ img.empty{opacity:.28}
 .pick h3{font:700 18px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;margin:2px 0 8px}
 .itm{display:flex;gap:10px;align-items:center;background:#0005;border-radius:6px;padding:6px 8px;margin-bottom:8px}
 .delta{font-size:14px;display:flex;flex-wrap:wrap;gap:2px 8px}.up{color:var(--good)}.dn{color:var(--bad)}
-.eqb{display:flex;justify-content:flex-end}.eqb button{font-size:14px;padding:5px 11px;min-height:0}
+.eqb{display:flex;justify-content:space-between;gap:8px}.eqb button{font-size:14px;padding:5px 11px;min-height:0}
 @media(max-width:540px){.doll{grid-template-columns:1fr 1fr}.fig{grid-column:1/-1;order:-1}}
 @media(max-width:899px){
  main{grid-template-columns:minmax(0,1fr);height:auto}
@@ -3988,7 +3988,8 @@ let sheet=null,sheetSlot=null,lastSheet='',sheetTab='gear';
 const crewAll=()=>{const p=partyOf(1);return p.concat(S.advs.filter(b=>!p.includes(b)))};
 const sheetHead=a=>`<div class="swrap" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
   ${S.advs.length>1?`<div class="mtabs" role="tablist" aria-label="Party members">${crewAll().map(b=>`<button role="tab" aria-selected="${b===a}" class="${b===a?'on':''}" style="--cc:${CL[b.cls].c}" data-act="smember" data-id="${b.id}" title="${esc(b.name)} · ${b.cls} Lv ${b.lvl}"><img src="${url(advKey(b))}" alt=""><span><b>${esc(b.name)}</b><small>${b.cls} ${b.lvl}</small></span></button>`).join('')}</div>`:''}
-  <div class="sheet"><div class="sh"><img class="pt" src="${url(advKey(a))}" alt=""><div class="grow"><h2>${esc(a.name)}</h2><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>${a.status==='inn'?`<button class="disb" data-act="dis" data-id="${a.id}" title="Send them away for good; their gear goes to the stash">${confirmDis===a.id?'Confirm dismiss':'Dismiss'}</button>`:''}<button data-act="close" aria-label="Close">✕</button></div>
+  <div class="sheet"><div class="sh"><img class="pt" src="${url(advKey(a))}" alt=""><div class="grow"><h2>${esc(a.name)}</h2><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div><button data-act="close" aria-label="Close">✕</button></div>
+  ${rarBox(a)}${traitBox(a)}
   <div class="stabs" role="tablist"><button role="tab" aria-selected="${sheetTab==='gear'}" class="${sheetTab==='gear'?'on':''}" data-act="stab" data-st="gear">Equipment</button><button role="tab" aria-selected="${sheetTab==='path'}" class="${sheetTab==='path'?'on':''}" data-act="stab" data-st="path">Class &amp; abilities</button></div>`;
 function delta(i,cur){const out=Object.keys(STATN).map(k=>{const d=(i[k]||0)-((cur&&cur[k])||0);return d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}${k==='crit'?'%':''} ${STATN[k]}</span>`:''}).filter(Boolean);return out.length?out.join(''):'<span class="sub">Same stats</span>'}
 function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" title="${it?esc(it.n+' · '+statStr(it)):l+': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span></button>`}
@@ -4002,13 +4003,13 @@ function sheetHTML(){
   ${inn?(cands.length?`<ul class="list">${cands.map(i=>`<li><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow"><b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}${i.two?' · two-handed'+(a.gear.off?', removes off hand':''):''}${i.slot==='off'&&a.gear.main&&a.gear.main.two?' · removes two-handed weapon':''}</div><div class="delta">${delta(i,swapOf(a,i))}</div></div><button class="go" data-act="eq" data-item="${i.id}">Equip</button></li>`).join('')}</ul>`:'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
  }
  const st=[['HP',a.maxhp],['Attack',atkOf(a)],['Defence',defOf(a)],['Crit',Math.round(critOf(a)*100)+'%'],['Range',kitOf(a).range],['Level',a.lvl]];
- return `${sheetHead(a)}${rarBox(a)}${traitBox(a)}
+ return `${sheetHead(a)}
   <div class="doll">
    <div class="col">${SLOTS.slice(0,5).map(([s,l])=>slotCell(a,s,l)).join('')}</div>
    <div class="fig"><img src="${url(advKey(a))}" alt="${esc(a.name)} wearing their gear"><dl class="sts">${st.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="sub dstop">Defence stops ${stopPc(a)}% of each hit</p></div>
    <div class="col">${SLOTS.slice(5).map(([s,l])=>slotCell(a,s,l)).join('')}</div>
   </div>
-  ${inn?'<div class="eqb"><button class="go" data-act="auto">Equip best from stash</button></div>':''}${pk}
+  ${inn?`<div class="eqb"><button class="disb" data-act="dis" data-id="${a.id}" title="Send them away for good; their gear goes to the stash">${confirmDis===a.id?'Confirm dismiss':'Dismiss'}</button><button class="go" data-act="auto">Equip best from stash</button></div>`:''}${pk}
  </div></div>`;
 }
 function renderSheet(){
