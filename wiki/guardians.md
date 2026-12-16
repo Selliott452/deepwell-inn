@@ -29,19 +29,24 @@ Health is on the same scale as the damage numbers you see in a fight.
 
 ### Signature moves
 
-Some guardians have a move of their own as well.
+Every guardian has a move of its own as well.
 
 | Guardian | Move | What happens | What helps |
 | --- | --- | --- | --- |
 | **Barrow King** | Grave call | Once a fight, below half health, he winds up for nearly 3 seconds. Then up to six of his fallen helpers rise at half health | **Interrupt it**, and the bones crumble for good |
 | **Sporemother** | Spore pods | She plants four pods around the party. Each hatches into two sporelings after 7 seconds | Kill the pods while they are closed. They have little health, so someone set to "The weakest monster" goes straight for them |
+| **Tidecaller** | Tidal wave | A wave crosses the whole hall after a warning of 2.6 seconds. It hits for 1.8 times its power, drags people along for up to three tiles, and leaves up to four monsters behind | Three rows, marked in green, stay calm. People walk there if they notice in time, and Rogues and Rangers nearly always do |
+| **Hollow Matron** | Lament | She winds up for 2.5 seconds. Then nobody can use an ability or an ultimate for 5 seconds, and one of the dead rises to leap at your back line | **Interrupt it** |
+| **Gorehorn** | Bull charge | It marks a line through whoever stands furthest away, then runs it down for 2.4 times its power | Step off the line, or brace with a **Guardian**. If it hits nobody, it meets the wall, reels for 2.5 seconds and takes 40% more damage |
+| **Rime Colossus** | Ice armour | Three times a fight (at the start, 70% and 40% health) it grows ice worth 14% of its health. A monster breaks off every 2 seconds until the ice is gone | Break it quickly. Fire, heavy blows and shatters count double, and breaking it leaves the Colossus reeling for 2 seconds |
+| **Prismatic Warden** | Split light | Three times a fight (near the start, 65% and 35% health) it splits into itself and three images, and changes places with one. Each image standing takes 20% off every hit on the Warden | Kill the images first: "The weakest monster" goes for them |
+| **Brood Queen** | Cocoon | She wraps one person in silk for 6 seconds, or two once she is below half health, and calls two of her brood. Someone in silk can't act, but takes half damage | Cut the cocoon beside them. "The weakest monster" and "Whoever threatens the back line" go for it. Silk-proof gear keeps its wearer free |
+| **Ashen Wyrm** | Wyrmfire | Red ground under two people, or three once it is below half health. It bursts for 1.8 times its power and burns for 9 seconds | Step out or brace. Nobody walks into the flames by choice, so the hall gets smaller as the fight goes on |
 | **Deepwell Heart** | Echoes | It uses other guardians' moves: spore pods from the start, the grave call below 70% health, and **Wyrmfire** below half | All of the above. Wyrmfire marks red ground under three people, hits hard, and leaves it burning for 6 seconds |
 
 The Heart uses the grave call again and again, and calls for aid three times instead of twice: at 85%, 60% and 30% health.
 
-The other guardians fight with the shared moves only.
-
-It takes turns between the crushing blow and the dread pulse. Freezing doesn't stop a guardian, but a frozen one can be shattered. An interrupted guardian reels for 1.6 seconds and takes 40% more damage.
+Between these, a guardian takes turns between the crushing blow and the dread pulse. Freezing doesn't stop a guardian, but a frozen one can be shattered. An interrupted guardian reels for 1.6 seconds and takes 40% more damage.
 
 ## Getting ready
 

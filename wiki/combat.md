@@ -20,7 +20,8 @@ Dangerous moves take a couple of seconds to wind up, so there is time to answer 
 | **Piercing shot** | Archers | 4.2 times its power, aimed at whoever is worst hurt | Interrupt, or kill archers first |
 | **Dread pulse** | Guardians | Twice its power to everyone in the fight | Interrupt |
 | **Grave call** | [Some guardians](guardians.md#signature-moves) | Brings back fallen monsters at half health | Interrupt |
-| **Wyrmfire** (red ground) | The last guardian | 2.2 times its power on three spots, which then burn for 6 seconds | Step out or brace |
+| **Lament** | The [Hollow Matron](guardians.md#signature-moves) | No abilities for anyone for 5 seconds | Interrupt |
+| **Wyrmfire** (red ground) | The last two guardians | About twice its power on three spots, which then burn for 6 seconds | Step out or brace |
 
 People move out of red ground by themselves, if they notice in time:
 
