@@ -51,7 +51,7 @@ main{display:grid;grid-template-columns:min(calc((100dvh - 58px)*.92),42vw) minm
 img.abi.cd{opacity:.35;filter:grayscale(.7)}
 .abr{display:flex;gap:4px;flex-wrap:wrap}
 .trait{display:inline-flex;align-items:center;gap:3px;padding:0 7px 0 3px;height:22px;border-radius:4px;font-size:13px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);white-space:nowrap}.trait img{width:18px;height:18px;grid-row:auto;background:none;border-radius:0;image-rendering:pixelated}
-.clsbox{border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 9%,transparent);padding:8px 10px;font-size:15px;line-height:1.35}.clsbox b{color:var(--tc);font-size:17px}.clsbox p{margin:2px 0 4px}.clsbox ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}.clsbox li{padding-left:18px;position:relative}.clsbox li::before{position:absolute;left:1px;font-weight:700}.clsbox li.up{color:inherit}.clsbox li.dn{color:#ffb3a6}.clsbox li.up::before{content:'+';color:var(--good)}.clsbox li.dn::before{content:'−';color:#ff9a8a}.rolet{margin-left:8px;padding:1px 8px;border-radius:4px;background:var(--tc);color:#1a0d10;font-size:13px;font-weight:700}.newcls{color:var(--good);font-size:14px}
+.clsbox{border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 9%,transparent);padding:8px 10px;font-size:15px;line-height:1.35}.clsbox b{color:var(--tc);font-size:17px}.clsbox p{margin:2px 0 4px}.rolet{margin-left:8px;padding:1px 8px;border-radius:4px;background:var(--tc);color:#1a0d10;font-size:13px;font-weight:700}.newcls{color:var(--good);font-size:14px}
 .traitbox{display:flex;gap:10px;align-items:center;padding:6px 10px;margin:8px 0;border-left:3px solid var(--tc);border-radius:4px;background:color-mix(in srgb,var(--tc) 10%,transparent);font-size:15px;line-height:1.35}.traitbox>img{width:32px;height:32px;image-rendering:pixelated;flex:none}.traitbox b{color:var(--tc)}.tup{color:var(--good);margin-right:8px}.tdn{color:#ff9a8a}
 .sheet .traitbox{margin:0}.stabs{display:flex;gap:6px;border-bottom:1px solid #ffffff22}.stabs button{border-radius:6px 6px 0 0;border-bottom:none}.stabs button.on{background:var(--acc);color:#1a0c08;font-weight:700}
 .tag{font-size:12px;font-weight:700;color:var(--acc)}
@@ -360,11 +360,11 @@ const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 
 const HEALS={base:8,mend:12};   // wounds a cleric can tend between fights each delve: an Inquisitor, and a Lightbringer
 const CL={
- Warrior:{c:'#ff6b57',hp:32,atk:5,def:3,range:1,spd:10,vis:6,role:'Tank',sum:'Holds the front line in melee.',good:['Monsters attack them over anyone up to 1.5 tiles closer','High health and heavy armour'],bad:'Can only reach monsters next to them'},
- Rogue:{c:'#c6f05a',hp:22,atk:5,def:1,range:1,spd:12,vis:7,role:'Scout',sum:'Fights in melee and looks after the loot.',good:['Disarms traps within 3 tiles','Picks up 50% more gold from piles'],bad:'Low health for someone who fights up close'},
- Mage:{c:'#7fb2ff',hp:16,atk:7,def:0,range:5,spd:10,vis:6,role:'Damage',sum:'Damages whole groups from range.',good:['Their main ability hits a group every 5s','Steps back from monsters while a melee fighter is up'],bad:'Very low health and almost no armour'},
- Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',sum:'Heals the party, in fights and between them.',good:['Heals whoever is worst hurt as they fight',a=>`Between fights, heals anyone below 70% health for ${healAmt(a)}, ${HEALS.base} times a delve`],bad:'Low damage'},
- Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',sum:'Shoots monsters from 7 tiles away.',good:['Interrupts a monster from range every 7s','Spots monsters from 8 tiles away','Steps back from monsters while a melee fighter is up'],bad:'Low health and light armour'},
+ Warrior:{c:'#ff6b57',hp:32,atk:5,def:3,range:1,spd:10,vis:6,role:'Tank',own:['Draws monsters, who attack them over anyone up to 1.5 tiles closer']},
+ Rogue:{c:'#c6f05a',hp:22,atk:5,def:1,range:1,spd:12,vis:7,role:'Scout',own:['Disarms traps within 3 tiles','Picks up 50% more gold from piles']},
+ Mage:{c:'#7fb2ff',hp:16,atk:7,def:0,range:5,spd:10,vis:6,role:'Damage',own:['Main ability hits a whole group every 5s']},
+ Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',own:[a=>`Between fights, heals anyone below 70% health for ${healAmt(a)}, ${HEALS.base} times a delve`]},
+ Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',own:['Spots monsters from 8 tiles away']},
 };
 // ---------- the fight engine ----------
 // every class has two paths, each with an ordinary attack and three abilities. The engine runs one fight a tenth of a second at a time and knows nothing
@@ -2921,7 +2921,7 @@ function tickKits(dt){
   }}
 }
 // what a class is for, in plain words
-const classBox=(a,stats='')=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div><p>${c.sum}</p>${stats}<ul>${c.good.map(g=>`<li class="up">${g.call?g(a):g}</li>`).join('')}<li class="dn">${c.bad}</li></ul></div>`};
+const classBox=(a,stats='')=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div>${stats}${c.own.map(g=>`<p>${g.call?g(a):g}.</p>`).join('')}</div>`};
 // each setting with what the chosen option does: keep in step with what the engine follows
 const tacRow=(a,r)=>r.o?`<label class="tac1"><span>${r.k==='t'?'Attacks':'Use'}</span><select id="tac-${r.k}" data-tac="${r.k}" aria-label="${esc(r.h)}" aria-describedby="tacd-${r.k}">${Object.entries(r.o).map(([v,[n]])=>`<option value="${v}"${tacOf(a)[r.k]===v?' selected':''}>${n}</option>`).join('')}</select></label><p class="tacd" id="tacd-${r.k}">${r.o[tacOf(a)[r.k]][1]}</p>`:`<p class="tacd">${r.d}</p>`;
 // what each ability does, in numbers. d: damage at so many times their strength, h: healing, t: seconds, which ranks stretch
