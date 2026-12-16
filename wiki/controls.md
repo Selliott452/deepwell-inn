@@ -6,7 +6,7 @@
 | --- | --- |
 | Click anything outlined in blue in the inn | Open it, or talk to them |
 | Click someone in the party list | Pick them out, or follow them in the dungeon |
-| Click them again | Open their character sheet |
+| Click them again, or click Oswin in the adventurers' room | Open their character sheet |
 | Drag a card in the party list | Change the order. On a touchscreen, drag by the dots ⠿ |
 | Drag the dungeon map | Look around |
 | Scroll on the map, or use **+** and **−** in its bottom right corner | Zoom |

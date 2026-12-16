@@ -336,7 +336,7 @@ body.shake{animation:cfxShake .45s}
 </header>
 <main>
  <section id="innSide" aria-label="The inn">
-  <canvas id="innCv" aria-label="Map of the inn. Click the cellar stairs, recruiting board, stash chests, the four artisans in the crafting hall, the cook, the trader, the healer, the necromancer, the steward, the bard or the calendar to open them."></canvas>
+  <canvas id="innCv" aria-label="Map of the inn. Click the cellar stairs, recruiting board, stash chests, the four artisans in the crafting hall, the cook, the trader, the healer, the necromancer, the steward, the party manager, the bard or the calendar to open them."></canvas>
  </section>
  <section id="dunSide" aria-label="The dungeon">
   <div class="dhead">
@@ -2346,6 +2346,7 @@ const STAFF=[
  {k:'cook',s:'cook',tab:'kitchen',name:'Hilde, the cook · food and drink that strengthen the party',x:6,y:19,spots:[[6,19],[6,19],[6,20],[4,19]]},
  ...TRK.map(k=>{const t=TRADES[k];return{k,s:k,name:`${t.who}, the ${t.n.toLowerCase()} · ${t.makes}`,x:t.bx,y:1,spots:[[t.bx,1],[t.bx,1],[t.bx,1],[t.bx-1,2]],tab:k,trade:t}}),
  {k:'bard',s:'bard',tab:'bard',name:'Pell the bard · explains how everything works',x:16,y:19,fixed:1},
+ {k:'manager',s:'manager',tab:'crew',name:'Oswin, the party manager · everyone\'s summary and equipment',x:4,y:9,still:1},   // always in his seat at the left table upstairs
  {k:'healer',s:'healer',name:'Sister Maren, the healer · potions, and revives the leader if everyone falls',x:5,y:14,spots:[[5,14],[2,14],[5,16],[2,16]],tab:'heal'},
  {k:'necro',s:'necro',name:'Vesk the necromancer · pays the dead a visit, for a price',x:21,y:22,spots:[[21,22],[21,20],[20,22],[22,20]],tab:'necro'},
  {k:'trader',s:'trader',name:'Sabira, the trader · gear for your party and crafting materials',x:16,y:24,spots:[[16,24],[16,24],[15,24],[17,24]],tab:'trade'},
@@ -2421,6 +2422,7 @@ function innTick(){
 function staffTick(dn){
  for(const n of STAFF){
   if(!onStaff(n))continue;
+  if(n.still)continue;
   if(n.fixed){if(S.tick%(dn.night>.4?9:26)===0)fxs.push({f:'inn',x:n.x+(Math.random()-.5)*.6,y:n.y-.2,txt:'♪',c:'#ffe9a8',t:0});continue}
   if(n.goal&&!(n.x===n.goal.x&&n.y===n.goal.y)){if(S.tick%(n.cat?3:2)===0)stepI(n,'x','y');continue}
   if(n.wait>0){
@@ -2944,6 +2946,7 @@ const TFC=['#6a5a8a','#8a6a3a','#4a6a5a','#9a4a3a','#5a6a8a','#8a8a5a','#6a3a3a'
 for(let i=0;i<8;i++){const o={skin:SKIN[i%SKIN.length],hair:HAIR[(i*3)%HAIR.length],body:TFC[i],legs:['#4a3a30','#3a3a4a','#5a4a3a'][i%3],belt:i%2?'#3a2414':null};
  if(i%3===0){o.hat='cap';o.helmc=['#7a5a3a','#3a4a2a','#5a2a2a'][i%3]}if(i===5)o.beard=1;if(i===2||i===6)o.apron=1;spr('tf'+i,human(o),1)}
 spr('steward',human({skin:'#d89a68',hair:'#a8482a',body:'#3a6a4a',legs:'#3a3230',cape:'#2a4a38',trim:'#ffd36a',hat:'cap',helmc:'#c8a048',amulet:'#ffd36a'}),1);
+spr('manager',human({skin:'#e8b88a',hair:'#3a2a20',beard:1,body:'#3a4f7a',legs:'#3a3230',cape:'#6a2a30',trim:'#ffd36a',belt:'#c8a048',amulet:'#ffd36a'}),1);
 spr('cook',human({skin:'#f2c9a0',hair:'#5a3a22',body:'#d8d0c0',legs:'#5a5048',apron:1,hat:'cap',helmc:'#f4f0e8'}),1);
 spr('smith',human({skin:'#c68a5c',hair:'#2a1c14',beard:1,body:'#6a4a32',legs:'#3a3028',gloves:'#4a3020',weapon:'mace',wcol:'#7a7a80'}),1);
 spr('leather',human({skin:'#e8b88a',hair:'#8a3a1e',body:'#8a5a30',legs:'#4a3422',gloves:'#5a3a20',belt:'#2a1a10',boots:'#3a2414'}),1);
@@ -3169,6 +3172,7 @@ function drawInn(now){
   else if(c==='=')D(barSpr(hsh(x,y,9)>.55?1:0),x,y);
   else if(INNP[c]&&(hasMet('trader')||!'QqZz'.includes(c)))D(INNP[c],x,y);
   if(c==='T'){
+   if(x===5&&y===9){px(x,y,1,5,6,5,'#4a2c16');px(x,y,1,5,3,4,'#f4ecd8');px(x,y,4,5,3,4,'#e4d8bc');px(x,y,2,6,1,1,'#8a7a60');px(x,y,2,8,1,1,'#8a7a60');px(x,y,5,6,1,1,'#8a7a60');px(x,y,5,8,1,1,'#8a7a60')}   // the party manager's ledger
    if(sitting.has(y*IW+x-1)){px(x,y,2,6,2,3,'#c89040');px(x,y,2,6,2,1,'#f8f0e0')}
    if(sitting.has(y*IW+x+1)){px(x,y,12,6,2,3,'#c89040');px(x,y,12,6,2,1,'#f8f0e0');px(x,y,10,8,2,1,'#e8e0d0')}
   }
@@ -3278,10 +3282,16 @@ innCv.addEventListener('pointermove',e=>{
  innCv.style.cursor=a||innHP||innHT?'pointer':'default';
 });
 innCv.addEventListener('pointerleave',()=>{innHover=null;innHT=null;innHP=null});
+// the party manager opens the character sheets, on whoever is picked out in the party list, or else the leader
+function openCrew(){
+ if(!S.advs.length){bubble('manager','nobody to manage yet');log('Oswin has no party to manage yet. Hire someone from the recruiting board first.');return}
+ const a=S.advs.find(x=>x.id===S.sel)||crewAll()[0];S.sel=sheet=a.id;sheetSlot=null;pathView=null;dirty=true;
+}
 innCv.addEventListener('click',e=>{
  const{a,n,thing}=innPick(e);
  if(a){S.sel=sheet=a.id;sheetSlot=null;pathView=null;dirty=true;return}
  if(thing==='stats'&&!(n&&n.tab))statTab='all';
+ if(n&&n.tab==='crew'){openCrew();return}
  setTab(n&&n.tab||thing);
 });
 
@@ -4309,7 +4319,7 @@ const TUT=[
  {id:'meet',t:'Meet the bard',say:'New to innkeeping? Pell the bard knows every song about this place, and how it all works.',goals:[['Click Pell in the common room',()=>tab==='bard']],at:'bard',more:['Anyone or anything in the inn with a blue outline can be clicked.']},
  {id:'beds',t:'Build two beds',say:'Nobody stays at an inn without beds. Wick, the steward, builds them for gold.',goals:[['Build two beds',()=>S.beds>=2,()=>`${Math.min(2,S.beds)}/2`]],at:'steward',tab:'steward',glow:'#pop [data-r=bed]',more:['Each bed houses one adventurer, up to five.']},
  {id:'hire',t:'Hire two adventurers',say:'Adventurers pin their notes to the recruiting board. A Warrior and a Cleric are looking for work: one takes the hits, the other heals them. Hire both.',goals:[['Hire two adventurers',()=>S.advs.length>=2,()=>`${Math.min(2,S.advs.length)}/2`]],at:[9,7],tab:'recruit',glow:'#pop [data-act=hire]:not(:disabled)',more:['Warriors and Rogues fight at the front. Mages and Rangers strike from behind them. Clerics heal.','The coloured box shows their personality: one perk and one drawback.','These two wait until you hire them. After that, new faces arrive every morning, and they get stronger as you go deeper.']},
- {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at their Specialization',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Switching path only changes their four abilities. Three unlock at levels 1, 3 and 6, and one is always on.','Tactics decide who they attack and when they use their best abilities. You can change them at any time, even in a fight.']},
+ {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at their Specialization',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again. So does Oswin, the party manager, at the left table in the adventurers\' room.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Switching path only changes their four abilities. Three unlock at levels 1, 3 and 6, and one is always on.','Tactics decide who they attack and when they use their best abilities. You can change them at any time, even in a fight.']},
  {id:'send',t:'Send the party down',say:'Time to see the Deepwell. The cellar stairs lead down to it. Click them to give the party their orders.',goals:[['Click the cellar stairs',()=>tab==='roster'||S.advs.some(a=>a.status!=='inn'||a.trips>0)],['Send the party to B1',()=>S.advs.some(a=>a.status!=='inn'||a.trips>0)]],at:()=>[STAIRS.x,STAIRS.y],tab:'roster',glow:'#panel [data-act=send],#panel [data-act=sendall]',more:['They explore, fight and loot on their own. You choose how deep they go.','Each of them takes one potion from the stash before leaving. The tailor can sew belts that hold more.']},
  {id:'lead',t:'Choose who leads',say:'Whoever is at the top of the party list leads: they walk in front and the rest follow. Drag someone else to the top and watch the party fall in behind them.',goals:[['Drag a new leader to the top',()=>!!S.tut.f.lead||S.advs.length<2]],glow:'#party .pf .grip',more:['The leader wears a small gold crown ♛ in the list.','Drag anywhere on a card with a mouse, or by the dots ⠿ on a touchscreen. On a phone the list runs sideways, and the first card leads. On a keyboard, hold Alt and press an arrow key.','Someone sturdy is a good choice: a Warrior at the front meets trouble first.','You can change the order at any time, even while they are in the dungeon.']},
  {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Drag the dungeon map to look around, and use + and − to zoom.','Someone badly hurt drinks a potion. If the party comes out of a fight in bad shape with none left, it turns back.','Monsters wait in bands. When a monster\'s bar fills, something nasty follows: red ground means a blow is coming.','After a fight, Battle report at the top of the screen shows who did what in this delve, and which monsters hurt the party most.','Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
