@@ -295,7 +295,7 @@ body.shake{animation:cfxShake .45s}
 .tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
 .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptabs button,.ptabs button.on{color:var(--ink)}.ptabs button{padding:7px 10px;text-align:left;border:2px solid #ffffff1f;background:#0004}.ptabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.ptabs b{font-size:17px}.ptabs small{color:var(--dim)}.pfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .clsbox .pst{margin:8px 0}.pst{display:flex;flex-wrap:wrap;gap:6px}.pst span{padding:2px 9px;border-radius:4px;background:#0004;color:var(--dim);font-size:14px}.pst b,.abl li div>b{color:#ffd36a}.ptgt .tac1{margin:0}
-.abh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.abl .abh>b{color:var(--ink);font-size:17px}.cdn{margin-left:auto;font-size:13px;font-weight:700;color:var(--dim)}.sheet .abl{gap:6px}.sheet .abl li{padding:8px 10px;border-radius:6px;background:#0004;line-height:1.35}.sheet .abl .grow{flex:1;min-width:0}
+.abl .grow>div>small{color:var(--dim);font-size:13px}.abh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.abl .abh>b{color:var(--ink);font-size:17px}.cdn{margin-left:auto;font-size:13px;font-weight:700;color:var(--dim)}.sheet .abl{gap:6px}.sheet .abl li{padding:8px 10px;border-radius:6px;background:#0004;line-height:1.35}.sheet .abl .grow{flex:1;min-width:0}
 .dlg.rep{z-index:20;padding:10px}.dlg.rep>div{max-width:1000px;width:100%;max-height:calc(100dvh - 20px);overflow:auto;display:grid;gap:10px}.dlg.rep h2,.dlg.rep h3,.dlg.rep p{margin:0}.dlg.rep .row{display:flex;flex-wrap:wrap;gap:8px}
 .dlg.rep [aria-pressed=true]{background:var(--ink);color:#1d0a05}.dlg.rep [aria-pressed=true] span{color:inherit}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.rnav button{padding:4px 10px}
@@ -2927,6 +2927,8 @@ function tickKits(dt){
 const classBox=(a,stats='')=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div>${stats}<p>${c.own.join('. ')}.</p></div>`};
 // each setting with what the chosen option does: keep in step with what the engine follows
 const tacRow=(a,r)=>r.o?`<label class="tac1"><span>${r.k==='t'?'Attacks':'Use'}</span><select id="tac-${r.k}" data-tac="${r.k}" aria-label="${esc(r.h)}" aria-describedby="tacd-${r.k}">${Object.entries(r.o).map(([v,[n]])=>`<option value="${v}"${tacOf(a)[r.k]===v?' selected':''}>${n}</option>`).join('')}</select></label><p class="tacd" id="tacd-${r.k}">${r.o[tacOf(a)[r.k]][1]}</p>`:`<p class="tacd">${r.d}</p>`;
+// how much of their attack a number is, shown after it
+const pcA=v=>` <small>(${Math.round(v*100)}%)</small>`;
 // what each ability does, in numbers. d: damage at so many times their strength, h: healing, t: seconds, which ranks stretch
 const ABT={
  cleave:(d)=>`${d(.6)} damage to everything adjacent`,
@@ -2962,18 +2964,18 @@ const ABT={
 // what the class itself brings to a fight, whatever their level, gear or trait
 const statStrip=a=>{const k=kitOf(a);return`<div class="pst">${[[k.spd+'s','Attack Speed','Time between ordinary attacks'],[k.range,'Range','In tiles'],[Math.round(k.dodge*100)+'%','Ground Effect Dodge','Chance to step out of red ground in time: slams, crushing blows, charges, waves and fire'],[k.arm+'%','Defence Modifier','How much this class gets out of its Defence. The Equipment tab shows what they block']].map(([v,n,t])=>`<span title="${t}"><b>${v}</b> ${n}</span>`).join('')}</div>`};
 // what the passives are worth to this person
-const PAST={beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>. Gets up and heals between fights.`,
+const PAST={beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>${pcA(WOLF.basic.m)}. Gets up and heals between fights.`,
  scoundrel:a=>`<b>${luckOf(a)}×</b> gold from piles and chests, instead of 1.5× from piles. Grows with Jackpot's rank.`};
 let pathView=null;   // the path being looked at, when it isn't their own
 function pathHTML(a){
  const inn=a.status==='inn',me=kitOf(a),k=kitsOf(a.cls).find(k=>k.id===pathView)||me,own=k===me,b=own?a:{...a,path:k.id},u={},l=skLv(a);heroStats(u,b);
  const tac=ENG.tacInfo({path:k.id,cls:a.cls}),T=Object.fromEntries(tac.map(r=>[r.k||'s',r]));
  const row=(x,i)=>{const r=rankAt(l,i),m=u.rk[x.n],n=v=>`<b>${num(v)}</b>`;return`<li class="${r?'':'lock'}"><img src="${url(abIcon(x.ic))}" alt=""><div class="grow"><div class="abh"><b>${x.n}</b>${r?`<span class="pips" role="img" aria-label="Rank ${r} of 5" title="Rank ${r} of 5">${[1,2,3,4,5].map(q=>`<i class="${q<=r?'on':''}"></i>`).join('')}</span><small>${r<5?`+${UPS}% at Lv ${RANKLV[r-1][i]-early(a)}`:'Mastered'}</small>`:`<small>Unlocks at Lv ${LEARN[i]-early(a)}</small>`}<span class="cdn">${i<2?`every ${+(x.cd*cdK(a)).toFixed(2)}s`:`Ultimate, charged by ${x.by}`}</span></div>
-  <div>${ABT[x.id](v=>n(u.pow*v*m),v=>n(u.hpow*v*m),v=>`<b>${+(v*m).toFixed(1)}s</b>`,b,u)}.</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
+  <div>${ABT[x.id](v=>n(u.pow*v*m)+pcA(v*m),v=>n(u.hpow*v*m),v=>`<b>${+(v*m).toFixed(1)}s</b>`,b,u)}.</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
  return`<div class="ptgt">${tacRow(a,T.t)}</div>
  <div class="ptabs" role="group" aria-label="Paths">${kitsOf(a.cls).map(q=>`<button data-act="pview" data-p="${q.id}" aria-pressed="${q===k}" class="${q===k?'on':''}" style="--tc:${q.c}"><b>${q.path}</b> <small>${q.role}${q===me?' · current':''}</small></button>`).join('')}</div>
  <ul class="abl">${slots(k).map(row).join('')}<li><img src="${url(abIcon(k.pas.ic))}" alt=""><div class="grow"><div class="abh"><b>${k.pas.n}</b><span class="cdn">Passive</span></div><div>${PAST[k.id]?PAST[k.id](b,u):k.pas.d}</div></div></li></ul>
- <div class="pfoot"><p class="tacd">Numbers are as seen in fights, before armour.</p>${own?'':`<button class="go" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button>`}</div>`;
+ <div class="pfoot"><p class="tacd">Damage before the monster's armour. 100% is ${num(u.pow)}, their attack on the scale fights use.</p>${own?'':`<button class="go" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button>`}</div>`;
 }
 
 // draw a character or monster, interpolated, with shadow, lunge and hit flash
