@@ -37,7 +37,6 @@ Hilde serves **one food and one drink** to the whole party. The effects last all
 - You pay for today when you choose a dish. You can switch back to something already paid for today at no cost.
 - You pay again each dawn.
 - If you can't afford it at dawn, Hilde goes back to plain fare or water, which come with board and do nothing.
-- A Hearty adventurer counts as two people.
 - Pilgrims' Feast (day 10) halves the price.
 
 ## What the effects mean

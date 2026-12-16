@@ -821,7 +821,7 @@ function step(F){
  for(const z of F.zones)if(z.k==='tide'){z.age+=DT;flood(F,z)}
  F.zones=F.zones.filter(z=>z.t>0&&!(z.by&&z.by.dead&&(z.k==='wfire'||z.k==='wwarn'||z.k==='tide')));
  const l=F.u.filter(u=>!u.dead);for(let i=l.length-1;i>0;i--){const j=F.rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}
- for(const u of l){if(u.dead)continue;const st=u.stag>0||u.frozen>0&&!u.boss;if(u.psn){venom(F,u);if(u.dead)continue}if(u.burn>0){burning(F,u);if(u.dead)continue}if(u.cdA>0)u.cdA-=DT;if(u.cdQ>0)u.cdQ-=DT;if(u.cdS>0&&!st&&!u.cast)u.cdS-=DT;if(u.kite>0)u.kite-=DT;if(u.side==='h')heroTurn(F,u);else foeTurn(F,u)}
+ for(const u of l){if(u.dead)continue;const st=u.stag>0||u.frozen>0&&!u.boss;if(u.psn){venom(F,u);if(u.dead)continue}if(u.burn>0){burning(F,u);if(u.dead)continue}if(u.cdA>0)u.cdA-=DT;if(u.cdQ>0)u.cdQ-=DT*(u.cdr||1);if(u.cdS>0&&!st&&!u.cast)u.cdS-=DT*(u.cdr||1);if(u.kite>0)u.kite-=DT;if(u.side==='h')heroTurn(F,u);else foeTurn(F,u)}
  if(Math.round(F.t*10)%5===0)F.hp.push([F.t,party(F).reduce((t,u)=>t+u.hp,0)/F.max0,foes(F).reduce((t,u)=>t+u.hp,0)]);
  F.over=!party(F).length?'loss':!foes(F).length?'win':F.t>=240?'time':null;
  if(F.over)emit(F,{k:'end'});
@@ -907,14 +907,14 @@ const luckOf=a=>a.path==='scoundrel'?2+.25*Math.max(0,rankAt(skLv(a),2)-1):0,far
 const learned=a=>{const l=skLv(a),i=[0,1,2].find(i=>rankAt(l,i)>rankAt(l-1,i));return i===undefined?[null,0]:[{n:slots(kitOf(a))[i].n,c:kitOf(a).c},rankAt(l,i)]};
 // each hero's tactics, remembered for each path (a.tacs)
 const tacOf=a=>a.tac||(a.tac={...ENG.defTac(a.cls,a.path),...(a.tacs||{})[a.path]});
-// one perk and one catch each. The three that help the whole party don't stack, so a mix beats five of the same
+// one perk and one catch each, all of them about what happens in the dungeon. The three that help the whole party don't stack, so a mix beats five of the same
 const TRAITS={
  Bold:{c:'#ff7a4a',up:'+15% attack',dn:'Takes 10% more damage from foes',so:v=>`${v} extra damage dealt`},
  Cautious:{c:'#7ab8ff',up:'Takes 15% less damage from foes',dn:'−10% attack',so:v=>`${v} damage avoided`},
- Greedy:{c:'#ffd36a',up:'The party finds 15% more gold',dn:'Costs a quarter more to hire',party:1,so:v=>`${v} extra gold found`},
+ Greedy:{c:'#ffd36a',up:'The party finds 15% more gold',dn:'Abilities recharge 10% slower',party:1,so:v=>`${v} extra gold found`},
  Studious:{c:'#b89aff',up:'The party earns 10% more XP',dn:'10% less health',party:1,so:v=>`${v} extra XP earned`},
- Lucky:{c:'#7ae08a',up:'The party finds better gear',dn:'Costs half again to hire',party:1,so:v=>`${v} item${v===1?'':'s'} improved`},
- Hearty:{c:'#ff9ab0',up:'15% more health, and rests faster',dn:'Counts double for board and meals'},
+ Lucky:{c:'#7ae08a',up:'15% of the gear the party finds is a rarity higher',dn:'1 in 10 hits on them does double damage',party:1,so:v=>`${v} item${v===1?'':'s'} improved`},
+ Hearty:{c:'#ff9ab0',up:'15% more health, and potions heal them 25% more',dn:'Attacks 15% slower',so:v=>`${v} extra health from potions`},
 };
 // how rare an adventurer is: 1 Common to 5 Legendary, like gear. Rarer ones are born stronger and pick up their abilities levels early
 const RARE={stat:[0,0,6,12,20,30],early:[0,0,2,5,10,20],cost:[1,1,1.25,1.6,2.2,3]};
@@ -923,7 +923,8 @@ const rarTxt=q=>`+${RARE.stat[q]}% health, attack and defence. Learns abilities 
 const trHp=a=>(a.trait==='Hearty'?1.15:a.trait==='Studious'?.9:1)*rarM(a);
 // whoever in the dungeon brings a party perk (the first one, as they don't stack)
 const perkOn=t=>S&&S.advs?S.advs.find(a=>a.trait===t&&a.status==='dungeon'):null;
-const heads=()=>S.advs.reduce((t,a)=>t+(a.trait==='Hearty'?2:1),0);
+// a greedy one's abilities come back slower, a hearty one swings slower and gets more out of a potion
+const cdK=a=>a.trait==='Greedy'?1.1:1,spdOf=a=>kitOf(a).spd*(a.trait==='Hearty'?1.15:1),potHeal=(a,t)=>POTS[t].h*(1+mealBuf('pot')/100)*(a.trait==='Hearty'?1.25:1);
 const trVal=(a,v)=>{a.tval=(a.tval||0)+v};
 // extra gold from a greedy party member, shown over their head
 function greed(g){const w=perkOn('Greedy');if(!w)return g;const x=Math.floor(g*.15+Math.random());if(x>0){trVal(w,x);fx(w.floor,w.x,w.y-.7,'Greedy +'+x+'g',TRAITS.Greedy.c)}return g+x}
@@ -1174,10 +1175,10 @@ const MENU={
 const KSTAT={atk:v=>`+${v}% attack`,tough:v=>`${v}% less damage taken`,crit:v=>`+${v}% crit`,mats:v=>`${v}% chance to double materials found`,rest:v=>`rest ${v}% faster`,xp:v=>`+${v}% XP`,pot:v=>`potions heal ${v}% more`,spd:v=>`act ${v}% faster`};
 const menuOf=k=>{const id=S.menu&&S.menu[k];return id?MENU[k].find(m=>m.id===id)||null:null};
 const mealOpen=m=>!m.z||S.deepest>m.z*10;
-const mealCost=m=>Math.round(MEALC[m.z]*heads()*(evIs('feast')?.5:1));
+const mealCost=m=>Math.round(MEALC[m.z]*S.advs.length*(evIs('feast')?.5:1));
 const mealStr=m=>Object.entries(m.b).map(([k,v])=>KSTAT[k](v)).join(' · ');
 const mealBuf=k=>{let t=0;if(S.menu)for(const c in MENU){const m=menuOf(c);if(m&&m.b[k])t+=m.b[k]}return t};
-const boardCost=()=>heads()*2*(evIs('rent')?3:1);
+const boardCost=()=>S.advs.length*2*(evIs('rent')?3:1);
 const mealPaid=id=>!!(S.mpaid&&S.mpaid.day===S.day&&S.mpaid.ids.includes(id));
 function payMeal(m){const c=mealCost(m);S.gold-=c;if(!S.mpaid||S.mpaid.day!==S.day)S.mpaid={day:S.day,ids:[]};S.mpaid.ids.push(m.id);return c}
 // dawn: serve the menu again if it can be paid for, or fall back to plain fare
@@ -1306,7 +1307,7 @@ function rollRecruits(fresh){
  if(waiting()&&!fresh){for(const a of S.recruits)a.cost=Math.min(a.cost,Math.max(0,S.gold-Math.max(0,S.advs.length+1-S.beds)*20));return}
  S.duo=0;
  S.recruits=[];const feast=evIs('feast');
- for(let i=0;i<(feast?5:3);i++){const top=S.deepest<=10?Math.ceil(S.deepest/2)+1:Math.round(floorLvl(S.deepest)*.65),lvl=clamp(R(Math.max(1,Math.round(top*.6)),top),1,200);const a=mkAdv(pick(Object.keys(CL)),lvl,null,fresh&&!i?Math.max(2,rollRar()):rollRar());a.cost=Math.round((15+lvl*22+lvl*lvl/3+R(0,10))*RARE.cost[a.q]*(feast?.6:1)*(a.trait==='Greedy'?1.25:a.trait==='Lucky'?1.5:1));S.recruits.push(a)}
+ for(let i=0;i<(feast?5:3);i++){const top=S.deepest<=10?Math.ceil(S.deepest/2)+1:Math.round(floorLvl(S.deepest)*.65),lvl=clamp(R(Math.max(1,Math.round(top*.6)),top),1,200);const a=mkAdv(pick(Object.keys(CL)),lvl,null,fresh&&!i?Math.max(2,rollRar()):rollRar());a.cost=Math.round((15+lvl*22+lvl*lvl/3+R(0,10))*RARE.cost[a.q]*(feast?.6:1));S.recruits.push(a)}
  {const b=S.recruits.reduce((x,y)=>y.q>x.q?y:x);if(b.q>2)log(`${RAR[b.q][2]} talent on the recruiting board: ${b.name} the ${b.cls}.`,'fest','i')}
  // an empty inn can always take someone on: one of the faces on the board settles for whatever is in the purse
  if(!S.advs.length&&!S.fallen.length){const a=S.recruits.reduce((x,y)=>y.cost<x.cost?y:x);a.cost=Math.min(a.cost,Math.max(0,S.gold-(S.beds?0:20)))}
@@ -1321,7 +1322,7 @@ function newGame(){
  sumDue=false;logStick=true;
  S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},pros:{},met:{},board:1,duo:1,tut:{id:'meet',f:{},seen:[]},logTab:'t',deepest:1,floors:{},advs:[],recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
  // the starting gold covers two beds and the first two faces on the board, a Warrior and a Cleric, who wait there until both are hired
- const trs=['Bold','Cautious','Studious','Hearty'].sort(()=>Math.random()-.5);   // no pricey traits on day 1
+ const trs=Object.keys(TRAITS).sort(()=>Math.random()-.5);
  S.recruits=['Warrior','Cleric'].map((c,i)=>{const a=mkAdv(c,1,trs[i]);a.cost=R(38,46);a.path=HERO[c].id;return a});
  firstGift(getFloor(1));getFloor(1);
  log('Day 1. You hold the keys to the Deepwell Inn: bare rooms, empty workshops, and a cellar door to the dungeon below.','sys');
@@ -1735,7 +1736,7 @@ function actAdv(a){
  const nearBoss=sealed(fl)&&cheb(a,bossOf(fl))<=8;
  // near a guardian, someone badly hurt with no potions left turns the party round
  if(nearBoss&&!a.ret&&pN(a)===0&&a.hp<a.maxhp*BAL.bback)goHome(a,'badly wounded by the '+bossOf(fl).n);
- if(a.hp<a.maxhp*(nearBoss?.5:.4)&&pN(a)>0){const t=bestPot(a);a.pots[t]--;stat('drunk');const h=Math.round(POTS[t].h*(1+mealBuf('pot')/100));a.hp=Math.min(a.maxhp,a.hp+h);fx(fl.d,a.x,a.y,'+'+h,'#97d96f');sfx('chime',fl.d);a.act='drinking a potion';return}
+ if(a.hp<a.maxhp*(nearBoss?.5:.4)&&pN(a)>0){const t=bestPot(a);a.pots[t]--;stat('drunk');const h=Math.round(potHeal(a,t));if(a.trait==='Hearty')trVal(a,Math.min(a.maxhp-a.hp,h)*.2);a.hp=Math.min(a.maxhp,a.hp+h);fx(fl.d,a.x,a.y,'+'+h,'#97d96f');sfx('chime',fl.d);a.act='drinking a potion';return}
  if(CL[a.cls].heal&&a.cd<=0&&healsLeft(a)>0){
   const lb=isLight(a);
   const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=6&&b.hp<b.maxhp*.7).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
@@ -1926,8 +1927,10 @@ function ranksInto(u,a){
 }
 // personalities, hearty meals and what each part of the dungeon does to people
 const HAZARD={
- harm(F,s,t,d){const a=(t.owner||t).adv;if(!a)return d;d*=(1-mealBuf('tough')/100)*(1+outK(a));if(t.pet)return d;
-  if(a.trait==='Cautious'){trVal(a,d*.15*t.show);d*=.85}else if(a.trait==='Bold')d*=1.1;return d},
+ harm(F,s,t,d,o={}){const a=(t.owner||t).adv;if(!a)return d;d*=(1-mealBuf('tough')/100)*(1+outK(a));if(t.pet)return d;
+  if(a.trait==='Cautious'){trVal(a,d*.15*t.show);d*=.85}else if(a.trait==='Bold')d*=1.1;
+  else if(a.trait==='Lucky'&&!o.dot&&F.rnd()<.1){d*=2;ENG.emit(F,{k:'word',u:t,s:'Out of luck',c:'#ff9a8a'})}
+  return d},
  hurt(F,s,t,d){const a=t.adv,z=a?zoneOf(a.floor):0;if(!a)return;
   if(z===5&&!(t.coldT>F.t)&&!resists(a,'freeze')&&Math.random()<.12){t.lock=Math.max(t.lock||0,1.2);t.coldT=F.t+8;ENG.emit(F,{k:'word',u:t,s:'Frozen',c:'#bfe8ff'})}
   if(z===8&&!(t.burn>0)&&!resists(a,'burn')){ENG.ignite(F,{...s,owner:null,pow:s.pow*.25},t);ENG.emit(F,{k:'word',u:t,s:'Ablaze',c:'#ff8a2a'})}
@@ -1941,7 +1944,7 @@ const below=d=>S.advs.filter(a=>a.status==='dungeon'&&a.floor===d);
 const fightOf=a=>{const L=fights.get(a.floor);return L&&L.h.has(a.id)?L:null};
 const sees=(fl,a,m)=>cheb(a,m)<=(m.boss?7:vision(a))&&(cheb(a,m)<=1||los(fl,a.x,a.y,m.x,m.y));
 function addHero(L,a){
- const u=L.F.add({side:'h',cls:a.cls,path:kitOf(a).id,n:esc(a.name),tac:tacOf(a),adv:a,hp:0,range:kitOf(a).range,spd:kitOf(a).spd/(1+mealBuf('spd')/100),ult:a.ult??25,mvS:.22,R:ENG.record()},a.x,a.y);
+ const u=L.F.add({side:'h',cls:a.cls,path:kitOf(a).id,n:esc(a.name),tac:tacOf(a),adv:a,hp:0,range:kitOf(a).range,spd:spdOf(a)/(1+mealBuf('spd')/100),cdr:1/cdK(a),ult:a.ult??25,mvS:.22,R:ENG.record()},a.x,a.y);
  heroStats(u,a);u.hp=Math.max(1,Math.round(a.hp*hk(a)));L.h.set(a.id,u);
  if(u.path==='beast'){if(!a.pet)mkPet(a);const p=a.pet,w=p&&!p.dead&&ENG.addWolf(L.F,u);if(w){w.hp=Math.max(1,Math.round(w.max*p.hp/p.maxhp));if(p.f===a.floor&&cheb(p,a)<=3&&L.F.free(p.x,p.y)&&!L.F.u.some(o=>o!==w&&!o.dead&&o.x===p.x&&o.y===p.y)){w.x=w.px=p.x;w.y=w.py=p.y}}}
  L.F.max0=[...L.h.values()].reduce((t,u)=>t+u.max,0);return u;
@@ -1964,7 +1967,7 @@ function startFight(fl,hs,first){
 function drinkUp(u){
  if(u.pet)return false;
  const a=u.adv;u.potCd=(u.potCd||0)-ENG.DT;if(u.potCd>0||u.hp>u.max*.35||!pN(a))return false;
- const t=bestPot(a);a.pots[t]--;stat('drunk');const h=Math.min(u.max-u.hp,Math.round(POTS[t].h*(1+mealBuf('pot')/100)*hk(a)));u.hp+=h;u.potCd=5;u.lock=.6;u.R.pots++;u.R.heal[POTS[t].n]=(u.R.heal[POTS[t].n]||0)+h;
+ const t=bestPot(a);a.pots[t]--;stat('drunk');const h=Math.min(u.max-u.hp,Math.round(potHeal(a,t)*hk(a)));if(a.trait==='Hearty')trVal(a,h*.2*u.show);u.hp+=h;u.potCd=5;u.lock=.6;u.R.pots++;u.R.heal[POTS[t].n]=(u.R.heal[POTS[t].n]||0)+h;
  const F=fightOf(a).F;ENG.emit(F,{k:'heal',u,s:u,d:h});ENG.note(F,{k:'pot',s:`${u.n} drinks a potion`});return true;
 }
 function fightTick(){
@@ -2308,7 +2311,7 @@ function innTick(){
   }
   if(a.status==='inn'){
    const onBed=bed&&a.ix===bed.x&&a.iy===bed.y;
-   if(a.hp<a.maxhp&&S.tick%(onBed?2:6)===0)a.hp=Math.min(a.maxhp,a.hp+(Math.random()*100<mealBuf('rest')?2:1)+(a.trait==='Hearty'?1:0));
+   if(a.hp<a.maxhp&&S.tick%(onBed?2:6)===0)a.hp=Math.min(a.maxhp,a.hp+(Math.random()*100<mealBuf('rest')?2:1));
    if(onBed&&a.hp<a.maxhp&&S.tick%24===0)innFx(a,'z','#c8d8ff');
    if(a.hp<a.maxhp&&bed){a.goal=bed;a.doing='rest'}
    else{
@@ -2956,7 +2959,7 @@ const ABT={
  smoke:(d)=>`${d(.8)} damage to a group. Interrupts. For 4s, half their attacks miss`,
  jackpot:(d,h,t,a)=>`${d(2)} damage to everything within 4 tiles. Everyone else's abilities are ready, +10% ultimate`};
 // how somebody fights before any ability: the same on both paths
-const statStrip=a=>{const k=kitOf(a),u={};heroStats(u,a);return`<div class="pst"><span title="Before the monster's armour"><b>${num(u.pow*k.basic.m)}</b> ${k.basic.n} every ${k.spd}s</span><span><b>${k.range}</b> range</span><span><b>${stopPc(a)}%</b> damage blocked</span><span title="Chance to step out of red ground in time"><b>${Math.round(k.dodge*100)}%</b> dodge slams</span></div>`};
+const statStrip=a=>{const k=kitOf(a),u={};heroStats(u,a);return`<div class="pst"><span title="Before the monster's armour"><b>${num(u.pow*k.basic.m)}</b> ${k.basic.n} every ${+spdOf(a).toFixed(2)}s</span><span><b>${k.range}</b> range</span><span><b>${stopPc(a)}%</b> damage blocked</span><span title="Chance to step out of red ground in time"><b>${Math.round(k.dodge*100)}%</b> dodge slams</span></div>`};
 // what the passives are worth to this person
 const PAST={beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>. Gets up and heals between fights.`,
  scoundrel:a=>`<b>${luckOf(a)}×</b> gold from piles and chests, instead of 1.5× from piles. Grows with Jackpot's rank.`};
@@ -2964,7 +2967,7 @@ let pathView=null;   // the path being looked at, when it isn't their own
 function pathHTML(a){
  const inn=a.status==='inn',me=kitOf(a),k=kitsOf(a.cls).find(k=>k.id===pathView)||me,own=k===me,b=own?a:{...a,path:k.id},u={},l=skLv(a);heroStats(u,b);
  const tac=ENG.tacInfo({path:k.id,cls:a.cls}),T=Object.fromEntries(tac.map(r=>[r.k||'s',r]));
- const row=(x,i)=>{const r=rankAt(l,i),m=u.rk[x.n],n=v=>`<b>${num(v)}</b>`;return`<li class="${r?'':'lock'}"><img src="${url(abIcon(x.ic))}" alt=""><div class="grow"><div class="abh"><b>${x.n}</b>${r?`<span class="pips" role="img" aria-label="Rank ${r} of 5" title="Rank ${r} of 5">${[1,2,3,4,5].map(q=>`<i class="${q<=r?'on':''}"></i>`).join('')}</span><small>${r<5?`+${UPS}% at Lv ${RANKLV[r-1][i]-early(a)}`:'Mastered'}</small>`:`<small>Unlocks at Lv ${LEARN[i]-early(a)}</small>`}<span class="cdn">${i<2?`every ${x.cd}s`:`Ultimate, charged by ${x.by}`}</span></div>
+ const row=(x,i)=>{const r=rankAt(l,i),m=u.rk[x.n],n=v=>`<b>${num(v)}</b>`;return`<li class="${r?'':'lock'}"><img src="${url(abIcon(x.ic))}" alt=""><div class="grow"><div class="abh"><b>${x.n}</b>${r?`<span class="pips" role="img" aria-label="Rank ${r} of 5" title="Rank ${r} of 5">${[1,2,3,4,5].map(q=>`<i class="${q<=r?'on':''}"></i>`).join('')}</span><small>${r<5?`+${UPS}% at Lv ${RANKLV[r-1][i]-early(a)}`:'Mastered'}</small>`:`<small>Unlocks at Lv ${LEARN[i]-early(a)}</small>`}<span class="cdn">${i<2?`every ${+(x.cd*cdK(a)).toFixed(2)}s`:`Ultimate, charged by ${x.by}`}</span></div>
   <div>${ABT[x.id](v=>n(u.pow*v*m),v=>n(u.hpow*v*m),v=>`<b>${+(v*m).toFixed(1)}s</b>`,b,u)}.</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
  return`<div class="ptgt">${tacRow(a,T.t)}</div>
  <div class="ptabs" role="group" aria-label="Paths">${kitsOf(a.cls).map(q=>`<button data-act="pview" data-p="${q.id}" aria-pressed="${q===k}" class="${q===k?'on':''}" style="--tc:${q.c}"><b>${q.path}</b> <small>${q.role}${q===me?' · current':''}</small></button>`).join('')}</div>

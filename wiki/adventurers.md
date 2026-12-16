@@ -48,20 +48,20 @@ Monsters drawn by [noise](dungeon.md#noise) give 30% of the normal amount.
 
 ## Personality traits
 
-Everyone has one, with a perk and a catch.
+Everyone has one, with a perk and a catch. They all take effect in the dungeon.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Trait | Perk | Catch | Helps |
 | :-: | --- | --- | --- | --- |
 | <img src="img/trait-bold.png" width="32" alt=""> | **Bold** | +15% attack | Takes 10% more damage from foes | Themself |
 | <img src="img/trait-cautious.png" width="32" alt=""> | **Cautious** | Takes 15% less damage from foes | −10% attack | Themself |
-| <img src="img/trait-greedy.png" width="32" alt=""> | **Greedy** | The party finds 15% more gold | Costs a quarter more to hire | Whole party |
+| <img src="img/trait-greedy.png" width="32" alt=""> | **Greedy** | The party finds 15% more gold | Abilities recharge 10% slower | Whole party |
 | <img src="img/trait-studious.png" width="32" alt=""> | **Studious** | The party earns 10% more XP | 10% less health | Whole party |
-| <img src="img/trait-lucky.png" width="32" alt=""> | **Lucky** | The party finds better gear | Costs half again to hire | Whole party |
-| <img src="img/trait-hearty.png" width="32" alt=""> | **Hearty** | 15% more health, and rests faster | Counts double for board and meals | Themself |
+| <img src="img/trait-lucky.png" width="32" alt=""> | **Lucky** | 15% of the gear the party finds is a rarity higher | 1 in 10 hits on them does double damage | Whole party |
+| <img src="img/trait-hearty.png" width="32" alt=""> | **Hearty** | 15% more health, and potions heal them 25% more | Attacks 15% slower | Themself |
 
 - The party traits work while that person is in the dungeon, and **two of the same don't stack**.
-- Lucky gives each piece found a 15% chance to be one rarity higher, up to the best that floor allows.
-- The first two recruits never have Greedy or Lucky, which cost more to hire.
+- Lucky never lifts a find past the best rarity that floor allows. Poison and burning don't set off its catch.
+- Greedy slows the quick and main abilities. Hearty slows only ordinary attacks.
 
 ## The recruiting board
 

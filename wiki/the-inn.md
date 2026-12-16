@@ -50,7 +50,7 @@ One bed houses one adventurer, up to five.
 
 From the third bed on, the beds you have must be full first. People waiting in the crypt count as filling a bed.
 
-Adventurers rest in their own bed when hurt. In bed they recover 1 health every 2 turns. Elsewhere in the inn it is 1 every 6 turns. A Hearty adventurer recovers 1 more each time, and some [drinks](kitchen.md#drinks) speed up rest.
+Adventurers rest in their own bed when hurt. In bed they recover 1 health every 2 turns. Elsewhere in the inn it is 1 every 6 turns. Some [drinks](kitchen.md#drinks) speed up rest.
 
 ## Places to click
 
@@ -72,8 +72,6 @@ The ten plaques on the wall of the adventurers' room show your proudest kills, g
 | Board | 2 gold per adventurer each dawn |
 | Board on Landlord's Due (day 20) | 6 gold per adventurer |
 | Food and drink | Depends on the dish. See [The kitchen](kitchen.md) |
-
-A Hearty adventurer counts as two people for both.
 
 ## Time
 
