@@ -28,7 +28,7 @@ People move out of red ground by themselves, if they notice in time:
 | Who | Chance to notice |
 | --- | --: |
 | Rogue | 95% |
-| Ranger, Berserker | 85% |
+| Ranger, Warrior | 85% |
 | Mage | 75% |
 | Cleric | 70% |
 | Guardian | Stays put: they brace, and take 45% of the damage |
@@ -58,14 +58,12 @@ Defence becomes **armour**, which takes a share off every hit. The character she
 
 It depends on the class, and on how your defence compares with ordinary gear for your level. Ordinary gear gets much better with depth, so old armour slowly stops less. In ordinary gear:
 
-| Path | Stops |
+| Class | Stops |
 | --- | --: |
-| Guardian | 38% |
-| Berserker | 33% |
-| Lightbringer, Inquisitor | 26% |
-| Assassin, Beastmaster | 17% |
-| Marksman, Scoundrel | 13% |
-| Frost Mage, Pyromancer | 9% |
+| Warrior | 35% |
+| Cleric | 26% |
+| Rogue, Ranger | 15% |
+| Mage | 9% |
 
 Half the usual defence halves the armour, and double the usual defence doubles it. It goes no further either way. Better defence matters most on a Warrior, and very little on a Mage.
 
@@ -73,12 +71,11 @@ Half the usual defence halves the armour, and double the usual defence doubles i
 
 | Source | Chance |
 | --- | --- |
-| Assassin | 25% |
-| Scoundrel | 15% |
-| Berserker, Marksman | 12% |
-| Pyromancer, Beastmaster | 10% |
-| Frost Mage, Inquisitor | 8% |
-| Guardian, Lightbringer | 5% |
+| Rogue | 15%, or 25% as an Assassin |
+| Ranger | 11% |
+| Mage | 9% |
+| Warrior | 8% |
+| Cleric | 6% |
 | Gear | The crit on each piece added up |
 | The Crystal Caverns (B61–B70) | +10%, for heroes and monsters alike |
 | Food and drink | Up to +14% |

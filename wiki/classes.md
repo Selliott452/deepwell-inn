@@ -1,6 +1,6 @@
 # Classes and abilities
 
-There are five classes. Each has **two paths**, and you can switch between them whenever that person is at the inn. They use their abilities by themselves, following the [tactics](#tactics) you set.
+There are five classes. Each has **two specializations**, also called paths, and you can switch between them whenever that person is at the inn. Switching changes their four abilities and nothing else: health, attack, armour, range, speed and ordinary attacks belong to the class. They use their abilities by themselves, following the [tactics](#tactics) you set.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Class | Role | Health | Attack | Defence | Range | Sight |
 | :-: | --- | --- | --: | --: | --: | --: | --: |
@@ -8,19 +8,20 @@ There are five classes. Each has **two paths**, and you can switch between them 
 | <img src="img/class-rogue.png" width="32" alt=""> | [Rogue](#rogue) | Scout | 22 | 5 | 1 | 1 | 7 |
 | <img src="img/class-mage.png" width="32" alt=""> | [Mage](#mage) | Damage | 16 | 7 | 0 | 5 | 6 |
 | <img src="img/class-cleric.png" width="32" alt=""> | [Cleric](#cleric) | Healer | 26 | 4 | 2 | 4 | 6 |
-| <img src="img/class-ranger.png" width="32" alt=""> | [Ranger](#ranger) | Ranged | 22 | 5 | 1 | 6 or 7 | 8 |
+| <img src="img/class-ranger.png" width="32" alt=""> | [Ranger](#ranger) | Ranged | 22 | 5 | 1 | 7 | 8 |
 
 Those are level 1 stats, before gear. Range and sight are in tiles. See [Levels, traits and hiring](adventurers.md) for how stats grow.
 
 ## Ability ranks
 
-Between ordinary attacks, everyone has three abilities:
+Between ordinary attacks, everyone has three abilities, and a passive that always works:
 
 - A **quick** one, used every couple of seconds.
 - A **main** one, with a longer recharge. These interrupt, shatter, heal or hit a group.
 - An **ultimate**, which charges as they fight and can turn a fight around. The charge carries over from one fight to the next.
+- A **passive**, from level 1. It has no ranks.
 
-They learn them at levels 1, 3 and 6. After that the three take turns going up in rank, to rank V. Each rank adds **6%** to the ability's power. Unbreakable, Rampage and Call of the Pack last 6% longer instead.
+They learn the first three at levels 1, 3 and 6. After that those take turns going up in rank, to rank V. Each rank adds **6%** to the ability's power. Unbreakable, Rampage and Call of the Pack last 6% longer instead.
 
 | Ability | Rank I | Rank II | Rank III | Rank IV | Rank V |
 | --- | --- | --- | --- | --- | --- |
@@ -28,7 +29,7 @@ They learn them at levels 1, 3 and 6. After that the three take turns going up i
 | Main | Level 3 | Level 15 | Level 40 | Level 80 | Level 125 |
 | Ultimate | Level 6 | Level 20 | Level 50 | Level 95 | Level 140 |
 
-In the tables below, "power" compares an ability at rank I with that person's attack. An ordinary attack is 45% to 70%. [Combat](combat.md) explains interrupting, freezing and the rest.
+In the tables below, "power" compares an ability at rank I with that person's attack. An ordinary attack is 47% to 67%. [Combat](combat.md) explains interrupting, freezing and the rest.
 
 ## Warrior
 
@@ -42,23 +43,25 @@ In the tables below, "power" compares an ability at rank I with that person's at
 
 ### Guardian
 
-A wall of steel that keeps the party alive. Monsters turn to a Guardian before anyone else at the same distance, and a Guardian **braces** against slams and crushing blows, taking 45% of the damage. Range 1.
+A wall of steel that keeps the party alive.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-cleave.png" width="32" alt=""> | **Cleave** | 1 | A wide swing that hits every monster beside the Warrior. | 60% to each | Every 2 seconds |
 | <img src="img/ability-bulwark.png" width="32" alt=""> | **Shield Slam** | 3 | A heavy blow that **interrupts**, and makes the target fight the Warrior for 3 seconds. | 260% | Every 6 seconds |
 | <img src="img/ability-wall.png" width="32" alt=""> | **Unbreakable** | 6 | Every monster within 5 tiles must attack the Warrior, who takes 60% less damage. | Lasts 6 seconds | Charged by taking hits |
+| <img src="img/ability-bulwk.png" width="32" alt=""> | **Bulwark** | 1 | Braces for slams and crushing blows instead of dodging them, taking 55% less damage. Monsters are drawn to them from a tile farther away. | | Passive |
 
 ### Berserker
 
-Wades into crowds and feeds on the fight. Hits harder the worse they are hurt, up to 60% harder near death. No interrupt, no bracing, and a weaker hold on monsters than a Guardian. Range 1.
+Wades into crowds and feeds on the fight. Has no interrupt.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-bloodlust.png" width="32" alt=""> | **Blood Strike** | 1 | A savage cut that heals the Berserker for 45% of the damage it does. | 95% | Every 2 seconds |
 | <img src="img/ability-cleave.png" width="32" alt=""> | **Whirlwind** | 3 | Spins through every monster beside them, shattering any that are frozen. | 150% to each | Every 6 seconds |
 | <img src="img/ability-rampage.png" width="32" alt=""> | **Rampage** | 6 | Attacks twice as fast, hits 35% harder and cannot fall. | Lasts 8 seconds | Charged by giving and taking hits |
+| <img src="img/ability-fury.png" width="32" alt=""> | **Fury** | 1 | Hits harder the worse they are hurt, up to 60% more near death. | | Passive |
 
 ## Rogue
 
@@ -72,23 +75,25 @@ Wades into crowds and feeds on the fight. Hits harder the worse they are hurt, u
 
 ### Assassin
 
-Strikes hard, from the shadows. Their ordinary attacks are the fastest of anyone. Range 1.
+Strikes hard, from the shadows.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-poison.png" width="32" alt=""> | **Venom Blade** | 1 | A quick cut that poisons, ignoring armour. The poison stacks 5 times and lasts 5 seconds. Each stack does 10% a second. | 30%, plus poison | Every 1.5 seconds |
 | <img src="img/ability-shadowstep.png" width="32" alt=""> | **Shadowstep** | 3 | Appears behind a target up to 9 tiles away for a sure critical hit that **interrupts**. | 300% | Every 7 seconds |
 | <img src="img/ability-backstab.png" width="32" alt=""> | **Execute** | 6 | A killing strike that always crits. Double damage below 40% health. A kill gives back half the charge. | 500%, or 1,000% | Charged by critical hits and kills |
+| <img src="img/ability-deadly.png" width="32" alt=""> | **Deadly** | 1 | +10% critical chance. | | Passive |
 
 ### Scoundrel
 
-In it for the coin, and luckier than most. Once they learn Jackpot, they find **2 / 2.25 / 2.5 / 2.75 / 3**× gold in piles and chests, by its rank. Range 1.
+In it for the coin, and luckier than most.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-lucky.png" width="32" alt=""> | **Loaded Dice** | 1 | Throws a knife up to 4 tiles and rolls a die. A six is a sure critical hit and lifts some gold. | 17% × the roll | Every 1.5 seconds |
 | <img src="img/ability-smoke.png" width="32" alt=""> | **Smoke Bomb** | 3 | **Interrupts** a whole group and blinds it for 4 seconds, so half its attacks miss. Guardians see through it. | 80% to each | Every 11 seconds |
 | <img src="img/ability-pickpocket.png" width="32" alt=""> | **Jackpot** | 6 | Hits everything within 4 tiles. Everyone else’s abilities are ready at once, and they gain a tenth of an ultimate. | 200% to each | Charged by landing hits |
+| <img src="img/ability-luck.png" width="32" alt=""> | **Lucky** | 1 | Finds twice as much gold in piles and chests, rising to 2.25, 2.5, 2.75 and 3 times with the rank of Jackpot. | | Passive |
 
 ## Mage
 
@@ -102,23 +107,25 @@ In it for the coin, and luckier than most. Once they learn Jackpot, they find **
 
 ### Pyromancer
 
-Fire, and lots of it. Burning monsters take 30% a second for 4 seconds. Range 5.
+Fire, and lots of it. Burning monsters take 30% a second for 4 seconds.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-ignite.png" width="32" alt=""> | **Scorch** | 1 | A quick flame that sets a monster alight. | 45%, plus burning | Every 2 seconds |
 | <img src="img/ability-fireball.png" width="32" alt=""> | **Fireball** | 3 | Bursts on a group and sets it alight. Monsters already burning **combust** for another 150%. | 120% to each | Every 5 seconds |
 | <img src="img/ability-nova.png" width="32" alt=""> | **Meteor** | 6 | A falling star crushes a group a second later and leaves the ground on fire for 4 seconds. | 420% to each | Charged by burning monsters |
+| <img src="img/ability-kindle.png" width="32" alt=""> | **Kindling** | 1 | Deals 15% more damage to burning monsters. | | Passive |
 
 ### Frost Mage
 
-Slows the fight down until nothing can reach them. Every Frostbolt chills, and three chills **freeze**. Range 5.
+Slows the fight down until nothing can reach them.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-icelance.png" width="32" alt=""> | **Ice Lance** | 1 | A quick shard that hits 1.8 times as hard on chilled monsters and three times as hard on frozen ones, without breaking the ice. | 60% | Every 2 seconds |
 | <img src="img/ability-chill.png" width="32" alt=""> | **Frost Burst** | 3 | Bursts on a group and chills it twice. | 150% to each | Every 5 seconds |
 | <img src="img/ability-blizzard.png" width="32" alt=""> | **Blizzard** | 6 | A storm for 4 seconds that hurts and chills everything inside, again and again. | 80% every half second | Charged by chilling monsters |
+| <img src="img/ability-frostb.png" width="32" alt=""> | **Frostbite** | 1 | Ordinary attacks chill. Three chills **freeze**. | | Passive |
 
 ## Cleric
 
@@ -132,32 +139,36 @@ Slows the fight down until nothing can reach them. Every Frostbolt chills, and t
 
 ### Lightbringer
 
-The party healer, devoted to keeping everyone breathing. Also [tends wounds](#between-fights) 12 times a delve. Range 4.
+The party healer, devoted to keeping everyone breathing.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-smite.png" width="32" alt=""> | **Glimmer** | 1 | A flash of light that hurts a monster and heals whoever is worst hurt a little. | 60%, heals 40% | Every 2 seconds |
 | <img src="img/ability-mend.png" width="32" alt=""> | **Mend** | 3 | Heals whoever is worst hurt, once they are below 78% health. | Heals 300% | Every 4 seconds |
 | <img src="img/ability-divine.png" width="32" alt=""> | **Sanctuary** | 6 | Holy ground for 5 seconds: allies on it heal steadily and take 30% less damage. | Heals 50% every half second | Charged by healing |
+| <img src="img/ability-medic.png" width="32" alt=""> | **Field Medic** | 1 | [Tends wounds](#between-fights) 12 times a delve instead of 8, for 75% more. | | Passive |
 
 ### Inquisitor
 
-A battle priest who heals by hurting monsters. Also [tends wounds](#between-fights) 8 times a delve. Range 4.
+A battle priest who heals by hurting monsters.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-smite.png" width="32" alt=""> | **Smite** | 1 | Burns a monster, and heals whoever is worst hurt for 80% of the damage. | 80% | Every 2 seconds |
 | <img src="img/ability-turn.png" width="32" alt=""> | **Judgement** | 3 | **Interrupts** and judges a monster for 5 seconds. Everyone who hits it is healed for 10% of their damage. | 220% | Every 7 seconds |
 | <img src="img/ability-zeal.png" width="32" alt=""> | **Wrath** | 6 | Holy fire falls on a group, **interrupting** and stunning it, and heals the whole party. | 260%, heals 240% | Charged by hurting monsters |
+| <img src="img/ability-fervour.png" width="32" alt=""> | **Fervour** | 1 | Ordinary attacks heal whoever is worst hurt for 30% of the damage. | | Passive |
 
 ### Between fights
 
 After a fight, the party waits while its Cleric tends anyone badly hurt.
 
-| Path | Tends anyone below | Reach | Heals each time | Times a delve |
-| --- | --: | --: | --- | --: |
-| Lightbringer | 70% health | 6 tiles | 8, plus 3 for every level, and 10% more for each rank of Glimmer after the first | 12 |
-| Inquisitor | 60% health | 5 tiles | 6, plus 2 for every level | 8 |
+They tend anyone below 70% health within 6 tiles.
+
+| Path | Heals each time | Times a delve |
+| --- | --- | --: |
+| Lightbringer | 10.5, plus 3.5 for every level | 12 |
+| Inquisitor | 6, plus 2 for every level | 8 |
 
 Healing during a fight doesn't use these up.
 
@@ -173,29 +184,31 @@ Healing during a fight doesn't use these up.
 
 ### Marksman
 
-Every arrow counts, from as far away as possible. From level 6 they also see 2 tiles farther. Range 7.
+Every arrow counts, from as far away as possible.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-rapid.png" width="32" alt=""> | **Rapid Shot** | 1 | A fast arrow that hits 25% harder each time in a row it strikes the same monster, up to 2.25 times. | 40% | Every 1.5 seconds |
 | <img src="img/ability-aimed.png" width="32" alt=""> | **Aimed Shot** | 3 | A drawn shot that **interrupts**, and marks the target to take 20% more damage for 5 seconds. | 400% | Every 7 seconds |
 | <img src="img/ability-multishot.png" width="32" alt=""> | **Arrow Storm** | 6 | Fourteen arrows in two seconds, spread over everything in range. | 120% each | Charged by landing arrows |
+| <img src="img/ability-eagle.png" width="32" alt=""> | **Eagle Eye** | 1 | Deals 10% more damage from 4 or more tiles away, and sees 2 tiles farther. | | Passive |
 
 ### Beastmaster
 
-Never hunts alone: a loyal wolf fights at their side, with its own health and bite. If it falls, it gets back up after the fight. Range 6.
+Never hunts alone: a loyal wolf fights at their side.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
 | :-: | --- | --: | --- | --- | --- |
 | <img src="img/ability-wolf.png" width="32" alt=""> | **Sic ’Em** | 1 | Looses an arrow and sends the wolf leaping at the same target for an extra bite. | 40%, plus a 110% bite | Every 1.8 seconds |
 | <img src="img/ability-snare.png" width="32" alt=""> | **Snare** | 3 | A trap that **interrupts** a monster and pins it in place for 4 seconds. | 160% | Every 7 seconds |
 | <img src="img/ability-pack.png" width="32" alt=""> | **Call of the Pack** | 6 | Two more wolves join. A fallen companion gets back up, and a hurt one is healed. | Lasts 10 seconds | Charged by arrows and bites |
+| <img src="img/ability-loyal.png" width="32" alt=""> | **Loyal Wolf** | 1 | A wolf fights at their side, with its own health and bite. It gets back up after the fight, and heals between fights. | | Passive |
 
 ## Tactics
 
 Open someone's character sheet and choose **Specialization**. It shows what each ability does in numbers, for that person in the gear they have on, as you would see them in a fight before the monster's armour. Each tactic sits under the ability it controls.
 
-You can change tactics at any time, even in the middle of a fight, and each path remembers its own. Click the other path to look it over first. Switching has to wait until they are at the inn.
+You can change tactics at any time, even in the middle of a fight, and each path remembers when to use its own abilities. Who to attack stays the same when they switch. Click the other path to look it over first. Switching has to wait until they are at the inn.
 
 | Setting | Choices |
 | --- | --- |
@@ -203,7 +216,7 @@ You can change tactics at any time, even in the middle of a fight, and each path
 | **When to use their ultimate** | As soon as it is ready · When it matters, such as a crowd or a friend in trouble · Save for brutes and guardians |
 | **When to use an interrupting ability** | As soon as it is ready · Hold it to interrupt or shatter |
 
-Marksmen and Assassins start on "Healers and shooters first". Everyone else starts on "Whatever is closest".
+Rangers and Rogues start on "Healers and shooters first". Everyone else starts on "Whatever is closest".
 
 ## Putting a party together
 

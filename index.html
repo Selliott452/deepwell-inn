@@ -293,7 +293,7 @@ body.shake{animation:cfxShake .45s}
 .g{color:var(--good)}.b{color:var(--bad)}.dstop{margin:4px 0;text-align:center}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
 .tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
-.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptabs button,.ptabs button.on{color:var(--ink)}.ptabs button{padding:7px 10px;text-align:left;border:2px solid #ffffff1f;background:#0004}.ptabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.ptabs b{font-size:17px}.ptabs small{color:var(--dim)}.pswap{align-self:flex-start}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptabs button,.ptabs button.on{color:var(--ink)}.ptabs button{padding:7px 10px;text-align:left;border:2px solid #ffffff1f;background:#0004}.ptabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.ptabs b{font-size:17px}.ptabs small{color:var(--dim)}.pfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .pst{display:flex;flex-wrap:wrap;gap:6px}.pst span{padding:2px 9px;border-radius:4px;background:#0004;color:var(--dim);font-size:14px}.pst b,.abl li div>b{color:#ffd36a}.ptgt .tac1{margin:0}
 .abh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.abl .abh>b{color:var(--ink);font-size:17px}.cdn{margin-left:auto;font-size:13px;font-weight:700;color:var(--dim)}.sheet .abl{gap:6px}.sheet .abl li{padding:8px 10px;border-radius:6px;background:#0004;line-height:1.35}.sheet .abl .grow{flex:1;min-width:0}
 .dlg.rep{z-index:20;padding:10px}.dlg.rep>div{max-width:1000px;width:100%;max-height:calc(100dvh - 20px);overflow:auto;display:grid;gap:10px}.dlg.rep h2,.dlg.rep h3,.dlg.rep p{margin:0}.dlg.rep .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -360,11 +360,11 @@ const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 
 const HEALS={base:8,mend:12};   // wounds a cleric can tend between fights each delve: an Inquisitor, and a Lightbringer
 const CL={
- Warrior:{c:'#ff6b57',hp:32,atk:5,def:3,range:1,spd:10,vis:6,role:'Tank',sum:'Stands at the front and soaks up the hits.',good:['Monsters go for them first','Braces against slams and crushing blows, taking less than half','Interrupts with Shield Slam'],bad:'Only hits what is right next to them'},
- Rogue:{c:'#c6f05a',hp:22,atk:5,def:1,range:1,spd:12,vis:7,role:'Scout',sum:'Fast melee fighter who keeps the party safe from traps and brings home more gold.',good:['Disarms traps they spot nearby','Picks up 50% more gold','Reaches and interrupts anyone in sight with Shadowstep','Nearly always steps out of a slam'],bad:'Light on defence for a front-line fighter'},
- Mage:{c:'#7fb2ff',hp:16,atk:7,def:0,range:5,spd:10,vis:6,role:'Damage',sum:'Hits hardest, from a safe distance.',good:['Chills groups and freezes them solid, ready to be shattered','Strikes from 5 tiles away'],bad:'Least health and no natural defence, so keep a fighter in front'},
+ Warrior:{c:'#ff6b57',hp:32,atk:5,def:3,range:1,spd:10,vis:6,role:'Tank',sum:'Stands at the front and soaks up the hits.',good:['Monsters go for them first','The most health and armour of anyone'],bad:'Only hits what is right next to them'},
+ Rogue:{c:'#c6f05a',hp:22,atk:5,def:1,range:1,spd:12,vis:7,role:'Scout',sum:'Fast melee fighter who keeps the party safe from traps and brings home more gold.',good:['Disarms traps they spot nearby','Picks up 50% more gold','Nearly always steps out of a slam'],bad:'Light on defence for a front-line fighter'},
+ Mage:{c:'#7fb2ff',hp:16,atk:7,def:0,range:5,spd:10,vis:6,role:'Damage',sum:'Hits hardest, from a safe distance.',good:['Hits whole groups at once','Strikes from 5 tiles away'],bad:'Least health and no natural defence, so keep a fighter in front'},
  Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',sum:'Keeps the party on its feet.',good:['Mends whoever is worst hurt during a fight','Patches people up between fights, a limited number of times a delve'],bad:'Hits softly'},
- Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',sum:'Picks foes off before they get close.',good:['Longest range of anyone','Interrupts from afar with Aimed Shot','Sees farther, so the party spots trouble sooner'],bad:'Light on defence'},
+ Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',sum:'Picks foes off before they get close.',good:['Longest range of anyone','Interrupts from afar','Sees farther, so the party spots trouble sooner'],bad:'Light on defence'},
 };
 // ---------- the fight engine ----------
 // every class has two paths, each with an ordinary attack and three abilities. The engine runs one fight a tenth of a second at a time and knows nothing
@@ -372,66 +372,68 @@ const CL={
 const ENG=(()=>{
 const DT=.1;
 const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-// who the heroes are: the first path of each class. hp, pow and arm are for a hero in ordinary gear, and scale with the real one
+// what everyone of a class shares, whichever path they walk: a path only changes the abilities. hp, pow and arm are for a hero in ordinary gear, and scale with the real one
+const BODY={
+ Warrior:{hp:650,pow:40,arm:55,crit:.08,spd:1.1,range:1,dodge:.85,front:1,basic:{n:'Slash',m:.67}},
+ Cleric:{hp:450,pow:30,arm:35,crit:.06,spd:1.4,range:4,dodge:.7,basic:{n:'Holy bolt',m:.6,c:'#ffe27a'}},
+ Mage:{hp:340,pow:41,arm:10,crit:.09,spd:1.3,range:5,dodge:.75,basic:{n:'Magic bolt',m:.58,c:'#b7b4ff'}},
+ Ranger:{hp:390,pow:40,arm:18,crit:.11,spd:1.15,range:7,dodge:.85,basic:{n:'Arrow',m:.55}},
+ Rogue:{hp:410,pow:32,arm:18,crit:.15,spd:.8,range:1,dodge:.95,front:1,basic:{n:'Stab',m:.47}}};
+// who the heroes are: the first path of each class
 const HERO={
- Warrior:{id:'guardian',cls:'Warrior',path:'Guardian',role:'Tank',hold:2.5,c:'#ff6b57',hp:640,pow:36,arm:60,crit:.05,spd:1.2,range:1,dodge:0,front:1,
-  basic:{n:'Slash',m:.7},
+ Warrior:{id:'guardian',cls:'Warrior',path:'Guardian',role:'Tank',hold:2.5,c:'#ff6b57',...BODY.Warrior,
   quick:{id:'cleave',ic:'cleave',n:'Cleave',cd:2,m:.6,d:'A wide swing that hits every monster beside the Warrior.'},
   skill:{id:'slam',ic:'bulwark',n:'Shield Slam',cd:6,m:2.6,intr:1,d:'A heavy blow that interrupts, and makes the target fight the Warrior.'},
-  ult:{id:'wall',ic:'wall',n:'Unbreakable',d:'For 6 seconds every monster nearby must attack the Warrior, who takes 60% less damage.',by:'taking hits'}},
- Cleric:{id:'light',cls:'Cleric',path:'Lightbringer',role:'Healer',c:'#ffe27a',hp:450,pow:26,arm:35,crit:.05,spd:1.5,range:4,dodge:.7,
-  basic:{n:'Holy bolt',m:.6,c:'#ffe27a'},
+  ult:{id:'wall',ic:'wall',n:'Unbreakable',d:'For 6 seconds every monster nearby must attack the Warrior, who takes 60% less damage.',by:'taking hits'},
+  pas:{id:'guardian',ic:'bulwk',n:'Bulwark',d:'Braces for slams instead of dodging them, taking 55% less damage. Draws monsters from a tile farther.'}},
+ Cleric:{id:'light',cls:'Cleric',path:'Lightbringer',role:'Healer',c:'#ffe27a',...BODY.Cleric,
   quick:{id:'glim',ic:'smite',n:'Glimmer',cd:2,m:.6,heal:.4,d:'A flash of light that hurts a monster and heals whoever is worst hurt a little.'},
   skill:{id:'mend',ic:'mend',n:'Mend',cd:4,heal:3,d:'Heals whoever is worst hurt.'},
-  ult:{id:'sanct',ic:'divine',n:'Sanctuary',d:'Holy ground for 5 seconds: allies on it heal steadily and take 30% less damage.',by:'healing'}},
- Mage:{id:'frost',cls:'Mage',path:'Frost Mage',role:'Control',c:'#7fb2ff',hp:340,pow:40,arm:10,crit:.08,spd:1.3,range:5,dodge:.75,
-  basic:{n:'Frostbolt',m:.6,chill:1,c:'#9fe8ff'},
+  ult:{id:'sanct',ic:'divine',n:'Sanctuary',d:'Holy ground for 5 seconds: allies on it heal steadily and take 30% less damage.',by:'healing'},
+  pas:{id:'light',ic:'medic',n:'Field Medic',d:'Heals 12 times between fights instead of 8, for 75% more.'}},
+ Mage:{id:'frost',cls:'Mage',path:'Frost Mage',role:'Control',c:'#7fb2ff',...BODY.Mage,
   quick:{id:'lance',ic:'icelance',n:'Ice Lance',cd:2,m:.6,d:'A quick shard that hits nearly twice as hard on chilled monsters and three times as hard on frozen ones, without breaking the ice.'},
   skill:{id:'burst',ic:'chill',n:'Frost Burst',cd:5,m:1.5,r:1,chill:2,d:'Bursts on a group and chills it. Three chills freeze a monster solid.'},
-  ult:{id:'bliz',ic:'blizzard',n:'Blizzard',d:'A storm for 4 seconds that hurts and freezes everything inside.',by:'chilling monsters'}},
- Ranger:{id:'marksman',cls:'Ranger',path:'Marksman',role:'Ranged',c:'#4fe0b0',hp:380,pow:36,arm:15,crit:.12,spd:1.1,range:7,dodge:.85,
-  basic:{n:'Arrow',m:.6},
+  ult:{id:'bliz',ic:'blizzard',n:'Blizzard',d:'A storm for 4 seconds that hurts and freezes everything inside.',by:'chilling monsters'},
+  pas:{id:'frost',ic:'frostb',n:'Frostbite',d:'Basic attacks chill. Three chills freeze.'}},
+ Ranger:{id:'marksman',cls:'Ranger',path:'Marksman',role:'Ranged',c:'#4fe0b0',...BODY.Ranger,
   quick:{id:'rapid',ic:'rapid',n:'Rapid Shot',cd:1.5,m:.4,d:'A fast arrow that hits 25% harder each time in a row it strikes the same monster, up to double and a quarter.'},
   skill:{id:'aimed',ic:'aimed',n:'Aimed Shot',cd:7,m:4,draw:.8,intr:1,d:'A drawn shot that interrupts, and marks the target to take 20% more damage for 5 seconds.'},
-  ult:{id:'storm',ic:'multishot',n:'Arrow Storm',d:'Fourteen arrows in two seconds, spread over everything in range.',by:'landing arrows'}},
- Rogue:{id:'assassin',cls:'Rogue',path:'Assassin',role:'Burst',c:'#c6f05a',hp:410,pow:32,arm:20,crit:.25,spd:.75,range:1,dodge:.95,front:1,
-  basic:{n:'Stab',m:.45},
+  ult:{id:'storm',ic:'multishot',n:'Arrow Storm',d:'Fourteen arrows in two seconds, spread over everything in range.',by:'landing arrows'},
+  pas:{id:'marksman',ic:'eagle',n:'Eagle Eye',d:'Deals 10% more damage from 4 or more tiles away. Sees 2 tiles farther.'}},
+ Rogue:{id:'assassin',cls:'Rogue',path:'Assassin',role:'Burst',c:'#c6f05a',...BODY.Rogue,
   quick:{id:'venom',ic:'poison',n:'Venom Blade',cd:1.5,m:.3,d:'A quick cut that poisons, ignoring armour. The poison stacks up to 5 times and lasts 5 seconds.'},
   skill:{id:'step',ic:'shadowstep',n:'Shadowstep',cd:7,m:3,reach:9,sure:1,intr:1,d:'Appears behind a target across the room for a sure critical hit that interrupts.'},
-  ult:{id:'exec',ic:'backstab',n:'Execute',m:5,d:'A killing strike: double damage below 40% health. A kill gives back half the charge.',by:'critical hits and kills'}},
+  ult:{id:'exec',ic:'backstab',n:'Execute',m:5,d:'A killing strike: double damage below 40% health. A kill gives back half the charge.',by:'critical hits and kills'},
+  pas:{id:'assassin',ic:'deadly',n:'Deadly',d:'+10% critical chance.'}},
 };
 // the second path of each class
 const ALT={
- Warrior:{id:'berserker',cls:'Warrior',path:'Berserker',role:'Fighter',hold:1.5,c:'#ff6b57',hp:660,pow:43,arm:50,crit:.12,spd:1,range:1,dodge:.85,front:1,
-  sum:'Wades into crowds and hits harder the worse they are hurt: up to 60% harder near death.',good:['Breaks every frozen monster around them with Whirlwind','Heals by hitting things','Cannot fall while Rampage lasts'],bad:'No interrupt, no bracing, and a weaker hold on monsters than a Guardian',
-  basic:{n:'Hack',m:.65},
+ Warrior:{id:'berserker',cls:'Warrior',path:'Berserker',role:'Fighter',hold:1.5,c:'#ff6b57',...BODY.Warrior,
   quick:{id:'blood',ic:'bloodlust',n:'Blood Strike',cd:2,m:.95,leech:.45,d:'A savage cut that heals the Berserker for 45% of the damage it does.'},
   skill:{id:'whirl',ic:'cleave',n:'Whirlwind',cd:6,m:1.5,d:'Spins through every monster beside them, shattering any that are frozen.'},
-  ult:{id:'rage',ic:'rampage',n:'Rampage',d:'For 8 seconds attacks twice as fast, hits 35% harder and cannot fall.',by:'giving and taking hits'}},
- Cleric:{id:'inquisitor',cls:'Cleric',path:'Inquisitor',role:'Battle healer',c:'#ffe27a',hp:450,pow:33,arm:35,crit:.08,spd:1.4,range:4,dodge:.7,
-  sum:'Heals the party by hurting monsters.',good:['Marks a monster so everyone who hits it is healed','Interrupts with Judgement','Clears groups with Wrath'],bad:'Cannot save someone in a hurry the way a Lightbringer can',
-  basic:{n:'Scourge',m:.6,c:'#fff4c0'},
+  ult:{id:'rage',ic:'rampage',n:'Rampage',d:'For 8 seconds attacks twice as fast, hits 35% harder and cannot fall.',by:'giving and taking hits'},
+  pas:{id:'berserker',ic:'fury',n:'Fury',d:'Hits harder the worse they are hurt, up to 60% more.'}},
+ Cleric:{id:'inquisitor',cls:'Cleric',path:'Inquisitor',role:'Battle healer',c:'#ffe27a',...BODY.Cleric,
   quick:{id:'smite',ic:'smite',n:'Smite',cd:2,m:.8,leech:.8,d:'Burns a monster, and heals whoever is worst hurt for 80% of the damage.'},
   skill:{id:'judge',ic:'turn',n:'Judgement',cd:7,m:2.2,intr:1,far:1,leech:.1,d:'Interrupts and judges a monster for 5 seconds. Everyone who hits it is healed for 10% of their damage.'},
-  ult:{id:'wrath',ic:'zeal',n:'Wrath',d:'Holy fire falls on a group, stunning it, and heals the whole party.',by:'hurting monsters'}},
- Mage:{id:'pyro',cls:'Mage',path:'Pyromancer',role:'Damage',c:'#ff9a4a',hp:340,pow:42,arm:10,crit:.1,spd:1.3,range:5,dodge:.75,
-  sum:'Sets monsters alight, then detonates them.',good:['The best at clearing crowds','Fire keeps burning while they move or dodge'],bad:'Nothing to slow or stop monsters, and the least health',
-  basic:{n:'Firebolt',m:.55,c:'#ff8a3a'},
+  ult:{id:'wrath',ic:'zeal',n:'Wrath',d:'Holy fire falls on a group, stunning it, and heals the whole party.',by:'hurting monsters'},
+  pas:{id:'inquisitor',ic:'fervour',n:'Fervour',d:'Basic attacks heal the worst hurt for 30% of the damage.'}},
+ Mage:{id:'pyro',cls:'Mage',path:'Pyromancer',role:'Damage',c:'#ff9a4a',...BODY.Mage,
   quick:{id:'scorch',ic:'ignite',n:'Scorch',cd:2,m:.45,d:'A quick flame that sets a monster alight for 4 seconds.'},
   skill:{id:'fireball',ic:'fireball',n:'Fireball',cd:5,m:1.2,r:1,d:'Bursts on a group and sets it alight. Monsters already burning combust for heavy extra damage.'},
-  ult:{id:'meteor',ic:'nova',n:'Meteor',d:'A falling star crushes a group a second later and leaves the ground on fire for 4 seconds.',by:'burning monsters'}},
- Ranger:{id:'beast',cls:'Ranger',path:'Beastmaster',role:'Wolf handler',c:'#4fe0b0',hp:400,pow:43,arm:20,crit:.1,spd:1.2,range:6,dodge:.85,
-  sum:'Fights beside a loyal wolf with its own health and bite.',good:['The wolf helps hold monsters at the front','Interrupts and pins with Snare'],bad:'Much weaker while the wolf is down. It gets back up after the fight',
-  basic:{n:'Arrow',m:.5},
+  ult:{id:'meteor',ic:'nova',n:'Meteor',d:'A falling star crushes a group a second later and leaves the ground on fire for 4 seconds.',by:'burning monsters'},
+  pas:{id:'pyro',ic:'kindle',n:'Kindling',d:'Deals 15% more damage to burning monsters.'}},
+ Ranger:{id:'beast',cls:'Ranger',path:'Beastmaster',role:'Wolf handler',c:'#4fe0b0',...BODY.Ranger,
   quick:{id:'sic',ic:'wolf',n:"Sic 'Em",cd:1.8,m:.4,bite:1.1,d:'Looses an arrow and sends the wolf leaping at the same target for an extra bite.'},
   skill:{id:'snare',ic:'snare',n:'Snare',cd:7,m:1.6,intr:1,far:1,d:'A trap that interrupts a monster and pins it in place for 4 seconds.'},
-  ult:{id:'pack',ic:'pack',n:'Call of the Pack',d:'Two more wolves join for 10 seconds. A fallen companion gets back up; a hurt one is healed.',by:'arrows and bites'}},
- Rogue:{id:'scoundrel',cls:'Rogue',path:'Scoundrel',role:'Trickster',c:'#c6f05a',hp:410,pow:31,arm:15,crit:.15,spd:.8,range:1,dodge:.95,front:1,
-  sum:'Trusts to luck, blinds monsters and gets the whole party going again.',good:['Smoke Bomb interrupts a whole group at once','Jackpot makes everyone’s main skill ready'],bad:'Damage rides on the dice',
-  basic:{n:'Cut',m:.5},
+  ult:{id:'pack',ic:'pack',n:'Call of the Pack',d:'Two more wolves join for 10 seconds. A fallen companion gets back up; a hurt one is healed.',by:'arrows and bites'},
+  pas:{id:'beast',ic:'loyal',n:'Loyal Wolf',d:'A wolf fights beside them. It gets back up and heals between fights.'}},
+ Rogue:{id:'scoundrel',cls:'Rogue',path:'Scoundrel',role:'Trickster',c:'#c6f05a',...BODY.Rogue,
   quick:{id:'dice',ic:'lucky',n:'Loaded Dice',cd:1.5,m:.17,reach:4,d:'Throws a knife and rolls a die: the higher the roll, the harder it hits. A six is a sure critical hit and lifts some gold.'},
   skill:{id:'smoke',ic:'smoke',n:'Smoke Bomb',cd:11,m:.8,reach:5,r:1.5,intr:1,d:'Interrupts a whole group and blinds it for 4 seconds, so half its attacks miss. Guardians see through it.'},
-  ult:{id:'jackpot',ic:'pickpocket',n:'Jackpot',d:'Showers everything nearby with knives, and everyone else’s skills are ready at once, with a tenth of an ultimate.',by:'landing hits'}},
+  ult:{id:'jackpot',ic:'pickpocket',n:'Jackpot',d:'Showers everything nearby with knives, and everyone else’s skills are ready at once, with a tenth of an ultimate.',by:'landing hits'},
+  pas:{id:'scoundrel',ic:'luck',n:'Lucky',d:'Finds at least twice as much gold in piles and chests. Grows with Jackpot’s rank.'}},
 };
 const WOLF={id:'wolf',cls:'Wolf',path:'Wolf',role:'Companion',hold:1,c:'#c8d8ff',hp:560,arm:25,crit:.1,spd:1,range:1,dodge:.8,front:1,basic:{n:'Wolf bite',m:.8},quick:{id:''},skill:{id:''},ult:{id:'',n:''}};
 const KIT={wolf:WOLF};for(const c in HERO){KIT[HERO[c].id]=HERO[c];KIT[ALT[c].id]=ALT[c]}
@@ -453,7 +455,7 @@ const ULTS={now:'As soon as it is ready',need:'When it matters most',save:'Save 
 const SKILLS={now:'Use it as soon as it is ready',hold:'Hold it to interrupt or shatter'};
 const DEFT={Warrior:{t:'near',u:'need',s:'now'},Cleric:{t:'near',u:'need',s:'now'},Mage:{t:'near',u:'need',s:'now'},Ranger:{t:'cast',u:'need',s:'now'},Rogue:{t:'cast',u:'need',s:'now'}};
 // the usual tactics for a path, where they differ from the class
-const defTac=(c,p)=>({...DEFT[c],...({beast:{t:'near'},scoundrel:{t:'near'}}[p]||{})});
+const defTac=(c,p)=>({...DEFT[c]});
 const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 
 // cfg: the map (w, h, free, see), and what the game adds: spawn for servants, harm and hurt for perks and dangers, turn for potions and webs
@@ -506,6 +508,8 @@ function wound(F,s,t,raw,ab,o={}){if(!(o&&o.dot)){s.run=0;if(dist(s,t)<=1)t.run=
  const me=s.owner||s;if(me.rk&&me.rk[ab])raw*=me.rk[ab];   // ability ranks
  const crit=!o.dot&&(o.sure||F.rnd()<(s.crit||0));
  let d=raw*(.92+F.rnd()*.16)*100/(100+(o.dot?0:t.arm))*(crit?1.8:1),saved=0;
+ if(s.path==='pyro'&&t.burn>0)d*=1.15;
+ if(s.path==='marksman'&&dist(s,t)>=4)d*=1.1;
  if(s.path==='berserker')d*=(1+.6*(1-s.hp/s.max))*(s.rage>0?1.35:1);
  if(t.side==='m'){if(t.mark>0)d*=1.2;if(t.stag>0)d*=1.4;
   if(t.sig==='warden'||t.sig==='heart')d*=1-.2*foes(F).filter(o=>o.k==='image').length;
@@ -529,7 +533,7 @@ function wound(F,s,t,raw,ab,o={}){if(!(o&&o.dot)){s.run=0;if(dist(s,t)<=1)t.run=
  return real;
 }
 // ice armour: heavy blows and fire crack it twice as fast, and breaking it leaves the guardian reeling
-const FIRE=new Set(['Burning','Burning ground','Fireball','Firebolt','Scorch']);
+const FIRE=new Set(['Burning','Burning ground','Fireball','Scorch']);
 function thaw(F,s,t){t.ice=0;t.cast=null;t.stag=2;F.S.broke++;emit(F,{k:'combo',u:t,s:'ARMOUR BROKEN',c:'#bfe8ff',r:1.5});note(F,{k:'intr',s:`${(s.owner||s).n} breaks the ice armour`,good:1})}
 // what fills each ultimate
 function gain(F,s,crit,o){
@@ -631,7 +635,7 @@ function heroTurn(F,h){
  if(h.draw){const m=F.u.find(u=>u.id===h.draw.id);h.draw.t-=DT;if(m.dead){h.draw=null;h.cdS=1}else if(h.draw.t<=0){h.draw=null;emit(F,{k:'shot',s:h,u:m,c:'#fff4c0',big:1});heavy(F,h,m,H.skill.m,H.skill.n,{intr:1});m.mark=5}return}
  // red ground: step out of it, if they notice in time
  const red=[...l.filter(m=>m.cast&&m.cast.area).map(m=>m.cast),...F.zones.filter(z=>z.k==='wwarn'||z.k==='tide')];
- for(const c of red){if(c.age<.5||h.seen.has(c.id)||!inArea(h,c))continue;h.seen.add(c.id);if(F.rnd()<H.dodge+(c.k==='tide'?.15:0))h.flee=c.id}
+ for(const c of red){if(c.age<.5||h.seen.has(c.id)||!inArea(h,c))continue;h.seen.add(c.id);if(h.path!=='guardian'&&F.rnd()<H.dodge+(c.k==='tide'?.15:0))h.flee=c.id}
  if(h.flee){const c=red.find(c=>c.id===h.flee);if(c&&inArea(h,c)&&stepTo(h,pathTo(F,h,(x,y)=>!red.some(r=>inArea({x,y},r)),c.k==='tide'?12:6,c.k==='tide'),.85))return;if(c&&!inArea(h,c))(c.dodged=c.dodged||new Set()).add(h.id);h.flee=0}
  if(F.zones.some(z=>z.k==='wfire'&&inArea(h,z))&&stepTo(h,pathTo(F,h,(x,y)=>!F.zones.some(z=>z.k==='wfire'&&inArea({x,y},z)),6,1),.85))return;
  if(h.ult>=100&&!(h.hush>0)){const o=wantUlt(F,h);if(o){castUlt(F,h,o);return}}
@@ -661,7 +665,7 @@ function heroTurn(F,h){
 // an ordinary attack, or a step closer
 function bite(F,h,t){
  const H=kit(h);
- if(reaches(F,h,t,h.range)){if(h.cdA<=0){h.cdA=h.spd*(h.rage>0?.5:1);h.face=t.x>=h.x?1:-1;const b=H.basic;emit(F,h.range>1?{k:'shot',s:h,u:t,c:b.c||'#e8d8b0'}:{k:'swing',s:h,u:t});wound(F,h,t,h.pow*b.m,b.n);if(b.chill)chill(F,h,t,1)}}
+ if(reaches(F,h,t,h.range)){if(h.cdA<=0){h.cdA=h.spd*(h.rage>0?.5:1);h.face=t.x>=h.x?1:-1;const b=H.basic;emit(F,h.range>1?{k:'shot',s:h,u:t,c:b.c||'#e8d8b0'}:{k:'swing',s:h,u:t});const did=wound(F,h,t,h.pow*b.m,b.n);if(h.path==='frost')chill(F,h,t,1);if(h.path==='inquisitor'){const w=party(F).filter(a=>a.hp<a.max*.95&&reaches(F,h,a,7)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w)heal(F,h,w,did*.3,H.pas.n)}}}
  else stepTo(h,pathTo(F,h,(x,y)=>reaches(F,{x,y},t,h.range))||nudge(F,h,t));
 }
 
@@ -899,8 +903,7 @@ const PATHD={guardian:'A wall of steel that keeps the party alive.',berserker:'W
 const LEARN=[1,3,6],RANKLV=[[10,15,20],[30,40,50],[65,80,95],[110,125,140]],ROM=['','I','II','III','IV','V'],UPS=6,upAt=r=>1+UPS/100*(Math.max(1,r)-1);
 const rankAt=(l,i)=>l<LEARN[i]?0:1+RANKLV.filter(r=>l>=r[i]).length;
 // what a path still does outside a fight goes by the rank of one of its abilities; 0 if they aren't on that path, or haven't learned it yet
-const perk=(a,path,i)=>a.path===path?rankAt(skLv(a),i):0;
-const luckOf=a=>(r=>r?2+.25*(r-1):0)(perk(a,'scoundrel',2)),farSight=a=>perk(a,'marksman',2)?2:0,isLight=a=>a.path==='light',hasWolf=a=>a.path==='beast';
+const luckOf=a=>a.path==='scoundrel'?2+.25*Math.max(0,rankAt(skLv(a),2)-1):0,farSight=a=>a.path==='marksman'?2:0,isLight=a=>a.path==='light',hasWolf=a=>a.path==='beast';
 // what the last level taught them
 const learned=a=>{const l=skLv(a),i=[0,1,2].find(i=>rankAt(l,i)>rankAt(l-1,i));return i===undefined?[null,0]:[{n:slots(kitOf(a))[i].n,c:kitOf(a).c},rankAt(l,i)]};
 // each hero's tactics, remembered for each path (a.tacs)
@@ -1189,7 +1192,7 @@ const atkOf=a=>{const v=Math.round((a.atk*rarM(a)+gsum(a,'atk'))*(a.trait==='Bol
 // a cleric can only heal so many times per delve; Lightbringers get more. Refills on setting out
 const healMax=a=>CL[a.cls].heal?HEALS[isLight(a)?'mend':'base']:0,healsLeft=a=>Math.max(0,healMax(a)-(a.healed||0));
 const defOf=a=>Math.round((a.def||0)*rarM(a))+gsum(a,'def');
-const critOf=a=>kitOf(a).crit+gsum(a,'crit')/100+mealBuf('crit')/100+(a.status==='dungeon'&&zoneOf(a.floor)===6?.1:0);
+const critOf=a=>kitOf(a).crit+(a.path==='assassin'?.1:0)+gsum(a,'crit')/100+mealBuf('crit')/100+(a.status==='dungeon'&&zoneOf(a.floor)===6?.1:0);
 // the gear a recruit arrives with. tier here is its strength; its name and colour follow from that, as for anything found
 function kit(a,lvl){for(const[s,o]of KITS[a.cls])wear(a,mkItem(lvl,0,s,{tier:o.tier??clamp(lvl>>1,0,9),kind:o.kind,q:1,cls:a.cls}))}
 function wear(a,it){a.gear[it.slot]=it;a.maxhp+=it.hp||0;a.hp+=it.hp||0}
@@ -1736,8 +1739,8 @@ function actAdv(a){
  if(a.hp<a.maxhp*(nearBoss?.5:.4)&&pN(a)>0){const t=bestPot(a);a.pots[t]--;stat('drunk');const h=Math.round(POTS[t].h*(1+mealBuf('pot')/100));a.hp=Math.min(a.maxhp,a.hp+h);fx(fl.d,a.x,a.y,'+'+h,'#97d96f');sfx('chime',fl.d);a.act='drinking a potion';return}
  if(CL[a.cls].heal&&a.cd<=0&&healsLeft(a)>0){
   const lb=isLight(a);
-  const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=(lb?6:5)&&b.hp<b.maxhp*(lb?.7:.6)).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
-  if(t){const h=lb?Math.round((8+a.lvl*3)*(1+.1*(rankAt(skLv(a),0)-1))):6+a.lvl*2;t.hp=Math.min(t.maxhp,t.hp+h);a.cd=lb?11:18;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
+  const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=6&&b.hp<b.maxhp*.7).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
+  if(t){const h=Math.round((6+a.lvl*2)*(lb?1.75:1));t.hp=Math.min(t.maxhp,t.hp+h);a.cd=14;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
  }
  if(!a.ret){
   const lim=nearBoss?BAL.bback:backAt(a);
@@ -2014,7 +2017,7 @@ function mkPet(a){const hp=Math.round((16+a.lvl*7)*(1+.1*(rankAt(skLv(a),0)-1)))
 function petAct(a,fl){
  const p=a.pet;if(!p||p.dead)return;
  if(p.f!==a.floor||cheb(p,a)>8){p.f=a.floor;p.x=a.x;p.y=a.y;return}
- if(perk(a,'beast',2)&&p.hp<p.maxhp&&S.tick%3===0)p.hp++;
+ if(hasWolf(a)&&p.hp<p.maxhp&&S.tick%3===0)p.hp++;
  if(cheb(p,a)<=1)return;
  const pa=passA(fl),occ=n=>n===a.y*W+a.x||fl.mons.some(o=>o.y*W+o.x===n);
  const st=bfs(W,H,p.x,p.y,n=>!occ(n)&&Math.abs(n%W-a.x)<=1&&Math.abs(((n/W)|0)-a.y)<=1,n=>pa(n)&&!occ(n));
@@ -2891,7 +2894,7 @@ for(const k in TRICON)spr('tr_'+k,TRICON[k]);
 // small: the icon and name. full: with what it does, and what it has brought in so far
 const traitChip=a=>{const t=TRAITS[a.trait];return `<span class="trait" style="--tc:${t.c}" title="${a.trait}: ${t.up}. ${t.dn}."><img src="${url('tr_'+a.trait)}" alt="">${a.trait}</span>`};
 const traitBox=a=>{const t=TRAITS[a.trait],v=Math.round(a.tval||0);return `<div class="traitbox" style="--tc:${t.c}"><img src="${url('tr_'+a.trait)}" alt=""><div><b>${a.trait}</b>${t.so&&v>0?` <span class="sub">${t.so(v.toLocaleString('en'))}</span>`:''}<div><span class="tup">▲ ${t.up}</span> <span class="tdn">▼ ${t.dn}</span></div>${t.party?'<div class="sub">Two of the same party perk don\'t add up.</div>':''}</div></div>`};
-const ABIC={aimed:['arrow','#e8d8b0'],backstab:['dagger','#e8ecf0'],blizzard:['flake','#ffffff'],bloodlust:['heart','#c8283a'],bulwark:['shield','#c8ccd4'],chill:['flake','#9fe8ff'],cleave:['sword','#ff6b57'],divine:['star','#ffffff'],fireball:['flame','#ff8a2a'],icelance:['arrow','#9fe8ff'],ignite:['flame','#ffd36a'],lucky:['coin','#7aff9a'],mend:['heart','#ffe27a'],multishot:['arrows','#e8d8b0'],nova:['star','#ff6a2a'],pack:['paw','#ffd36a'],pickpocket:['coin','#ffd36a'],poison:['drop','#8ae05a'],rampage:['flame','#ff3a2a'],rapid:['arrows','#4fe0b0'],shadowstep:['cloud','#b88aff'],smite:['star','#fff4c0'],smoke:['cloud','#b8b8c4'],snare:['ring','#c8a060'],turn:['eye','#fff4c0'],wall:['shield','#7ab8ff'],wolf:['paw','#c8c8d0'],zeal:['flame','#ffe27a']};
+const ABIC={aimed:['arrow','#e8d8b0'],backstab:['dagger','#e8ecf0'],blizzard:['flake','#ffffff'],bloodlust:['heart','#c8283a'],bulwark:['shield','#c8ccd4'],chill:['flake','#9fe8ff'],cleave:['sword','#ff6b57'],divine:['star','#ffffff'],fireball:['flame','#ff8a2a'],icelance:['arrow','#9fe8ff'],ignite:['flame','#ffd36a'],lucky:['coin','#7aff9a'],mend:['heart','#ffe27a'],multishot:['arrows','#e8d8b0'],nova:['star','#ff6a2a'],pack:['paw','#ffd36a'],pickpocket:['coin','#ffd36a'],poison:['drop','#8ae05a'],rampage:['flame','#ff3a2a'],rapid:['arrows','#4fe0b0'],shadowstep:['cloud','#b88aff'],smite:['star','#fff4c0'],smoke:['cloud','#b8b8c4'],snare:['ring','#c8a060'],turn:['eye','#fff4c0'],wall:['shield','#7ab8ff'],wolf:['paw','#c8c8d0'],zeal:['flame','#ffe27a'],bulwk:['shield','#ffb07a'],fury:['heart','#ff6b2a'],medic:['heart','#ffffff'],fervour:['drop','#ffe27a'],frostb:['drop','#9fe8ff'],kindle:['drop','#ff8a2a'],eagle:['eye','#4fe0b0'],loyal:['paw','#4fe0b0'],deadly:['dagger','#ff6a6a'],luck:['coin','#ffffff']};
 const abIcon=id=>{const[s,c]=ABIC[id];spr('ab_'+id,p=>{p('#1a1014',0,0,16,16);p(shade(c,-.7),1,1,14,14);ABSHAPE[s](p,c)});return'ab_'+id};
 spr('wolf',p=>{const c='#7a7a86',d='#5a5a66';p(c,3,8,9,4);p('#9a9aa6',4,8,7,1);p('#c8c8d0',5,11,5,1);p(c,10,5,4,4);p('#8a8a96',13,7,2,2);p('#1a1a1a',15,7);p(d,10,4);p(d,12,4);p('#ffd36a',12,6);p(d,1,7,2,2);p(d,0,6);p(d,4,12,1,3);p(d,6,12,1,3);p(d,9,12,1,3);p(d,11,12,1,3)},1);
 // the three abilities, dimmed while recharging, with a bar for how charged the ultimate is
@@ -2919,8 +2922,6 @@ function tickKits(dt){
 }
 // what a class is for, in plain words
 const classBox=a=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div><p>${c.sum}</p><ul>${c.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${c.bad}</li></ul></div>`};
-// the same for the path somebody is on, where the second path of a class has its own
-const pathBox=a=>{const k=kitOf(a);if(!k.sum)return classBox(a);return`<div class="clsbox" style="--tc:${k.c}"><div><b>${a.cls}</b><span class="rolet">${k.role}</span></div><p>${k.sum}</p><ul>${k.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${k.bad}</li></ul></div>`};
 // each setting with what the chosen option does: keep in step with what the engine follows
 const tacRow=(a,r)=>r.o?`<label class="tac1"><span>${r.k==='t'?'Attacks':'Use'}</span><select id="tac-${r.k}" data-tac="${r.k}" aria-label="${esc(r.h)}" aria-describedby="tacd-${r.k}">${Object.entries(r.o).map(([v,[n]])=>`<option value="${v}"${tacOf(a)[r.k]===v?' selected':''}>${n}</option>`).join('')}</select></label><p class="tacd" id="tacd-${r.k}">${r.o[tacOf(a)[r.k]][1]}</p>`:`<p class="tacd">${r.d}</p>`;
 // what each ability does, in numbers. d: damage at so many times their strength, h: healing, t: seconds, which ranks stretch
@@ -2938,7 +2939,7 @@ const ABT={
  judge:(d)=>`${d(2.2)} damage. Interrupts. For 5s, hitting the target heals for 10% of the damage`,
  wrath:(d,h)=>`${d(2.6)} damage to a group, stunned for 2s. Heals everyone for ${h(2.4)}`,
  lance:(d)=>`${d(.6)} damage, or ${d(1.08)} if chilled, ${d(1.8)} if frozen`,
- burst:(d)=>`${d(1.5)} damage and 2 chills to a group. 3 chills freeze for 2.8s`,
+ burst:(d)=>`${d(1.5)} damage and 2 chills to a group. 3 chills freeze for 2.8s, and a heavy hit shatters`,
  bliz:(d)=>`${d(1.6)} damage and 2 chills a second to a group, for 4s`,
  scorch:(d)=>`${d(.45)} damage, then burns for ${d(.3)} a second for 4s`,
  fireball:(d)=>`${d(1.2)} damage to a group, and sets it alight. Already burning: +${d(1.5)}`,
@@ -2946,7 +2947,7 @@ const ABT={
  rapid:(d)=>`${d(.4)} damage, +25% per hit in a row on one target, up to ${d(.9)}`,
  aimed:(d)=>`${d(4)} damage. Interrupts. Target takes +20% damage for 5s`,
  storm:(d)=>`14 arrows at ${d(1.2)} damage each, spread over everything in range`,
- sic:(d)=>`${d(.4)} damage, and the wolf bites for ${d(1.1)}`,
+ sic:(d,h,t,a,u)=>`${d(.4)} damage, and the wolf bites for ${d(1.1)}`,
  snare:(d)=>`${d(1.6)} damage. Interrupts, and roots for 4s`,
  pack:(d,h,t)=>`2 more wolves for ${t(10)}. Revives your wolf, or heals half its health`,
  venom:(d)=>`${d(.3)} damage, plus poison: ${d(.1)} a second for 5s. Stacks 5 times`,
@@ -2954,32 +2955,24 @@ const ABT={
  exec:(d)=>`${d(9)} damage, a sure crit. Doubled below 40% health. A kill refunds half the charge`,
  dice:(d)=>`Rolls a die: ${d(.17)} damage × the roll. A 6 crits and steals gold`,
  smoke:(d)=>`${d(.8)} damage to a group. Interrupts. For 4s, half their attacks miss`,
- jackpot:(d)=>`${d(2)} damage to everything within 4 tiles. Everyone else's abilities are ready, +10% ultimate`};
-// and what else sets the path apart
-const FACT={
- guardian:()=>'Draws monsters. Slams hurt 55% less.',
- berserker:()=>'Up to +60% damage as health drops. No interrupt.',
- light:()=>`${HEALS.mend} heals between fights each delve.`,
- inquisitor:()=>`${HEALS.base} heals between fights each delve.`,
- frost:()=>'Frostbolts chill too. A heavy blow shatters frozen monsters. No interrupt.',
- pyro:()=>'Best against crowds. No interrupt.',
- marksman:a=>`Sees 2 tiles farther from level ${LEARN[2]-early(a)}.`,
- beast:(a,u)=>`Wolf: ${num(WOLF.hp*u.hpow/kitOf(a).pow)} health, bites for ${num(u.pow*WOLF.basic.m)}. Gets up after each fight.`,
- assassin:()=>'Disarms traps. +50% gold from piles.',
- scoundrel:a=>`Disarms traps. ${luckOf(a)||1.5}× gold from piles${luckOf(a)?' and chests':''}.`};
+ jackpot:(d,h,t,a)=>`${d(2)} damage to everything within 4 tiles. Everyone else's abilities are ready, +10% ultimate`};
+// and what everyone of a class can do
+const FACT={Cleric:`Tends wounds ${HEALS.base} times a delve, between fights.`,Rogue:'Disarms traps. +50% gold from piles.'};
+// what the passives are worth to this person
+const PAST={beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>. Gets up and heals between fights.`,
+ scoundrel:a=>`<b>${luckOf(a)}×</b> gold from piles and chests, instead of 1.5× from piles. Grows with Jackpot's rank.`};
 let pathView=null;   // the path being looked at, when it isn't their own
 function pathHTML(a){
  const inn=a.status==='inn',me=kitOf(a),k=kitsOf(a.cls).find(k=>k.id===pathView)||me,own=k===me,b=own?a:{...a,path:k.id},u={},l=skLv(a);heroStats(u,b);
  const tac=ENG.tacInfo({path:k.id,cls:a.cls}),T=Object.fromEntries(tac.map(r=>[r.k||'s',r]));
  const row=(x,i)=>{const r=rankAt(l,i),m=u.rk[x.n],n=v=>`<b>${num(v)}</b>`;return`<li class="${r?'':'lock'}"><img src="${url(abIcon(x.ic))}" alt=""><div class="grow"><div class="abh"><b>${x.n}</b>${r?`<span class="pips" role="img" aria-label="Rank ${r} of 5" title="Rank ${r} of 5">${[1,2,3,4,5].map(q=>`<i class="${q<=r?'on':''}"></i>`).join('')}</span><small>${r<5?`+${UPS}% at Lv ${RANKLV[r-1][i]-early(a)}`:'Mastered'}</small>`:`<small>Unlocks at Lv ${LEARN[i]-early(a)}</small>`}<span class="cdn">${i<2?`every ${x.cd}s`:`Ultimate, charged by ${x.by}`}</span></div>
-  <div>${ABT[x.id](v=>n(u.pow*v*m),v=>n(u.hpow*v*m),v=>`<b>${+(v*m).toFixed(1)}s</b>`)}.</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
- return`<div class="ptabs" role="group" aria-label="Paths">${kitsOf(a.cls).map(q=>`<button data-act="pview" data-p="${q.id}" aria-pressed="${q===k}" class="${q===k?'on':''}" style="--tc:${q.c}"><b>${q.path}</b> <small>${q.role}${q===me?' · current':''}</small></button>`).join('')}</div>
- ${own?'':`<button class="go pswap" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button>`}
- <div class="pst"><span><b>${num(u.pow*k.basic.m)}</b> ${k.basic.n} every ${k.spd}s</span><span><b>${k.range}</b> range</span><span><b>${stopPc(b)}%</b> damage blocked</span><span title="Chance to step out of red ground in time"><b>${Math.round(k.dodge*100)}%</b> dodge slams</span></div>
- <p class="tacd">${FACT[k.id](b,u)}</p>
- ${own?`<div class="ptgt">${tacRow(a,T.t)}</div>`:''}
- <ul class="abl">${slots(k).map(row).join('')}</ul>
- <p class="tacd">Numbers are as seen in fights, before armour.</p>`;
+  <div>${ABT[x.id](v=>n(u.pow*v*m),v=>n(u.hpow*v*m),v=>`<b>${+(v*m).toFixed(1)}s</b>`,b,u)}.</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
+ return`<div class="pst"><span><b>${num(u.pow*k.basic.m)}</b> ${k.basic.n} every ${k.spd}s</span><span><b>${k.range}</b> range</span><span><b>${stopPc(a)}%</b> damage blocked</span><span title="Chance to step out of red ground in time"><b>${Math.round(k.dodge*100)}%</b> dodge slams</span></div>
+ ${FACT[a.cls]?`<p class="tacd">${FACT[a.cls]}</p>`:''}
+ <div class="ptgt">${tacRow(a,T.t)}</div>
+ <div class="ptabs" role="group" aria-label="Paths">${kitsOf(a.cls).map(q=>`<button data-act="pview" data-p="${q.id}" aria-pressed="${q===k}" class="${q===k?'on':''}" style="--tc:${q.c}"><b>${q.path}</b> <small>${q.role}${q===me?' · current':''}</small></button>`).join('')}</div>
+ <ul class="abl">${slots(k).map(row).join('')}<li><img src="${url(abIcon(k.pas.ic))}" alt=""><div class="grow"><div class="abh"><b>${k.pas.n}</b><span class="cdn">Passive</span></div><div>${PAST[k.id]?PAST[k.id](b,u):k.pas.d}</div></div></li></ul>
+ <div class="pfoot"><p class="tacd">Numbers are as seen in fights, before armour.</p>${own?'':`<button class="go" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button>`}</div>`;
 }
 
 // draw a character or monster, interpolated, with shadow, lunge and hit flash
@@ -3750,7 +3743,7 @@ function recruitHTML(){
  const full=S.advs.length>=S.beds;
  return `<p class="sub">${waiting()?`${S.recruits.length>1?'These two':S.recruits[0].name} will wait for you. New faces come the morning after both are hired.`:'New faces pin their notes to the board each morning.'}${full?` <b style="color:var(--bad)">${!S.beds?'You need a bed before anyone can stay.':S.beds<MAXADV?'All beds are taken: build another or dismiss someone.':'All beds are taken: dismiss someone.'}</b>`:''}</p>${waiting()?'':boardHTML()}<div class="cards">${S.recruits.map((a,i)=>{const c=CL[a.cls];return `<article class="card"${a.q>1?` style="border-color:${RAR[a.q][1]}"`:''}>
   <div class="ch"><img class="pt" src="${url(advKey(a))}" alt=""><div><b${rarC(a)}>${esc(a.name)}</b> <span class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl}</span>${S.advs.length&&!S.advs.some(b=>b.cls===a.cls)?`<div class="newcls">Your party has no ${a.cls} yet</div>`:''}</div></div>${rarBox(a)}${classBox(a)}<div class="sub"><b>${kitOf(a).path} path:</b> ${PATHD[a.path]}</div>${traitBox(a)}
-  <div class="kv">HP ${a.maxhp} · ATK ${atkOf(a)} · DEF ${defOf(a)}${c.range>1?' · range '+c.range:''}</div><div class="abr">${abRow(a)}</div>
+  <div class="kv">HP ${a.maxhp} · ATK ${atkOf(a)} · DEF ${defOf(a)}${c.range>1?' · range '+c.range:''}</div><div class="abr">${abRow(a)}<img class="abi" src="${url(abIcon(kitOf(a).pas.ic))}" alt="" title="${esc(`${kitOf(a).pas.n}: ${kitOf(a).pas.d}`)}"></div>
   <div class="gearrow ro">${gearIcons(a)}</div>
   <div class="row"><button class="go" data-act="hire" data-i="${i}" ${full||S.gold<a.cost?'disabled':''}>Hire for ${a.cost}g</button></div></article>`}).join('')||'<p>The board is bare today.</p>'}</div>`;
 }
@@ -4039,7 +4032,7 @@ function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSl
 function sheetHTML(){
  const a=S.advs.find(x=>x.id===sheet);if(!a)return'';
  const inn=a.status==='inn';let pk='';
- if(sheetTab==='sum')return sheetHead(a)+rarBox(a)+traitBox(a)+pathBox(a)+'</div></div>';
+ if(sheetTab==='sum')return sheetHead(a)+rarBox(a)+traitBox(a)+classBox(a)+'</div></div>';
  if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div></div>';
  if(sheetSlot){
   const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?[0,1].map(t=>(t?'two-handed (':'one-handed (')+uses.w.filter(k=>TWO.includes(k)==!!t).map(k=>WKIND[k].toLowerCase()).join(', ')+')').join(' or ')+' weapons':sheetSlot==='off'?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or ')+' with a one-handed weapon':ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';
@@ -4107,7 +4100,7 @@ const TUT=[
  {id:'meet',t:'Meet the bard',say:'New to innkeeping? Pell the bard knows every song about this place, and how it all works.',goals:[['Click Pell in the common room',()=>tab==='bard']],at:'bard',more:['Anyone or anything in the inn with a blue outline can be clicked.']},
  {id:'beds',t:'Build two beds',say:'Nobody stays at an inn without beds. Wick, the steward, builds them for gold.',goals:[['Build two beds',()=>S.beds>=2,()=>`${Math.min(2,S.beds)}/2`]],at:'steward',tab:'steward',glow:'#pop [data-r=bed]',more:['Each bed houses one adventurer, up to five.']},
  {id:'hire',t:'Hire two adventurers',say:'Adventurers pin their notes to the recruiting board. A Warrior and a Cleric are looking for work: one takes the hits, the other heals them. Hire both.',goals:[['Hire two adventurers',()=>S.advs.length>=2,()=>`${Math.min(2,S.advs.length)}/2`]],at:[9,7],tab:'recruit',glow:'#pop [data-act=hire]:not(:disabled)',more:['Warriors and Rogues fight at the front. Mages and Rangers strike from behind them. Clerics heal.','The coloured box shows their personality: one perk and one drawback.','These two wait until you hire them. After that, new faces arrive every morning, and they get stronger as you go deeper.']},
- {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at their Specialization',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Abilities unlock at levels 1, 3 and 6, then keep growing stronger. They are used automatically.','Tactics decide who they attack and when they use their best abilities. You can change them at any time, even in a fight.']},
+ {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at their Specialization',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Switching path only changes their four abilities. Three unlock at levels 1, 3 and 6, and one is always on.','Tactics decide who they attack and when they use their best abilities. You can change them at any time, even in a fight.']},
  {id:'send',t:'Send the party down',say:'Time to see the Deepwell. The cellar stairs lead down to it. Click them to give the party their orders.',goals:[['Click the cellar stairs',()=>tab==='roster'||S.advs.some(a=>a.status!=='inn'||a.trips>0)],['Send the party to B1',()=>S.advs.some(a=>a.status!=='inn'||a.trips>0)]],at:()=>[STAIRS.x,STAIRS.y],tab:'roster',glow:'#panel [data-act=send],#panel [data-act=sendall]',more:['They explore, fight and loot on their own. You choose how deep they go.','Each of them takes one potion from the stash before leaving. The tailor can sew belts that hold more.']},
  {id:'lead',t:'Choose who leads',say:'Whoever is at the top of the party list leads: they walk in front and the rest follow. Drag someone else to the top and watch the party fall in behind them.',goals:[['Drag a new leader to the top',()=>!!S.tut.f.lead||S.advs.length<2]],glow:'#party .pf .grip',more:['The leader wears a small gold crown ♛ in the list.','Drag anywhere on a card with a mouse, or by the dots ⠿ on a touchscreen. On a phone the list runs sideways, and the first card leads. On a keyboard, hold Alt and press an arrow key.','Someone sturdy is a good choice: a Warrior at the front meets trouble first.','You can change the order at any time, even while they are in the dungeon.']},
  {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Drag the dungeon map to look around, and use + and − to zoom.','Someone badly hurt drinks a potion. If the party comes out of a fight in bad shape with none left, it turns back.','Monsters wait in bands. When a monster\'s bar fills, something nasty follows: red ground means a blow is coming.','After a fight, Fight report at the top of the screen shows what went well, what went badly and what to try.','Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
@@ -4281,7 +4274,7 @@ document.addEventListener('click',e=>{
   else{S.sel=p.id;if(dun){if(S.view!==p.floor){const r=rpm.get('da'+p.id)||p;cam.x=r.x+.5;cam.y=r.y+.5}S.focus=p.id;S.view=p.floor}}
   dirty=true;return}
  if(act==='stab'){pathView=null;sheetTab=b.dataset.st;dirty=true;return}
- if(act==='path'&&sa&&sa.status==='inn'){const k=KIT[b.dataset.p];if(k&&k.cls===sa.cls){pathView=null;sa.path=k.id;sa.tac=null;sa.ult=25;log(`${sa.name} takes up the path of the ${k.path}.`,'good')}dirty=true;return}
+ if(act==='path'&&sa&&sa.status==='inn'){const k=KIT[b.dataset.p];if(k&&k.cls===sa.cls){pathView=null;const t=tacOf(sa).t;sa.path=k.id;sa.tac=null;tacOf(sa).t=t;sa.ult=25;log(`${sa.name} takes up the path of the ${k.path}.`,'good')}dirty=true;return}
  if(act==='close'){sheet=null;dirty=true;return}
  if(act==='slot'){sheetSlot=sheetSlot===b.dataset.s?null:b.dataset.s;dirty=true;return}
  if(act==='eq'&&sa&&sa.status==='inn'){const it=S.stash.find(i=>i.id===+b.dataset.item);if(it)equip(sa,it);return}
