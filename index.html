@@ -2603,7 +2603,11 @@ function staffTick(dn){
    n.wait=n.nap?R(120,400):R(5,30);
   }else{
    if(n.trade&&dn.dl<.2){n.goal={x:n.trade.bx-1,y:3};n.wait=R(40,80);continue}
-   const s=pick(n.spots);if(n.seat&&[...S.advs,...S.res].some(a=>a.status!=='dungeon'&&(a.ix===s[0]&&a.iy===s[1]||a.goal&&a.goal.x===s[0]&&a.goal.y===s[1]))||n.seat&&TOWN.some(o=>o.x===s[0]&&o.y===s[1]||o.goal&&o.goal.x===s[0]&&o.goal.y===s[1])){n.wait=10;continue}   // somebody is still in that seat
+   const s=pick(n.spots);
+   // it is this one's own seat: whoever is in it, or on the way to it, finds another
+   if(n.seat){const at=o=>o&&o.x===s[0]&&o.y===s[1];
+    for(const a of [...S.advs,...S.res])if(a.status==='inn'&&(at(a.goal)||at({x:a.ix,y:a.iy})&&!a.goal)){a.goal=null;a.wait=0}
+    for(const o of TOWN)if(o.st==='sit'&&at(o.goal||o)){o.st='enter';o.goal=null}}
    n.goal={x:s[0],y:s[1]};n.wait=R(20,70);
   }
  }
