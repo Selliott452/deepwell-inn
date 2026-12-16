@@ -8,7 +8,7 @@ Anyone or anything with a blue outline can be clicked.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Name | Role | Arrives | What they do |
 | :-: | --- | --- | --- | --- |
-| <img src="img/staff-steward.png" width="32" alt=""> | Wick | Steward | From the start | Builds beds, hires artisans and [upgrades them](crafting.md#upgrade-costs) |
+| <img src="img/staff-steward.png" width="32" alt=""> | Wick | Steward, who walks the crafting hall | From the start | Builds beds, hires artisans and [upgrades them](crafting.md#upgrade-costs) |
 | <img src="img/staff-keeper.png" width="32" alt=""> | Old Brannoc | Innkeeper | From the start | Opens the recruiting board, and [improves it](adventurers.md#upgrading-the-board) for gold |
 | <img src="img/staff-manager.png" width="32" alt=""> | Oswin | Party manager | From the start | Opens the party overview, and from there everyone's summary, [equipment](gear.md) and specialization. He sits at the left table in the adventurers' room |
 | <img src="img/staff-cook.png" width="32" alt=""> | Hilde | Cook | From the start | Serves one food and one drink to the party |
