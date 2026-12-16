@@ -35,7 +35,7 @@ Sister Maren brings back whoever led the party down, for free, at 30% of their h
 - Keep [potions and belts](supplies.md) up to date. The party only turns back for wounds once somebody is **out of potions**.
 - Set the target a floor or two shallower after a close call.
 - Bring a Cleric. Someone who can [interrupt](combat.md#combinations) prevents a lot of damage too.
-- Read the [fight report](combat.md#the-fight-report) after a bad fight. It says what hurt each person, and what would have helped.
+- Read the [battle report](combat.md#the-battle-report) after a bad fight. It shows what hurt each person, and which monsters did it.
 - Use **Recall** if you don't like what you see.
 - [Homeward stones](supplies.md#homeward-stones) shorten the dangerous walk home.
 

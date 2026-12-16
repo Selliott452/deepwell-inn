@@ -306,12 +306,10 @@ body.shake{animation:cfxShake .45s}
 .dlg.rep{z-index:20;padding:10px}.dlg.rep>div{max-width:1000px;width:100%;max-height:calc(100dvh - 20px);overflow:auto;display:grid;gap:10px}.dlg.rep h2,.dlg.rep h3,.dlg.rep p{margin:0}.dlg.rep .row{display:flex;flex-wrap:wrap;gap:8px}
 .dlg.rep [aria-pressed=true]{background:var(--ink);color:#1d0a05}.dlg.rep [aria-pressed=true] span{color:inherit}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.rnav button{padding:4px 10px}
-.rtwo{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.rgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.rtwo section,.rgrid section{background:#00000038;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:5px}.rtwo ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.rtwo li{padding-left:20px;position:relative}.rtwo li::before{position:absolute;left:0;font-weight:700}.rtwo li.none{padding:0;color:var(--dim)}.rtwo li.none::before{content:none}
-.ok li::before{content:'✓';color:var(--good)}.no li::before{content:'✕';color:var(--bad)}.ok h3{color:var(--good)}.no h3{color:var(--bad)}
+.rgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.rgrid section{background:#00000038;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:5px}
 .rwho{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:start}.rwho img{width:40px;image-rendering:pixelated}
 .rln{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:15px}.rln i{grid-column:1/-1;height:7px;background:#ffffff14;border-radius:3px;overflow:hidden}.rln i b{display:block;height:100%}
-ol.rev{margin:0;padding:0;list-style:none;columns:260px}ol.rev li{display:grid;grid-template-columns:44px 1fr;break-inside:avoid}.rep summary{cursor:pointer;min-height:40px;align-content:center;font-weight:700}
 </style>
 <style id="tutCss"></style>
 </head>
@@ -325,7 +323,7 @@ ol.rev{margin:0;padding:0;list-style:none;columns:260px}ol.rev li{display:grid;g
  </div>
  <div class="speed" role="group" aria-label="Game controls">
   <button id="playBtn">Pause</button>
-  <button id="repBtn" disabled>Fight report</button>
+  <button id="repBtn" disabled>Battle report</button>
   <button id="muteBtn" data-act="mute" aria-pressed="true">Sound: on</button>
   <button id="newBtn">New game</button>
  </div>
@@ -530,7 +528,7 @@ function wound(F,s,t,raw,ab,o={}){if(!(o&&o.dot)){s.run=0;if(dist(s,t)<=1)t.run=
  if(t.side==='h')d=F.cfg.harm(F,s,t,d,o);
  d=Math.max(1,Math.round(d));const iced=t.ice>0,real=Math.min(d,iced?t.ice:t.hp);if(iced){t.ice-=d*(o.big||FIRE.has(ab)?2:1);if(t.ice<=0)thaw(F,s,t)}else t.hp-=d;if(t.side==='h'&&t.rage>0&&t.hp<1)t.hp=1;
  emit(F,{k:'hit',s,u:t,d,crit,ab,big:o.big,dot:o.dot});
- if(s.side==='h'){me.R.dmg[ab]=(me.R.dmg[ab]||0)+real;if(!o.u&&ab!==kit(me).ult.n)gain(F,me,crit,s.temp?{...o,tmp:1}:o);
+ if(s.side==='h'){me.R.dmg[ab]=(me.R.dmg[ab]||0)+real;t.got=(t.got||0)+real;if(!o.u&&ab!==kit(me).ult.n)gain(F,me,crit,s.temp?{...o,tmp:1}:o);
   if(t.jud>0&&!o.dot&&!s.dead&&s.hp<s.max)heal(F,t.judBy,s,real*ALT.Cleric.skill.leech,'Judgement')}
  else{const k=s.n+(o.what?': '+o.what:'');t.R.taken[k]=(t.R.taken[k]||0)+real;{const b=s.k+(o.id||o.what||'');t.R.by[b]=(t.R.by[b]||0)+real}t.R.cut+=saved;t.R.recent.push([F.t,k,real]);
   if(t.path==='guardian')charge(F,t,(real+saved)/t.max*55);if(t.path==='berserker')charge(F,t,real/t.max*30)}
@@ -550,7 +548,7 @@ function fall(F,t,s){
  if(isHero(t))for(const w of F.u)if(w.owner===t&&!w.dead){w.dead=1;w.hp=0;w.dieT=F.t;emit(F,{k:'gone',u:w})}
  if(t.temp){t.dead=1;t.hp=0;t.dieT=F.t;emit(F,{k:'gone',u:t});return}
  t.dead=1;t.hp=0;t.cast=null;t.dieT=F.t;emit(F,{k:'die',u:t,s});
- if(t.side==='h'){const by={};for(const[at,k,d]of t.R.recent)if(F.t-at<=4)by[k]=(by[k]||0)+d;t.R.down=F.t;t.R.why=Object.entries(by).sort((a,b)=>b[1]-a[1]);note(F,{k:'down',s:`${t.n} falls`,bad:1})}
+ if(t.side==='h'){const by={};for(const[at,k,d]of t.R.recent)if(F.t-at<=4)by[k]=(by[k]||0)+d;t.R.down=F.t;t.R.slay=s.n;t.R.why=Object.entries(by).sort((a,b)=>b[1]-a[1]);note(F,{k:'down',s:`${t.n} falls`,bad:1})}
  else if(PROPS.has(t.k)){if(t.k==='web')F.S.freed++;if(t.k==='image')F.S.imgX++}
  else{if(t.boss)for(const o of F.u)if(PROPS.has(o.k)&&!o.dead)wither(F,o);
   if(!t.boss&&!t.risen)F.graves.push({k:t.k,x:t.x,y:t.y});
@@ -1966,7 +1964,7 @@ function addFoe(L,m){
   cdS:m.k==='stalker'?1.2+Math.random():m.k==='king'?4:2.5+Math.random()*2.5},m.x,m.y);L.m.set(m.id,u);m.met=1;return u;
 }
 function startFight(fl,hs,first){
- const L={fl,d:fl.d,h:new Map(),m:new Map(),acc:0,view:newView(),t0:(runRec(hs[0])||{}).t0};
+ const L={fl,d:fl.d,h:new Map(),m:new Map(),acc:0,view:newView(),rec:runRec(hs[0])};
  const spawn=(k,x,y)=>{const m=mkFoe(fl,k,{x,y});m.xp=Math.max(1,Math.round(m.xp*.4));m.drawn=1;return addFoe(L,m)};
  L.F=ENG.newFight({seed:Math.random()*1e9|0,spawn,wet:zoneOf(fl.d)===2,hall:fl.arena,...HAZARD,map:{w:W,h:H,free:(x,y)=>{const t=fl.t[y*W+x];return t>0&&(t!==5||fl.kp.includes(y*W+x))},see:(a,b,c,d)=>los(fl,a,b,c,d)}});
  for(const a of hs)addHero(L,a);
@@ -1983,7 +1981,7 @@ function drinkUp(u){
  const F=fightOf(a).F;ENG.emit(F,{k:'heal',u,s:u,d:h});ENG.note(F,{k:'pot',s:`${u.n} drinks a potion`});return true;
 }
 function fightTick(){
- for(const[d,L]of fights)if(S.floors[d]!==L.fl||!below(d).length)fights.delete(d);
+ for(const[d,L]of fights)if(S.floors[d]!==L.fl||!below(d).length){tally(L);fights.delete(d)}
  for(const d of new Set(S.advs.filter(a=>a.status==='dungeon').map(a=>a.floor))){
   const fl=getFloor(d),hs=below(d);let L=fights.get(d);
   if(!L){let f=null;for(const a of hs){f=fl.mons.find(m=>sees(fl,a,m));if(f)break}if(!f)continue;L=startFight(fl,hs.filter(a=>cheb(a,f)<=14),f);sfx('roar',d)}
@@ -2009,11 +2007,26 @@ function syncFight(L){
   else{const a=u.adv;u.pic=url(advKey(a));a.ult=0;a.hp=0;a.x=u.x;a.y=u.y;u.lvl=a.lvl;die(a,L.fl,e.s.boss?'the '+e.s.n:an(e.s.n.toLowerCase()))}
  }
 }
+// adds a fight to its delve's record, for the battle report: what everyone did, and what each kind of monster did to them
+const REPN=['ults','intr','shat','comb','six','setup','dodge','brace','pots'];
+function tally(L){
+ const r=L.rec,F=L.F;if(!r)return;
+ const f=r.f||(r.f={n:0,w:0,t:0,lo:L.d,hi:L.d,h:{},m:{},bad:{}}),add=(o,k,v)=>{if(v)o[k]=(o[k]||0)+v},foe=n=>f.m[n]||(f.m[n]={s:0,g:0,d:{},x:[]});
+ f.n++;if(F.over==='win')f.w++;f.t+=F.t;f.lo=Math.min(f.lo,L.d);f.hi=Math.max(f.hi,L.d);
+ for(const u of F.u)if(u.gm){const o=foe(u.n);o.k=u.gm.n;if(PROPN[u.k])o.p=1;else if(u.dead)o.s++;o.g+=u.got||0}
+ for(const u of L.h.values()){
+  const R=u.R,o=f.h[u.adv.id]||(f.h[u.adv.id]={dmg:{},heal:{},taken:{},cut:0,c:{}});o.n=u.n;o.cls=u.cls;o.path=u.path;
+  for(const k in R.dmg)add(o.dmg,k,R.dmg[k]);for(const k in R.heal)add(o.heal,k,R.heal[k]*u.show);o.cut+=R.cut*u.show;for(const k of REPN)add(o.c,k,R[k]);
+  for(const k in R.taken){const v=R.taken[k]*u.show,i=k.indexOf(': ');add(o.taken,k,v);add(foe(i<0?k:k.slice(0,i)).d,i<0?'Attack':k.slice(i+2),v)}
+  if(u.dead){o.fell=L.d;if(R.slay)foe(R.slay).x.push(u.n)}
+ }
+ if(F.over)for(const[ok,b]of ENG.verdicts(F))if(!ok){const k=(b.match(/<b>(.*?)<\/b>/)||[,b])[1].replace(/[\d,.]+/g,'#');(f.bad[k]=f.bad[k]||{c:0,b}).c++}
+}
 function endFight(L){
- fights.delete(L.d);L.fl.mons=L.fl.mons.filter(m=>!PROPN[m.k]);const F=L.F,hs=[...L.h.values()];for(const u of hs){if(!u.pic)u.pic=url(advKey(u.adv));if(!u.dead)u.adv.foe=null}
- const r={d:L.d,day:S.day,t0:L.t0,win:F.over==='win',t:F.t,up:hs.filter(u=>!u.dead).length,n:hs.length,v:ENG.verdicts(F),F,hs,max:Math.max(1,...F.hp.map(p=>p[2]))};
+ fights.delete(L.d);L.fl.mons=L.fl.mons.filter(m=>!PROPN[m.k]);const F=L.F,hs=[...L.h.values()];for(const u of hs)if(!u.dead)u.adv.foe=null;
+ const r={win:F.over==='win',t:F.t,up:hs.filter(u=>!u.dead).length,n:hs.length};tally(L);
  if(F.over==='time')log(`The fight on B${L.d} breaks off.`,'','d');
- if(F.over!=='time'&&(F.t>=3||L.m.size>2)){reports.unshift(r);reports.length=Math.min(reports.length,25);toast(r);log(r.win?`The fight on B${L.d} is won in ${Math.round(F.t)} seconds${r.up<r.n?`, with ${r.up} of ${r.n} standing`:''}.`:`The party loses the fight on B${L.d}.`,r.win?'good':'bad','d')}
+ if(F.over!=='time'&&(F.t>=3||L.m.size>2)){toast(r);log(r.win?`The fight on B${L.d} is won in ${Math.round(F.t)} seconds${r.up<r.n?`, with ${r.up} of ${r.n} standing`:''}.`:`The party loses the fight on B${L.d}.`,r.win?'good':'bad','d')}
  const al=hs.filter(u=>!u.dead&&u.adv.status==='dungeon').map(u=>u.adv);if(!al.length)return;
  for(const a of al)if(a.pet){const p=a.pet;p.hp=Math.min(p.maxhp,Math.round(p.dead?p.maxhp*.5:p.hp+p.maxhp*.35));if(p.dead){p.dead=false;p.x=a.x;p.y=a.y}p.f=a.floor}   // wolves lick their wounds
  L.fl.rest=S.tick+90;
@@ -2147,7 +2160,7 @@ function leaveRun(a,died){
 function closeRuns(){
  for(const id in S.runs||{}){
   const r=S.runs[id];if(S.advs.some(x=>x.status==='dungeon'?x.run===+id:x.status==='leaving'&&r.grp&&x.grp===r.grp))continue;
-  r.t=S.tick-r.t0;r.day=S.day;delete S.runs[id];S.last=r;for(const d in S.floors)delete S.floors[d].noise;
+  r.t=S.tick-r.t0;r.day=S.day;delete S.runs[id];S.last=r;if(r.f)S.lastRep={f:r.f};for(const d in S.floors)delete S.floors[d].noise;
   if(r.deep>=3&&r.m.some(m=>!m.died)&&!hasMet('trader')){restock();newFace('trader',TRADERMSG)}
   if(!(r.auto&&S.sumOff)){sumDue=true;sumAt=performance.now()}
  }
@@ -3628,29 +3641,34 @@ function calHTML(){
 let statTab='all';
 // how long a delve took, in inn time: a day is 24 hours
 const spanStr=t=>{const h=Math.max(1,Math.round(t/DAY*24)),d=Math.floor(h/24),u=(n,w)=>n+' '+w+(n===1?'':'s');return [d&&u(d,'day'),h%24&&u(h%24,'hour')].filter(Boolean).join(' ')};
-// ---------- the fight report ----------
-// the last 25 fights, kept only while the game is open
-const reports=[],toastEl=$('#ftoast');let toastT=0;
-function toast(r){toastEl.innerHTML=`<b class="${r.win?'g':'b'}">${r.win?'Fight won':'Fight lost'}</b> in ${Math.round(r.t)}s. See what happened`;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,15000);$('#repBtn').disabled=false}
-const badOf=r=>r.v.filter(v=>!v[0]).map(v=>v[1]);
+// ---------- the battle report ----------
+// one for each delve, added up from all its fights and kept with the delve's record: the one under way, and the last one that saw any fighting
+const toastEl=$('#ftoast');let toastT=0;
+const delves=()=>[...Object.values(S.runs||{}).filter(r=>r.f).map(r=>[r,'This delve']),...(S.lastRep?[[S.lastRep,'Last delve']]:[])];
+function toast(r){toastEl.innerHTML=`<b class="${r.win?'g':'b'}">${r.win?'Fight won':'Fight lost'}</b> in ${Math.round(r.t)}s. See the delve so far`;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,15000)}
+const secStr=t=>{t=Math.round(t);return t<60?t+'s':Math.floor(t/60)+'m '+t%60+'s'};
 function repHTML(i){
- const r=reports[i],F=r.F,top=Math.max(1,...r.hs.flatMap(h=>[...Object.values(h.R.dmg)])),all=r.hs.reduce((t,h)=>t+ENG.sum(h.R.dmg),0)||1,rows=o=>Object.entries(o).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- const line=(n,x,c,m)=>`<div class="rln"><span>${n}</span><span>${num(x)}</span><i><b style="width:${x/m*100}%;background:${c}"></b></i></div>`;
- return`<div class="rhead"><h2>${r.win?'Fight won':'Fight lost'} on B${r.d}</h2><button data-x>Close</button></div>
- <div class="row rnav">${reports.slice(0,8).map((q,j)=>`<button data-r="${j}" aria-pressed="${i===j}"><span class="${q.win?'g':'b'}">${q.win?'Won':'Lost'}</span> B${q.d}, ${Math.round(q.t)}s</button>`).join('')}</div>
- <p class="sub">${Math.round(r.t)} seconds, ${r.up} of ${r.n} still standing.</p>
- <h3 class="ih">Who did what</h3><div class="rgrid">${r.hs.map(h=>{const R=h.R,d=ENG.sum(R.dmg),sh=h.show,hl=rows(R.heal),tk=rows(R.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[R.ults,'ultimates'],[R.intr,'interrupts'],[R.shat,'shatters'],[R.comb,'combustions'],[R.six,'sixes rolled'],[R.setup,'freezes shattered'],[R.dodge,'slams dodged'],[R.brace,'slams braced'],[R.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).join(' · ');
-  return`<section><div class="rwho"><img src="${h.pic}" alt=""><div><b>${h.n}</b> <span class="sub">${h.cls}, ${kitOf(h).path}${h.dead?`, fell at ${R.down.toFixed(0)}s`:''}</span><div class="sub">${ch}</div></div></div>
-  <b>${num(d)} damage <span class="sub">(${Math.round(d/all*100)}%)</span></b>${rows(R.dmg).map(([n,x])=>line(n,x,'var(--acc)',top)).join('')}
-  ${hl.length?`<b>${num(ENG.sum(R.heal)*sh)} healing</b>${hl.map(([n,x])=>line(n,x*sh,'var(--good)',hm*sh)).join('')}`:''}
-  <b>${num(ENG.sum(R.taken)*sh)} damage taken</b>${tk.slice(0,4).map(([n,x])=>line(n,x*sh,'#e06a4a',hm*sh)).join('')}${R.cut*sh>1?`<span class="sub">${num(R.cut*sh)} more was prevented</span>`:''}</section>`}).join('')}</div>
- <details><summary>Every key moment (${F.key.length})</summary><ol class="rev">${F.key.map(k=>`<li><span class="sub">${k.t.toFixed(0)}s</span><span class="${k.bad?'b':k.good&&!k.u?'g':''}">${k.s}</span></li>`).join('')}</ol></details>`;
+ const l=delves(),[r,nm]=l[i],f=r.f,hs=Object.entries(f.h),ms=Object.entries(f.m),sum=ENG.sum,rows=o=>Object.entries(o).filter(x=>Math.round(x[1])>0).sort((a,b)=>b[1]-a[1]),dealt=o=>sum(o.dmg);
+ const all=hs.reduce((t,[,o])=>t+dealt(o),0)||1,top=Math.max(1,...hs.flatMap(([,o])=>Object.values(o.dmg))),hurt=ms.reduce((t,[,o])=>t+sum(o.d),0)||1,mtop=Math.max(1,...ms.flatMap(([,o])=>Object.values(o.d)));
+ const line=(n,x,c,m)=>`<div class="rln"><span>${n}</span><span>${num(x)}</span><i><b style="width:${x/m*100}%;background:${c}"></b></i></div>`,pct=(a,b)=>` <span class="sub">(${Math.round(a/b*100)}%)</span>`;
+ return`<div class="rhead"><h2>Battle report</h2><button data-x>Close</button></div>
+ ${l.length>1?`<div class="row rnav">${l.map(([,n],j)=>`<button data-r="${j}" aria-pressed="${i===j}">${n}</button>`).join('')}</div>`:''}
+ <p class="sub">${nm}${nm==='This delve'?' so far':''} · ${f.lo===f.hi?'B'+f.lo:`B${f.lo} to B${f.hi}`} · ${f.w} of ${f.n} fight${f.n===1?'':'s'} won · ${secStr(f.t)} of fighting</p>
+ <h3 class="ih">The party</h3><div class="rgrid">${hs.sort((a,b)=>dealt(b[1])-dealt(a[1])).map(([id,o])=>{const a=[...S.advs,...S.fallen].find(a=>a.id===+id),c=o.c,hl=rows(o.heal),tk=rows(o.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[c.ults,'ultimates'],[c.intr,'interrupts'],[c.shat,'shatters'],[c.comb,'combustions'],[c.six,'sixes rolled'],[c.setup,'freezes shattered'],[c.dodge,'slams dodged'],[c.brace,'slams braced'],[c.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).join(' · ');
+  return`<section><div class="rwho">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b>${o.n}</b> <span class="sub">${o.cls}, ${kitOf(o).path}${o.fell?`, fell on B${o.fell}`:''}</span><div class="sub">${ch}</div></div></div>
+  <b>${num(dealt(o))} damage${pct(dealt(o),all)}</b>${rows(o.dmg).map(([n,x])=>line(n,x,'var(--acc)',top)).join('')}
+  ${hl.length?`<b>${num(sum(o.heal))} healing</b>${hl.map(([n,x])=>line(n,x,'var(--good)',hm)).join('')}`:''}
+  <b>${num(sum(o.taken))} damage taken</b>${tk.slice(0,4).map(([n,x])=>line(n,x,'#e06a4a',hm)).join('')}${o.cut>1?`<span class="sub">${num(o.cut)} more was prevented</span>`:''}</section>`}).join('')}</div>
+ <h3 class="ih">The enemies</h3><div class="rgrid">${ms.sort((a,b)=>sum(b[1].d)-sum(a[1].d)||b[1].g-a[1].g).map(([n,o])=>{const d=sum(o.d);
+  return`<section><div class="rwho">${o.k?`<img src="${url(monKey({n:o.k},0))}" alt="">`:'<span></span>'}<div><b>${n}</b><div class="sub">${o.p?'Made by the guardian':`${o.s||'None'} slain`}</div></div></div>
+  <b>${num(d)} damage to the party${pct(d,hurt)}</b>${rows(o.d).map(([n,x])=>line(n,x,'#e06a4a',mtop)).join('')}
+  <span class="sub">Took ${num(o.g)} damage</span>${o.x.length?`<span class="b">Brought down ${andList(o.x)}</span>`:''}</section>`}).join('')}</div>`;
 }
 // the game waits while the report is open
 let repDlg=null,repWas=1;
 function openReport(i=0){
- if(!reports.length||repDlg)return;toastEl.hidden=true;repWas=speed;speed=0;dirty=true;
- repDlg=document.createElement('div');repDlg.className='dlg rep';repDlg.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Fight report">${repHTML(i)}</div>`;document.body.append(repDlg);repDlg.querySelector('[data-x]').focus();
+ if(!delves().length||repDlg)return;toastEl.hidden=true;repWas=speed;speed=0;dirty=true;
+ repDlg=document.createElement('div');repDlg.className='dlg rep';repDlg.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Battle report">${repHTML(i)}</div>`;document.body.append(repDlg);repDlg.querySelector('[data-x]').focus();
  repDlg.addEventListener('click',e=>{
   if(e.target===repDlg||e.target.closest('[data-x]')){closeReport();return}
   const b=e.target.closest('[data-r]'),d=repDlg.firstElementChild;if(b){d.innerHTML=repHTML(+b.dataset.r);d.scrollTop=0;d.querySelector('[aria-pressed=true]').focus()}
@@ -3659,12 +3677,11 @@ function openReport(i=0){
 function closeReport(){repDlg.remove();repDlg=null;speed=repWas;dirty=true;$('#repBtn').focus()}
 // how the fights of the last delve went, for its summary
 function fightsHTML(r){
- const l=reports.filter(q=>q.t0===r.t0);if(!l.length)return'';
- const n={};for(const q of l)for(const b of badOf(q)){const k=(b.match(/<b>(.*?)<\/b>/)||[,b])[1].replace(/[\d,.]+/g,'#');(n[k]=n[k]||{c:0,b}).c++}
- const worst=Object.values(n).sort((a,b)=>b.c-a.c).slice(0,3);
- return`<h3 class="ih">The fights</h3><p>${l.filter(q=>q.win).length} of ${l.length} won, ${Math.round(l.reduce((t,q)=>t+q.t,0)/l.length)} seconds on average.</p>${worst.length?`<ul class="rw">${worst.map(w=>`<li>${w.b}</li>`).join('')}</ul>`:''}<button data-openrep>Read the fight reports</button>`
+ const f=r.f;if(!f)return'';
+ const worst=Object.values(f.bad).sort((a,b)=>b.c-a.c).slice(0,3);
+ return`<h3 class="ih">The fights</h3><p>${f.w} of ${f.n} won, ${Math.round(f.t/f.n)} seconds on average.</p>${worst.length?`<ul class="rw">${worst.map(w=>`<li>${w.b}</li>`).join('')}</ul>`:''}<button data-openrep>Read the battle report</button>`
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-openrep]')){const t0=S.last&&S.last.t0;setTab(null);openReport(Math.max(0,reports.findIndex(r=>r.t0===t0)))}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-openrep]')){setTab(null);openReport(delves().length-1)}});
 for(const b of[$('#repBtn'),toastEl])b.addEventListener('click',()=>openReport());
 // tactics can be changed at any time, even in the middle of a fight
 addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.tac,a=k&&S.advs.find(x=>x.id===sheet);if(!a)return;const t=tacOf(a);t[k]=e.target.value;(a.tacs||(a.tacs={}))[a.path]={...t};$('#tacd-'+k).textContent=ENG.tacInfo({path:a.path,cls:a.cls}).find(r=>r.k===k).o[t[k]][1];dirty=true;save()});
@@ -4133,7 +4150,7 @@ const TUT=[
  {id:'sheet',t:'Get to know them',say:'Your adventurers are settling in. Click one of them in the inn to open their character sheet.',goals:[['Click an adventurer in the inn',()=>!!sheet],['Look at their Specialization',()=>!!sheet&&sheetTab==='path']],at:()=>{const a=S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:'#sheet [data-st=path]',more:['The party list works too: click someone to pick them out, then click them again.','Equipment shows what they wear. Click a slot to swap it.','Each class has two paths to choose from. You can switch whenever they are at the inn.','Switching path only changes their four abilities. Three unlock at levels 1, 3 and 6, and one is always on.','Tactics decide who they attack and when they use their best abilities. You can change them at any time, even in a fight.']},
  {id:'send',t:'Send the party down',say:'Time to see the Deepwell. The cellar stairs lead down to it. Click them to give the party their orders.',goals:[['Click the cellar stairs',()=>tab==='roster'||S.advs.some(a=>a.status!=='inn'||a.trips>0)],['Send the party to B1',()=>S.advs.some(a=>a.status!=='inn'||a.trips>0)]],at:()=>[STAIRS.x,STAIRS.y],tab:'roster',glow:'#panel [data-act=send],#panel [data-act=sendall]',more:['They explore, fight and loot on their own. You choose how deep they go.','Each of them takes one potion from the stash before leaving. The tailor can sew belts that hold more.']},
  {id:'lead',t:'Choose who leads',say:'Whoever is at the top of the party list leads: they walk in front and the rest follow. Drag someone else to the top and watch the party fall in behind them.',goals:[['Drag a new leader to the top',()=>!!S.tut.f.lead||S.advs.length<2]],glow:'#party .pf .grip',more:['The leader wears a small gold crown ♛ in the list.','Drag anywhere on a card with a mouse, or by the dots ⠿ on a touchscreen. On a phone the list runs sideways, and the first card leads. On a keyboard, hold Alt and press an arrow key.','Someone sturdy is a good choice: a Warrior at the front meets trouble first.','You can change the order at any time, even while they are in the dungeon.']},
- {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Drag the dungeon map to look around, and use + and − to zoom.','Someone badly hurt drinks a potion. If the party comes out of a fight in bad shape with none left, it turns back.','Monsters wait in bands. When a monster\'s bar fills, something nasty follows: red ground means a blow is coming.','After a fight, Fight report at the top of the screen shows what went well, what went badly and what to try.','Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
+ {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['Drag the dungeon map to look around, and use + and − to zoom.','Someone badly hurt drinks a potion. If the party comes out of a fight in bad shape with none left, it turns back.','Monsters wait in bands. When a monster\'s bar fills, something nasty follows: red ground means a blow is coming.','After a fight, Battle report at the top of the screen shows who did what in this delve, and which monsters hurt the party most.','Gold pays for nearly everything. Materials are for crafting and potions.','Each person carries a few pieces of gear. When everyone is full, they head home.','Every dawn you pay board: 2 gold for each adventurer.']},
  {id:'stash',t:'Sort the loot',say:'Everything they found is in the stash chests. A green ▲ marks something better than what somebody is wearing.',goals:[['Open the stash',()=>tab==='stash'],['Equip any ▲ upgrades',()=>!!S.tut.f.eq||!S.stash.some(i=>upFor(i).length)]],at:[21,13],tab:'stash',glow:'#pop .inv:has(.upm)',more:['Select an item to compare it with what each person wears. You can only swap gear while they are at the inn.','A character sheet also has "Equip best from stash", which does it in one click.','"Sell non-upgrades" clears out whatever nobody needs.']},
  {id:'healer',t:'Stock up on potions',say:'Sister Maren has moved in. She brews potions from herbs, and can do it without being asked.',goals:[['Talk to Sister Maren',()=>tab==='heal'],['Turn on auto-brew',()=>!!S.autoPot]],at:'healer',tab:'heal',glow:'#pop [data-act=autopot][data-v="1"]',more:['Potions keep people alive in a hard fight. Clerics also tend wounds between fights, but only so many times per delve.','Auto-brew keeps enough ready for everyone, as long as you have the herbs.','Each person carries one potion. The tailor can sew belts that hold more.','If everyone falls, Maren brings the party\'s leader back for free.']},
  {id:'staff',t:'Hire your first artisan',say:'The common room was full after your first delve, so there is gold to spend. The workshops in the crafting hall are empty. Wick can hire an artisan to fill one, and they make gear for your party.',goals:[['Hire someone from Wick',()=>proN()>=1]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Blacksmith: metal weapons and armor. Leatherworker: bows, leather and bigger packs. Tailor: cloth. Jeweler: rings and amulets.','Look at who is in your party, then hire whoever makes gear for them. The blacksmith can outfit both a Warrior and a Cleric.','Each hire costs more than the last, and later ones wait until you have been deeper.']},
@@ -4148,7 +4165,7 @@ const TUT=[
  {id:'upgrade',t:'Upgrade a workshop',say:'A higher-level artisan makes stronger gear, and good quality comes up more often.',goals:[['Upgrade any artisan to level 2',()=>TRK.some(k=>stnOf(k)>=2)]],at:()=>TRK.find(k=>hasPro(k)&&RECIPES().some(r=>r.hall===k&&canPay(r)))||TRK.find(hasPro)||'steward',tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:['Upgrades need gold, materials and gems. Each artisan levels up separately.','The window shows how your chances will change before you pay.']},
  {id:'stats',t:'See how you are doing',say:'The stats board keeps count of everything, with each adventurer\'s record and your trophies.',goals:[['Open the stats board',()=>tab==='stats']],at:[15,7],more:['The plaques on the left side of that wall show your proudest kills.']},
  {id:'prep',t:'Prepare for the guardian',say:'A guardian waits on B10 and blocks the stairs. It is far tougher than anything above it, so spend a few days levelling up and finding better gear first.',goals:[['Reach B9',()=>S.deepest>=9,()=>`B${Math.min(9,S.deepest)}/B9`],['Have a party of four',()=>S.advs.length>=4||S.bossKills>0,()=>`${Math.min(4,S.advs.length)}/4`],['Average level 17',()=>lvAvg()>=17||S.bossKills>0,()=>`Lv ${Math.floor(Math.min(17,lvAvg()))}/17`]],more:['Fill all the beds you can afford, and have potions ready for everyone. The tailor can sew belts that hold more.','Equip your upgrades, and serve a meal that day.','A Warrior and a Cleric make this fight much easier. Without either, expect to lose people.']},
- {id:'boss',t:'Defeat the guardian of B10',say:'Set the floor to B10 and let them at it. Red ground means a crushing blow is coming; a filling gold bar is its dread pulse, which can be interrupted. At half health he calls his fallen helpers back, and that can be interrupted too.',goals:[['Defeat the B10 guardian',()=>S.bossKills>0]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['A Guardian braces against the crushing blow. Others try to step out of it.','Its dread pulse hits everyone. Set someone\'s skill to "Hold it to interrupt or shatter" to stop it.','If it goes badly, the Fight report says why.','It calls waves of servants as it weakens, so bring a full party.','It heals once you leave, so it has to fall in one go. If they lose, change their tactics, level up and improve their gear before trying again.']},
+ {id:'boss',t:'Defeat the guardian of B10',say:'Set the floor to B10 and let them at it. Red ground means a crushing blow is coming; a filling gold bar is its dread pulse, which can be interrupted. At half health he calls his fallen helpers back, and that can be interrupted too.',goals:[['Defeat the B10 guardian',()=>S.bossKills>0]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['A Guardian braces against the crushing blow. Others try to step out of it.','Its dread pulse hits everyone. Set someone\'s skill to "Hold it to interrupt or shatter" to stop it.','If it goes badly, the Battle report shows what hurt you.','It calls waves of servants as it weakens, so bring a full party.','It heals once you leave, so it has to fall in one go. If they lose, change their tactics, level up and improve their gear before trying again.']},
  {id:'end',t:'The Deepwell is yours',say:'You did it! The Deepwell goes down 100 floors, with a guardian on every tenth. Beat one and a portal opens past the floors you have cleared, into a new part of the dungeon with its own resources.',goals:[],more:['Portals: beating the B10 guardian links B1 straight to B11. The B20 guardian links B11 to B21, and so on down. The party uses these waystones on their own, both going down and coming home.','Resources: every ten floors has its own ore, herb, hide and gem, found nowhere else. They make stronger gear and potions, and let you upgrade your workshops further.','Dangers: each part has new monsters and a twist of its own, such as freezing cold or webs. A banner tells you when the party arrives.','Rare gear starts to appear now, epic from B50 and legendary from B70.','The last guardian waits on B100. Come and ask me if you want to hear any of this again.']},
 ];
 // lessons that wait for something to happen, and then go first
@@ -4257,6 +4274,7 @@ function renderUI(){
  let fh='';for(let d=1;d<=maxF;d++){const n=S.advs.filter(a=>a.status==='dungeon'&&a.floor===d).length;const zz=ZONES[zoneOf(d)];fh+=`<button data-floor="${d}" class="${S.view===d?'on':''}" style="box-shadow:inset 0 -2px 0 ${zz.c}" title="${zz.n}${sealed(S.floors[d])?` · the ${bossOf(S.floors[d]).n} guards the stairs down`:''}">B${d}${sealed(S.floors[d])?' ☠':''}${S.floors[d]&&(portalTo(S.floors[d],true)||portalTo(S.floors[d],false))?' ◈':''}${n?' · '+n+' @':''}</button>`}
  // a hundred floors would crowd out the map, so the buttons scroll, and follow the floor on show
  {const F=$('#floors'),k=S.view+'/'+maxF;if(F.dataset.h!==fh&&!fdrag){const st=F.scrollLeft;F.innerHTML=fh;F.scrollLeft=st;F.dataset.h=fh;floorEnds()}if(F.dataset.k!==k&&!fdrag){F.dataset.k=k;const b=F.querySelector('.on');if(b){const r=b.getBoundingClientRect(),q=F.getBoundingClientRect();F.scrollLeft+=r.left-q.left-(q.width-r.width)/2}}}
+ $('#repBtn').disabled=!delves().length;
  if(!pDown){const html=partyHTML();if(html!==lastParty){$('#party').innerHTML=html;lastParty=html;tickKits(0)}}
  const fl=S.floors[S.view];
  $('#hint').textContent=fl&&fl.seen.some(Boolean)?'':S.advs.length?'Unexplored. Click the cellar stairs in the inn to send your party down.':S.beds?'Nobody to send down yet. Click the recruiting board in the inn to hire adventurers.':'Nobody to send down yet. Talk to Wick, the steward, in the inn to build a bed.';
@@ -4444,7 +4462,7 @@ $('#newBtn').addEventListener('click',()=>{
  const d=document.createElement('div');d.className='dlg';
  d.innerHTML=`<div><h2>Start a new game?</h2><p>Your inn, adventurers and every dungeon floor will be lost.</p><div class="row"><button class="go" id="ngYes">Start over</button><button id="ngNo">Keep playing</button></div></div>`;
  document.body.append(d);
- d.addEventListener('click',e=>{if(e.target.id==='ngYes'){fights.clear();reports.length=0;lastView=null;$('#repBtn').disabled=true;toastEl.hidden=true;for(const k in decals)delete decals[k];newGame();save();cam.x=W/2;cam.y=H/2}if(e.target.id==='ngYes'||e.target.id==='ngNo'||e.target===d)d.remove()});
+ d.addEventListener('click',e=>{if(e.target.id==='ngYes'){fights.clear();lastView=null;toastEl.hidden=true;for(const k in decals)delete decals[k];newGame();save();cam.x=W/2;cam.y=H/2}if(e.target.id==='ngYes'||e.target.id==='ngNo'||e.target===d)d.remove()});
 });
 document.addEventListener('keydown',e=>{
  if(e.target.closest('select,input,textarea'))return;

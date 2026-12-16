@@ -89,11 +89,11 @@ Half the usual defence halves the armour, and double the usual defence doubles i
 
 See [Monsters](monsters.md) for the five jobs monsters do.
 
-## The fight report
+## The battle report
 
-Press **Fight report** at the top of the screen, or the note that appears when a fight ends. It keeps the last 25 fights until you close the game. The [delve summary](party-and-delving.md#the-summary) sums up a whole trip.
+Press **Battle report** at the top of the screen, or the note that appears when a fight ends. It adds up every fight of the delve: the one under way, and the last one that saw any fighting. The [delve summary](party-and-delving.md#the-summary) sums up a whole trip.
 
-It shows who did what: damage, healing, and what hurt each person, then every key moment. It is the quickest way to see why a fight was lost.
+**The party** shows each person's damage, healing, and what hurt them. **The enemies** shows how many of each monster were slain, how much they hurt the party and with which attacks, and who they brought down. It is the quickest way to see why a delve went badly.
 
 ## Staying alive
 

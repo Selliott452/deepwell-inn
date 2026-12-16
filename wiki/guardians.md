@@ -74,7 +74,7 @@ Between these, a guardian takes turns between the crushing blow and the dread pu
 6. **Check their [tactics](classes.md#tactics).** One person set to "Hold it to interrupt or shatter" stops far more dread pulses.
 7. Set the floor and send them. Near a guardian, people drink at half health, and fall back below 35% if they have no potions.
 
-If they are driven off, read the [fight report](combat.md#the-fight-report) to see what hurt them. Then gain a few levels and better gear before trying again. The guardian will have healed.
+If they are driven off, read the [battle report](combat.md#the-battle-report) to see what hurt them. Then gain a few levels and better gear before trying again. The guardian will have healed.
 
 ## Rewards
 

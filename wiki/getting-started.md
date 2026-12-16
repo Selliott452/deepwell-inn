@@ -43,7 +43,7 @@ Each floor has a level. A full party at that level can usually handle it, if the
 | B70 | 108 |
 | B100 | 153 |
 
-- If they keep turning back badly hurt, set a shallower floor for a while, and read the [fight report](combat.md#the-fight-report) to see why.
+- If they keep turning back badly hurt, set a shallower floor for a while, and read the [battle report](combat.md#the-battle-report) to see why.
 - If nothing hurts them, go deeper. Floors far above their level teach them less.
 - Before a guardian, stop and prepare. The B10 guardian is best fought at level 18 or higher, with four or more people. See [Guardians](guardians.md).
 

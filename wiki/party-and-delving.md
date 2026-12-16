@@ -71,7 +71,7 @@ It always stops on the floor before a guardian. That fight is your call. A note 
 
 ## The summary
 
-A window opens when the last person is home. It shows the deepest floor, kills, gold, gear, materials, each person's experience and damage, any upgrades found, and how the fights went. **Read the fight reports** opens the [details](combat.md#the-fight-report). You can switch it off for Auto delves. The latest one is always on the stats board under **Last delve**.
+A window opens when the last person is home. It shows the deepest floor, kills, gold, gear, materials, each person's experience and damage, any upgrades found, and how the fights went. **Read the battle report** opens the [details](combat.md#the-battle-report). You can switch it off for Auto delves. The latest one is always on the stats board under **Last delve**.
 
 ---
 

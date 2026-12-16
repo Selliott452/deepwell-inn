@@ -46,7 +46,7 @@ An ability they haven't learned yet shows the level it unlocks at. Beside the [t
 The bar shows the day, your gold and your deepest floor, with four buttons:
 
 - **Pause** or **Play**
-- **Fight report**, which shows [how recent fights went](combat.md#the-fight-report)
+- **Battle report**, which adds up [all the fights of a delve](combat.md#the-battle-report)
 - **Sound: on** or **off**
 - **New game**, which asks first and then erases your inn for good
 
@@ -55,7 +55,7 @@ The bar shows the day, your gold and your deepest floor, with four buttons:
 | Window | What's in it |
 | --- | --- |
 | Character sheet | **Summary** for their trait, rarity, class and what that class brings before gear, **Equipment** for what they wear, and **Specialization** for both paths, their four abilities and [tactics](classes.md#tactics). It opens on the tab you used last. The tabs down its left side (along the top on a phone) switch between adventurers |
-| Fight report | Who did what in recent fights |
+| Battle report | What the party and the enemies did over a whole delve |
 | Stash | Everything you own, with filters, sorting and comparisons |
 | Stats board | **Overview**, **Last delve**, **Adventurers** and **Trophies** |
 | Calendar | The month, with today marked |
