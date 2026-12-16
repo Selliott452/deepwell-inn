@@ -312,8 +312,11 @@ body.shake{animation:cfxShake .45s}
 </style>
 <style>
 #ftoast{position:absolute;left:10px;bottom:32px;max-width:calc(100% - 124px);background:#0b0405e0;z-index:1;text-align:left}#ftoast[hidden]{display:none}
-@media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}.mus button{flex:1}}
-.mus{display:flex;align-items:center;gap:8px}.mus input{width:84px;height:40px;margin:0;accent-color:var(--acc);cursor:pointer}.mus input[hidden]{display:none}.mus input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+@media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
+header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;right:16px;width:40px;height:40px;padding:0;display:grid;place-items:center}#optBtn[aria-expanded=true]{background:#ffffff22}
+#optMenu{position:absolute;top:54px;right:16px;z-index:30;width:270px;padding:8px 14px 14px;background:#2a1014;border:1px solid #ffffff33;border-radius:10px;box-shadow:0 12px 30px #000a}#optMenu[hidden]{display:none}
+#optMenu label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;cursor:pointer}#optMenu input{accent-color:var(--acc);margin:0;cursor:pointer}#optMenu input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#optMenu [type=checkbox]{width:22px;height:22px}#optMenu [type=range]{width:120px;height:40px}#volBtn{display:flex;align-items:center;justify-content:space-between;width:calc(100% + 16px);min-height:44px;margin:0 -8px;padding:0 8px;border-color:transparent;background:none}#volBtn i{width:9px;height:9px;margin-right:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(-45deg)}#volBtn[aria-expanded=true] i{transform:translateY(-3px) rotate(45deg)}#volMenu{padding:2px 10px;margin-bottom:4px;background:#0000004d;border-radius:8px}#newBtn{width:100%;margin-top:8px}
+@media(max-width:700px){header .speed{margin-right:-52px}}
 .g{color:var(--good)}.b{color:var(--bad)}.cbuy{flex:none;font-weight:700}.cbuy:not(.go):disabled{opacity:.75}.mbuy{display:inline-flex;align-items:center;gap:12px}.tpcr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;font-size:14px}.tpcr b:nth-child(3n+2){text-align:right}.sts{grid-template-columns:auto auto}.sts dd{white-space:nowrap}.sts small{color:var(--dim);font-weight:400}.tpr{display:flex;justify-content:space-between;gap:18px;font-size:14px}.tpr b{white-space:nowrap}.tpr .dn{color:var(--bad)}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
 .tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
@@ -341,8 +344,16 @@ body.shake{animation:cfxShake .45s}
  <div class="speed" role="group" aria-label="Game controls">
   <button id="playBtn">Pause</button>
   <button id="repBtn" disabled>Battle report</button>
-  <button id="muteBtn" data-act="mute" aria-pressed="true">Sound: on</button>
-  <span class="mus"><button id="musBtn" aria-pressed="true">Music: on</button><input id="musVol" type="range" min="5" max="100" step="5" aria-label="Music volume"></span>
+ </div>
+ <button id="optBtn" aria-label="Settings" aria-expanded="false" aria-controls="optMenu"><svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 0h4v2h2v1h1v1h1v2h2v4h-2v2h-1v1h-1v1h-2v2H6v-2H4v-1H3v-1H2v-2H0V6h2V4h1V3h1V2h2zM6 5v1H5v4h1v1h4v-1h1V6h-1V5z"/></svg></button>
+ <div id="optMenu" role="group" aria-label="Settings" hidden>
+  <label>Sound effects<input type="checkbox" id="sfxOn"></label>
+  <label>Music<input type="checkbox" id="musOn"></label>
+  <button id="volBtn" aria-expanded="false" aria-controls="volMenu">Volume<i aria-hidden="true"></i></button>
+  <div id="volMenu" role="group" aria-label="Volume" hidden>
+   <label>Sound effects<input type="range" id="sfxVol" min="0" max="100" step="5"></label>
+   <label>Music<input type="range" id="musVol" min="0" max="100" step="5"></label>
+  </div>
   <button id="newBtn">New game</button>
  </div>
 </header>
@@ -1970,7 +1981,10 @@ const decals={};
 function stain(f,x,y,c,n=2){const l=decals[f]||(decals[f]=[]);for(let i=0;i<n;i++)l.push({x:x+.2+Math.random()*.6,y:y+.55+Math.random()*.38,r:.05+Math.random()*.11,c});if(l.length>240)l.splice(0,l.length-240)}
 // tiny synthesizer: every sound effect is generated, nothing is downloaded (the music further down is a file)
 let actx=null,master=null;const lastS={};
-function initAudio(){if(actx)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.45;master.connect(actx.destination)}catch(e){actx=null}}
+// the two sliders, 0 to 100. With both in the middle the music sits just under the effects
+const VOL={sfx:50,music:50};for(const k in VOL)try{const v=parseInt(localStorage.getItem('deepwell-vol-'+k));if(v>=0&&v<=100)VOL[k]=v}catch(e){}
+const sfxVol=()=>.45*VOL.sfx/50,musVol=()=>.0625*(VOL.music/50)**2;
+function initAudio(){if(actx)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=sfxVol();master.connect(actx.destination)}catch(e){actx=null}}
 document.addEventListener('pointerdown',()=>{if(muted)return;if(!actx)initAudio();else if(actx.state==='suspended')actx.resume()},{passive:true});
 function tone(f0,f1,dur,type,vol,delay=0){const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02)}
 let nbuf=null;
@@ -2001,22 +2015,33 @@ function sfx(k,f){
  const now=performance.now();if(now-(lastS[k]||0)<(speed>2?110:55))return;lastS[k]=now;
  try{SFX[k]()}catch(e){}
 }
-const muteBtn=document.getElementById('muteBtn');
-function setMuteUI(){if(muteBtn){muteBtn.textContent=muted?'Sound: off':'Sound: on';muteBtn.setAttribute('aria-pressed',String(!muted))}}
-setMuteUI();
-// background music: one looping file, fetched only once it is wanted. Browsers allow it to start only after a click or key press
-{const au=new Audio(),btn=document.getElementById('musBtn'),vol=document.getElementById('musVol');au.preload='none';au.loop=true;au.src='music/deepwell-inn.mp3';
- const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
- let on=get('deepwell-music')?get('deepwell-music')==='1':!muted,touched=false;   // someone who plays with sound off starts with music off too
- const v0=+get('deepwell-music-vol');vol.value=v0>=5&&v0<=100?v0:50;
- const level=()=>{au.volume=(vol.value/100)**2},ui=()=>{btn.textContent=on?'Music: on':'Music: off';btn.setAttribute('aria-pressed',String(on));vol.disabled=!on};
- const sync=()=>{if(on&&touched&&!document.hidden){if(au.paused)au.play().catch(()=>{})}else au.pause()};
- level();if(au.volume===1&&vol.value<100)vol.hidden=true;   // iPhones only follow the volume buttons
- ui();
- btn.addEventListener('click',()=>{on=!on;touched=true;put('deepwell-music',on?'1':'0');ui();sync()});
- vol.addEventListener('input',()=>{level();put('deepwell-music-vol',vol.value)});
- for(const t of['click','keydown'])document.addEventListener(t,e=>{if(btn.contains(e.target))return;touched=true;sync()},true);
+// background music: one file, fetched only once it is wanted. Browsers allow it to start only after a click or key press.
+// Two players take turns: the next one fades in under the last seconds of the one before, so there is no gap where it starts over
+{const el=id=>document.getElementById(id),put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},OVER=7,IN=3,OUT=5;
+ const pl=[0,1].map(()=>{const au=new Audio('music/deepwell-inn.mp3');au.preload='none';return{au,g:null}});let cur=0,clock=0;
+ let on=!muted,touched=false;try{const m=localStorage.getItem('deepwell-music');if(m)on=m==='1'}catch(e){}   // someone who plays with sound off starts with music off too
+ const probe=pl[1].au;probe.volume=.5;const fixed=probe.volume!==.5;   // iPhones ignore the volume of a file, so there the music goes through the synthesizer's mixer
+ const left=p=>p.au.duration-p.au.currentTime,curve=x=>Math.sin(Math.PI/2*clamp(x,0,1));
+ const level=()=>{if(master)master.gain.value=sfxVol();for(const p of pl){const l=left(p),v=musVol()*curve(p.au.currentTime/IN)*(l>=0?curve((l-OVER+OUT)/OUT):1);if(p.g)p.g.gain.value=v;else if(!fixed)p.au.volume=Math.min(1,v)}};
+ const start=p=>{p.au.play().catch(()=>{})};
+ const turn=()=>{const p=pl[cur];if(p.au.ended||left(p)<=OVER){cur=1-cur;pl[cur].au.currentTime=0;level();start(pl[cur])}level()};
+ const sync=()=>{
+  if(!on||!touched||document.hidden){for(const p of pl)p.au.pause();clearInterval(clock);clock=0;return}
+  if(fixed){initAudio();if(!actx)return;if(actx.state!=='running')actx.resume();
+   if(!pl[0].g)for(const p of pl){p.g=actx.createGain();p.g.gain.value=0;actx.createMediaElementSource(p.au).connect(p.g).connect(actx.destination);if(p!==pl[cur])p.au.play().then(()=>{if(p!==pl[cur]){p.au.pause();p.au.currentTime=0}}).catch(()=>{})}}   // and a player has to be started once by a tap before it can start by itself
+  level();for(const p of pl)if(p.au.paused&&!p.au.ended&&(p===pl[cur]||p.au.currentTime>0))start(p);
+  if(!clock)clock=setInterval(turn,50)};
+ el('sfxOn').checked=!muted;el('musOn').checked=on;el('sfxVol').value=VOL.sfx;el('musVol').value=VOL.music;level();
+ el('sfxOn').addEventListener('change',e=>{muted=!e.target.checked;put('deepwell-mute',muted?'1':'0');if(!muted){initAudio();if(actx)actx.resume()}});
+ el('musOn').addEventListener('change',e=>{on=e.target.checked;touched=true;put('deepwell-music',on?'1':'0');sync()});
+ for(const k in VOL)el(k==='sfx'?'sfxVol':'musVol').addEventListener('input',e=>{VOL[k]=+e.target.value;put('deepwell-vol-'+k,VOL[k]);level()});
+ el('sfxVol').addEventListener('change',()=>sfx('chime'));   // so they can hear how loud it is
+ for(const t of['click','keydown'])document.addEventListener(t,()=>{touched=true;sync()},true);
  document.addEventListener('visibilitychange',sync)}
+function optMenu(open){document.getElementById('optMenu').hidden=!open;document.getElementById('optBtn').setAttribute('aria-expanded',String(open))}
+document.getElementById('volBtn').addEventListener('click',e=>{const m=document.getElementById('volMenu');m.hidden=!m.hidden;e.currentTarget.setAttribute('aria-expanded',String(!m.hidden))});
+document.getElementById('optBtn').addEventListener('click',()=>optMenu(document.getElementById('optMenu').hidden));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#optMenu,#optBtn'))optMenu(false)});
 
 // ---------- combat ----------
 // running totals for the stats board
@@ -4613,7 +4638,6 @@ document.addEventListener('click',e=>{
  if(act==='gstop'){S.noStop=S.noStop?0:1;dirty=true;return}
  if(act==='prog'){S.prog=S.prog?0:1;dirty=true;return}
  if(act==='stattab'){statTab=b.dataset.v;dirty=true;return}
- if(act==='mute'){muted=!muted;try{localStorage.setItem('deepwell-mute',muted?'1':'0')}catch(e){}if(!muted){initAudio();if(actx)actx.resume()}setMuteUI();return}
  if(act!=='dis'&&confirmDis){confirmDis=null;dirty=true}
  if(act==='keep')return;
  const sa=advOf(sheet);
@@ -4824,13 +4848,14 @@ $('#sheet').addEventListener('keydown',e=>{
 addEventListener('pointerup',()=>endDrag(true));
 addEventListener('pointercancel',()=>{endDrag(false);pDown=false});
 addEventListener('click',e=>{if(eatClick){eatClick=false;e.stopPropagation();e.preventDefault()}},true);
-$('#newBtn').addEventListener('click',()=>{
+$('#newBtn').addEventListener('click',()=>{optMenu(false);
  const d=document.createElement('div');d.className='dlg';
  d.innerHTML=`<div><h2>Start a new game?</h2><p>Your inn, adventurers and every dungeon floor will be lost.</p><div class="row"><button class="go" id="ngYes">Start over</button><button id="ngNo">Keep playing</button></div></div>`;
  document.body.append(d);
  d.addEventListener('click',e=>{if(e.target.id==='ngYes'){fights.clear();lastView=null;toastEl.hidden=true;for(const k in decals)delete decals[k];newGame();save();cam.x=W/2;cam.y=H/2}if(e.target.id==='ngYes'||e.target.id==='ngNo'||e.target===d)d.remove()});
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('#optMenu').hidden){optMenu(false);$('#optBtn').focus();return}
  if(e.target.closest('select,input,textarea'))return;
  if(e.key==='Escape'&&flrDlg){closeFloors();return}
  if(e.key==='Escape'&&repDlg){closeReport();return}

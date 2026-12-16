@@ -49,9 +49,11 @@ The bar shows the day, your gold and your deepest floor, with these controls:
 
 - **Pause** or **Play**
 - **Battle report**, which adds up [all the fights of a delve](combat.md#the-battle-report)
-- **Sound: on** or **off**, for the sound effects
-- **Music: on** or **off**, with a slider for how loud it is. It starts at your first click and stops while the game is in a background tab. iPhones and iPads have no slider, as the music follows the volume buttons there
-- **New game**, which asks first and then erases your inn for good
+- The **gear** at the top right, which opens the settings:
+  - **Sound effects** on or off
+  - **Music** on or off. It starts at your first click and stops while the game is in a background tab
+  - **Volume**, which opens a slider each for the sound effects and the music
+  - **New game**, which asks first and then erases your inn for good
 
 ## Windows
 
