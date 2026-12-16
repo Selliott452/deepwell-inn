@@ -56,7 +56,7 @@ Each floor has a level. A full party at that level can usually handle it, if the
 - Every dawn you pay **2 gold board** for each adventurer, plus any food and drink you serve.
 - Your gold can go below zero. Nobody leaves, but you can't buy anything until it recovers.
 - Artisans work the materials of one [zone](dungeon.md#zones) at a time, so keep having Wick upgrade them as you go deeper. Each upgrade brings new things to make.
-- The game saves in your browser by itself. Clearing your browser data clears your inn.
+- The game saves in your browser by itself. Clearing your browser data clears your inn. **Export save**, behind the gear at the top right, gives you a [copy to keep](controls.md#saving).
 
 ---
 

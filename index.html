@@ -315,7 +315,8 @@ body.shake{animation:cfxShake .45s}
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
 header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;right:16px;width:40px;height:40px;padding:0;display:grid;place-items:center}#optBtn[aria-expanded=true]{background:#ffffff22}
 #optMenu{position:absolute;top:54px;right:16px;z-index:30;width:270px;padding:8px 14px 14px;background:#2a1014;border:1px solid #ffffff33;border-radius:10px;box-shadow:0 12px 30px #000a}#optMenu[hidden]{display:none}
-#optMenu label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;cursor:pointer}#optMenu input{accent-color:var(--acc);margin:0;cursor:pointer}#optMenu input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#optMenu [type=checkbox]{width:22px;height:22px}#optMenu [type=range]{width:120px;height:40px}#volBtn{display:flex;align-items:center;justify-content:space-between;width:calc(100% + 16px);min-height:44px;margin:0 -8px;padding:0 8px;border-color:transparent;background:none}#volBtn i{width:9px;height:9px;margin-right:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(-45deg)}#volBtn[aria-expanded=true] i{transform:translateY(-3px) rotate(45deg)}#volMenu{padding:2px 10px;margin-bottom:4px;background:#0000004d;border-radius:8px}#newBtn{width:100%;margin-top:8px}
+#optMenu label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;cursor:pointer}#optMenu input{accent-color:var(--acc);margin:0;cursor:pointer}#optMenu input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#optMenu [type=checkbox]{width:22px;height:22px}#optMenu [type=range]{width:120px;height:40px}#volBtn{display:flex;align-items:center;justify-content:space-between;width:calc(100% + 16px);min-height:44px;margin:0 -8px;padding:0 8px;border-color:transparent;background:none}#volBtn i{width:9px;height:9px;margin-right:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(-45deg)}#volBtn[aria-expanded=true] i{transform:translateY(-3px) rotate(45deg)}#volMenu{padding:2px 10px;margin-bottom:4px;background:#0000004d;border-radius:8px}#newBtn{width:100%;margin-top:8px}.svb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.svb button{padding:8px 4px}
+.dlg>.svd{width:min(440px,calc(100vw - 20px));max-width:none;display:grid;gap:12px}.svd h2,.svd p{margin:0}.svd textarea{width:100%;height:96px;resize:vertical;font:13px/1.4 ui-monospace,monospace;color:inherit;background:#0005;border:1px solid #ffffff33;border-radius:6px;padding:8px;word-break:break-all}.svd textarea:focus-visible{outline:2px solid var(--acc)}.svd .sub:empty{display:none}
 @media(max-width:700px){header .speed{margin-right:-52px}}
 .g{color:var(--good)}.b{color:var(--bad)}.cbuy{flex:none;font-weight:700}.cbuy:not(.go):disabled{opacity:.75}.mbuy{display:inline-flex;align-items:center;gap:12px}.tpcr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;font-size:14px}.tpcr b:nth-child(3n+2){text-align:right}.sts{grid-template-columns:auto auto}.sts dd{white-space:nowrap}.sts small{color:var(--dim);font-weight:400}.tpr{display:flex;justify-content:space-between;gap:18px;font-size:14px}.tpr b{white-space:nowrap}.tpr .dn{color:var(--bad)}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
@@ -354,6 +355,7 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
    <label>Sound effects<input type="range" id="sfxVol" min="0" max="100" step="5"></label>
    <label>Music<input type="range" id="musVol" min="0" max="100" step="5"></label>
   </div>
+  <div class="svb"><button id="expBtn">Export save</button><button id="impBtn">Import save</button></div>
   <button id="newBtn">New game</button>
  </div>
 </header>
@@ -4848,6 +4850,48 @@ $('#sheet').addEventListener('keydown',e=>{
 addEventListener('pointerup',()=>endDrag(true));
 addEventListener('pointercancel',()=>{endDrag(false);pDown=false});
 addEventListener('click',e=>{if(eatClick){eatClick=false;e.stopPropagation();e.preventDefault()}},true);
+// ---------- moving a save to another browser ----------
+// a save as one line of text: what save() keeps, zipped where the browser can. The same text goes in the file and on the clipboard
+const SAVETAG='DEEPWELL2:';
+const zip=async(u,k)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(k)).arrayBuffer());
+async function packSave(){
+ const u=new TextEncoder().encode(JSON.stringify(S,(k,v)=>k==='vis'?undefined:v)),gz=typeof CompressionStream==='function',b=gz?await zip(u,new CompressionStream('gzip')):u;
+ let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return SAVETAG+(gz?'z':'p')+btoa(t);
+}
+// reads such a text back, or gives null. Saves get passed around, so anything that could turn into markup is taken out
+async function unpackSave(t){
+ try{
+  t=t.replace(/\s+/g,'');if(!t.startsWith(SAVETAG))return null;const k=t[SAVETAG.length];let b=Uint8Array.from(atob(t.slice(SAVETAG.length+1)),c=>c.charCodeAt(0));if(k==='z')b=await zip(b,new DecompressionStream('gzip'));
+  const s=JSON.parse(new TextDecoder().decode(b),(k,v)=>{if(typeof v==='string')return v.replace(/[<>"]/g,'');if(v&&typeof v==='object'&&!Array.isArray(v))for(const q of Object.keys(v))if(/[<>"]/.test(q))delete v[q];return v});
+  const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+  if(s.v!==1||!['advs','recruits','stash','log','pots','fallen'].every(k=>Array.isArray(s[k]))||!['mats','floors','halls','tut','stats','trophies'].every(k=>obj(s[k]))||!['tick','day','gold','deepest','nextId','beds'].every(k=>Number.isFinite(s[k])))return null;
+  s.res=Array.isArray(s.res)?s.res:[];return s}catch(e){return null}
+}
+const leaveInn=()=>{fights.clear();lastView=null;toastEl.hidden=true;bossBanner=null;fxs=[];anims.clear();sheet=null;setTab(null);for(const k in decals)delete decals[k];cam.x=W/2;cam.y=H/2;dirty=logDirty=true};
+// swaps the inn for another. If the game can't show it, the old one comes straight back
+function useSave(s){const was=S;try{leaveInn();S=s;renderUI();renderLog();for(let i=0;i<3;i++)tick();drawInn(performance.now());drawDun(performance.now());save();return true}catch(e){S=was;leaveInn();save();return false}}
+const innLine=s=>`day ${num(s.day)}, ${num(s.gold)} gold, deepest floor B${num(s.deepest)}, ${s.advs.length} ${s.advs.length===1?'adventurer':'adventurers'}`;
+function saveDlg(html){
+ optMenu(false);const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="svd" role="dialog" aria-modal="true" aria-label="Your save">${html}</div>`;document.body.append(d);
+ const shut=()=>{d.remove();$('#optBtn').focus()};d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))shut()});d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut()}});return d;
+}
+$('#expBtn').addEventListener('click',async()=>{
+ const line=innLine(S),name=`deepwell-inn-day-${S.day}.txt`,code=await packSave();
+ const d=saveDlg(`<h2>Export save</h2><p>Your inn: ${line}.</p><p class="sub">Keep the file or the text somewhere safe. Import save, in this same menu, brings the inn back in any browser.</p><textarea readonly aria-label="Your save as text"></textarea><div class="row"><button class="go" data-f>Download file</button><button data-c>Copy text</button><button data-x>Close</button></div><p class="sub" role="status"></p>`);
+ const ta=d.querySelector('textarea'),say=t=>{d.querySelector('[role=status]').textContent=t};ta.value=code;d.querySelector('[data-f]').focus();
+ d.querySelector('[data-f]').addEventListener('click',()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);say(`Saving ${name}. If no file appears, copy the text instead.`)});
+ d.querySelector('[data-c]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code);say('Copied.')}catch(e){ta.focus();ta.select();say('Press Ctrl+C, or Copy on a phone: the text is selected.')}});
+});
+$('#impBtn').addEventListener('click',()=>{
+ const d=saveDlg(`<h2>Import save</h2><p>Choose a save file, or paste the text of one.</p><input type="file" accept=".txt,text/plain" hidden><textarea aria-label="Save text" placeholder="${SAVETAG}…" spellcheck="false"></textarea><div class="row"><button class="go" data-f>Choose file</button><button data-n>Use pasted text</button><button data-x>Cancel</button></div><p class="sub" role="status"></p>`);
+ const file=d.querySelector('input'),ta=d.querySelector('textarea'),box=d.firstChild;
+ const check=async t=>{
+  const s=await unpackSave(t),st=d.querySelector('[role=status]');if(!s){st.textContent=t.trim()?"That isn't a complete Deepwell Inn save. Your inn hasn't changed.":'Paste the text of a save first.';return}
+  box.innerHTML=`<h2>Replace your inn?</h2><p><b>From the save:</b> ${innLine(s)}.</p><p><b>Your inn now:</b> ${innLine(S)}.</p><p class="sub">Your inn now will be lost. To keep it, cancel and export it first.</p><div class="row"><button class="go" data-y>Replace it</button><button data-x>Cancel</button></div><p class="sub" role="status"></p>`;
+  box.querySelector('[data-x]').focus();box.querySelector('[data-y]').addEventListener('click',e=>{if(useSave(s)){d.remove();$('#optBtn').focus()}else{e.target.disabled=true;box.querySelector('[role=status]').textContent="That save can't be opened. Your inn hasn't changed."}})};
+ d.querySelector('[data-f]').addEventListener('click',()=>file.click());file.addEventListener('change',async()=>{const f=file.files[0];if(f){await check(f.size<2e7?await f.text():'?');file.value=''}});
+ d.querySelector('[data-n]').addEventListener('click',()=>check(ta.value));d.querySelector('[data-f]').focus();
+});
 $('#newBtn').addEventListener('click',()=>{optMenu(false);
  const d=document.createElement('div');d.className='dlg';
  d.innerHTML=`<div><h2>Start a new game?</h2><p>Your inn, adventurers and every dungeon floor will be lost.</p><div class="row"><button class="go" id="ngYes">Start over</button><button id="ngNo">Keep playing</button></div></div>`;

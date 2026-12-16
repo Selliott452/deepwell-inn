@@ -10,7 +10,7 @@ New to it? Click Pell the bard in the common room for a guided start that runs u
 
 ## Good to know
 
-- The game saves in your browser on its own. Clearing your browser data also clears your inn.
+- The game saves in your browser on its own. Clearing your browser data also clears your inn, so there is an Export save and Import save in the gear menu.
 - The game is one file, `index.html`, with its background music beside it in `music/`. There is nothing to install or build: open it in a browser to play.
 
 ## Branches and releases

@@ -53,6 +53,7 @@ The bar shows the day, your gold and your deepest floor, with these controls:
   - **Sound effects** on or off
   - **Music** on or off. It starts at your first click and stops while the game is in a background tab
   - **Volume**, which opens a slider each for the sound effects and the music
+  - **Export save** and **Import save**, for [moving or backing up your inn](#saving)
   - **New game**, which asks first and then erases your inn for good
 
 ## Windows
@@ -69,6 +70,8 @@ The bar shows the day, your gold and your deepest floor, with these controls:
 ## Saving
 
 The game saves by itself while you play, and whenever you leave the tab. The save lives in **this browser on this device**. Clearing your browser data erases it, and it doesn't follow you to another device.
+
+To back it up or move it, open the gear and choose **Export save**. You get a file to download, or the same save as text to copy. **Import save** in the other browser takes either one, shows what is in it, and asks before it replaces the inn there.
 
 Nothing happens while the tab is hidden or closed, so your party is safe while you are away.
 
