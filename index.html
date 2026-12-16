@@ -107,7 +107,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .inv .n{position:absolute;right:3px;bottom:0;font:700 13px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 .pat.older{margin-left:22px}.oldp{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:8px 0}.oldp label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .slot{position:relative}
-.slot .both{opacity:.35}.slot .both+span{white-space:normal;line-height:1.15}.itm button{flex:none}.list li.rowl{position:relative;cursor:pointer}.list li.rowl:hover{background:#ffffff12}.list li.rowl>button,.rowl .eqs{position:relative;z-index:1}.eqs{display:grid;gap:5px;flex:none}.rowgo,.rowgo:hover{all:unset;font-weight:700;cursor:pointer;background:none!important}.rowgo::after{content:'';position:absolute;inset:0;border-radius:6px}.rowgo:focus-visible::after{outline:2px solid var(--acc)}.swp{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}.swp>div+div{border-left:1px solid #ffffff22;padding-left:12px}.swh{color:var(--dim);font-weight:700;margin-bottom:3px}.swi{display:flex;gap:7px;line-height:1.25}.swi+.swi{margin-top:7px}.swi img{width:26px;height:26px;flex:none;image-rendering:pixelated}.vs{font-size:14px;color:var(--dim)}.vs b{font-weight:500}.cmp{display:grid;justify-items:end;text-align:right}
+.slot .both{opacity:.35}.slot .both+span{white-space:normal;line-height:1.15}.itm button{flex:none}.list li.rowl{position:relative;cursor:pointer}.list li.rowl:hover{background:#ffffff12}.list li.rowl>button,.rowl .eqs{position:relative;z-index:1}.eqs{display:grid;gap:5px;flex:none}.rowgo,.rowgo:hover{all:unset;font-weight:700;cursor:pointer;background:none!important}.rowgo::after{content:'';position:absolute;inset:0;border-radius:6px}.rowgo:focus-visible::after{outline:2px solid var(--acc)}.swp{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}.swp>div+div{border-left:1px solid #ffffff22;padding-left:12px}.swh{color:var(--dim);font-weight:700;margin-bottom:3px}.swi{display:flex;gap:7px;line-height:1.25}.swi+.swi{margin-top:7px}.swi img{width:26px;height:26px;flex:none;image-rendering:pixelated}.vs{font-size:14px;color:var(--dim)}.vs b{font-weight:500}.tpc>.cmp{display:block}.cmp>div:first-child{display:flex;gap:14px;justify-content:space-between}.cmp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp .delta{flex:none;flex-wrap:nowrap}.cmp .delta span,.cmp .vs{white-space:nowrap}.cmp+.cmp{margin-top:3px}
 .inv .upm{position:absolute;left:3px;top:0;color:var(--good);font-size:11px;text-shadow:1px 1px 0 #000}
 .idet{margin-top:10px;background:#00000040;border:1px solid #ffffff14;border-radius:8px;padding:10px;min-height:60px}.idet>p{margin:0}
 .ihead{display:flex;gap:10px;align-items:center}.ihead img{width:56px;height:56px;image-rendering:pixelated;background:#0008;border:2px solid #ffffff22;border-radius:6px;flex:none}.ihead>div{flex:1}
@@ -4217,6 +4217,13 @@ function compare(a,i){
 }
 // the second button, for putting on just the piece
 const soloBtn=(a,i,at)=>soloOk(a,i)?`<button ${at} data-solo="1" data-item="${i.id}" aria-label="Equip only the ${esc(i.n)}">Only this</button>`:'';
+// the same in a few words for the item tooltip, by type so that it always fits one line: "Mace + shield → staff"
+function swapLine(a,i){
+ const g=a.gear,ty=l=>cap1(l.filter(Boolean).map(x=>typeName(x).toLowerCase()).join(' + '));
+ if(!HANDS.has(i.slot))return'';if(eqStuck(a,i))return 'Needs a one-handed weapon';
+ const m=i.two?null:handSet(a,i).mate;
+ return i.two&&g.off||!i.two&&g.main&&g.main.two?`${ty([g.main,g.off])} → ${ty(i.slot==='off'?[m,i]:[i,m]).toLowerCase()}`:'';
+}
 const canSwap=(a,i)=>fits(a,i)&&!eqStuck(a,i);
 const eqWord=(a,i)=>HANDS.has(i.slot)&&handSet(a,i).bring?'Equip both':'Equip',eqStuck=(a,i)=>i.slot==='off'&&handSet(a,i).stuck;
 function slotCell(a,s,l){const it=a.gear[s],both=s==='off'&&!it&&a.gear.main&&a.gear.main.two;return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||both?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+(s==='main'?' · '+slotOf(it):'')+' · level '+itemLv(it)+' · '+statStr(it)):l+(both?': held by the two-handed weapon':': empty')}">${both?`<img src="${url(itemIcon(a.gear.main))}" alt="" class="both"><span class="sub">Held by the two-handed weapon</span>`:`<img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span>`}</button>`}
@@ -4634,7 +4641,7 @@ function tipItem(it,own){
  if(it.res)t+=`<div>${cap1(RESN[it.res])}</div>`;
  if(own||!S.stash.includes(it)&&!(S.shop&&S.shop.items.includes(it)))return t;
  const l=S.advs.filter(a=>fits(a,it));
- return t+(l.length?`<div class="tpc">${l.map(a=>`<div><b class="${better(a,it)?'up':''}">${better(a,it)?'▲ ':''}${esc(a.name)}</b><div class="cmp">${compare(a,it)}</div></div>`).join('')}</div>`:`<div class="tps">Nobody here can use it. For: ${usersText(it)}</div>`);
+ return t+(l.length?`<div class="tpc">${l.map(a=>{const t=swapLine(a,it),no=eqStuck(a,it);return `<div class="cmp"><div><b class="${better(a,it)?'up':''}">${better(a,it)?'▲ ':''}${esc(a.name)}</b>${no?'':`<span class="delta">${delta(gain(a,it))}</span>`}</div>${t?`<div class="vs">${t}</div>`:''}</div>`}).join('')}</div>`:`<div class="tps">Nobody here can use it. For: ${usersText(it)}</div>`);
 }
 // what adds up to a stat: their level, rarity, gear, trait and meals. The rows always sum to the number shown
 // what someone has now next to what they would have: both hands for a weapon or off hand, otherwise the one slot
