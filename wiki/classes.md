@@ -35,7 +35,7 @@ In the tables below, "power" compares an ability at rank I with that person's at
 
 <img src="img/class-warrior.png" width="48" alt="">
 
-**Tank.** Holds the front line in melee, with the most health of any class. Monsters attack a Warrior over anyone up to 1.5 tiles closer.
+**Tank.** Holds the front line in melee, with high health and heavy armour. Monsters attack a Warrior over anyone up to 1.5 tiles closer.
 
 | One-handed | Off hand | Two-handed | Armor |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ In it for the coin, and luckier than most.
 
 <img src="img/class-mage.png" width="48" alt="">
 
-**Damage.** Damages whole groups from range, with the least health of any class. Mages step back from a monster beside them when a Warrior or Rogue is there to hold the line.
+**Damage.** Damages whole groups from range, but has very low health. Mages step back from a monster beside them when a Warrior or Rogue is there to hold the line.
 
 | One-handed | Off hand | Two-handed | Armor |
 | --- | --- | --- | --- |
