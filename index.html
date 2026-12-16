@@ -363,7 +363,7 @@ const CL={
  Warrior:{c:'#ff6b57',hp:32,atk:5,def:3,range:1,spd:10,vis:6,role:'Tank',own:['Draws monsters, who attack them over anyone up to 1.5 tiles closer']},
  Rogue:{c:'#c6f05a',hp:22,atk:5,def:1,range:1,spd:12,vis:7,role:'Scout',own:['Disarms traps within 3 tiles','Picks up 50% more gold from piles']},
  Mage:{c:'#7fb2ff',hp:16,atk:7,def:0,range:5,spd:10,vis:6,role:'Damage',own:['Main ability hits a whole group every 5s']},
- Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',own:[a=>`Between fights, heals anyone below 70% health for ${healAmt(a)}, ${HEALS.base} times a delve`]},
+ Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',own:[`Between fights, heals anyone below 70% health, ${HEALS.base} times a delve`]},
  Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',own:['Spots monsters from 8 tiles away']},
 };
 // ---------- the fight engine ----------
@@ -1190,7 +1190,7 @@ function dawnMeals(){
 }
 const atkOf=a=>{const v=Math.round((a.atk*rarM(a)+gsum(a,'atk'))*(a.trait==='Bold'?1.15:a.trait==='Cautious'?.9:1)),m=mealBuf('atk');return m?v+Math.max(1,Math.round(v*m/100)):v};
 // a cleric can only heal so many times per delve; Lightbringers get more. Refills on setting out
-const healAmt=a=>6+a.lvl*2,healMax=a=>CL[a.cls].heal?HEALS[isLight(a)?'mend':'base']:0,healsLeft=a=>Math.max(0,healMax(a)-(a.healed||0));
+const healMax=a=>CL[a.cls].heal?HEALS[isLight(a)?'mend':'base']:0,healsLeft=a=>Math.max(0,healMax(a)-(a.healed||0));
 const defOf=a=>Math.round((a.def||0)*rarM(a))+gsum(a,'def');
 const critOf=a=>kitOf(a).crit+(a.path==='assassin'?.1:0)+gsum(a,'crit')/100+mealBuf('crit')/100+(a.status==='dungeon'&&zoneOf(a.floor)===6?.1:0);
 // the gear a recruit arrives with. tier here is its strength; its name and colour follow from that, as for anything found
@@ -1740,7 +1740,7 @@ function actAdv(a){
  if(CL[a.cls].heal&&a.cd<=0&&healsLeft(a)>0){
   const lb=isLight(a);
   const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=6&&b.hp<b.maxhp*.7).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
-  if(t){const h=Math.round(healAmt(a)*(lb?1.75:1));t.hp=Math.min(t.maxhp,t.hp+h);a.cd=14;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
+  if(t){const h=Math.round((6+a.lvl*2)*(lb?1.75:1));t.hp=Math.min(t.maxhp,t.hp+h);a.cd=14;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
  }
  if(!a.ret){
   const lim=nearBoss?BAL.bback:backAt(a);
@@ -2921,7 +2921,7 @@ function tickKits(dt){
   }}
 }
 // what a class is for, in plain words
-const classBox=(a,stats='')=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div>${stats}${c.own.map(g=>`<p>${g.call?g(a):g}.</p>`).join('')}</div>`};
+const classBox=(a,stats='')=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div>${stats}${c.own.map(g=>`<p>${g}.</p>`).join('')}</div>`};
 // each setting with what the chosen option does: keep in step with what the engine follows
 const tacRow=(a,r)=>r.o?`<label class="tac1"><span>${r.k==='t'?'Attacks':'Use'}</span><select id="tac-${r.k}" data-tac="${r.k}" aria-label="${esc(r.h)}" aria-describedby="tacd-${r.k}">${Object.entries(r.o).map(([v,[n]])=>`<option value="${v}"${tacOf(a)[r.k]===v?' selected':''}>${n}</option>`).join('')}</select></label><p class="tacd" id="tacd-${r.k}">${r.o[tacOf(a)[r.k]][1]}</p>`:`<p class="tacd">${r.d}</p>`;
 // what each ability does, in numbers. d: damage at so many times their strength, h: healing, t: seconds, which ranks stretch
