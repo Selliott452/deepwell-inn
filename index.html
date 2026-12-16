@@ -162,7 +162,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 img.empty{opacity:.28}
 .gl{margin-left:auto;font-weight:700;color:var(--gold);font-size:14px;padding-left:6px}
 #sheet{place-items:start center;padding-top:max(10px,5dvh)}@media (max-width:779px){#sheet{padding-top:10px}}#sheet .sheet{border:1px solid #ffffff33;border-radius:10px;width:min(600px,calc(100vw - 20px));max-height:calc(95dvh - 12px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(#3d1a1f,#2a1014)}
-.sh{display:flex;gap:10px;align-items:center}.sh h2{margin:0}.sh .grow{flex:1;min-width:0}.sh button{flex:none}.sh .disb{margin-right:0}
+.sh{display:flex;gap:10px;align-items:center}.sh h2{margin:0}.sh .grow{flex:1;min-width:0}.sh button{flex:none}
 .doll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
 .col{display:flex;flex-direction:column;gap:6px}
 .slot{display:flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border:2px solid #ffffff22;background:#0008;text-align:left;font-size:14px;min-height:48px}
@@ -176,7 +176,8 @@ img.empty{opacity:.28}
 .pick h3{font:700 18px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;margin:2px 0 8px}
 .itm{display:flex;gap:10px;align-items:center;background:#0005;border-radius:6px;padding:6px 8px;margin-bottom:8px}
 .delta{font-size:14px;display:flex;flex-wrap:wrap;gap:2px 8px}.up{color:var(--good)}.dn{color:var(--bad)}
-.eqb{display:flex;justify-content:space-between;gap:8px}.eqb button{font-size:14px;padding:5px 11px;min-height:0}
+.disq{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.disq p{margin:0;flex:1 1 270px}.disq button{font-size:14px;padding:5px 11px;min-height:0}.disq .bad{color:var(--bad);border-color:var(--bad)}
+.eqb{display:flex;justify-content:flex-end;gap:8px}.eqb button{font-size:14px;padding:5px 11px;min-height:0}
 @media(max-width:540px){.doll{grid-template-columns:1fr 1fr}.fig{grid-column:1/-1;order:-1}}
 @media(max-width:899px){
  main{grid-template-columns:minmax(0,1fr);height:auto}
@@ -197,7 +198,7 @@ img.empty{opacity:.28}
 .drow.sel{border-color:var(--acc)}.drow.empty{justify-content:center;color:var(--mut,#a99);border-style:dashed;background:transparent;font:inherit;cursor:pointer;padding:10px}
 .dwho{display:flex;align-items:center;gap:8px;flex:1 1 180px;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .dwho .sub{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dwho small.up{color:#6fd36a}
-.dact{display:flex;gap:6px;flex-wrap:wrap}.disb{margin-right:6px}
+.dact{display:flex;gap:6px;flex-wrap:wrap}
 .pblock{display:flex;flex-direction:column;gap:6px;border:1px solid #6fd36a59;border-radius:9px;padding:6px;background:#12221633}
 .phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 2px 0}.phead>b{color:#8ae05a}.phead>.sub{flex:1 1 120px}
 .pblock .drow{background:#0000002e}.ptag{color:#8ae05a;font-weight:700}
@@ -4191,10 +4192,13 @@ const sheetHead=a=>`<div class="swrap" role="dialog" aria-modal="true" aria-labe
   <div class="stabs" role="tablist">${[['sum','Summary'],['gear','Equipment'],['path','Specialization']].map(([k,n])=>`<button role="tab" aria-selected="${sheetTab===k}" class="${sheetTab===k?'on':''}" data-act="stab" data-st="${k}">${n}</button>`).join('')}</div>`;
 function delta(i,cur){const out=Object.keys(STATN).map(k=>{const d=(i[k]||0)-((cur&&cur[k])||0);return d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}${k==='crit'?'%':''} ${STATN[k]}</span>`:''}).filter(Boolean);return out.length?out.join(''):'<span class="sub">Same stats</span>'}
 function slotCell(a,s,l){const it=a.gear[s];return `<button class="slot${sheetSlot===s?' on':''}" data-act="slot" data-s="${s}" style="${it?`border-color:${RAR[it.q][1]}`:''}" ${it||s==='off'&&a.gear.main&&a.gear.main.two?`data-tip="g:${a.id}:${s}" `:''}aria-label="${it?esc(l+': '+it.n+' · level '+itemLv(it)+' · '+statStr(it)):l+': empty'}"><img src="${url(it?itemIcon(it):emptyIcon(s))}" alt="" class="${it?'':'empty'}"><span>${it?esc(it.n):l}</span>${it?`<small>Lv ${itemLv(it)}</small>`:''}</button>`}
+// letting someone go, at the foot of their summary. It asks first, and says what happens to their gear
+const gearBack=a=>{const n=G(a).length;return n?`${n>1?`All ${n} pieces of their gear go`:'Their one piece of gear goes'} back to the stash.`:'They have no gear to return.'};
+const disBox=a=>confirmDis===a.id?`<div class="disq" role="alertdialog" aria-label="Dismiss ${esc(a.name)}?"><p><b>Dismiss ${esc(a.name)} for good?</b> ${gearBack(a)}</p><button data-act="keep">Keep them</button><button class="bad" data-act="dis" data-id="${a.id}">Dismiss</button></div>`:`<div class="disq"><button data-act="dis" data-id="${a.id}">Dismiss</button></div>`;
 function sheetHTML(){
  const a=S.advs.find(x=>x.id===sheet);if(!a)return'';
  const inn=a.status==='inn';let pk='';
- if(sheetTab==='sum')return sheetHead(a)+rarBox(a)+traitBox(a)+classBox(a,statStrip(a))+'</div></div>';
+ if(sheetTab==='sum')return sheetHead(a)+rarBox(a)+traitBox(a)+classBox(a,statStrip(a))+(inn?disBox(a):'')+'</div></div>';
  if(sheetTab==='path')return sheetHead(a)+pathHTML(a)+'</div></div>';
  if(sheetSlot){
   const cur=a.gear[sheetSlot],all=S.stash.filter(i=>i.slot===sheetSlot),cands=all.filter(i=>fits(a,i)).sort((p,q)=>score(q)-score(p)),nope=all.length-cands.length,uses=CUSE[a.cls],canNote=sheetSlot==='main'?[0,1].map(t=>(t?'two-handed (':'one-handed (')+uses.w.filter(k=>TWO.includes(k)==!!t).map(k=>WKIND[k].toLowerCase()).join(', ')+')').join(' or ')+' weapons':sheetSlot==='off'?uses.o.map(k=>OFFT[k].toLowerCase()).join(' or ')+' with a one-handed weapon':ARMS.has(sheetSlot)?uses.a.join(' or ')+' armor':'';
@@ -4208,7 +4212,7 @@ function sheetHTML(){
    <div class="fig"><img src="${url(advKey(a))}" alt="${esc(a.name)} wearing their gear"><dl class="sts">${st.map(([k,v,t])=>`<div tabindex="0" data-tip="v:${a.id}:${t}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
    <div class="col">${SLOTS.slice(5).map(([s,l])=>slotCell(a,s,l)).join('')}</div>
   </div>
-  ${inn?`<div class="eqb"><button class="disb" data-act="dis" data-id="${a.id}" title="Send them away for good; their gear goes to the stash">${confirmDis===a.id?'Confirm dismiss':'Dismiss'}</button><button class="go" data-act="auto">Equip best from stash</button></div>`:''}${pk}
+  ${inn?`<div class="eqb"><button class="go" data-act="auto">Equip best from stash</button></div>`:''}${pk}
  </div></div>`;
 }
 function renderSheet(){
@@ -4428,10 +4432,12 @@ document.addEventListener('click',e=>{
  if(act==='sumoff'){S.sumOff=S.sumOff?0:1;dirty=true;return}
  if(act==='stattab'){statTab=b.dataset.v;dirty=true;return}
  if(act==='mute'){muted=!muted;try{localStorage.setItem('deepwell-mute',muted?'1':'0')}catch(e){}if(!muted){initAudio();if(actx)actx.resume()}setMuteUI();return}
+ if(act!=='dis'&&confirmDis){confirmDis=null;dirty=true}
+ if(act==='keep')return;
  const sa=S.advs.find(x=>x.id===sheet);
  // switching member keeps the open page and slot, so the same gear is easy to compare
  if(act==='pview'){pathView=b.dataset.p;dirty=true;return}
- if(act==='smember'){pathView=null;sheet=+b.dataset.id;S.sel=sheet;confirmDis=null;dirty=true;return}
+ if(act==='smember'){pathView=null;sheet=+b.dataset.id;S.sel=sheet;dirty=true;return}
  if(act==='sheet'){sheet=+b.dataset.id;sheetSlot=null;sheetTab=b.dataset.st||'gear';S.sel=sheet;dirty=true;return}
  // party panel: first click focuses (follows them below, or picks them out at the inn); a second click opens their sheet
  if(act==='pf'){const p=S.advs.find(x=>x.id===+b.dataset.id);if(!p)return;const dun=p.status==='dungeon';
@@ -4456,7 +4462,6 @@ document.addEventListener('click',e=>{
  if(act==='ieq'){const ad=S.advs.find(x=>x.id===+b.dataset.id),it=S.stash.find(i=>i.id===+b.dataset.item);if(ad&&it&&ad.status==='inn'){const cur=ad.gear[it.slot];equip(ad,it);invSel=cur?'i:'+cur.id:null;log(`${ad.name} equips the ${it.n}.`)}dirty=true;return}
  if(act==='pren'){renG=+b.dataset.g;dirty=true;return}
  const a=S.advs.find(x=>x.id===+b.dataset.id);
- if(act!=='dis')confirmDis=null;
  if(act==='tgt'&&a){const t=clamp(a.target+ +b.dataset.v,1,Math.min(MAXD,S.deepest+1));for(const x of crewOf(a))x.target=t}
  else if(act==='send'&&a){for(const x of crewOf(a))if(x.status==='inn'){x.status='leaving';x.goal=STAIRS}S.sel=a.id}
  else if(act==='cancel'&&a){const c=crewOf(a),wasAuto=c.some(x=>x.auto);for(const x of c){if(x.status==='leaving'){x.status='inn';x.goal=null}x.auto=false}if(wasAuto)log(`${andList(c.map(x=>x.name))} will stay at the inn; auto-delve is off.`)}
@@ -4465,7 +4470,7 @@ document.addEventListener('click',e=>{
  else if(act==='autod'&&a){const c=crewOf(a),on=!a.auto,nm=c.length>1?pname(a.grp):a.name;for(const x of c){x.auto=on;x.autoRest=0}log(on?`${nm} will keep delving to B${a.target} on their own.`:`${nm} will stop auto-delving after this trip.`);if(a.auto&&a.status==='inn'&&a.hp<a.maxhp)log(`${a.name} rests up first.`)}
  else if(act==='recall'&&a){const c=crewOf(a);if(c.some(x=>x.auto)){for(const x of c)x.auto=false;log(`${c.length>1?pname(a.grp):a.name} is called home; auto-delve is off.`,'','d')}const d=c.find(x=>x.status==='dungeon'&&!x.ret);if(d)goHome(d,'recalled by the innkeeper')}
  else if(act==='follow'&&a){S.focus=a.id;S.sel=a.id;S.view=a.floor}
- else if(act==='dis'&&a){if(confirmDis!==a.id)confirmDis=a.id;else{S.stash.push(...G(a));S.advs=S.advs.filter(x=>x!==a);log(`${a.name} packs up and leaves the inn.`);confirmDis=null}}
+ else if(act==='dis'&&a&&a.status==='inn'){if(confirmDis!==a.id)confirmDis=a.id;else{log(`${a.name} packs up and leaves the inn. ${gearBack(a)}`);for(const[k]of SLOTS){const it=strip(a,k);if(it)S.stash.push(it)}S.advs=S.advs.filter(x=>x!==a);confirmDis=null}}
  else if(act==='supbuy'){const z=+b.dataset.z,r=b.dataset.r,c=supPrice(z,r)*SUPN;const k=zm(z,r),sm=shop().mats;if(supZ().includes(z)&&ROLES.includes(r)&&sm[k]>0&&S.gold>=c){S.gold-=c;sm[k]--;S.mats[k]=(S.mats[k]||0)+SUPN}}
  else if(act==='shopbuy'){const sh=shop(),i=sh.items.findIndex(x=>x.id===+b.dataset.id),it=sh.items[i];if(it&&S.gold>=shopCost(it)){S.gold-=shopCost(it);sh.items.splice(i,1);S.stash.push(it);log(`Bought ${itemStr(it)} from Sabira. It's in the stash.`,'good');sfx('chime')}}
  else if(act==='menu'){const k=b.dataset.k,m=MENU[k]&&MENU[k].find(x=>x.id===b.dataset.m);S.menu=S.menu||{};
