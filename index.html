@@ -296,7 +296,7 @@ body.shake{animation:cfxShake .45s}
 <style>
 #ftoast{position:absolute;left:10px;bottom:32px;max-width:calc(100% - 124px);background:#0b0405e0;z-index:1;text-align:left}#ftoast[hidden]{display:none}
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
-.g{color:var(--good)}.b{color:var(--bad)}.sts{grid-template-columns:auto auto}.sts dd{white-space:nowrap}.sts small{color:var(--dim);font-weight:400}.tpr{display:flex;justify-content:space-between;gap:18px;font-size:14px}.tpr b{white-space:nowrap}.tpr .dn{color:var(--bad)}
+.g{color:var(--good)}.b{color:var(--bad)}.tpcr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;font-size:14px}.tpcr b:nth-child(3n+2){text-align:right}.sts{grid-template-columns:auto auto}.sts dd{white-space:nowrap}.sts small{color:var(--dim);font-weight:400}.tpr{display:flex;justify-content:space-between;gap:18px;font-size:14px}.tpr b{white-space:nowrap}.tpr .dn{color:var(--bad)}
 .ultw{display:inline-grid;gap:2px}.ultw i{display:block;width:22px;height:4px;background:#0008;border-radius:2px;overflow:hidden}.ultw i b{display:block;height:100%;background:var(--gold)}.ultw.on img{outline:2px solid var(--gold)}
 .tac1{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--dim);font-size:14px}.tac1 select{color:var(--ink);font-size:14px;padding:3px 6px;min-height:0;min-width:0;max-width:100%}.tacd{margin:2px 0 0!important;font-size:14px;line-height:1.35;color:var(--dim)}
 .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptabs button,.ptabs button.on{color:var(--ink)}.ptabs button{padding:7px 10px;text-align:left;border:2px solid #ffffff1f;background:#0004}.ptabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.ptabs b{font-size:17px}.ptabs small{color:var(--dim)}.pfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -1345,6 +1345,8 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1&
 const qCapD=d=>d<10?2:d<50?3:d<70?4:5;
 const MAXD=100;   // the Deepwell ends here
 function rollQ(d,bonus,r0=Math.random()){const r=r0+bonus*.05+d*.002;return r<.25?0:r<.72?1:r<.9?2:r<1?3:r<1.1?4:5}
+// what a random bonus is worth
+const affV=(st,base,tier)=>{const b=Math.max(1,Math.round(base*.4));return st==='hp'?b*4:st==='crit'?2+(tier>>1):st==='def'?Math.max(1,b>>1):b};
 function mkItem(d,bonus=0,slot,o={}){
  if(!slot){let r=Math.random()*95;for(const[s,w]of SWEIGHT){if((r-=w)<0){slot=s;break}}slot=slot||'main'}
  const P=o.tier??Math.max(0,Math.floor(d*.8)+R(-1,1)+bonus),tier=clamp(Math.floor(9*Math.sqrt(P/80)+.35),0,9),DV=P<=9?P:9+(P-9)*.4;
@@ -1378,8 +1380,8 @@ function mkItem(d,bonus=0,slot,o={}){
  }else if(slot==='back'){const m=pick(DYES);it.col=m[1];nm=m[0]+' cape';it.def=Math.max(1,Math.round((1+DV)*.25));it.hp=2+P}
  else{const m=JEWEL[Math.min(3,Math.floor(tier/3))];it.col=m[1];nm=m[0]+(slot==='neck'?' amulet':' ring');
   if(slot==='neck')it.hp=base*2;else{it.atk=Math.max(1,Math.round(base*.4));it.crit=3}}
- const aff=[];if(q>=2)aff.push(pick(AFFIX));if(q>=4)aff.push(pick(AFFIX));
- for(const[,st]of aff){const b=Math.max(1,Math.round(base*.4));it[st]+=st==='hp'?b*4:st==='crit'?2+(tier>>1):st==='def'?Math.max(1,b>>1):b}
+ const aff=[];if(q>=2&&!o.plain)aff.push(pick(AFFIX));if(q>=4&&!o.plain)aff.push(pick(AFFIX));
+ for(const[,st]of aff)it[st]+=affV(st,base,tier);
  nm=(RAR[q][0]?RAR[q][0]+' '+nm.toLowerCase():nm)+(aff.length?' '+aff[0][0]:'');
  it.n=nm[0].toUpperCase()+nm.slice(1);
  it.v=Math.round(score(it)**2*.7+6+q*10);
@@ -3931,6 +3933,14 @@ function craftReveal(it){
  sfx(q>=5?'craftL':q>=4?'craftE':'craftR');
 }
 function craftQ(L,found){let r=Math.random()*100;const w=craftOdds(L,found);for(let q=0;q<5;q++)if((r-=w[q])<0)return q+1;return 2}
+// everything a craft can turn out: for each rarity its chance and the lowest and highest of each stat, pattern bonus included, and what a random bonus can add
+function craftRolls(p){
+ const L=stnOf(tradeOf(p)),id=S.nextId,w=craftOdds(L,!p.base),P0=Math.floor((stnD(tradeOf(p))+2)*.8),wide=(o,k,v)=>{o[k]=o[k]?[Math.min(o[k][0],v),Math.max(o[k][1],v)]:[v,v]},aff={},rows=[];
+ w.forEach((c,i)=>{if(!c)return;const q=i+1,st={};
+  for(let P=P0;P<P0+3;P++){const it=mkItem(1,1,p.slot,{...p.o,cls:'Warrior',q,tier:P,plain:1});for(const k in STATN){const v=it[k]+(p.sig&&p.sig[k]?Math.round(p.sig[k]*sigMul(p)):0);if(v)wide(st,k,v);if(q>=2)wide(aff,k,affV(k,Math.max(1,2+P*2+QB[q]),it.tier))}}
+  rows.push([q,c,st])});
+ S.nextId=id;return{rows,aff,two:w[3]+w[4]>0};
+}
 function craftPat(p){
  const fd=stnD(tradeOf(p))+2;let it=mkItem(fd,1,p.slot,{...p.o,cls:'Warrior',q:craftQ(stnOf(tradeOf(p)),!p.base)});
  it.pat=p.id;it.col=p.c;if(p.res)it.res=p.res;
@@ -4020,7 +4030,7 @@ function healHTML(){
 }
 function craftHTML(trade){
  const T=TRADES[trade],mine=PATS.filter(p=>tradeOf(p)===trade),known=mine.filter(knows);
- const row=p=>`<li class="pat"><img class="ic" src="${url(patIcon(p))}" alt=""><div class="grow"><b style="color:${p.base?'var(--ink)':p.c}">${p.n}</b><div class="sub">${patType(p)}</div>${p.sig?`<div class="psig">${sigStr(p)}</div>`:''}<div class="sub">${costStr(p.cost,p.g)}</div></div><button class="go" data-act="pcraft" data-p="${p.id}" ${S.gold>=p.g&&Object.entries(p.cost).every(([k,v])=>S.mats[k]>=v)?'':'disabled'}>Craft</button></li>`;
+ const row=p=>`<li class="pat"><img class="ic" data-tip="c:${p.id}" src="${url(patIcon(p))}" alt=""><div class="grow"><div data-tip="c:${p.id}"><b style="color:${p.base?'var(--ink)':p.c}">${p.n}</b><div class="sub">${patType(p)}</div>${p.sig?`<div class="psig">${sigStr(p)}</div>`:''}</div><div class="sub">${costStr(p.cost,p.g)}</div></div><button class="go" data-act="pcraft" data-p="${p.id}" data-tip="c:${p.id}" ${S.gold>=p.g&&Object.entries(p.cost).every(([k,v])=>S.mats[k]>=v)?'':'disabled'}>Craft</button></li>`;
  const grp=(t,f)=>{const l=known.filter(f);return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(row).join('')}</ul>`:''};
  const ups=RECIPES().filter(r=>r.hall);
  let h=`<div class="trades" role="group" aria-label="Artisans">${TRK.map(k=>`<button data-tab="${k}" class="${k===trade?'on':''}${hasPro(k)?'':' vacant'}" ${k===trade?'aria-current="true"':''}><img src="${url(k)}" alt=""><span>${TRADES[k].n}<small>${hasPro(k)?`Level ${stnOf(k)}`:'Not hired'}${ups.some(r=>r.hall===k&&canPay(r))?' <b title="Upgrade available">▲</b>':''}</small></span></button>`).join('')}</div>`;
@@ -4465,8 +4475,16 @@ function tipStat(a,k){
  else{nm='Level';v=a.lvl;rows.push(['XP to level '+(a.lvl+1),`${Math.floor(a.xp)}/${xpNeed(a.lvl)}`,''])}
  return `<div class="tph"><b>${nm}</b><span>${v}</span></div>`+rows.map(([n,x,c,q])=>`<div class="tpr"><span${q?` style="color:${q}"`:''}>${n}</span><b class="${c}">${x}</b></div>`).join('')+end;
 }
+function tipCraft(p){
+ const r=craftRolls(p),rg=(k,[a,b])=>`+${a===b?a:a+'–'+b}${k==='crit'?'%':''} ${STATN[k]}`,all=o=>Object.keys(STATN).filter(k=>o[k]).map(k=>rg(k,o[k]));
+ return tipHead(patIcon(p),p.n,p.base?'var(--ink)':p.c,`Level ${stnOf(tradeOf(p))} craft`)
+  +`<div class="tpcr">${r.rows.map(([q,c,st])=>`<b style="color:${RAR[q][1]}">${RAR[q][2]}</b><b>${c}%</b><span>${all(st).join(', ')}</span>`).join('')}</div>`
+  +(p.sig?`<div class="tpc"><div><span><b style="color:${p.c}">Unique bonus:</b> ${sigStr(p)}</span></div><div class="tps">Always on it, and counted in the stats above.</div></div>`:'')
+  +(r.aff.atk?`<div class="tpc"><div><span><b>Random bonus:</b> 1 on Uncommon or Rare${r.two?', 2 on Epic or better':''}</span></div><div class="tps">${all(r.aff).join(', ').replace(/, ([^,]*)$/,' or $1')}</div></div>`:'');
+}
 function tipHTML(key){
  const[k,x,y]=key.split(':');
+ if(k==='c'){const p=PAT(x);return p?tipCraft(p):''}
  if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r]||''}</div>`:''}
  if(k==='potion'){const p=POTS[x];return tipHead(itemKey('potion',p.c),p.n,p.c,`You have ${S.pots[x]}`)+`<div>Heals <b>${p.h}</b> health.</div>`}
  if(k==='i'){const it=[...S.stash,...S.advs.flatMap(G),...(S.last?S.last.items:[])].find(i=>i.id===+x);return it?tipItem(it):''}
