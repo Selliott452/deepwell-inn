@@ -5110,7 +5110,8 @@ let last=performance.now(),acc=0,lastUI=0;
 function frame(now){
  let dt=Math.max(0,Math.min(250,now-last));   // the first frame can be stamped before the page finished loading
  last=now;if(hitstop>0){hitstop-=dt;dt=0}frameDt=dt;for(const o of anims.values()){o.lt+=dt;o.ht+=dt}
- if(speed>0){acc=Math.min(acc+dt*speed,STEP*30);while(acc>=STEP){acc-=STEP;tick()}}
+ // the game waits while the summary of a delve is open
+ if(speed>0&&tab!=='delve'){acc=Math.min(acc+dt*speed,STEP*30);while(acc>=STEP){acc-=STEP;tick()}}
  for(const e of fxs)e.t+=dt;fxs=fxs.filter(e=>e.t<(e.life||900));
  drawInn(now);drawDun(now);
  if(dirty||now-lastUI>450){renderUI();lastUI=now}

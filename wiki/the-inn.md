@@ -92,7 +92,7 @@ A wrong call loses the bet. Over many rolls you lose about 17 gold for every 100
 
 ## Time
 
-A day is 900 turns, about two minutes of play. The light in the inn follows the time of day, and the common room fills with villagers in the evening. New recruits, board and festivals all happen at dawn. The game pauses when you press **Pause** or when its browser tab is hidden.
+A day is 900 turns, about two minutes of play. The light in the inn follows the time of day, and the common room fills with villagers in the evening. New recruits, board and festivals all happen at dawn. The game pauses when you press **Pause**, while a delve summary or [battle report](combat.md#the-battle-report) is open, and when its browser tab is hidden.
 
 ---
 
