@@ -21,6 +21,7 @@ Click **Pell the bard** in the common room. Pell's lessons run from an empty inn
 - **The trader.** Sabira sets up outside once a party has been to B3 and come home.
 - **Auto.** Turn it on to have the party keep delving on their own. See [Auto](party-and-delving.md#auto).
 - **A third and fourth bed.** Bigger parties go much deeper. From the third bed on, the ones you have must be full first.
+- **A better recruiting board.** Old Brannoc can improve it for 60 gold, and then some recruits are Uncommon: stronger, and quicker to learn. Do it before you hire your third. See [Upgrading the board](adventurers.md#upgrading-the-board).
 - **Potion belts.** The tailor can sew them once you have reached B4, so everyone carries two potions instead of one.
 
 ## When are we ready to go deeper?

@@ -9,7 +9,7 @@ Anyone or anything with a blue outline can be clicked.
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Name | Role | Arrives | What they do |
 | :-: | --- | --- | --- | --- |
 | <img src="img/staff-steward.png" width="32" alt=""> | Wick | Steward | From the start | Builds beds and hires artisans |
-| <img src="img/staff-keeper.png" width="32" alt=""> | Old Brannoc | Innkeeper | From the start | Opens the recruiting board |
+| <img src="img/staff-keeper.png" width="32" alt=""> | Old Brannoc | Innkeeper | From the start | Opens the recruiting board, and [improves it](adventurers.md#upgrading-the-board) for gold |
 | <img src="img/staff-cook.png" width="32" alt=""> | Hilde | Cook | From the start | Serves one food and one drink to the party |
 | <img src="img/staff-bard.png" width="32" alt=""> | Pell | Bard | From the start | Runs the tutorial and explains everything |
 | <img src="img/staff-healer.png" width="32" alt=""> | Sister Maren | Healer | After your first delve | Brews potions, and revives the party leader if everyone falls |
@@ -57,7 +57,7 @@ Adventurers rest in their own bed when hurt. In bed they recover 1 health every 
 | Place | What it opens |
 | --- | --- |
 | Cellar stairs | Orders for the party |
-| Recruiting board | New adventurers to hire, fresh every dawn |
+| Recruiting board | New adventurers to hire, fresh every dawn, and the board's [upgrades](adventurers.md#upgrading-the-board) |
 | Stash chests | Everything you own: gear, materials and potions |
 | Calendar, on the wall of the adventurers' room | The month and its festivals |
 | Stats board | Totals for your inn, the last delve, each adventurer's record, and trophies |

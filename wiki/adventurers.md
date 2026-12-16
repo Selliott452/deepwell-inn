@@ -64,10 +64,46 @@ Everyone has one, with a perk and a catch.
 New faces arrive every dawn: three, or five on Pilgrims' Feast.
 
 - **Their level** depends on your deepest floor. Down to B10, the best is half your deepest floor, rounded up, plus 1. Past that, it is about 65% of that floor's level. The weakest are about 60% of the best.
-- **Their price** is about 15 gold plus 22 for every level, and rises faster at high levels. Pilgrims' Feast takes 40% off.
+- **Their price** is about 15 gold plus 22 for every level, and rises faster at high levels. Rarer recruits cost more. Pilgrims' Feast takes 40% off.
+- **Their rarity** depends on the board's level. See [Recruit rarity](#recruit-rarity).
 - **What they bring** is a few Common pieces that match their level.
 - The card tells you if your party has nobody of that class yet.
 - If you have nobody left at all, one recruit will settle for whatever is in your purse.
+
+### Recruit rarity
+
+Adventurers come in the same rarities as gear. Someone's rarity never changes.
+
+| Rarity | Health, attack and defence | Learns abilities | Price to hire |
+| --- | --: | --- | --: |
+| Common | – | At the usual levels | ×1 |
+| Uncommon | +6% | 2 levels early | ×1.25 |
+| Rare | +12% | 5 levels early | ×1.6 |
+| Epic | +20% | 10 levels early | ×2.2 |
+| Legendary | +30% | 20 levels early | ×3 |
+
+- The bonus is on their own stats, not on their gear, and it grows with them as they level.
+- "Early" counts for new abilities and for every [rank](classes.md#ability-ranks) after that.
+- Names of Uncommon and better adventurers show in their rarity's colour. The Inn messages tell you when someone Rare or better is on the board.
+
+### Upgrading the board
+
+Old Brannoc, the innkeeper, improves the board for gold. Click him or the board itself.
+
+| Level | Reach | Gold | Common | Uncommon | Rare | Epic | Legendary |
+| --: | :-: | --: | --: | --: | --: | --: | --: |
+| 1 | – | – | 100% | – | – | – | – |
+| 2 | Any floor | 60 | 75% | 25% | – | – | – |
+| 3 | B6 | 200 | 62% | 33% | 5% | – | – |
+| 4 | B11 | 600 | 50% | 38% | 12% | – | – |
+| 5 | B21 | 1,500 | 40% | 38% | 20% | 2% | – |
+| 6 | B31 | 3,000 | 32% | 36% | 26% | 6% | – |
+| 7 | B41 | 5,000 | 26% | 33% | 30% | 10% | 1% |
+| 8 | B51 | 8,000 | 20% | 30% | 32% | 15% | 3% |
+| 9 | B61 | 12,000 | 15% | 26% | 34% | 19% | 6% |
+| 10 | B71 | 16,000 | 10% | 22% | 35% | 23% | 10% |
+
+Each upgrade brings **new faces right away**, replacing whoever was on the board. At least one of them is Uncommon or better, so hire anyone you want to keep first.
 
 To let someone go, open their character sheet while they are at the inn and choose **Dismiss**. Their gear goes to the stash.
 

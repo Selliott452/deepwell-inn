@@ -74,7 +74,7 @@ canvas{display:block;width:100%;touch-action:none}
 h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;margin:4px 0 8px;color:var(--ink)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 .card{background:#00000038;border:1px solid #ffffff1a;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
-.card.sel{border-color:var(--acc)}
+.card.sel{border-color:var(--acc)}.rgem{font-size:22px;line-height:1;color:var(--tc)}.boardup p{margin:0}
 .ch{display:flex;gap:10px;align-items:flex-start}
 .glyph{font:700 26px/1 'Noto Sans Mono',monospace;width:32px;height:32px;display:grid;place-items:center;background:#000;border-radius:4px;flex:none}
 .st{font-size:15px;color:var(--gold)}
@@ -387,17 +387,17 @@ const PATHS={
 };
 const ABIL={};for(const c in PATHS)for(const p of PATHS[c])for(const b of p.ab)ABIL[b.id]={...b,path:p.id,cls:c};
 const pathOf=a=>(PATHS[a.cls]||[]).find(p=>p.id===a.path)||(PATHS[a.cls]||[])[0];
-const has=(a,id)=>{const b=ABIL[id],p=a.cls&&pathOf(a);return!!(b&&p&&p.id===b.path&&a.lvl>=b.lv)};
+const has=(a,id)=>{const b=ABIL[id],p=a.cls&&pathOf(a);return!!(b&&p&&p.id===b.path&&skLv(a)>=b.lv)};
 const ready=(a,id)=>has(a,id)&&!((a.cds||{})[id]>0);
 // abilities keep improving after they unlock: one of the three goes up a rank at each of these levels
 const RANKLV=[[10,15,20],[30,40,50],[65,80,95],[110,125,140]],ROM=['','I','II','III','IV','V'];
 const abSlot=id=>{const b=ABIL[id];return PATHS[b.cls].find(p=>p.id===b.path).ab.findIndex(x=>x.id===id)};
-const rankAt=(lvl,id)=>lvl<ABIL[id].lv?0:1+RANKLV.filter(r=>lvl>=r[abSlot(id)]).length,rankOf=(a,id)=>rankAt(a.lvl,id);
+const rankAt=(lvl,id)=>lvl<ABIL[id].lv?0:1+RANKLV.filter(r=>lvl>=r[abSlot(id)]).length,rankOf=(a,id)=>rankAt(skLv(a),id);
 const abVal=(id,r)=>{const v=ABIL[id].v;return v[0]+v[1]*(Math.max(1,r)-1)},rv=(a,id)=>abVal(id,rankOf(a,id));
 const cdOf=(a,id)=>id==='snare'?rv(a,id):ABIL[id].cd||0;
 const abTxt=(id,r)=>ABIL[id].d.replace('{v}',abVal(id,r));
 // the next thing this path will learn or improve
-const nextRank=a=>{const l=pathOf(a).ab,c=[];l.forEach((b,i)=>{const r=rankOf(a,b.id);if(!r)c.push({b,lv:b.lv,r:1});else if(r<5)c.push({b,lv:RANKLV[r-1][i],r:r+1})});return c.sort((p,q)=>p.lv-q.lv)[0]};
+const nextRank=a=>{const l=pathOf(a).ab,c=[];l.forEach((b,i)=>{const r=rankOf(a,b.id);if(!r)c.push({b,lv:b.lv-early(a),r:1});else if(r<5)c.push({b,lv:RANKLV[r-1][i]-early(a),r:r+1})});return c.sort((p,q)=>p.lv-q.lv)[0]};
 const buf=(a,k)=>!!(a.buf&&a.buf[k]>0);
 const setBuf=(a,k,n)=>{(a.buf||(a.buf={}))[k]=n};
 const rangeOf=a=>CL[a.cls].range+(has(a,'eagle')?2:0);
@@ -411,7 +411,11 @@ const TRAITS={
  Lucky:{c:'#7ae08a',up:'The party finds better gear',dn:'Costs half again to hire',party:1,so:v=>`${v} item${v===1?'':'s'} improved`},
  Hearty:{c:'#ff9ab0',up:'15% more health, and rests faster',dn:'Counts double for board and meals'},
 };
-const trHp=a=>a.trait==='Hearty'?1.15:a.trait==='Studious'?.9:1;
+// how rare an adventurer is: 1 Common to 5 Legendary, like gear. Rarer ones are born stronger and pick up their abilities levels early
+const RARE={stat:[0,0,6,12,20,30],early:[0,0,2,5,10,20],cost:[1,1,1.25,1.6,2.2,3]};
+const rarQ=a=>a.q||1,rarM=a=>1+RARE.stat[rarQ(a)]/100,early=a=>RARE.early[rarQ(a)],skLv=a=>a.lvl+early(a);
+const rarTxt=q=>`+${RARE.stat[q]}% health, attack and defence. Learns abilities ${RARE.early[q]} levels early`;
+const trHp=a=>(a.trait==='Hearty'?1.15:a.trait==='Studious'?.9:1)*rarM(a);
 // whoever in the dungeon brings a party perk (the first one, as they don't stack)
 const perkOn=t=>S&&S.advs?S.advs.find(a=>a.trait===t&&a.status==='dungeon'):null;
 const heads=()=>S.advs.reduce((t,a)=>t+(a.trait==='Hearty'?2:1),0);
@@ -624,9 +628,9 @@ let logDirty=true;
 
 function uniqName(){const used=new Set([...S.advs,...S.recruits].map(a=>a.name));for(let i=0;i<50;i++){const n=pick(NAMES);if(!used.has(n))return n}return pick(NAMES)}
 function newBag(){return{gold:0,mats:noMats(),items:[]}}
-function mkAdv(cls,lvl,trait){
+function mkAdv(cls,lvl,trait,q=1){
  const c=CL[cls];
- const a={id:S.nextId++,name:uniqName(),cls,lvl:1,xp:0,trait:trait||pick(Object.keys(TRAITS)),maxhp:c.hp,hp:c.hp,atk:c.atk,def:c.def,gear:{},status:'inn',pots:noPots(),bag:newBag(),floor:0,x:0,y:0,ix:FRONT.x,iy:FRONT.y,goal:null,wait:0,target:1,en:0,cd:0,kills:0,trips:0,ret:null,act:'',path:pick(PATHS[cls]).id,cds:{},buf:{},pet:null};
+ const a={id:S.nextId++,name:uniqName(),cls,q,lvl:1,xp:0,trait:trait||pick(Object.keys(TRAITS)),maxhp:c.hp,hp:c.hp,atk:c.atk,def:c.def,gear:{},status:'inn',pots:noPots(),bag:newBag(),floor:0,x:0,y:0,ix:FRONT.x,iy:FRONT.y,goal:null,wait:0,target:1,en:0,cd:0,kills:0,trips:0,ret:null,act:'',path:pick(PATHS[cls]).id,cds:{},buf:{},pet:null};
  a.maxhp=a.hp=Math.round(c.hp*trHp(a));
  for(let i=1;i<lvl;i++)levelUp(a,true);
  kit(a,lvl);
@@ -679,10 +683,10 @@ function dawnMeals(){
   if(S.gold>=mealCost(m))c+=payMeal(m);else{S.menu[k]=null;log(`There isn't enough gold for ${m.n.toLowerCase()} today, so Hilde goes back to plain ${k==='food'?'fare':'water'}.`,'bad')}}
  return c;
 }
-const atkOf=a=>{const v=Math.round((a.atk+gsum(a,'atk'))*(buf(a,'rage')?1+rv(a,'rampage')/100:1)*(a.trait==='Bold'?1.15:a.trait==='Cautious'?.9:1)),m=mealBuf('atk');return m?v+Math.max(1,Math.round(v*m/100)):v};
+const atkOf=a=>{const v=Math.round((a.atk*rarM(a)+gsum(a,'atk'))*(buf(a,'rage')?1+rv(a,'rampage')/100:1)*(a.trait==='Bold'?1.15:a.trait==='Cautious'?.9:1)),m=mealBuf('atk');return m?v+Math.max(1,Math.round(v*m/100)):v};
 // a cleric can only heal so many times per delve; Lightbringers get more. Refills on setting out
 const healMax=a=>CL[a.cls].heal?HEALS[has(a,'mend')?'mend':'base']:0,healsLeft=a=>Math.max(0,healMax(a)-(a.healed||0));
-const defOf=a=>(a.def||0)+gsum(a,'def')+(buf(a,'bless')?a.blessV||3:0);
+const defOf=a=>Math.round((a.def||0)*rarM(a))+gsum(a,'def')+(buf(a,'bless')?a.blessV||3:0);
 const critOf=a=>(a.cls==='Rogue'?.2:.07)+gsum(a,'crit')/100+(has(a,'eagle')?rv(a,'eagle')/100:0)+(a.status==='dungeon'&&zoneOf(a.floor)===6?.15:0)+mealBuf('crit')/100;
 function kit(a,lvl){for(const[s,o]of KITS[a.cls])wear(a,mkItem(lvl,0,s,{tier:o.tier??clamp(lvl>>1,0,9),kind:o.kind,q:1,cls:a.cls}))}
 function wear(a,it){a.gear[it.slot]=it;a.maxhp+=it.hp||0;a.hp+=it.hp||0}
@@ -732,7 +736,7 @@ function autoEquip(a){
 function levelUp(a,quiet){
  a.lvl++;const c=CL[a.cls];
  {const g=Math.ceil(c.hp*.25)*trHp(a);const up=Math.round(g*a.lvl)-Math.round(g*(a.lvl-1));a.maxhp+=up;a.hp=quiet?a.maxhp:a.hp+up}a.atk+=1+(a.lvl%2);if(a.lvl%3===0)a.def++;
- if(!quiet){const up=pathOf(a).ab.find(b=>rankAt(a.lvl,b.id)>rankAt(a.lvl-1,b.id)),r=up?rankOf(a,up.id):0;log(`${a.name} reaches level ${a.lvl}!${up?r===1?` New ability: ${up.n}.`:` ${up.n} is now rank ${ROM[r]}.`:''}`,'good');if(up&&a.status==='dungeon')fx(a.floor,a.x,a.y-.8,`${up.n} ${r>1?ROM[r]:'learned'}`,up.c)}
+ if(!quiet){const up=pathOf(a).ab.find(b=>rankAt(skLv(a),b.id)>rankAt(skLv(a)-1,b.id)),r=up?rankOf(a,up.id):0;log(`${a.name} reaches level ${a.lvl}!${up?r===1?` New ability: ${up.n}.`:` ${up.n} is now rank ${ROM[r]}.`:''}`,'good');if(up&&a.status==='dungeon')fx(a.floor,a.x,a.y-.8,`${up.n} ${r>1?ROM[r]:'learned'}`,up.c)}
 }
 // levels come slower past 6 and again past 15, so heroes grow with the dungeon rather than racing ahead of it
 const xpNeed=l=>Math.round(20*BAL.xp*l*(1+Math.min(BAL.climb,Math.max(0,l-6)/5)+Math.max(0,l-15)/20));
@@ -783,15 +787,24 @@ const shop=()=>{if(!S.shop)restock();return S.shop};
 const shopCost=it=>{const d=shop().d;return Math.round((it.v*3*(1+d/40)+d*d-1)*1.3*(evIs('market')?.8:1))};   // dearer the deeper it comes from, since gold piles up
 const potCost=()=>evIs('market')?6:12,sellV=it=>Math.round(it.v*(evIs('market')?1.5:1));
 function nextEvent(from){for(let i=1;i<=MONTH;i++){const e=evOn(from+i);if(e)return {e,in:i}}return null}
-function rollRecruits(){
+// Brannoc improves the board for gold: each level needs a new depth, and makes rare recruits likelier. o: chance of Common to Legendary
+const BOARD=[
+ {d:1,g:0,o:[100,0,0,0,0]},{d:1,g:60,o:[75,25,0,0,0]},{d:6,g:200,o:[62,33,5,0,0]},{d:11,g:600,o:[50,38,12,0,0]},{d:21,g:1500,o:[40,38,20,2,0]},
+ {d:31,g:3000,o:[32,36,26,6,0]},{d:41,g:5000,o:[26,33,30,10,1]},{d:51,g:8000,o:[20,30,32,15,3]},{d:61,g:12000,o:[15,26,34,19,6]},{d:71,g:16000,o:[10,22,35,23,10]},
+];
+const boardLv=()=>clamp(S.board||1,1,BOARD.length),boardOdds=(l,q)=>BOARD[l-1].o.slice(q-1).reduce((t,v)=>t+v,0);
+function rollRar(){let r=Math.random()*100;const o=BOARD[boardLv()-1].o;for(let i=0;i<5;i++){r-=o[i];if(r<0)return i+1}return 1}
+// fresh: the board was just improved, so one of the new faces is sure to be Uncommon or better
+function rollRecruits(fresh){
  S.recruits=[];const feast=evIs('feast');
- for(let i=0;i<(feast?5:3);i++){const top=S.deepest<=10?Math.ceil(S.deepest/2)+1:Math.round(floorLvl(S.deepest)*.65),lvl=clamp(R(Math.max(1,Math.round(top*.6)),top),1,200);const a=mkAdv(pick(Object.keys(CL)),lvl);a.cost=Math.round((15+lvl*22+lvl*lvl/3+R(0,10))*(feast?.6:1)*(a.trait==='Greedy'?1.25:a.trait==='Lucky'?1.5:1));S.recruits.push(a)}
+ for(let i=0;i<(feast?5:3);i++){const top=S.deepest<=10?Math.ceil(S.deepest/2)+1:Math.round(floorLvl(S.deepest)*.65),lvl=clamp(R(Math.max(1,Math.round(top*.6)),top),1,200);const a=mkAdv(pick(Object.keys(CL)),lvl,null,fresh&&!i?Math.max(2,rollRar()):rollRar());a.cost=Math.round((15+lvl*22+lvl*lvl/3+R(0,10))*RARE.cost[a.q]*(feast?.6:1)*(a.trait==='Greedy'?1.25:a.trait==='Lucky'?1.5:1));S.recruits.push(a)}
+ {const b=S.recruits.reduce((x,y)=>y.q>x.q?y:x);if(b.q>2)log(`${RAR[b.q][2]} talent on the recruiting board: ${b.name} the ${b.cls}.`,'fest','i')}
  // an empty inn can always take someone on: one of the faces on the board settles for whatever is in the purse
  if(!S.advs.length&&!S.fallen.length){const a=S.recruits.reduce((x,y)=>y.cost<x.cost?y:x);a.cost=Math.min(a.cost,Math.max(0,S.gold-(S.beds?0:20)))}
 }
 function newGame(){
  sumDue=false;logStick=true;
- S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},stv:2,pros:{},met:{},tut:{id:'meet',f:{},seen:[],tb:1},logTab:'t',deepest:1,floors:{},advs:[],recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
+ S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},stv:2,pros:{},met:{},board:1,tut:{id:'meet',f:{},seen:[],tb:1},logTab:'t',deepest:1,floors:{},advs:[],recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
  // the starting gold covers two beds and any two of the first faces on the board: three beginners, one of them always a Warrior
  const trs=['Bold','Cautious','Studious','Hearty'].sort(()=>Math.random()-.5);   // no pricey traits on day 1
  S.recruits=['Warrior',...Object.keys(CL).filter(c=>c!=='Warrior').sort(()=>Math.random()-.5).slice(0,2)].map((c,i)=>{const a=mkAdv(c,1,trs[i]);a.cost=R(38,46);return a});getFloor(1);
@@ -805,6 +818,7 @@ function migrate(){
  // guardians from before they learned to heal and call more servants, or from when the deep ones were far too frail: give them their new strength
  for(const d in S.floors){const fl=S.floors[d],b=isBossFloor(+d)&&bossOf(fl);if(b&&(b.v||0)<3){fl.mons.splice(fl.mons.indexOf(b),1);spawnBoss(fl)}}
  if(!S.fallen)S.fallen=[];
+ if(!S.board){S.board=1;log('Old Brannoc has plans for the recruiting board. Improve it, and rarer adventurers may answer.','fest','i')}
  // the crafting hall used to share one level: every station starts from it
  if(!S.halls){S.halls={};for(const k of TRK)S.halls[k]=S.forge||1}delete S.forge;
  // levels were respaced to one per zone: the old levels 9 and 10 worked the materials of what are now levels 10 and 11
@@ -1755,7 +1769,7 @@ const proRow=k=>{const p=PROS[k],c=proCost();return `<li class="pat"><img class=
 const proNote=()=>{const n=proN(),more=proLeft().length>1;return `<p class="sub">${!S.advs.length?'<b style="color:var(--bad)">Hire an adventurer before any staff.</b>':S.deepest<proDeep()?`<b style="color:var(--bad)">Reach B${proDeep()} to hire your next member of staff.</b> Word of your delves draws skilled people to the inn.`:more?'Choose whoever suits your party: you can hire in any order.':''}${more?` The hire after this costs ${PROCOST[n+1]}g and needs B${PRODEEP[n+1]}.`:''}</p>`};
 const STAFF=[
  {k:'steward',s:'steward',name:'Wick, the steward · builds beds and hires staff',x:12,y:9,spots:[[12,9],[11,10],[13,10],[12,10]],tab:'steward'},
- {k:'keeper',s:'keeper',name:'Old Brannoc, the innkeeper · new faces at the inn',x:3,y:20,spots:[[2,20],[3,20],[4,20],[5,20],[3,19],[4,19]],tab:'recruit'},
+ {k:'keeper',s:'keeper',name:'Old Brannoc, the innkeeper · hire people and improve the recruiting board',x:3,y:20,spots:[[2,20],[3,20],[4,20],[5,20],[3,19],[4,19]],tab:'recruit'},
  {k:'cook',s:'cook',tab:'kitchen',name:'Hilde, the cook · food and drink that strengthen the party',x:6,y:19,spots:[[6,19],[6,19],[6,20],[4,19]]},
  ...TRK.map(k=>{const t=TRADES[k];return{k,s:k,name:`${t.who}, the ${t.n.toLowerCase()} · ${t.makes}`,x:t.bx,y:1,spots:[[t.bx,1],[t.bx,1],[t.bx,1],[t.bx-1,2]],tab:k,trade:t}}),
  {k:'bard',s:'bard',tab:'bard',name:'Pell the bard · explains how everything works',x:16,y:19,fixed:1},
@@ -2397,15 +2411,15 @@ const traitChip=a=>{const t=TRAITS[a.trait];return `<span class="trait" style="-
 const traitBox=a=>{const t=TRAITS[a.trait],v=Math.round(a.tval||0);return `<div class="traitbox" style="--tc:${t.c}"><img src="${url('tr_'+a.trait)}" alt=""><div><b>${a.trait}</b>${t.so&&v>0?` <span class="sub">${t.so(v.toLocaleString('en'))}</span>`:''}<div><span class="tup">▲ ${t.up}</span> <span class="tdn">▼ ${t.dn}</span></div>${t.party?'<div class="sub">Two of the same party perk don\'t add up.</div>':''}</div></div>`};
 const abIcon=id=>{const b=ABIL[id];spr('ab_'+id,p=>{p('#1a1014',0,0,16,16);p(shade(b.c,-.7),1,1,14,14);ABSHAPE[b.ic](p,b.c)});return'ab_'+id};
 spr('wolf',p=>{const c='#7a7a86',d='#5a5a66';p(c,3,8,9,4);p('#9a9aa6',4,8,7,1);p('#c8c8d0',5,11,5,1);p(c,10,5,4,4);p('#8a8a96',13,7,2,2);p('#1a1a1a',15,7);p(d,10,4);p(d,12,4);p('#ffd36a',12,6);p(d,1,7,2,2);p(d,0,6);p(d,4,12,1,3);p(d,6,12,1,3);p(d,9,12,1,3);p(d,11,12,1,3)},1);
-function abRow(a,cls=''){return pathOf(a).ab.filter(b=>a.lvl>=b.lv).map(b=>{const cd=(a.cds||{})[b.id]||0;return`<img class="abi${cd>0?' cd':''} ${cls}" src="${url(abIcon(b.id))}" alt="" title="${esc(b.n)} ${ROM[rankOf(a,b.id)]}: ${esc(abTxt(b.id,rankOf(a,b.id)))}${cd>0?' · recharging':''}">`}).join('')}
+function abRow(a,cls=''){return pathOf(a).ab.filter(b=>skLv(a)>=b.lv).map(b=>{const cd=(a.cds||{})[b.id]||0;return`<img class="abi${cd>0?' cd':''} ${cls}" src="${url(abIcon(b.id))}" alt="" title="${esc(b.n)} ${ROM[rankOf(a,b.id)]}: ${esc(abTxt(b.id,rankOf(a,b.id)))}${cd>0?' · recharging':''}">`}).join('')}
 // what a class is for, in plain words
 const classBox=a=>{const c=CL[a.cls];return `<div class="clsbox" style="--tc:${c.c}"><div><b>${a.cls}</b><span class="rolet">${c.role}</span></div><p>${c.sum}</p><ul>${c.good.map(g=>`<li class="up">${g}</li>`).join('')}<li class="dn">${c.bad}</li></ul></div>`};
 function pathHTML(a){
  const inn=a.status==='inn';
- return `${classBox(a)}<h3 class="ih">Path</h3><p class="sub">Pick how ${esc(a.name)} fights. Abilities unlock at levels 1, 3 and 6, then take turns growing stronger, all the way to level 140. They fire on their own in the dungeon.${inn?'':' Paths can only be changed at the inn.'}</p>
+ return `${classBox(a)}<h3 class="ih">Path</h3><p class="sub">Pick how ${esc(a.name)} fights. Abilities unlock at levels 1, 3 and 6, then take turns growing stronger, all the way to level 140.${early(a)?` Being ${RAR[a.q][2]}, ${esc(a.name)} gets each one ${early(a)} levels early.`:''} They fire on their own in the dungeon.${inn?'':' Paths can only be changed at the inn.'}</p>
  ${(()=>{const n=nextRank(a);return n?`<div class="nextab"><img src="${url(abIcon(n.b.id))}" alt=""><div>Next at <b>level ${n.lv}</b>: ${n.r===1?`learns <b>${n.b.n}</b>`:`<b>${n.b.n}</b> reaches rank ${ROM[n.r]}`} <span class="sub">${n.lv-a.lvl} level${n.lv-a.lvl===1?'':'s'} to go</span></div></div>`:'<div class="nextab"><div>Every ability on this path is fully mastered.</div></div>'})()}
  <div class="paths">${PATHS[a.cls].map(p=>{const on=pathOf(a).id===p.id;return `<div class="pathc${on?' on':''}"><div class="ph"><b>${p.n}</b>${on?'<span class="tag">Current path</span>':`<button class="go" data-act="path" data-p="${p.id}" ${inn?'':'disabled'}>Choose</button>`}</div><p class="sub">${p.d}</p>
-  <ul class="abl">${p.ab.map((b,i)=>{const r=rankOf(a,b.id),lk=!r,cdn=cdOf(a,b.id),cd=on&&a.status==='dungeon'?(a.cds||{})[b.id]||0:0,f=k=>abVal(b.id,k)+b.v[2];return `<li class="${lk?'lock':''}"><img src="${url(abIcon(b.id))}" alt=""><div><b style="color:${b.c}">${b.n}${lk?'':' '+ROM[r]}</b> <small>${lk?`unlocks at Lv ${b.lv}`:b.cd?`recharges in ${cdn} turns${cd?` · ${cd} left`:''}`:'always on'}</small><div class="sub">${abTxt(b.id,r)}</div>${lk?'':`<div class="rk"><span class="pips" role="img" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(k=>`<i class="${k<=r?'on':''}"></i>`).join('')}</span>${r<5?`Lv ${RANKLV[r-1][i]}: ${abVal(b.id,r)} → ${f(r+1)}`:'Fully mastered'}</div>`}</div></li>`}).join('')}</ul></div>`}).join('')}</div>`;
+  <ul class="abl">${p.ab.map((b,i)=>{const r=rankOf(a,b.id),lk=!r,cdn=cdOf(a,b.id),cd=on&&a.status==='dungeon'?(a.cds||{})[b.id]||0:0,f=k=>abVal(b.id,k)+b.v[2];return `<li class="${lk?'lock':''}"><img src="${url(abIcon(b.id))}" alt=""><div><b style="color:${b.c}">${b.n}${lk?'':' '+ROM[r]}</b> <small>${lk?`unlocks at Lv ${b.lv-early(a)}`:b.cd?`recharges in ${cdn} turns${cd?` · ${cd} left`:''}`:'always on'}</small><div class="sub">${abTxt(b.id,r)}</div>${lk?'':`<div class="rk"><span class="pips" role="img" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(k=>`<i class="${k<=r?'on':''}"></i>`).join('')}</span>${r<5?`Lv ${RANKLV[r-1][i]-early(a)}: ${abVal(b.id,r)} → ${f(r+1)}`:'Fully mastered'}</div>`}</div></li>`}).join('')}</ul></div>`}).join('')}</div>`;
 }
 
 // draw a character or monster, interpolated, with shadow, lunge and hit flash
@@ -2484,7 +2498,7 @@ function drawInn(now){
     else{px(x,y,4,5,8,7,sky);if(nt>.5)for(let k=0;k<3;k++)px(x,y,4+Math.floor(hsh(x,k,1)*8),5+Math.floor(hsh(k,x,2)*6),1,1,'#e8ecff');if(dn.dl>.5)px(x,y,5,6,2,1,'rgba(255,255,255,.35)')}
     D(WINB(ext?1:0),x,y);continue}
    D(IWF(v,0),x,y);
-   if(c==='N'){D(NBOARD,x,y);const pos=[[4,6,4,4],[9,6,4,3],[5,10,3,2],[9,10,3,2]];S.recruits.slice(0,4).forEach((r,i)=>{const[a,b,cw,ch]=pos[i];px(x,y,a,b,cw,ch,'#efe6cc');px(x,y,a+1,b+1,cw-2,1,'#8a7a60');px(x,y,a+cw/2-.5,b,1,1,CL[r.cls].c)})}
+   if(c==='N'){D(NBOARD,x,y);const pos=[[4,6,4,4],[9,6,4,3],[5,10,3,2],[9,10,3,2]];S.recruits.slice(0,4).forEach((r,i)=>{const[a,b,cw,ch]=pos[i];px(x,y,a,b,cw,ch,'#efe6cc');px(x,y,a+1,b+1,cw-2,1,'#8a7a60');px(x,y,a+cw/2-.5,b,1,1,CL[r.cls].c);if(r.q>1)px(x,y,a,b+ch-1,cw,1,RAR[r.q][1])})}
    if(c==='h')D(SHELF(x),x,y);
    const dk=DECOR[x+','+y];
    if(dk&&dk.startsWith('trophy')){const n=tro[+dk.slice(6)];if(n){D(IDECO.plaque,x,y);ctx.drawImage(cache.get(monKey({n},now)),ox+x*T+3*u,oy+y*T+1*u,10*u,10*u)}}
@@ -2919,7 +2933,7 @@ function statsHTML(){
  }
  return h;
 }
-const POPT={bard:'Pell the bard',necro:'The necromancer',roster:'Delve',recruit:'Recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
+const POPT={bard:'Pell the bard',necro:'The necromancer',roster:'Delve',recruit:'Brannoc\'s recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
 let popFrom=null,lastPop='',lastPopTab=null;
 // 'roster' (or null) closes the popup; anything else opens that popup over the game
 function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.met[k]=2;const n=POPT[t]?t:null;if(n&&!tab)popFrom=document.activeElement;tab=n;dirty=true;if(!n&&popFrom&&popFrom.focus){try{popFrom.focus({preventScroll:true})}catch(e){}popFrom=null}}
@@ -2964,10 +2978,15 @@ function stewardHTML(){
  const left=proLeft(),n=S.beds-S.advs.length;
  return `${recipeList('Beds',['bed'])||'<h3 class="ih">Beds</h3><p class="sub">The bedroom is full. There\'s no space for more.</p>'}<p class="sub">You have ${S.beds} of ${MAXADV} beds${S.beds?n>0?`, ${n} empty`:', all taken':''}.</p>${n>0?'<div class="row"><button data-tab="recruit">Go to the recruiting board</button></div>':''}<h3 class="ih">Staff</h3>${left.length?`${proNote()}<ul class="list">${left.map(proRow).join('')}</ul>`:'<p class="sub">Every workshop is busy. There\'s nobody left to hire.</p>'}`;
 }
+// the rarity of an adventurer: a box for cards and sheets, and a colour for names
+const rarBox=a=>rarQ(a)>1?`<div class="traitbox" style="--tc:${RAR[a.q][1]}"><span class="rgem" aria-hidden="true">★</span><div><b>${RAR[a.q][2]}</b><div class="tup">▲ ${rarTxt(a.q)}</div></div></div>`:'';
+const rarC=a=>rarQ(a)>1?` style="color:${RAR[a.q][1]}" title="${RAR[a.q][2]}: ${rarTxt(a.q)}"`:'';
+function boardHTML(){const L=boardLv(),o=BOARD[L-1].o;
+ return `<div class="boardup"><p class="sub"><b>Board level ${L}${L===BOARD.length?', the best there is':''}.</b> Each new face: ${o.map((v,i)=>v?`<span style="color:${RAR[i+1][1]}">${RAR[i+1][2]} ${v}%</span>`:'').filter(Boolean).join(' · ')}.${L<2?' Rarer adventurers are stronger and learn their abilities sooner.':''}</p>${recipeList('Improve the board',['board'])}</div><h3 class="ih">Looking for a room</h3>`}
 function recruitHTML(){
  const full=S.advs.length>=S.beds;
- return `<p class="sub">New faces pin their notes to the board each morning.${full?` <b style="color:var(--bad)">${!S.beds?'You need a bed before anyone can stay.':S.beds<MAXADV?'All beds are taken: build another or dismiss someone.':'All beds are taken: dismiss someone.'}</b>`:''}</p><div class="cards">${S.recruits.map((a,i)=>{const c=CL[a.cls];return `<article class="card">
-  <div class="ch"><img class="pt" src="${url(advKey(a))}" alt=""><div><b>${esc(a.name)}</b> <span class="sub">${a.cls} · ${pathOf(a).n} · Lv ${a.lvl}</span>${S.advs.length&&!S.advs.some(b=>b.cls===a.cls)?`<div class="newcls">Your party has no ${a.cls} yet</div>`:''}</div></div>${classBox(a)}<div class="sub"><b>${pathOf(a).n} path:</b> ${pathOf(a).d}</div>${traitBox(a)}
+ return `<p class="sub">New faces pin their notes to the board each morning.${full?` <b style="color:var(--bad)">${!S.beds?'You need a bed before anyone can stay.':S.beds<MAXADV?'All beds are taken: build another or dismiss someone.':'All beds are taken: dismiss someone.'}</b>`:''}</p>${boardHTML()}<div class="cards">${S.recruits.map((a,i)=>{const c=CL[a.cls];return `<article class="card"${a.q>1?` style="border-color:${RAR[a.q][1]}"`:''}>
+  <div class="ch"><img class="pt" src="${url(advKey(a))}" alt=""><div><b${rarC(a)}>${esc(a.name)}</b> <span class="sub">${a.cls} · ${pathOf(a).n} · Lv ${a.lvl}</span>${S.advs.length&&!S.advs.some(b=>b.cls===a.cls)?`<div class="newcls">Your party has no ${a.cls} yet</div>`:''}</div></div>${rarBox(a)}${classBox(a)}<div class="sub"><b>${pathOf(a).n} path:</b> ${pathOf(a).d}</div>${traitBox(a)}
   <div class="kv">HP ${a.maxhp} · ATK ${atkOf(a)} · DEF ${defOf(a)}${c.range>1?' · range '+c.range:''}</div><div class="abr">${abRow(a)}</div>
   <div class="gearrow ro">${gearIcons(a)}</div>
   <div class="row"><button class="go" data-act="hire" data-i="${i}" ${full||S.gold<a.cost?'disabled':''}>Hire for ${a.cost}g</button></div></article>`}).join('')||'<p>The board is bare today.</p>'}</div>`;
@@ -3152,6 +3171,7 @@ function craftPat(p){
  return it;
 }
 const RECIPES=()=>[
+ ...(L=>L<BOARD.length?[(u=>({id:'board',n:`Upgrade the recruiting board to level ${L+1}`,d:S.deepest<u.d?`Reach B${u.d} first, so word of the inn spreads further`:`${(q=>`${RAR[q][2]}${q<5?' or better':''}: ${boardOdds(L,q)}% → ${boardOdds(L+1,q)}%`)(L<2?2:L<4?3:L<6?4:5)}. New faces come right away, at least one of them Uncommon or better`,cost:{},g:u.g,need:u.d}))(BOARD[L])]:[])(boardLv()),
  ...(hasPro('leather')&&PACKUP[(S.pack||0)+1]?[(u=>({id:'pack',n:`Stitch bigger packs: ${u.n} pieces of gear each`,d:S.deepest>=u.d?`For the whole party. They carry ${packN()} each now. Gold, potions and materials don't take up space`:`Tove needs better hide for this: reach B${u.d}`,cost:roleCost({hide:u.hide},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(PACKUP[(S.pack||0)+1])]:[]),
  ...(hasPro('jewel')&&STONEUP[(S.stone||0)+1]?[(u=>({id:'stone',n:S.stone?`Recut the homeward stones: ${u.days?`recharge in ${daysN(u.days)}`:'no recharge at all'}`:'Cut homeward stones',d:S.deepest<u.d?`Ozric needs better gems for this: reach B${u.d}`:S.stone?`They take ${daysN(stoneDays())} to recharge now`:`For the whole party. Once they turn back from a delve, the stones teleport them home as soon as no monsters are near. ${cap1(recharge(u.days))}`,cost:roleCost({gem:u.gem},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(STONEUP[(S.stone||0)+1])]:[]),
  ...(hasPro('tailor')&&BELTUP[(S.belt||0)+1]?[(u=>({id:'belt',n:`Sew potion belts: ${potsN(u.n)} each`,d:S.deepest>=u.d?`For the whole party. They carry ${potsN(beltN())} each now`:`Linnet needs better cloth for this: reach B${u.d}`,cost:roleCost({herb:u.herb},zoneOf(u.d),matK(u.d)),g:u.g,need:u.d}))(BELTUP[(S.belt||0)+1])]:[]),
@@ -3263,7 +3283,7 @@ function sheetHTML(){
   ${inn?(cands.length?`<ul class="list">${cands.map(i=>`<li><img class="ic" src="${url(itemIcon(i))}" alt=""><div class="grow"><b style="color:${RAR[i.q][1]}">${esc(i.n)}</b><div class="sub">${RAR[i.q][2]} · ${typeName(i)} · ${statStr(i)}${i.two?' · two-handed'+(a.gear.off?', removes off hand':''):''}${i.slot==='off'&&a.gear.main&&a.gear.main.two?' · removes two-handed weapon':''}</div><div class="delta">${delta(i,swapOf(a,i))}</div></div><button class="go" data-act="eq" data-item="${i.id}">Equip</button></li>`).join('')}</ul>`:'<p class="sub">No spare gear for this slot in the stash.</p>'):'<p class="sub">Gear can only be changed while they are at the inn.</p>'}</div>`;
  }
  const st=[['HP',a.maxhp],['Attack',atkOf(a)],['Defence',defOf(a)],['Crit',Math.round(critOf(a)*100)+'%'],['Range',rangeOf(a)],['Level',a.lvl]];
- return `${sheetHead(a)}${traitBox(a)}
+ return `${sheetHead(a)}${rarBox(a)}${traitBox(a)}
   <div class="doll">
    <div class="col">${SLOTS.slice(0,5).map(([s,l])=>slotCell(a,s,l)).join('')}</div>
    <div class="fig"><img src="${url(advKey(a))}" alt="${esc(a.name)} wearing their gear"><dl class="sts">${st.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
@@ -3292,7 +3312,7 @@ function partyHTML(){
  const pf=order.map((a,i)=>{
   const dun=a.status==='dungeon',dc=a.ret?'ret':dun?'dun':a.status==='leaving'?'go':'inn';
   const loc=dun||a.status==='leaving'?statusText(a):'Inn · '+statusText(a);
-  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}"><img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}${esc(a.name)} <small title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</small>${false?` <small class="ptag p${a.grp}" title="${esc(pname(a.grp))}">⚑${a.grp}</small>`:''}${a.auto?` <small class="autotag" title="Auto-delving B${a.target}">↻ B${a.target}</small>`:''}</span><span class="loc"><i class="dot ${dc}"></i>${esc(loc)}</span><span class="abr">${traitChip(a)}${abRow(a)}${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:''})()}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span>${dun?`<span class="pkit"><span class="${pN(a)?'':'out'}" title="${pN(a)?potStr(a):'No potions left'}">⚗ ${pN(a)} potion${pN(a)===1?'':'s'}</span>${healMax(a)?`<span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span title="Gold carried">${a.bag.gold}g</span></span>`:''}</button>`;
+  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}"><img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span> <small title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</small>${false?` <small class="ptag p${a.grp}" title="${esc(pname(a.grp))}">⚑${a.grp}</small>`:''}${a.auto?` <small class="autotag" title="Auto-delving B${a.target}">↻ B${a.target}</small>`:''}</span><span class="loc"><i class="dot ${dc}"></i>${esc(loc)}</span><span class="abr">${traitChip(a)}${abRow(a)}${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:''})()}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span>${dun?`<span class="pkit"><span class="${pN(a)?'':'out'}" title="${pN(a)?potStr(a):'No potions left'}">⚗ ${pN(a)} potion${pN(a)===1?'':'s'}</span>${healMax(a)?`<span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span title="Gold carried">${a.bag.gold}g</span></span>`:''}</button>`;
  });
  for(let i=S.advs.length;i<MAXADV;i++)pf.push(i<S.beds?'<button class="pf empty" data-tab="recruit">Empty bed · hire someone</button>':'<button class="pf empty" data-tab="steward">No bed yet · build one</button>');
  return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+`<div class="plist" data-drop="1">${pf.join('')}</div>`+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
@@ -3327,6 +3347,7 @@ const TUT=[
  {id:'craft',t:'Craft something',say:'Click your artisan and make a piece of gear. Better luck means better quality.',goals:[['Craft a piece of gear',()=>craftsN()>0]],at:()=>(TRK.find(hasPro)||'steward'),tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=pcraft]:not(:disabled)',more:['Crafting takes gold and materials from your delves. If you are short, send the party out again.','Grey is poor, then white, green, blue, purple and orange. The deeper you have been, the better it can get.','New patterns turn up in the dungeon.']},
  {id:'cal',t:'Check the calendar',say:'Some days are special: markets, feasts and stranger things. The calendar hangs in the adventurers\' room.',goals:[['Open the calendar',()=>tab==='cal']],at:[8,7],more:['Click today\'s event at the top of the screen to see what it does.','You are told the evening before, so you can plan around it.']},
  {id:'b5',t:'Reach B5',say:'Now push deeper. Raise the floor one step at a time, and keep their gear and potions topped up.',goals:[['Reach B5',()=>S.deepest>=5,()=>`B${Math.min(5,S.deepest)}/B5`]],glow:'#party .dock [data-act=tgt][data-v="1"]',more:['Open chests and beaten monsters give the best loot. Elites are tougher and worth more.','Traps hurt. A Rogue disarms the ones they spot.','When someone dies, what was in their pack stays where they fell. The gear they wore comes home with them.']},
+ {id:'board',t:'Improve the recruiting board',say:'Old Brannoc, the innkeeper, looks after the recruiting board. Pay for a better one, and rarer adventurers start to answer.',goals:[['Upgrade the board to level 2',()=>boardLv()>=2]],at:'keeper',tab:'recruit',glow:'#pop [data-r=board]:not(:disabled)',more:['Rarity works like it does for gear: Common, Uncommon, Rare, Epic and Legendary.','Rarer adventurers have more health, attack and defence, and learn their abilities levels early. They also cost more to hire.','Each upgrade brings new faces right away, and at least one is Uncommon or better. The chances stay better every morning after that.','Short on gold? Send the party out again, or sell spare gear from the stash.','Each later upgrade waits until you have been deeper.']},
  {id:'third',t:'Grow the party',say:'Two is a start, but bigger parties go deeper. Build another bed and fill the gap in your team.',goals:[['Have three adventurers',()=>S.advs.length>=3,()=>`${Math.min(3,S.advs.length)}/3`]],at:()=>S.beds>S.advs.length+S.fallen.length?[9,7]:'steward',more:['The board tells you which classes your party is missing.','A Warrior in front, a Cleric behind and someone who hits hard is a solid team.','You can have five in the end.']},
  {id:'staff2',t:'Hire a second hand',say:'Word of your delves is spreading, and more skilled people will work for you. See who Wick has found.',goals:[['Have two hired staff',()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Another artisan covers more of your party\'s gear. You will be able to hire all four in time.']},
  {id:'upgrade',t:'Upgrade a workshop',say:'A higher-level artisan makes stronger gear, and good quality comes up more often.',goals:[['Upgrade any artisan to level 2',()=>TRK.some(k=>stnOf(k)>=2)]],at:()=>TRK.find(k=>hasPro(k)&&RECIPES().some(r=>r.hall===k&&canPay(r)))||TRK.find(hasPro)||'steward',tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:['Upgrades need gold, materials and gems. Each artisan levels up separately.','The window shows how your chances will change before you pay.']},
@@ -3519,7 +3540,7 @@ document.addEventListener('click',e=>{
   else if(m&&mealOpen(m)&&S.advs.length&&(mealPaid(m.id)||S.gold>=mealCost(m))){if(!mealPaid(m.id))payMeal(m);S.menu[k]=m.id;log(`Hilde serves ${m.n.toLowerCase()}: ${mealStr(m)}.`,'good');sfx('chime')}}
  else if(act==='raise'){const f=S.fallen.find(x=>x.id===+b.dataset.id);if(f){const c=raiseCost(f);if(S.gold>=c&&S.advs.length<Math.min(S.beds,MAXADV)){S.gold-=c;raise(f,'necro');log(`☥ Vesk the necromancer ${c?`takes ${c}g and `:''}calls ${f.name} back from the crypt. ${f.name} rejoins the party.`,'fest');sfx('ice')}}}
  else if(act==='rest'){const f=S.fallen.find(x=>x.id===+b.dataset.id);if(f){const g=G(f);S.stash.push(...g);f.gear={};S.fallen=S.fallen.filter(x=>x!==f);log(`${f.name} is laid to rest${g.length?`; their gear (${g.length} piece${g.length>1?'s':''}) goes to the stash`:''}.`)}}
- else if(act==='hire'){const r=S.recruits[+b.dataset.i];if(r&&S.gold>=r.cost&&S.advs.length<Math.min(S.beds,MAXADV)){S.gold-=r.cost;S.recruits.splice(+b.dataset.i,1);r.ix=FRONT.x;r.iy=FRONT.y;r.goal=null;r.wait=0;S.advs.push(r);ensureParties();S.sel=r.id;log(`${r.name} the ${r.cls} takes a room at the inn and joins ${S.advs.length>1?pname(1).replace(/^The /,'the '):'you'}.`,'good')}}
+ else if(act==='hire'){const r=S.recruits[+b.dataset.i];if(r&&S.gold>=r.cost&&S.advs.length<Math.min(S.beds,MAXADV)){S.gold-=r.cost;S.recruits.splice(+b.dataset.i,1);r.ix=FRONT.x;r.iy=FRONT.y;r.goal=null;r.wait=0;S.advs.push(r);ensureParties();S.sel=r.id;log(`${r.name} the ${rarQ(r)>1?RAR[r.q][2]+' ':''}${r.cls} takes a room at the inn and joins ${S.advs.length>1?pname(1).replace(/^The /,'the '):'you'}.`,'good')}}
  else if(act==='sell'){const i=S.stash.findIndex(x=>x.id===+b.dataset.id);if(i>=0){S.gold+=sellV(S.stash[i]);stat('sold');stat('soldG',sellV(S.stash[i]));S.stash.splice(i,1)}}
  else if(act==='hirepro')proHire(b.dataset.k);
  else if(act==='autopot'){S.autoPot=+b.dataset.v?1:0;autoBrew()}
@@ -3533,6 +3554,7 @@ document.addEventListener('click',e=>{
    log(S.stone===1?`Ozric cuts a homeward stone for everyone. When the party turns back, the stones carry them home as soon as no monsters are near. They take ${daysN(n)} to recharge.`:n?`Ozric recuts the homeward stones. They now recharge in ${daysN(n)}.`:'Ozric finishes the homeward stones. They never need to recharge again.','good');sfx('level')}
   else if(r.id==='belt'){S.belt=(S.belt||0)+1;log(`Linnet sews potion belts for everyone: room for ${potsN(beltN())} each.`,'good');sfx('level')}
   else if(r.id==='pack'){S.pack=(S.pack||0)+1;log(`Tove stitches bigger packs for everyone: room for ${packN()} pieces of gear each.`,'good');sfx('level')}
+  else if(r.id==='board'){S.board=boardLv()+1;log(`Old Brannoc improves the recruiting board to level ${S.board}, and new faces turn up at once.`,'good');rollRecruits(1);sfx('level');burst('inn',BOARDSPOT.x,BOARDSPOT.y-1,'#ffd36a',16)}
   else if(r.id==='bed'){S.beds++;log('A new bed is built upstairs.','good')}}}
  dirty=true;
 });
