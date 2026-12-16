@@ -4,7 +4,7 @@ You start with **140 gold**, **3 healing potions**, no beds, and a **Warrior** a
 
 ## The tutorial
 
-Click **Pell the bard** in the common room. Pell's 27 lessons run from an empty inn to the first guardian, and a tick appears as you finish each goal. They cover watching a fight, reading the [battle report](combat.md#the-battle-report), and choosing [paths and tactics](classes.md#tactics). Lessons sit in the **Tutorial** tab beside the message log. You can skip one, or end the tutorial.
+Click **Pell the bard** in the common room. Pell's 27 lessons run from an empty inn to the first guardian, and a tick appears as you finish each goal. They cover watching a fight, reading the [battle report](combat.md#the-battle-report), and choosing [paths and tactics](classes.md#tactics). Lessons sit in the **Tutorial** tab beside the message log, which opens by itself when a new one starts. You can skip one, or end the tutorial.
 
 Pell also has **a quick word** when something new comes up, such as the first ability that interrupts, the first ultimate, a delve that ended badly, or losing to a guardian. These carry on after the last lesson. Every lesson is listed by subject in Pell's window, so you can read it again at any time.
 

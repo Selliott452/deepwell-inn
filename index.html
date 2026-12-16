@@ -307,7 +307,7 @@ body.shake{animation:cfxShake .45s}
 .trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.tr{display:flex;align-items:center;gap:8px;background:#00000030;border-radius:6px;padding:4px 10px 4px 6px}.tr img{width:32px;height:32px;image-rendering:pixelated}.tr span{flex:1;min-width:0}.tr.boss{outline:1px solid #ffd36a66}.vacant img{filter:grayscale(1) brightness(.6)}.abrew{background:#00000030;border-radius:6px;padding:10px}
 @media(prefers-reduced-motion:reduce){#pop,.popbox{animation:none}}
 .sup li{flex-wrap:wrap;gap:6px}.sup button{font-size:13px;padding:4px 8px}
-#tut{flex:none;box-sizing:border-box;min-height:140px;display:flex;gap:10px;align-items:flex-start;background:#07080a;padding:8px 12px 10px;font-size:15px;line-height:1.35}#tut .tb{display:flex;flex-wrap:wrap;gap:4px 20px}#tut .tx{flex:1 1 300px;min-width:0}#tut .td{flex:1 1 230px;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}#tut .tgoals{flex:1 1 190px}#tut .td .row{margin:0}#log[hidden],#logTabs button[hidden]{display:none}#logTabs .new:not(.on){border-color:var(--gold);color:var(--gold)}#logTabs .new:not(.on)::after{content:'';display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--gold)}#tut[hidden],#popTip[hidden]{display:none}#tut>img{width:44px;height:44px;image-rendering:pixelated;flex:none}.tb{flex:1;min-width:0}.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.th b{color:var(--gold);font-size:17px}.th span{color:var(--dim);font-size:13px;white-space:nowrap}#tut p,.tnow p{margin:2px 0 6px}#tut .row{margin-top:6px;gap:8px}#tut button{padding:5px 12px}
+#tut{flex:none;box-sizing:border-box;min-height:140px;display:flex;gap:10px;align-items:flex-start;background:#07080a;padding:8px 12px 10px;font-size:15px;line-height:1.35}#tut .tb{display:flex;flex-wrap:wrap;gap:4px 20px}#tut .tx{flex:1 1 300px;min-width:0}#tut .td{flex:1 1 230px;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}#tut .tgoals{flex:1 1 190px}#tut .td .row{margin:0}#log[hidden],#logTabs button[hidden]{display:none}#tut[hidden],#popTip[hidden]{display:none}#tut>img{width:44px;height:44px;image-rendering:pixelated;flex:none}.tb{flex:1;min-width:0}.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.th b{color:var(--gold);font-size:17px}.th span{color:var(--dim);font-size:13px;white-space:nowrap}#tut p,.tnow p{margin:2px 0 6px}#tut .row{margin-top:6px;gap:8px}#tut button{padding:5px 12px}
 .tgoals{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-weight:700}.tgoals li{display:flex;gap:8px;align-items:center}.tgoals i{width:18px;height:18px;flex:none;border:2px solid #ffffff55;border-radius:4px;font:700 13px/14px sans-serif;text-align:center;color:#12240c}.tgoals .ok i{background:var(--good);border-color:var(--good)}.tgoals .ok{color:var(--good)}.tgoals b{color:var(--gold)}
 #popTip,.tstrip{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 14px;background:#ffd36a1f;border-bottom:1px solid #ffd36a55;font-size:15px}#popTip img,.tstrip img{width:32px;height:32px;image-rendering:pixelated}
 .tstrip>div{flex:1 1 200px;min-width:0}.tstrip{border:1px solid #ffd36a55;border-radius:6px;margin:8px 0;padding:4px 10px}
@@ -4560,6 +4560,7 @@ const SIDE=[
  {id:'skill',sh:1,t:'A new ability',when:()=>S.advs.some(a=>rankAt(skLv(a),1)>0),say:'At level 3, people learn their main ability. Some of these interrupt: used while a gold bar fills over a monster, they stop the move and leave it reeling, so it takes more damage.',goals:[['Look at it under Specialization',()=>sheetTab==='path'&&sheet>0&&rankAt(skLv(advOf(sheet)),1)>0]],at:'manager',glow:'#sheet [data-st=path]:not(.on)',more:['"Use it as soon as it is ready" does the most damage.','"Hold it to interrupt or shatter" keeps it for the moves that matter, or for a frozen monster. Good against healers, shooters and guardians.','With two people who interrupt, set one to hold and let the other use theirs freely.','Abilities that don\'t interrupt follow a rule of their own, written under them.']},
  {id:'ult',sh:1,t:'The first ultimate',when:()=>S.advs.some(a=>rankAt(skLv(a),2)>0),say:'At level 6, people learn an ultimate. It charges as they fight, and the charge carries over to the next fight. Under Specialization, choose when they use it.',goals:[['Look at it under Specialization',()=>sheetTab==='path'&&sheet>0&&rankAt(skLv(advOf(sheet)),2)>0]],at:'manager',glow:'#sheet [data-st=path]:not(.on)',more:['"When it matters most" waits for a crowd or a friend in trouble. The exact rule is written under it.','"Save for brutes and guardians" keeps the charge for the biggest monsters.','Ability ranks keep coming after this: one of the three goes up at level 10, 15, 20 and so on.']},
  {id:'kit',t:'Upgrades for everyone',when:()=>S.deepest>=5&&proN()>0,say:'Each artisan can make something for the whole party. Look for "For the whole party" at the top of their workshop.',goals:[['Look in a workshop',()=>TRK.includes(tab)]],at:()=>TRK.find(hasPro),more:['Linnet, the tailor: potion belts, so everyone carries more potions. Get these first if they keep coming home hurt.','Tove, the leatherworker: bigger packs, so more loot comes home each delve.','Ozric, the jeweler: homeward stones, which teleport the party home once it turns back.','Garrick, the blacksmith: a training dummy, which lets you keep extra adventurers in reserve.','They cover people you hire later too. Each can be improved again deeper down.']},
+ {id:'xp',t:'Less XP on easy floors',now:1,when:()=>S.advs.some(a=>a.status==='dungeon'&&xpMul(a.lvl,a.floor)<1),say:'An orange XP percentage in the party list means someone has outgrown the floor they are on, so they earn only that share of the usual XP. Choose a deeper floor to earn full XP again.',goals:[],glow:'#party .xpdr:not([title^=Outmatched])',more:['Every floor has a level. Someone can be up to 5 levels above it and still earn full XP. After that they lose a tenth for each level, and at 15 levels above they earn none.','Point at the percentage to see which floor gives that person full XP.','It is worked out for each person, so someone new may still learn plenty where the others do not.','It also shows while the party passes through shallow floors on the way down. That is nothing to worry about.','Only XP is affected. Gold, gear and materials are not.']},
  {id:'reserve',sh:1,t:'People in reserve',when:()=>S.dummy>0,say:'You can now hire more people than the party holds. Reserves stay at the inn. Open the party overview and drag someone between the party and the reserves to swap them.',goals:[['Open the party overview',()=>sheet==='party']],at:'manager',more:['Reserves need no bed, board or meals, but they earn no XP.','You can only swap while the party is at the inn.','Keep someone with a different path for a guardian that needs it.']},
  {id:'zone',t:'Somewhere new',when:()=>S.deepest>=11,say:'Every ten floors is a new part of the dungeon, with its own monsters and materials. Your artisans can\'t work the new materials until Wick upgrades them.',goals:[['See what Wick needs',()=>tab==='steward']],at:'steward',tab:'steward',more:['A waystone now links B1 to B11. The party uses it by themselves, both ways, and each guardian you beat opens another.','New gear is a big step up. Replace the old pieces as soon as you can.','Maren can brew a stronger potion from the new herb.','A banner names each new part of the dungeon, and says what is different there.']},
  {id:'dice',t:'A goblin at the bar',when:()=>hasMet('nix'),say:'Word of your win on B50 brought Nix to the bar, and she likes to gamble. Pick how much to bet, then call what two dice will add up to: under 7, exactly 7 or over 7.',goals:[['Talk to Nix',()=>tab==='dice'],['Pick a bet and a call, or walk away',()=>!!S.tut.f[0]&&tab!=='dice'||!!(S.nix&&(S.nix.won||S.nix.lost))&&!(nixRoll&&nixRoll.on)]],at:()=>S.tut.f[0]?null:'nix',tab:'dice',glow:'#pop .nixc button:not(:disabled)',more:['Under 7 and Over 7 win as much as you bet. Exactly 7 wins four times your bet, but comes up less often.','A wrong call loses the whole bet. The odds are a little in her favor, so do not bet what you need.','The stats board keeps count of what you have won and lost to her.']},
@@ -4573,7 +4574,7 @@ const tutMet=()=>{const l=tutNow();return!!l&&l.goals.every((g,i)=>S.tut.f[i])};
 function tutNext(){
  const T=S.tut;if(!tutOn())return;
  const l=tutNow();T.f={};tutAt=0;tutKey='';T.seen=T.seen||[];if(!T.seen.includes(l.id))T.seen.push(l.id);
- if(T.side){T.side=null;T.f=T.keep||{};T.keep=null;T.sa=S.tick}   // back to the lesson it broke into, with its ticks
+ if(T.side){T.side=null;T.f=T.keep||{};T.keep=null;T.sa=S.tick;if(!T.end)T.saw=T.id}   // back to the lesson it broke into, with its ticks
  else{const n=TUT.find(x=>!T.seen.includes(x.id));   // the first one not heard yet, so nobody halfway through misses a lesson that has moved
   if(n)T.id=n.id;else{T.end=1;log('♪ Pell strikes up a new song: "The Keeper of the Deepwell". The tutorial is finished.','fest')}}
  sfx('chime');bubble('bard','♪');dirty=true;
@@ -4602,13 +4603,14 @@ const tutGoals=l=>l.goals.length?`<ul class="tgoals">${l.goals.map((g,i)=>`<li c
 // the same goals inside a character sheet, which covers the lesson
 const tutStrip=()=>{const l=tutNow();return l&&l.sh?`<div class="tstrip"><img src="${url('bard')}" alt=""><div>${tutGoals(l)}</div>${tutMet()&&!tutStale?'<span class="sub">Done! Close this window to go on.</span>':''}</div>`:''};
 const tutCount=l=>S.tut.side?'A quick word':`Lesson ${TUT.indexOf(l)+1} of ${TUT.length}`;
-// the lesson has its own tab beside the messages. A new lesson marks the tab instead of pulling anyone away from what they are reading
+// the lesson has its own tab beside the messages. Each new lesson opens it once, and when the last one is done the messages they were reading come back
 function logPane(){
- const l=tutNow();if(!l&&S.logTab==='t'){S.logTab='';logStick=logDirty=true}
- const on=S.logTab==='t',id=l&&l.id;if(on)S.tut.saw=id;
+ const l=tutNow();if(!l&&S.logTab==='t'){S.logTab=S.tut&&S.tut.was||'';logStick=logDirty=true}
+ if(l&&S.tut.saw!==l.id){S.tut.saw=l.id;if(S.logTab!=='t'){S.tut.was=S.logTab;S.logTab='t'}}
+ const on=S.logTab==='t';
  $('#tut').hidden=!on;$('#log').hidden=on;
  document.querySelectorAll('[data-log]').forEach(b=>{const t=b.dataset.log==='t',o=b.dataset.log===(S.logTab||'');b.classList.toggle('on',o);b.setAttribute('aria-pressed',o);
-  if(t){const n=!!l&&S.tut.saw!==id;b.hidden=!l;b.classList.toggle('new',n);b.title=n&&!o?'New lesson: '+l.t:''}});
+  if(t)b.hidden=!l});
 }
 function renderTut(){
  tutTick();
@@ -4618,7 +4620,7 @@ function renderTut(){
  logPane();
  const here=l&&tab&&tab!=='bard'&&(tutVal(l.tab)===tab||tutMet()&&!tutStale),th=here?`<img src="${url('bard')}" alt=""><div>${tutGoals(l)}</div>${tutMet()?'<span class="sub">Done! Close this window to go on.</span>':''}`:'';
  if(tip.dataset.h!==th){tip.innerHTML=th;tip.dataset.h=th;tip.hidden=!th}
- const css=l&&l.glow&&!tutMet()?`${tutVal(l.glow).split(',').map(s=>s+(s.startsWith('#party')&&!/\.pf/.test(s)?':not(:disabled)':'')).join(',')}{outline:2px solid #ffd36a;outline-offset:1px;animation:tutg .8s ease-in-out infinite alternate}`:'';
+ const css=l&&l.glow&&(!l.goals.length||!tutMet())?`${tutVal(l.glow).split(',').map(s=>s+(s.startsWith('#party')&&!/\.pf/.test(s)?':not(:disabled)':'')).join(',')}{outline:2px solid #ffd36a;outline-offset:1px;animation:tutg .8s ease-in-out infinite alternate}`:'';
  const st=$('#tutCss');if(st.textContent!==css)st.textContent=css;
 }
 // an arrow over whoever or whatever the lesson is about
@@ -4631,7 +4633,7 @@ function drawTutArrow(ctx,over,T,ox,oy,now){
  ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#1a0a08';ctx.stroke();ctx.fillStyle='#ffd36a';ctx.fill();
 }
 // Pell's list, by subject. Every lesson but the first belongs in one of these
-const TUTG=[['Fighting',['sheet','watch','report','style','skill','ult','lead','hurt']],['Delving',['send','home','auto','b5','death']],['Gear and supplies',['stash','craft','upgrade','healer','kitchen','kit','shop']],['The inn',['beds','hire','board','third','reserve','crew','staff','staff2','cal','stats','debt','dice']],['Guardians and beyond',['prep','boss','retry','end','zone','hazard']]];
+const TUTG=[['Fighting',['sheet','watch','report','style','skill','ult','lead','hurt']],['Delving',['send','home','auto','b5','xp','death']],['Gear and supplies',['stash','craft','upgrade','healer','kitchen','kit','shop']],['The inn',['beds','hire','board','third','reserve','crew','staff','staff2','cal','stats','debt','dice']],['Guardians and beyond',['prep','boss','retry','end','zone','hazard']]];
 const tutMore=l=>`<ul class="tmore">${l.more.map(m=>`<li>${m}</li>`).join('')}</ul>`;
 function bardHTML(){
  const T=S.tut,l=tutNow();
@@ -4693,7 +4695,7 @@ $('#playBtn').addEventListener('contextmenu',e=>{e.preventDefault();fast=!fast;s
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){setTab(b.dataset.tab);return}
- if(b.dataset.log!==undefined){S.logTab=b.dataset.log;logStick=true;renderLog();return}
+ if(b.dataset.log!==undefined){if(b.dataset.log==='t'&&S.logTab!=='t')S.tut.was=S.logTab;S.logTab=b.dataset.log;logStick=true;renderLog();return}
  if(b.dataset.zoom){setZoom(zoom+ +b.dataset.zoom);return}
  if(b.id==='playBtn'){speed=speed?0:fast?4:1;dirty=true;return}
  if(b.dataset.floor){S.view=+b.dataset.floor;const fa=S.advs.find(a=>a.id===S.focus);if(fa&&fa.floor!==S.view)S.focus=null;const fl=S.floors[S.view];if(fl){cam.x=fl.up.x;cam.y=fl.up.y}dirty=true;return}

@@ -27,7 +27,7 @@ Whoever lands the killing blow gets the full experience. Party members within 10
 
 ### Outlevelling a floor
 
-Each floor has a level (B1 is 4, B10 is 18, B50 is 78, B100 is 153). You get full experience up to 5 levels above it. Past that it drops by a tenth for each level, and stops completely at 15 levels above.
+Each floor has a level (B1 is 4, B10 is 18, B50 is 78, B100 is 153). You get full experience up to 5 levels above it. Past that it drops by a tenth for each level, and stops completely at 15 levels above. The party list shows the share they get, such as **80% XP**. Point at it to see which floor gives full experience.
 
 ### When a floor is above you
 
