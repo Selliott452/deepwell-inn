@@ -2986,8 +2986,8 @@ function pathHTML(a){
   <div>${abText(b,u,x)}</div>${own&&r&&i?tacRow(a,T[i===1?'s':'u']):''}</div></li>`};
  return`<div class="ptgt">${tacRow(a,T.t)}</div>
  <div class="ptabs" role="group" aria-label="Paths">${kitsOf(a.cls).map(q=>`<button data-act="pview" data-p="${q.id}" aria-pressed="${q===k}" class="${q===k?'on':''}" style="--tc:${q.c}"><b>${q.path}</b> <small>${q.role}${q===me?' · current':''}</small></button>`).join('')}</div>
- <ul class="abl">${slots(k).map(row).join('')}<li><img src="${url(abIcon(k.pas.ic))}" alt=""><div class="grow"><div class="abh"><b>${k.pas.n}</b><span class="cdn">Passive</span></div><div>${pasText(k,b,u)}</div></div></li></ul>
- <div class="pfoot"><p class="tacd">Damage before the monster's armour. 100% is ${num(u.pow)}, their attack on the scale fights use.</p>${own?'':`<button class="go" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button>`}</div>`;
+ <ul class="abl">${slots(k).map(row).join('')}<li><img src="${url(abIcon(k.pas.ic))}" alt=""><div class="grow"><div class="abh"><b>${k.pas.n}</b><span class="cdn">Passive</span></div><div>${pasText(k,b,u)}</div></div></li></ul>${own?'':`
+ <div class="pfoot"><button class="go" data-act="path" data-p="${k.id}" ${inn?'':'disabled'}>${inn?`Switch to ${k.path}`:'Paths change at the inn'}</button></div>`}`;
 }
 
 // draw a character or monster, interpolated, with shadow, lunge and hit flash
