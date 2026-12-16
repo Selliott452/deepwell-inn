@@ -39,7 +39,7 @@ main{display:grid;grid-template-columns:min(calc((100dvh - 58px)*.92),42vw) minm
 #party{background:#140809;border-left:3px solid #000;display:flex;flex-direction:column;gap:6px;padding:8px;overflow:auto;min-height:0}
 #party h2{font-size:17px;margin:2px 2px 2px;display:flex;justify-content:space-between}
 .dock{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#1d0d0e;border-top:2px solid #ffffff24;display:flex;flex-direction:column;gap:6px;flex:none;z-index:2}
-.dock .step{justify-content:space-between}.dock .step span{font-size:18px}.dock .dact button{flex:1 1 auto}.dock .dact .go{flex-basis:100%}
+.dock .step{justify-content:space-between}.dock .step .flb{font-size:18px}.dock .dact button{flex:1 1 auto}.dock .dact .go{flex-basis:100%}
 .pf{display:grid;grid-template-columns:28px 44px minmax(0,1fr);gap:4px 8px;align-items:center;text-align:left;padding:6px;border:2px solid #ffffff1a;border-radius:8px;background:#ffffff0a;flex:none}
 .pf .kit{grid-row:1/4;display:flex;flex-direction:column;gap:3px;align-self:start}
 .ab{position:relative;display:block;width:28px;height:28px;border-radius:5px;overflow:hidden;background:#0008;--p:1}.pf .ab img{position:absolute;inset:0;width:28px;height:28px;border-radius:0;background:none;image-rendering:pixelated}
@@ -91,7 +91,9 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .step{display:flex;align-items:center;gap:4px;background:#00000040;border-radius:6px;padding:2px}
 .step button{min-width:40px;padding:6px}
-.step span{padding:0 6px;font-weight:700}
+.step .flb{flex:1;min-width:64px;padding:6px 8px;font-weight:700}.flb i{font:700 11px/1 sans-serif;color:var(--dim);margin-left:5px}
+.dlg.flr{z-index:20;padding:10px}.dlg.flr>div{max-width:660px;width:100%;max-height:calc(100dvh - 20px);overflow:auto;padding:0 16px 16px}.flr h2{margin:0}.flr h3{margin:12px 0 5px;font-size:15px}.flh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--inn2);padding:14px 0 8px}
+.flg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.flg button{padding:5px 0;min-height:46px;line-height:1.15;font-weight:700;border-bottom:2px solid var(--zc)}.flg small{display:block;font-size:12px;font-weight:400;color:var(--dim);white-space:nowrap}.flg [aria-pressed=true]{background:var(--ink)!important;color:#1d0a05}.flg [aria-pressed=true] small{color:inherit}@media(max-width:600px){.flg{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
 .list li{display:flex;gap:10px;align-items:center;background:#00000030;border-radius:6px;padding:6px 8px}
 .list li .grow{flex:1}
@@ -3726,6 +3728,19 @@ function repHTML(i){
   <b>${num(d)} damage to the party${pct(d,hurt)}</b>${rows(o.d).map(([n,x])=>line(n,x,'#e06a4a',mtop)).join('')}
   <span class="sub">Took ${num(o.g)} damage</span>${o.x.length?`<span class="b">Brought down ${andList(o.x)}</span>`:''}</section>`}).join('')}</div>`;
 }
+// the floor menu: every floor the party can be sent to, zone by zone, with the level each is meant for
+let flrDlg=null;
+function openFloors(a){
+ if(flrDlg)return;const top=Math.min(MAXD,S.deepest+1),from=document.activeElement.closest('#panel')?'#panel':'#party';let g='';
+ for(let z=0;z<=zoneOf(top);z++){const Z=ZONES[z];g+=`<h3 style="color:${Z.c}">${Z.n}</h3><div class="flg" style="--zc:${Z.c}">`;
+  for(let d=z*10+1;d<=Math.min(top,z*10+10);d++){const b=isBossFloor(d),t=`Level ${floorLvl(d)}${b?guarded(d)?', guardian':', guardian (beaten)':''}${d>S.deepest?', not explored yet':''}`;
+   g+=`<button data-f="${d}" aria-pressed="${d===a.target}" aria-label="B${d}. ${t}" title="${t}">B${d}${b?' ☠':''}<small>lv ${floorLvl(d)}</small></button>`}
+  g+='</div>'}
+ flrDlg=document.createElement('div');flrDlg.className='dlg flr';flrDlg.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Choose a floor"><div class="flh"><h2>Choose a floor</h2><button data-x>Close</button></div>${g}</div>`;document.body.append(flrDlg);flrDlg.from=from;
+ const on=flrDlg.querySelector('[aria-pressed=true]')||flrDlg.querySelector('[data-x]');on.focus({preventScroll:true});on.scrollIntoView({block:'center'});
+ flrDlg.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){for(const x of S.advs)x.target=+b.dataset.f;dirty=true}if(b||e.target===flrDlg||e.target.closest('[data-x]'))closeFloors()});
+}
+function closeFloors(){const q=flrDlg.from+' [data-act=floors]';flrDlg.remove();flrDlg=null;setTimeout(()=>{const b=$(q);if(b)b.focus({preventScroll:true})},60)}
 // the game waits while the report is open
 let repDlg=null,repWas=1;
 function openReport(i=0){
@@ -3804,7 +3819,7 @@ function delveCtl(a,crew,follow=true){
   const acts=dun?`${follow?`<button data-act="follow" data-id="${L.id}">${crew.some(x=>x.id===S.focus)?'Following':'Follow'}</button>`:''}<button data-act="recall" data-id="${L.id}" ${crew.every(x=>x.status!=='dungeon'||x.ret)?'disabled':''} title="Come home now">Recall</button>`
    :crew.some(x=>x.status==='leaving')?`<button data-act="cancel" data-id="${a.id}">Stay</button>`
    :`<button class="go" data-act="send" data-id="${a.id}">${crew.length>1?'Send party down':'Send down'}</button>`;
-  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><span>B${a.target}</span><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div><div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough. Stops on the floor before each guardian."><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>`;
+  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><button class="flb" data-act="floors" data-id="${a.id}" aria-haspopup="dialog" aria-label="Floor B${a.target}. Choose a floor" title="Choose a floor">B${a.target}<i aria-hidden="true">▾</i></button><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div><div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough. Stops on the floor before each guardian."><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>`;
 }
 function rosterHTML(){
  // the party panel shows health, gear and abilities; this tab is just for giving orders
@@ -4302,9 +4317,9 @@ const TUT=[
  {id:'staff',t:'Hire your first artisan',say:'The common room was full after your first delve, so there is gold to spend. The workshops in the crafting hall are empty. Wick can hire an artisan to fill one, and they make gear for your party.',goals:[['Hire someone from Wick',()=>proN()>=1]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Blacksmith: metal weapons and armor. Leatherworker: bows, leather and bigger packs. Tailor: cloth. Jeweler: rings and amulets.','Look at who is in your party, then hire whoever makes gear for them. The blacksmith can outfit both a Warrior and a Cleric.','Each hire costs more than the last, and later ones wait until you have been deeper.']},
  {id:'craft',t:'Craft something',say:'Click your artisan and make a piece of gear. Better luck means better quality.',goals:[['Craft a piece of gear',()=>craftsN()>0]],at:()=>(TRK.find(hasPro)||'steward'),tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=pcraft]:not(:disabled)',more:['Crafting takes gold and materials from your delves. If you are short, send the party to B2 for more.','Grey is poor, then white, green, blue, purple and orange. The deeper you have been, the better it can get.','New patterns turn up in the dungeon.']},
  {id:'kitchen',t:'Feed the party',say:'Hilde, the cook, serves one food and one drink to the whole party. Each gives a bonus for the day.',goals:[['Visit the kitchen',()=>tab==='kitchen']],at:'cook',tab:'kitchen',more:['A meal costs gold each day, so serve one once you can spare it.','New dishes open up as you reach new parts of the dungeon.']},
- {id:'auto',t:'Send them deeper',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor with + as they get stronger, then send them down again once they have rested.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Send the party down',()=>S.advs.some(a=>a.target>=2&&a.status!=='inn')]],glow:'#party .dock [data-v="1"],#party .dock [data-act=send]',more:['From now on they stay on the floor to hunt once they have explored it. The longer they stay, the bigger the packs that come for them.','They come home after half a day of hunting, or a day and a half from B5 down, and sooner if somebody is badly hurt.','Let everyone rest in bed before the next delve. Wounds come down with them.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
+ {id:'auto',t:'Send them deeper',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor as they get stronger, with + or by clicking the number to pick from a list. Then send them down again once they have rested.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Send the party down',()=>S.advs.some(a=>a.target>=2&&a.status!=='inn')]],glow:'#party .dock [data-v="1"],#party .dock [data-act=send]',more:['From now on they stay on the floor to hunt once they have explored it. The longer they stay, the bigger the packs that come for them.','They come home after half a day of hunting, or a day and a half from B5 down, and sooner if somebody is badly hurt.','Let everyone rest in bed before the next delve. Wounds come down with them.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
  {id:'cal',t:'Check the calendar',say:'Some days are special: markets, feasts and stranger things. The calendar hangs in the adventurers\' room.',goals:[['Open the calendar',()=>tab==='cal']],at:[8,7],more:['Click today\'s event at the top of the screen to see what it does.','You are told the evening before, so you can plan around it.']},
- {id:'b5',t:'Reach B5',say:'Now push deeper. Tick Auto progress under the party list, and they move down a floor by themselves whenever they are strong enough. Keep their gear and potions topped up.',goals:[['Turn on Auto progress',()=>!!S.prog||S.deepest>=5],['Reach B5',()=>S.deepest>=5,()=>`B${Math.min(5,S.deepest)}/B5`]],glow:'#party .dock [data-act=prog][aria-checked=false]',more:['It stops before each guardian. That fight is always your call.','You can still set the floor yourself with + and −.','Open chests and beaten monsters give the best loot. Elites are tougher and worth more.','Traps hurt. A Rogue disarms the ones they spot.','When someone dies, what was in their pack stays where they fell. The gear they wore comes home with them.']},
+ {id:'b5',t:'Reach B5',say:'Now push deeper. Tick Auto progress under the party list, and they move down a floor by themselves whenever they are strong enough. Keep their gear and potions topped up.',goals:[['Turn on Auto progress',()=>!!S.prog||S.deepest>=5],['Reach B5',()=>S.deepest>=5,()=>`B${Math.min(5,S.deepest)}/B5`]],glow:'#party .dock [data-act=prog][aria-checked=false]',more:['It stops before each guardian. That fight is always your call.','You can still set the floor yourself.','Open chests and beaten monsters give the best loot. Elites are tougher and worth more.','Traps hurt. A Rogue disarms the ones they spot.','When someone dies, what was in their pack stays where they fell. The gear they wore comes home with them.']},
  {id:'board',t:'Improve the recruiting board',say:'Old Brannoc, the innkeeper, looks after the recruiting board. Pay for a better one, and rarer adventurers start to answer.',goals:[['Upgrade the board to level 2',()=>boardLv()>=2]],at:'keeper',tab:'recruit',glow:'#pop [data-r=board]:not(:disabled)',more:['Rarity works like it does for gear: Common, Uncommon, Rare, Epic and Legendary.','Rarer adventurers have more health, attack and defence, and learn their abilities levels early. They also cost more to hire.','Each upgrade brings new faces right away, and at least one is Uncommon or better. The chances stay better every morning after that.','Short on gold? Send the party out again, or sell spare gear from the stash.','Each later upgrade waits until you have been deeper.']},
  {id:'third',t:'Grow the party',say:'Two is a start, but bigger parties go deeper. Build another bed and fill the gap in your team.',goals:[['Have three adventurers',()=>S.advs.length>=3,()=>`${Math.min(3,S.advs.length)}/3`]],at:()=>S.beds>S.advs.length+S.fallen.length?[9,7]:'steward',more:['The board tells you which classes your party is missing.','A Warrior in front, a Cleric behind and someone who hits hard is a solid team.','You can have five in the end.']},
  {id:'staff2',t:'Hire a second hand',say:'Word of your delves is spreading, and more skilled people will work for you. See who Wick has found.',goals:[['Have two hired staff',()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Another artisan covers more of your party\'s gear. You will be able to hire all four in time.']},
@@ -4487,6 +4502,7 @@ document.addEventListener('click',e=>{
  if(act==='pren'){renG=+b.dataset.g;dirty=true;return}
  const a=S.advs.find(x=>x.id===+b.dataset.id);
  if(act==='tgt'&&a){const t=clamp(a.target+ +b.dataset.v,1,Math.min(MAXD,S.deepest+1));for(const x of crewOf(a))x.target=t}
+ else if(act==='floors'&&a){openFloors(a);return}
  else if(act==='send'&&a){for(const x of crewOf(a))if(x.status==='inn'){x.status='leaving';x.goal=STAIRS}S.sel=a.id}
  else if(act==='cancel'&&a){for(const x of crewOf(a))if(x.status==='leaving'){x.status='inn';x.goal=null}}
  else if(act==='sendall'){for(const x of S.advs)if(x.status==='inn'){x.status='leaving';x.goal=STAIRS}}
@@ -4611,6 +4627,7 @@ $('#newBtn').addEventListener('click',()=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.target.closest('select,input,textarea'))return;
+ if(e.key==='Escape'&&flrDlg){closeFloors();return}
  if(e.key==='Escape'&&repDlg){closeReport();return}
  if(e.key==='Escape'&&sheet){sheet=null;dirty=true;return}
  if(e.key==='Escape'&&tab){setTab(null);return}

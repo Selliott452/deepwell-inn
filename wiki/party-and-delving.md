@@ -20,7 +20,8 @@ If the whole party dies, Sister Maren brings back the one who led them down.
 
 | Control | What it does |
 | --- | --- |
-| **−** and **+** | Sets the target floor. You can aim one floor past the deepest you have reached |
+| **−** and **+** | Sets the target floor, one at a time. You can aim one floor past the deepest you have reached |
+| **The floor number** | Opens a menu of every floor you can pick, with the level each is meant for. ☠ marks a guardian |
 | **Send party down** | Starts a delve |
 | **Stay** | Cancels while they are still walking to the stairs |
 | **Recall** | Brings the party home now |
