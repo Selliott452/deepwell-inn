@@ -197,11 +197,11 @@ Open someone's character sheet and choose **Class & abilities**. Each setting sa
 
 | Setting | Choices |
 | --- | --- |
-| **Who to attack** | Whatever is closest · The weakest monster · Shamans and archers first · Whoever threatens the back line · The biggest monster |
+| **Who to attack** | Whatever is closest · The weakest monster · Healers and shooters first · Whoever threatens the back line · The biggest monster |
 | **When to use their ultimate** | As soon as it is ready · When it matters, such as a crowd or a friend in trouble · Save for brutes and guardians |
 | **When to use an interrupting ability** | As soon as it is ready · Hold it to interrupt or shatter |
 
-Marksmen and Assassins start on "Shamans and archers first". Everyone else starts on "Whatever is closest".
+Marksmen and Assassins start on "Healers and shooters first". Everyone else starts on "Whatever is closest".
 
 ## Putting a party together
 

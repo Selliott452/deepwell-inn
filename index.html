@@ -439,7 +439,7 @@ const FOE={
  image:{hp:560,pow:24,arm:0,spd:1.5,range:1,mv:.3},   // a mirror image of the Prismatic Warden
 };
 const PROPS=new Set(['pod','web','image']);   // made by a guardian, and gone when it dies
-const TARGETS={near:'Whatever is closest',weak:'The weakest monster',cast:'Shamans and archers first',back:'Whoever threatens the back line',big:'The biggest monster'};
+const TARGETS={near:'Whatever is closest',weak:'The weakest monster',cast:'Healers and shooters first',back:'Whoever threatens the back line',big:'The biggest monster'};
 const ULTS={now:'As soon as it is ready',need:'When it matters most',save:'Save for brutes and guardians'};
 const SKILLS={now:'Use it as soon as it is ready',hold:'Hold it to interrupt or shatter'};
 const DEFT={Warrior:{t:'near',u:'need',s:'now'},Cleric:{t:'near',u:'need',s:'now'},Mage:{t:'near',u:'need',s:'now'},Ranger:{t:'cast',u:'need',s:'now'},Rogue:{t:'cast',u:'need',s:'now'}};
@@ -512,7 +512,7 @@ function wound(F,s,t,raw,ab,o={}){if(!(o&&o.dot)){s.run=0;if(dist(s,t)<=1)t.run=
  emit(F,{k:'hit',s,u:t,d,crit,ab,big:o.big,dot:o.dot});
  if(s.side==='h'){me.R.dmg[ab]=(me.R.dmg[ab]||0)+real;if(!o.u&&ab!==kit(me).ult.n)gain(F,me,crit,s.temp?{...o,tmp:1}:o);
   if(t.jud>0&&!o.dot&&!s.dead&&s.hp<s.max)heal(F,t.judBy,s,real*ALT.Cleric.skill.leech,'Judgement')}
- else{const k=s.n+(o.what?': '+o.what:'');t.R.taken[k]=(t.R.taken[k]||0)+real;{const b=s.k+(o.what||'');t.R.by[b]=(t.R.by[b]||0)+real}t.R.cut+=saved;t.R.recent.push([F.t,k,real]);
+ else{const k=s.n+(o.what?': '+o.what:'');t.R.taken[k]=(t.R.taken[k]||0)+real;{const b=s.k+(o.id||o.what||'');t.R.by[b]=(t.R.by[b]||0)+real}t.R.cut+=saved;t.R.recent.push([F.t,k,real]);
   if(t.path==='guardian')charge(F,t,(real+saved)/t.max*55);if(t.path==='berserker')charge(F,t,real/t.max*30)}
  if(!o.dot&&s.side==='h'&&s.tac.t==='back'&&kit(s).front&&!t.dead&&t.hp>0&&!(t.taunt>0)){const v=F.u.find(u=>u.id===t.tgt);if(v&&!v.dead&&isBack(v)){t.taunt=3;t.tby=s.id;emit(F,{k:'word',u:t,s:'Pulled away',c:'#ffd36a'})}}
  if(t.side==='h'&&t.hp>0&&!o.dot)F.cfg.hurt(F,s,t,real);
@@ -690,8 +690,8 @@ function endCast(F,m,hs){
   if(o){const x=m.x,y=m.y;m.x=m.px=o.x;m.y=m.py=o.y;o.x=o.px=x;o.y=o.py=y;for(const u of[m,...l])emit(F,{k:'blink',u,x:u.x,y:u.y})}note(F,{k:'sum',s:`${m.n} splits into ${n+1}`,bad:1})}
  if(c.k==='web'){const l=party(F),n=Math.min(m.hp<m.max*.5?2:1,l.length-1);let k=0;for(const h of l.filter(h=>!h.web&&!(F.cfg.resist&&F.cfg.resist(h,'web'))).sort(()=>F.rnd()-.5)){if(k>=n)break;const p=beside(F,h)[F.rnd()*2|0]||beside(F,h)[0];if(!p)continue;const u=F.cfg.spawn('web',p.x,p.y);if(!u)continue;u.holds=h.id;h.web=u.id;h.draw=null;k++;emit(F,{k:'shot',s:m,u:h,c:'#e8e4f0',big:1});emit(F,{k:'word',u:h,s:'Webbed',c:'#e8e4f0'})}
   F.S.webs+=k;const q=near(F,m,['swarm','swarm'],1,4);note(F,{k:'sum',s:`${m.n} webs ${k} of the party${q?' and calls her brood':''}`,bad:1})}
- if(c.k==='pierce'){const h=hs.find(h=>h.id===c.at);if(h){emit(F,{k:'shot',s:m,u:h,c:'#ff8a6a',big:1});wound(F,m,h,m.pow*c.m,'',{what:c.n,big:1})}}
- if(c.k==='chant'){let s=0;for(const o of foes(F))if(dist(o,m)<=7){const v=Math.min(o.max-o.hp,Math.round(o.max*(o.boss?.05:.16)));o.hp+=v;s+=v;if(v)emit(F,{k:'heal',u:o,s:m,d:v})}F.S.foeHeal+=s;if(s>0)note(F,{k:'mheal',s:`${m.n} heals ${s.toLocaleString('en')}`,bad:1})}
+ if(c.k==='pierce'){const h=hs.find(h=>h.id===c.at);if(h){emit(F,{k:'shot',s:m,u:h,c:m.act?m.act.c:'#ff8a6a',big:1});wound(F,m,h,m.pow*c.m,'',{what:c.n,id:'Piercing shot',big:1})}}
+ if(c.k==='chant'){let s=0;for(const o of foes(F))if(dist(o,m)<=7){const v=Math.min(o.max-o.hp,Math.round(o.max*(o.boss?.05:.16)));o.hp+=v;s+=v;if(v)emit(F,{k:'heal',u:o,s:m,d:v})}F.S.foeHeal+=s;emit(F,{k:'mend',u:m});if(s>0)note(F,{k:'mheal',s:`${m.n} heals ${s.toLocaleString('en')}`,bad:1})}
 }
 // monsters that appear around a guardian, unless the hall is full already. Returns how many found room
 function near(F,m,l,a,b){let n=0;for(const k of l){if(foes(F).length>=14)break;for(let i=0;i<60;i++){const x=m.x-b+(F.rnd()*(2*b+1)|0),y=m.y-b+(F.rnd()*(2*b+1)|0);if(inRoom(F,{x,y})&&dist(m,{x,y})>=a&&!occupied(F,x,y)&&F.see(m.x,m.y,x,y)){if(F.cfg.spawn(k,x,y))n++;break}}}return n}
@@ -781,11 +781,11 @@ function foeTurn(F,m){
    if(k==='fire')for(const h of hs.filter(isHero).sort(()=>F.rnd()-.5).slice(0,m.sig==='wyrm'&&m.hp>m.max*.5?2:3))F.zones.push({k:'wwarn',id:F.nid++,x:h.x,y:h.y,r:1,T:1.9,t:1.9,age:0,by:m,n:99});
    return}}
   if(m.k==='king'&&dist(m,t)<=3){m.beat=(m.beat||0)+1;m.alt=!m.alt;startCast(F,m,m.alt?{k:'crush',n:'Crushing blow',T:2,cd:4.5,area:1,x:t.x,y:t.y,r:1,m:3.8}:{k:'pulse',n:'Dread pulse',T:2.6,cd:5,m:2,intr:1});return}
-  if(m.k==='shaman'&&foes(F).some(o=>o.hp<o.max*.8&&dist(o,m)<=7)){startCast(F,m,{k:'chant',n:'Healing chant',T:2.3,cd:5,intr:1});return}
-  if(m.k==='archer'){const v=low.find(h=>reaches(F,m,h,9));if(v){startCast(F,m,{k:'pierce',n:'Piercing shot',T:1.8,cd:7,at:v.id,m:4.2,intr:1});m.prey=v.id;return}}
+  if(m.k==='shaman'&&foes(F).some(o=>o.hp<o.max*.8&&dist(o,m)<=7)){startCast(F,m,{k:'chant',n:m.act?m.act.n:'Healing chant',T:2.3,cd:5,intr:1});return}
+  if(m.k==='archer'){const v=low.find(h=>reaches(F,m,h,9));if(v){startCast(F,m,{k:'pierce',n:m.act?m.act.n:'Piercing shot',T:1.8,cd:7,at:v.id,m:4.2,intr:1});m.prey=v.id;return}}
   if(m.k==='stalker'&&!(m.taunt>0)&&!(m.root>0)){const prey=soft[0];m.prey=prey.id;m.cdS=9;const p=beside(F,prey,m)[0];if(dist(m,prey)>1&&reaches(F,m,prey,9)&&p){emit(F,{k:'leap',u:m});stepTo(m,p);m.mvT=m.mv=.4;m.leap=F.t;m.cdA=.3;F.S.leaps++}return}
  }
- if(reaches(F,m,t,m.range)){if(m.cdA<=0){m.cdA=m.spd;m.face=t.x>=m.x?1:-1;emit(F,m.range>1?{k:'shot',s:m,u:t,c:'#ffb0a0'}:{k:'swing',s:m,u:t});wound(F,m,t,m.pow,'')}}
+ if(reaches(F,m,t,m.range)){if(m.cdA<=0){m.cdA=m.spd;m.face=t.x>=m.x?1:-1;emit(F,m.range>1?{k:'shot',s:m,u:t,c:m.act?m.act.c:'#ffb0a0'}:{k:'swing',s:m,u:t});wound(F,m,t,m.pow,'')}}
  else if(!(m.root>0))stepTo(m,pathTo(F,m,(x,y)=>reaches(F,{x,y},t,m.range))||nudge(F,m,t));
 }
 // no free side next to the target: shuffle closer anyway
@@ -816,7 +816,7 @@ function verdicts(F){
  const taken={};for(const h of hs)for(const k in h.R.by)taken[k]=(taken[k]||0)+h.R.by[k];
  const tot=sum(taken)||1,pc=k=>Math.round((taken[k]||0)/tot*100),intr=hs.filter(h=>kit(h).skill.intr),C=S.casts,X=S.stopped,andL=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
  const none='Nobody in this party can interrupt. Guardians, Inquisitors, Rangers and Rogues can.';
- if(C.chant){const x=X.chant||0;if(S.foeHeal>300&&x<C.chant*.6)bad(`<b>Shamans healed ${N(S.foeHeal)} health back.</b> ${x} of ${C.chant} chants were interrupted. ${!intr.length?none:intr.some(h=>h.tac.s==='now')?'Try setting a skill to “Hold it to interrupt or shatter”.':'Try targeting shamans first so they die sooner.'}`);else if(x)good(`<b>${x} of ${C.chant} healing chants interrupted.</b> Shamans healed only ${N(S.foeHeal)}.`)}
+ if(C.chant){const x=X.chant||0;if(S.foeHeal>300&&x<C.chant*.6)bad(`<b>Monsters healed ${N(S.foeHeal)} health back.</b> ${x} of ${C.chant} heals were interrupted. ${!intr.length?none:intr.some(h=>h.tac.s==='now')?'Try setting a skill to “Hold it to interrupt or shatter”.':'Try “Healers and shooters first” so their healers die sooner.'}`);else if(x)good(`<b>${x} of ${C.chant} monster heals interrupted.</b> They got back only ${N(S.foeHeal)}.`)}
  if(C.slam||C.crush){const p=pc('bruteSlam')+pc('kingCrushing blow'),d=add(h=>h.R.dodge),b=add(h=>h.R.brace);
   if(p>=25)bad(`<b>Slams did ${p}% of all damage taken.</b> ${hs.some(h=>h.path==='guardian')?'Try interrupting more of them, or using Unbreakable sooner.':'A Guardian braces and takes less than half.'}`);else if(d+b+(X.slam||0)>=2)good(`<b>Slams handled well:</b> ${andL([X.slam&&X.slam+' interrupted',d&&d+' dodged',b&&b+' braced'].filter(Boolean))}.`)}
  if(C.pulse){const x=X.pulse||0;if(x>=C.pulse*.6)good(`<b>${x} of ${C.pulse} dread pulses interrupted.</b>`);else bad(`<b>Dread pulse went off ${S.landed.pulse||0} of ${C.pulse} times</b> for ${N(taken['kingDread pulse']||0)} damage. ${!intr.length?none:intr.some(h=>h.tac.s==='now')?'Try setting a skill to “Hold it to interrupt or shatter”.':'The holders were busy or down when it came: a second one may help.'}`)}
@@ -829,7 +829,7 @@ function verdicts(F){
  if(S.img){if(S.imgX>=S.img*.7)good(`<b>${S.imgX} of ${S.img} mirror images broken.</b>`);else bad(`<b>Only ${S.imgX} of ${S.img} mirror images were broken.</b> Each one standing takes 20% off every hit on the guardian: set someone to “The weakest monster”.`)}
  if(S.webs){if(S.freed>=S.webs*.6)good(`<b>${S.freed} of ${S.webs} cocoons cut open.</b>`);else bad(`<b>Only ${S.freed} of ${S.webs} cocoons were cut open.</b> The rest held someone for ${WEBBED} seconds. “The weakest monster” and “Whoever threatens the back line” go for them.`)}
  {const p=pc('kingWyrmfire')+pc('kingBurning ground');if(p>=20)bad(`<b>Wyrmfire did ${p}% of the damage taken.</b> Rogues and Rangers nearly always step clear, and a Guardian braces.`)}
- if(pc('archerPiercing shot')>=20)bad(`<b>Piercing shots did ${pc('archerPiercing shot')}% of the damage taken.</b> ${hs.some(h=>h.tac.t==='cast'&&['Rogue','Ranger'].includes(h.cls))?'Interrupting the draw stops them: try “Hold it to interrupt or shatter”.':'A Rogue or Ranger on “Shamans and archers first” reaches them sooner.'}`);
+ if(pc('archerPiercing shot')>=20)bad(`<b>Big shots from afar did ${pc('archerPiercing shot')}% of the damage taken.</b> ${hs.some(h=>h.tac.t==='cast'&&['Rogue','Ranger'].includes(h.cls))?'Interrupting the wind-up stops them: try “Hold it to interrupt or shatter”.':'A Rogue or Ranger on “Healers and shooters first” reaches them sooner.'}`);
  if(pc('stalker')>=40&&hs.some(isBack))bad(`<b>Monsters that leap at the back line did ${pc('stalker')}% of the damage taken.</b> ${hs.some(h=>h.tac.t==='back')?'Your guard needs help: try a second one, or a Warrior.':'Try setting someone to “Whoever threatens the back line”.'}`);
  const sh=add(h=>h.R.shat);if(sh)good(`<b>${sh} shatter combo${sh>1?'s':''}</b> for ${N(add(h=>h.R.dmg.Shatter||0))} damage.`);
  if(S.froze>=4&&sh<S.froze*.2)bad(`<b>${S.froze} monsters froze but ${sh?'only '+sh:'none'} shattered.</b> ${intr.length?'Skills set to “Hold it” look for ice, and shatter only if they are ready in time.':'Any interrupting skill breaks the ice, and so does Whirlwind.'}`);
@@ -845,7 +845,7 @@ function verdicts(F){
 const TACT={
  near:'Attacks the nearest monster and sticks with it until it dies or another gets clearly closer.',
  weak:'Attacks the monster with the least health left, to thin the crowd quickly. Nearer ones win ties.',
- cast:'Attacks shamans first, so they can’t heal the others, then archers. With neither around, the nearest monster.',
+ cast:'Attacks the monsters that heal first, the ones with green crosses around them, then those that shoot from afar. With neither around, the nearest monster.',
  back:['Attacks whatever is right on top of the healer, mage or ranger, then leapers such as spiders, then the nearest. Each hit also drags the monster off them for 3 seconds.','Attacks whatever is right on top of the healer, mage or ranger, then leapers such as spiders, then the nearest.'],
  big:'Attacks the guardian or the monster with the most full health first, and leaves small ones to the others.'};
 const BIGS='Never used unless a brute (the big ones that slam) or a guardian is in the fight. Then ';
@@ -861,7 +861,7 @@ const TACU={
  exec:['To finish a wounded monster','Strikes the current target the moment it is charged, at any health. Execute only hits double below 40%, so this often wastes it.','Waits for a monster below 40% health, where Execute hits double. Skips ones so weak that an ordinary hit would do.','waits for that big one to drop below 40% health, where Execute hits double.'],
  jackpot:['When others need their skills','Used the moment it is charged and a monster is within 4 tiles.','Waits until two friends are waiting on their skills, with 3 or more monsters, or a brute or guardian, in the fight.','used once any monster is within 4 tiles.']};
 TACU.meteor=TACU.bliz;
-const STOPS='a brute’s slam, a shaman’s healing chant, an archer’s piercing shot, or a guardian’s dread pulse, grave call or Lament';
+const STOPS='a brute’s slam, a monster’s heal, a big shot from afar, or a guardian’s dread pulse, grave call or Lament';
 // skills without a setting still follow a rule worth knowing
 const TACF={
  mend:'Heals the worst hurt person in reach as soon as anyone is below 78% health.',
@@ -1490,7 +1490,22 @@ function mkFoe(fl,k,p){
  const el=k==='brute'&&d>=4&&Math.random()<.12,m={id:S.nextId++,n:b.n,g:b.g,c:b.c,k,hp:hp*(el?1.6:1)|0,maxhp:hp*(el?1.6:1)|0,xp:Math.max(2,Math.round(pool.reduce((t,q)=>t+q.xp,0)/pool.length*Math.max(1,sc)*KXP[k]*clamp(1.45-(d-9)*.15,.85,1.45)*(el?2:1))),spd:b.spd,en:R(0,9),x:p.x,y:p.y};
  if(el)m.elite=1;fl.mons.push(m);return m;
 }
-const foeName=m=>m.boss?m.n:m.k==='archer'?m.n+' archer':m.k==='shaman'?m.n+' shaman':m.n;
+// the same creature shoots or heals in its own way. n: the move, c: its colour, art: what flies or drifts
+const ACTS={
+ skeleton:{archer:{who:'boneflinger',n:'Thrown rib',c:'#e8e0c8',art:'bone'}},
+ goblin:{shaman:{who:'howler',n:'Rallying howl',c:'#a8e070',art:'howl'}},
+ myconid:{archer:{who:'spitter',n:'Spore dart',c:'#e88ac0',art:'spore'},shaman:{who:'tender',n:'Mending spores',c:'#7af0c0',art:'spore'}},
+ drowned:{archer:{who:'spewer',n:'Brine jet',c:'#5ab8f0',art:'water'},shaman:{who:'tidesinger',n:'Soothing tide',c:'#6ae0d8',art:'drop'}},
+ ghast:{archer:{who:'shrieker',n:'Piercing shriek',c:'#e0a0ff',art:'howl'},shaman:{who:'whisperer',n:'Grave whisper',c:'#b8a0ff',art:'wisp'}},
+ duergar:{archer:{who:'slagflinger',n:'Molten slag',c:'#ff9a3a',art:'slag'},shaman:{who:'forgemender',n:'Reforge',c:'#ffc85a',art:'spark'}},
+ 'ice wraith':{archer:{who:'impaler',n:'Icicle lance',c:'#bff0ff',art:'icicle'},shaman:{who:'frostbinder',n:'Knitting frost',c:'#9fe8ff',art:'flake'}},
+ 'prism beetle':{archer:{who:'refractor',n:'Prism beam',c:'#f0a8ff',art:'beam'},shaman:{who:'resonator',n:'Crystal hum',c:'#7af0f0',art:'gem'}},
+ 'cocooned dead':{archer:{who:'silkspitter',n:'Silk needle',c:'#f4f0ff',art:'silk'},shaman:{who:'silkbinder',n:'Binding silk',c:'#e0d8f0',art:'thread'}},
+ 'cinder fiend':{archer:{who:'firespitter',n:'Hellfire bolt',c:'#ff6a2a',art:'fire'},shaman:{who:'stoker',n:'Stoke the flames',c:'#ffb04a',art:'spark'}},
+ 'nightmare knight':{archer:{who:'voidcaller',n:'Void lance',c:'#c86aff',art:'void'},shaman:{who:'dreadpriest',n:'Dark communion',c:'#d88aff',art:'wisp'}},
+};
+const actOf=m=>(ACTS[m.n]||{})[m.k];
+const foeName=m=>{const a=!m.boss&&actOf(m);return a?m.n+' '+a.who:m.n};
 const openAt=(fl,x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&fl.t[y*W+x]===1&&!fl.mons.some(m=>m.x===x&&m.y===y);
 const roomy=(fl,p)=>{let n=0;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)n+=fl.t[(p.y+y)*W+p.x+x]>0?1:0;return n>=17};
 const budget=(d,n)=>(5+Math.min(13,d*1.6))*(n/5)**1.5,drawEvery=d=>clamp(budget(d,S.advs.length)/3,1,3);   // the bigger the bands, the longer between them
@@ -1579,7 +1594,7 @@ const spoken=(a,n)=>!(a.dest===n&&(a.dk==='loot'||a.dk==='ploot'||a.dk==='gl'))&
 
 // ---------- effects ----------
 function fx(f,x,y,txt,c){let ln=0;for(const e of fxs)if(e.txt!=null&&e.f===f&&e.t<350&&Math.abs(e.x-x)<1&&Math.abs(e.y-y)<1)ln=Math.max(ln,(e.ln||0)+1);fxs.push({f,x,y,txt,c,t:0,ln:Math.min(ln,4),jx:(Math.random()-.5)*.5})}
-function bolt(f,a,b,c){fxs.push({f,bolt:1,x:a.x,y:a.y,x1:b.x,y1:b.y,c,t:0})}
+function bolt(f,a,b,c,art,big){fxs.push({f,bolt:1,x:a.x,y:a.y,x1:b.x,y1:b.y,c,art,big,t:0})}
 function innFx(a,txt,c){fxs.push({f:'inn',x:a.ix,y:a.iy,txt,c,t:0})}
 
 // ---------- adventurers in the dungeon ----------
@@ -1908,7 +1923,7 @@ function addHero(L,a){
  L.F.max0=[...L.h.values()].reduce((t,u)=>t+u.max,0);return u;
 }
 function addFoe(L,m){
- const D=FOE[m.k],d=L.fl.d,f=hpF(d),u=L.F.add({side:'m',k:m.k,n:cap1(foeName(m)),gm:m,max:m.maxhp,hp:m.hp,pow:D.pow*f*HARD.pow*ease(d)*(m.boss?HARD.boss:1)*(m.rage?1.25:1)*(m.elite?1.15:1),arm:D.arm+(zoneOf(d)===4?15:0),crit:zoneOf(d)===6?.1:0,range:D.range,spd:D.spd,mvS:D.mv,boss:m.boss,rage:m.rage,waves:m.adds||0,sig:m.boss?SIGNAME[m.n]:null,raised:m.raised,
+ const D=FOE[m.k],d=L.fl.d,f=hpF(d),u=L.F.add({side:'m',k:m.k,n:cap1(foeName(m)),gm:m,max:m.maxhp,hp:m.hp,pow:D.pow*f*HARD.pow*ease(d)*(m.boss?HARD.boss:1)*(m.rage?1.25:1)*(m.elite?1.15:1),arm:D.arm+(zoneOf(d)===4?15:0),crit:zoneOf(d)===6?.1:0,range:D.range,spd:D.spd,mvS:D.mv,boss:m.boss,rage:m.rage,waves:m.adds||0,sig:m.boss?SIGNAME[m.n]:null,act:actOf(m),raised:m.raised,
   cdS:m.k==='stalker'?1.2+Math.random():m.k==='king'?4:2.5+Math.random()*2.5},m.x,m.y);L.m.set(m.id,u);m.met=1;return u;
 }
 function startFight(fl,hs,first){
@@ -2539,9 +2554,9 @@ function advKey(a){
 const MLOOK={
  rat:{custom:'rat',s:.8},bat:{custom:'bat',s:.85},
  kobold:{skin:'#c8783a',body:'#6a4a2a',legs:'#4a3020',horns:'#e8dcc0',weapon:'spear',s:.8},
- goblin:{skin:'#7ab048',ears:1,body:'#6a4a2a',legs:'#3a2a1a',belt:'#2a1a0a',weapon:'club',s:.85},
+ goblin:{skin:'#7ab048',ears:1,body:'#6a4a2a',legs:'#3a2a1a',belt:'#2a1a0a',s:.85},
  'giant spider':{custom:'spider',s:1},
- skeleton:{skin:'#e6e0cc',body:'#d8d2bc',legs:'#d8d2bc',ribs:1,eyes:'#ff5a2a',weapon:'sword'},
+ skeleton:{skin:'#e6e0cc',body:'#d8d2bc',legs:'#d8d2bc',ribs:1,eyes:'#ff5a2a'},
  orc:{skin:'#5a8a3a',body:'#5a4a3a',legs:'#3a2a20',belt:'#2a1a0a',tusk:1,weapon:'axe',hat:'helm',s:1.1},
  ghoul:{skin:'#a8c096',body:'#4a4a3a',legs:'#3a3a2a',eyes:'#ffe04a'},
  troll:{skin:'#5f8e7e',body:'#5a4a3a',legs:'#4a3a2a',tusk:1,weapon:'club',s:1.35},
@@ -2553,14 +2568,14 @@ const MLOOK={
  'Hollow Matron':{custom:'wraith',s:1.8},
  'Ashen Wyrm':{custom:'dragon',s:2.1},
  'spore pod':{custom:'pod',s:.95},'silk cocoon':{custom:'cocoon',s:1},'mirror image':{custom:'warden',s:1.35},sporeling:{custom:'sporeling',s:.8},myconid:{custom:'myconid',s:1.15},'moss troll':{skin:'#4a7a3a',body:'#3a5a2a',legs:'#2a3a1a',tusk:1,hair:'#6fd36a',beard:1,weapon:'club',s:1.4},glowmoth:{custom:'glowmoth',s:.9},
- 'brine ooze':{custom:'brine',s:.9},drowned:{skin:'#8ab0a0',body:'#2a4a4a',legs:'#1a3030',eyes:'#e8fff8',hair:'#3a6a4a',weapon:'sword'},'shellback crab':{custom:'crab',s:1.3},merrow:{skin:'#3a8ac8',body:'#2a5a7a',legs:'#1a3a5a',ears:1,eyes:'#ffe04a',weapon:'spear',s:1.1},
+ 'brine ooze':{custom:'brine',s:.9},drowned:{skin:'#8ab0a0',body:'#2a4a4a',legs:'#1a3030',eyes:'#e8fff8',hair:'#3a6a4a'},'shellback crab':{custom:'crab',s:1.3},merrow:{skin:'#3a8ac8',body:'#2a5a7a',legs:'#1a3a5a',ears:1,eyes:'#ffe04a',weapon:'spear',s:1.1},
  'bone bat':{custom:'bonebat',s:.85},ghast:{skin:'#c8b8e0',body:'#3a2a4a',legs:'#2a1a3a',eyes:'#ff5aff'},'bone knight':{skin:'#e6e0cc',body:'#5a5a6a',legs:'#d8d2bc',ribs:1,eyes:'#a89aff',weapon:'sword',hat:'helm',helmc:'#7a7a8a',shield:'#4a3a6a',s:1.2},banshee:{custom:'banshee',s:1.1},
- 'slag imp':{skin:'#c85a2a',body:'#5a2a1a',legs:'#3a1a0a',horns:'#2a1a10',ears:1,eyes:'#ffd36a',s:.75},duergar:{skin:'#8a8e94',body:'#4a4a52',legs:'#3a3a40',hair:'#2a2a2a',beard:1,hat:'helm',helmc:'#5a5e66',weapon:'mace',s:.95},'iron golem':{custom:'golemIron',s:1.45},'magma hound':{custom:'hound',s:1.1},
+ 'slag imp':{skin:'#c85a2a',body:'#5a2a1a',legs:'#3a1a0a',horns:'#2a1a10',ears:1,eyes:'#ffd36a',s:.75},duergar:{skin:'#8a8e94',body:'#4a4a52',legs:'#3a3a40',hair:'#2a2a2a',beard:1,hat:'helm',helmc:'#5a5e66',s:.95},'iron golem':{custom:'golemIron',s:1.45},'magma hound':{custom:'hound',s:1.1},
  frostling:{skin:'#9fe8ff',body:'#3a6a9a',legs:'#2a4a6a',horns:'#e8f8ff',ears:1,eyes:'#1a2a4a',s:.75},'ice wraith':{custom:'icewraith',s:1.1},'rime troll':{skin:'#d8e8f0',body:'#8aa2b8',legs:'#6a8298',tusk:1,hair:'#ffffff',beard:1,weapon:'club',s:1.45},'frost wolf':{custom:'wolf',s:1.1},
  shardling:{custom:'shard',s:.8},'prism beetle':{custom:'beetle',s:1.2},'geode golem':{custom:'geode',s:1.45},'gem drake':{custom:'gemdrake',s:1.35},
  broodling:{custom:'brood',s:.75},'cocooned dead':{skin:'#e8e4d8',body:'#d8d4c8',legs:'#c8c4b8',ribs:1,eyes:'#ff3a3a',s:1},widow:{custom:'widow',s:1.4},'web weaver':{skin:'#5a4a6a',body:'#3a2a4a',legs:'#2a1a3a',robe:1,trim:'#8a5ac8',eyes:'#ff3a3a',weapon:'staff',orb:'#c88aff',s:1.05},
- 'fire imp':{skin:'#ff6a2a',body:'#8a2a1a',legs:'#5a1a0a',horns:'#2a1410',ears:1,eyes:'#ffd36a',s:.75},'cinder fiend':{skin:'#8a2a1a',body:'#3a1410',legs:'#2a0c08',horns:'#ffd36a',tusk:1,eyes:'#ffd36a',weapon:'axe',s:1.2},'magma golem':{custom:'magma',s:1.45},hellhound:{custom:'hellhound',s:1.15},
- 'void wisp':{custom:'voidwisp',s:.85},'nightmare knight':{skin:'#2a1a3a',body:'#2a2a3a',legs:'#1a1a2a',eyes:'#ff5aff',hat:'helm',helmc:'#2a2236',weapon:'sword',wcol:'#8a3ad8',shield:'#3a1a5a',s:1.2},'abyssal maw':{custom:'maw',s:1.4},'void drake':{custom:'voiddrake',s:1.4},
+ 'fire imp':{skin:'#ff6a2a',body:'#8a2a1a',legs:'#5a1a0a',horns:'#2a1410',ears:1,eyes:'#ffd36a',s:.75},'cinder fiend':{skin:'#8a2a1a',body:'#3a1410',legs:'#2a0c08',horns:'#ffd36a',tusk:1,eyes:'#ffd36a',s:1.2},'magma golem':{custom:'magma',s:1.45},hellhound:{custom:'hellhound',s:1.15},
+ 'void wisp':{custom:'voidwisp',s:.85},'nightmare knight':{skin:'#2a1a3a',body:'#2a2a3a',legs:'#1a1a2a',eyes:'#ff5aff',hat:'helm',helmc:'#2a2236',shield:'#3a1a5a',s:1.2},'abyssal maw':{custom:'maw',s:1.4},'void drake':{custom:'voiddrake',s:1.4},
  'Deepwell Heart':{custom:'deepheart',s:2.4},Sporemother:{custom:'sporemother',s:2},Tidecaller:{skin:'#2a7ab8',body:'#1a4a6a',legs:'#0a2a4a',ears:1,eyes:'#ffffff',robe:1,trim:'#4ac8ff',weapon:'staff',orb:'#4ac8ff',hat:'wizard',hatc:'#1a4a6a',s:1.8},'Rime Colossus':{custom:'colossus',s:2.1},'Prismatic Warden':{custom:'warden',s:2},'Brood Queen':{custom:'queen',s:2.2},
 };
 function monKey(m,now){
@@ -3226,7 +3241,8 @@ function showEvent(L,e){
   if(e.big&&u.adv){kick(f,7,90);if(u.adv.id===S.focus&&onView(f))dmgFlash=.3}else if(e.big)kick(f,4,40);
  }
  if(e.k==='heal'){const d=u.adv?Math.max(1,Math.round(e.d*u.show)):e.d,cur=u.hl;if(cur&&vt-cur.t<.7){cur.v+=d;cur.bump=vt}else{u.hl={k:'num',t:vt,d:1.1,x:p.x+12,y:p.y-TS*.3,v:d,heal:1,small:1,c:u.adv?'#97d96f':'#c8f09a'};V.fx.push(u.hl)}if(u.adv)sfx('chime',f)}
- if(e.k==='shot'){bolt(f,e.s,u,e.c);if(e.s.cls==='Mage')sfx(e.big?'boom':'zap',f)}
+ if(e.k==='mend'){const a=u.act||{c:'#97d96f'};sfx('chime',f);for(const o of L.F.u)if(o.side==='m'&&!o.dead&&cheb(o,u)<=7)burst(f,o.x,o.y,a.c,7)}
+ if(e.k==='shot'){bolt(f,e.s,u,e.c,e.s.act&&e.s.act.art,e.big);if(e.s.cls==='Mage')sfx(e.big?'boom':'zap',f)}
  if(e.k==='swing'){lunge(who(e.s),u.x-e.s.x,u.y-e.s.y);slash(f,e.s,u,e.c||(e.s.side==='h'?kitOf(e.s).c:'#ff9a86'))}
  if(e.k==='area'){if(e.r<3)aoe(f,e.x,e.y,e.r,e.c,e.c==='#9fe8ff'?'frost':'blast');else impact(f,e.x,e.y,e.c,true);if(e.big){kick(f,8,120);sfx('boom',f)}else sfx('ice',f)}
  if(e.k==='combo'){add({k:'word',x:p.x,y:p.y-TS*.8,s:e.s,c:e.c,d:1.3,big:1});impact(f,u.x,u.y,e.c,true);sfx(e.s==='SHATTER'?'ice':e.s==='INTERRUPTED'?'block':'roar',f);if(e.s==='SHATTER'){kick(f,7,90);burst(f,u.x,u.y,'#bff0ff',16)}}
@@ -3238,6 +3254,52 @@ function showEvent(L,e){
  if(e.k==='blink'){burst(f,e.x,e.y,u.pet?'#c8d8ff':'#c6f05a',12);sfx('whoosh',f)}
  if(e.k==='leap'){burst(f,u.x,u.y,'#d8d8d8',8);sfx('whoosh',f)}
  if(e.k==='ult'){V.banner={t:vt,s:e.s,c:e.c,pic:advKey(u.adv)};impact(f,u.x,u.y,e.c,true);burst(f,u.x,u.y,e.c,14);kick(f,5,calm?0:140);sfx('level',f)}
+}
+// what monsters throw, spit and scream. p: how far it has flown, z: how big. Pictures point to the right and are turned to fit
+function shotArt(g,art,c,z,t){
+ const b=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},o=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()},tri=(c,l,w)=>{g.fillStyle=c;g.beginPath();g.moveTo(l,0);g.lineTo(-l,-w);g.lineTo(-l*.7,0);g.lineTo(-l,w);g.fill()};
+ g.save();g.scale(z,z);
+ if(art==='bone'){g.rotate(t*22);b('#1a1410',-13,-4,26,8);b(c,-11,-2,22,4);for(const x of[-13,9])for(const y of[-6,1])b(c,x,y,5,5)}
+ else if(art==='spore'){o('#3a1430',0,0,10);o(c,0,0,8);o('#ffe0f4',2,-2,3);for(let i=1;i<5;i++)o(c,-8-i*7,Math.sin(t*20+i*2)*5,4-i*.7)}
+ else if(art==='water'){for(let i=6;i>=0;i--)o(i?c:'#e8f8ff',-i*7,Math.sin(t*25+i)*2,8-i*.9)}
+ else if(art==='howl'){g.strokeStyle=c;g.lineCap='round';for(let i=0;i<3;i++){g.globalAlpha=1-i*.28;g.lineWidth=5-i;g.beginPath();g.arc(-14-i*9,0,20-i*4,-.8,.8);g.stroke()}g.globalAlpha=1}
+ else if(art==='slag'){o('#3a1a0a',0,0,11);o(c,0,0,9);o('#ffe08a',1,-1,5);for(let i=1;i<5;i++)b(i%2?'#ffe08a':c,-9-i*6,Math.sin(i*9+t*20)*6-2,5,5)}
+ else if(art==='icicle'){tri('#1a3a5a',21,8);tri(c,18,6);b('#ffffff',-8,-1,20,2)}
+ else if(art==='silk'){b('#4a4458',-15,-3,33,6);b(c,-14,-2,30,4);b('#ffffff',14,-1,7,2);g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.moveTo(-14,0);for(let i=1;i<7;i++)g.lineTo(-14-i*6,Math.sin(t*25+i*1.6)*5);g.stroke()}
+ else if(art==='fire'){for(let i=5;i>=0;i--)o(i>3?'#8a2a1a':i>1?c:i?'#ffb04a':'#fff0b0',-i*6,Math.sin(t*30+i*2)*i*.8,9-i*1.1)}
+ else if(art==='void'){tri('#1a0428',24,9);tri(c,20,6);tri('#1a0428',12,3)}
+ else o(c,0,0,7);
+ g.restore();
+}
+function missile(g,art,c,x0,y0,x1,y1,p,z){
+ const a=Math.atan2(y1-y0,x1-x0);
+ if(art==='beam'){const n=z>.8?3:1;g.lineCap='round';for(let i=0;i<n;i++){const w=(i-(n-1)/2)*5;g.globalAlpha=1-p*p;g.strokeStyle=n>1?['#ff9ad8','#ffffff','#7af0f0'][i]:c;g.lineWidth=z*(i===1?6:5);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-Math.sin(a)*w,y1+Math.cos(a)*w);g.stroke()}return}
+ g.save();g.translate(x0+(x1-x0)*p,y0+(y1-y0)*p-(art==='bone'||art==='slag'?Math.sin(p*3.14)*24:0));g.rotate(a);shotArt(g,art,c,z*1.25,p);g.restore();
+}
+// a shooter's wind-up: its shot grows beside it, along a faint line to whoever it is meant for
+function aimArt(g,u,v,x,y,s,vt){
+ const c=u.cast,A=u.act;if(!A)return;
+ if(!c){const q=.3+.06*Math.sin(vt*4+u.id);g.save();g.translate(x+u.face*s*.42,y-s*.02);if(u.face<0)g.scale(-1,1);g.globalAlpha=.9;if(A.art==='beam'){g.fillStyle=A.c;g.beginPath();g.arc(0,0,4,0,7);g.fill()}else shotArt(g,A.art,A.c,q+.2,A.art==='bone'?0:vt*.15);g.restore();g.globalAlpha=1;return}
+ const f=1-Math.max(0,c.t)/c.T,a=v?Math.atan2(v.y-y,v.x-x):u.face>0?0:3.14,mx=x+Math.cos(a)*s*.5,my=y+Math.sin(a)*s*.5;
+ if(v){g.strokeStyle=A.c;g.globalAlpha=.25+.45*f;g.lineWidth=2+2*f;g.setLineDash([9,9]);g.lineDashOffset=-vt*40;g.beginPath();g.moveTo(mx,my);g.lineTo(v.x,v.y);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+ if(A.art==='beam'){g.fillStyle=A.c;g.globalAlpha=.5;g.beginPath();g.arc(mx,my,5+11*f,0,7);g.fill();g.globalAlpha=1;g.fillStyle='#ffffff';g.beginPath();g.arc(mx,my,3+5*f,0,7);g.fill()}
+ else{g.save();g.translate(mx,my);g.rotate(a);shotArt(g,A.art,A.c,.5+.9*f,A.art==='bone'?vt*.25:vt*.2);g.restore()}
+}
+// a healer: green crosses around it always, and its own kind of magic spreading out while it casts
+function mendArt(g,u,x,y,s,vt){
+ const A=u.act,c=A?A.c:'#97d96f',art=A?A.art:'',cr=(X,Y,n,k)=>{g.fillStyle='#0a1a08';g.fillRect(X-n-1.5,Y-n/2.6-1.5,n*2+3,n/1.3+3);g.fillRect(X-n/2.6-1.5,Y-n-1.5,n/1.3+3,n*2+3);g.fillStyle=k;g.fillRect(X-n,Y-n/2.6,n*2,n/1.3);g.fillRect(X-n/2.6,Y-n,n/1.3,n*2)};
+ const bit=(X,Y,n,i)=>{g.fillStyle=c;g.strokeStyle=c;g.lineWidth=2;
+  if(art==='drop'){g.beginPath();g.moveTo(X,Y-n*1.5);g.lineTo(X+n,Y+n*.3);g.arc(X,Y+n*.3,n,0,3.14);g.fill()}
+  else if(art==='flake'){for(let k=0;k<3;k++){const q=k*1.047+vt;g.beginPath();g.moveTo(X-Math.cos(q)*n*1.3,Y-Math.sin(q)*n*1.3);g.lineTo(X+Math.cos(q)*n*1.3,Y+Math.sin(q)*n*1.3);g.stroke()}}
+  else if(art==='gem'){g.beginPath();g.moveTo(X,Y-n*1.6);g.lineTo(X+n,Y);g.lineTo(X,Y+n*1.6);g.lineTo(X-n,Y);g.fill()}
+  else if(art==='thread'){g.beginPath();g.moveTo(X-n*2,Y);g.quadraticCurveTo(X-n,Y-n*2,X,Y);g.quadraticCurveTo(X+n,Y+n*2,X+n*2,Y);g.stroke()}
+  else if(art==='howl'){g.beginPath();g.arc(X,Y,n*1.6,-2.4,-.7);g.stroke()}
+  else if(art==='wisp'){g.beginPath();g.arc(X,Y,n,0,7);g.fill();g.globalAlpha*=.5;g.fillRect(X-n*.5,Y,n,n*2.6);g.globalAlpha*=2}
+  else if(art==='spark')g.fillRect(X-n*.5,Y-n*1.3,n,n*2.2);
+  else{g.beginPath();g.arc(X,Y,n,0,7);g.fill()}};
+ if(u.cast){const f=1-Math.max(0,u.cast.t)/u.cast.T;g.strokeStyle=c;for(let i=0;i<2;i++){const q=(vt*.8+i*.5)%1;g.globalAlpha=(1-q)*.7;g.lineWidth=3;g.beginPath();g.ellipse(x,y+TS*.35,TS*(.4+q*1.3),TS*(.16+q*.52),0,0,7);g.stroke()}
+  for(let i=0;i<10;i++){const q=(vt*.7+i*.1)%1,a=i*2.4+vt,r=TS*(.35+.5*q);g.globalAlpha=(1-q)*(.4+.6*f);bit(x+Math.cos(a)*r,y+TS*.3-q*TS*1.2,4.5,i)}g.globalAlpha=1}
+ for(let i=0;i<2;i++){const a=vt*1.5+i*3.14+u.id;cr(x+Math.cos(a)*s*.48,y-s*.18+Math.sin(a)*s*.16,u.cast?6:4.5,u.cast?'#c8ffa0':'#7fe06a')}
 }
 // ground effects, and what is going on with a fighter
 const ZONEC={sanct:['#ffe27a2e','#ffe27a','#ffe9a0'],bliz:['#9fd8ff30','#9fe8ff','#e8f8ff'],meteor:['#ff8a3a38','#ffb04a','#ffd36a'],fire:['#ff5a2a44','#ff8a3a','#ffc04a'],smoke:['#a8a8b89c','#d8d8e8','#e0e0ea'],wwarn:['#ff3a2a38','#ff6a4a','#ff8a3a'],wfire:['#ff3a1a55','#ff6a2a','#ffc04a']};
@@ -3290,11 +3352,11 @@ function drawOver(ctx,fl,T,ox,oy){
   const vt=L.view.vt,l=L.F.u.filter(u=>!u.dead&&(u.adv||fl.vis&&fl.vis[u.y*W+u.x]));
   for(const u of l){const p=at(u),s=szOf(u),x=p.x,y=p.y,bot=y+TS*.46,top=bot-s;
    if(u.adv&&u.ult>=100){g.strokeStyle='#ffd36a';g.globalAlpha=.5+.4*Math.sin(vt*7);g.lineWidth=3;g.beginPath();g.ellipse(x,y+TS*.42,TS*.46,TS*.19,0,0,7);g.stroke();g.globalAlpha=1}
-   if(u.k==='archer'){const f=u.face;g.strokeStyle='#c98a4a';g.lineWidth=3;g.beginPath();g.arc(x+f*s*.2,y,s*.32,f>0?-1.2:Math.PI-1.2,f>0?1.2:Math.PI+1.2);g.stroke();g.strokeStyle='#f0e8d8';g.lineWidth=1;g.beginPath();g.moveTo(x+f*s*.31,y-s*.3);g.lineTo(x+f*(u.cast?-s*.1:s*.31),y);g.lineTo(x+f*s*.31,y+s*.3);g.stroke()}
+   if(u.k==='archer')aimArt(g,u,u.cast&&(v=>v&&at(v))(L.F.u.find(o=>o.id===u.cast.at&&!o.dead)),x,y,s,vt);
    if(u.k==='pod'){const q=1-(u.hat===undefined?7:u.hat)/7;g.strokeStyle='#0a0405';g.lineWidth=6;ring(g,x,y+6,TS*.42);g.stroke();g.strokeStyle=q>.65?'#ff6a4a':'#c8ffe8';g.lineWidth=4;g.beginPath();g.arc(x,y+6,TS*.42,-1.57,-1.57+6.28*q);g.stroke()}
    if(u.k==='web'){const h=L.F.u.find(o=>o.id===u.holds);if(h&&!h.dead){const q=at(h);g.strokeStyle='#f0ecf8';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(q.x,q.y);g.stroke()}const f=Math.max(0,(u.hat===undefined?6:u.hat)/6);g.strokeStyle='#f0ecf8';g.lineWidth=4;g.beginPath();g.arc(x,y,TS*.44,-1.57,-1.57+6.28*f);g.stroke()}
    if(u.k==='image'){const b=L.F.u.find(o=>o.boss&&!o.dead);if(b){const q=at(b);g.globalAlpha=.35+.2*Math.sin(vt*5+u.id);g.strokeStyle=['#5ee6ec','#f0a8ff','#ffe27a'][u.id%3];g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(q.x,q.y);g.stroke();g.globalAlpha=1}}
-   if(u.k==='shaman'){const q=x+u.face*s*.4;g.fillStyle='#8a5a34';g.fillRect(q-2,y-s*.4,4,s*.8);g.fillStyle=u.cast?'#d8ffa0':'#7fe06a';ring(g,q,y-s*.42,u.cast?8:5);g.fill()}
+   if(u.k==='shaman')mendArt(g,u,x,y,s,vt);
    unitMarks(g,u,x,y,s,TS,vt);
    if(u.frozen>0){g.fillStyle='#8fdcff70';g.fillRect(x-s*.42,top+s*.05,s*.84,s*.95);g.strokeStyle='#d8f6ff';g.lineWidth=2;g.strokeRect(x-s*.42,top+s*.05,s*.84,s*.95)}
    if(u.wall>0){g.strokeStyle='#9fd0ff';g.lineWidth=4;ring(g,x,y,TS*.62+Math.sin(vt*8)*2);g.stroke()}
@@ -3386,6 +3448,7 @@ function drawMini(ctx,fl,w,h,P){
 function drawFx(ctx,f,T,ox,oy){
  for(const e of fxs){
   if(e.f!==f)continue;
+  if(e.bolt&&e.art){const D=e.big?300:210,p=e.t/D;if(p>1)continue;const q=T/48,x0=ox+(e.x+.5)*T,y0=oy+(e.y+.45)*T,x1=ox+(e.x1+.5)*T,y1=oy+(e.y1+.45)*T;ctx.save();ctx.scale(q,q);missile(ctx,e.art,e.c,x0/q,y0/q,x1/q,y1/q,p,e.big?1:.55);ctx.restore();ctx.globalAlpha=1;continue}
   if(e.bolt){const p=e.t/170;if(p>1)continue;const L=(a,b,t)=>a+(b-a)*t,q=Math.max(0,p-.35);
    const x=ox+(L(e.x,e.x1,p)+.5)*T,y=oy+(L(e.y,e.y1,p)+.45)*T,tx=ox+(L(e.x,e.x1,q)+.5)*T,ty=oy+(L(e.y,e.y1,q)+.45)*T;
    ctx.strokeStyle=e.c;ctx.lineWidth=Math.max(2,T/10);ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();ctx.globalAlpha=1;

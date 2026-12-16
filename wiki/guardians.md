@@ -23,7 +23,7 @@ Health is on the same scale as the damage numbers you see in a fight.
 | --- | --- | --- |
 | **Crushing blow** | Marks red ground around one person for 2 seconds, then hits everyone on it with 3.8 times its power | A **Guardian** (the Warrior path) braces and takes 45%. Others [step out](combat.md#what-to-watch-for) if they notice in time |
 | **Dread pulse** | Winds up for 2.6 seconds, then hits everyone in the fight with twice its power | **Interrupt it** |
-| **Calls for aid** | At 70% health, four swarm monsters and an archer arrive. At 35%, four more and a shaman | Damage to groups, and someone who kills shamans first |
+| **Calls for aid** | At 70% health, four swarm monsters and a shooter arrive. At 35%, four more and a healer | Damage to groups, and someone who kills healers first |
 | **Enraged** | Below a quarter health it hits 25% harder, and faster | Potions, heals and ultimates saved for the end |
 | **Heals** | Left alone, it recovers 0.4% of its health each turn | Finish it in one attempt |
 

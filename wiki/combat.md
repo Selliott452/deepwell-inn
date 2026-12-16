@@ -16,8 +16,8 @@ Dangerous moves take a couple of seconds to wind up, so there is time to answer 
 | --- | --- | --- | --- |
 | **Slam** (red ground) | Brutes | 3.6 times its power to everyone on the marked tiles | Step out, brace or interrupt |
 | **Crushing blow** (red ground) | Guardians | 3.8 times its power to everyone on the marked tiles | Step out or brace. It can't be interrupted |
-| **Healing chant** | Shamans | Every monster within 7 tiles gets back 16% of its health, or 5% for a guardian | Interrupt, or kill shamans first |
-| **Piercing shot** | Archers | 4.2 times its power, aimed at whoever is worst hurt | Interrupt, or kill archers first |
+| **A heal** (*Mending spores, Knitting frost* and others) | [Healers](monsters.md) | Every monster within 7 tiles gets back 16% of its health, or 5% for a guardian | Interrupt, or kill healers first |
+| **A big shot** (*Brine jet, Icicle lance* and others) | [Shooters](monsters.md) | 4.2 times its power, aimed at whoever is worst hurt | Interrupt, or kill shooters first |
 | **Dread pulse** | Guardians | Twice its power to everyone in the fight | Interrupt |
 | **Grave call** | [Some guardians](guardians.md#signature-moves) | Brings back fallen monsters at half health | Interrupt |
 | **Lament** | The [Hollow Matron](guardians.md#signature-moves) | No abilities for anyone for 5 seconds | Interrupt |
@@ -87,7 +87,7 @@ Half the usual defence halves the armour, and double the usual defence doubles i
 
 1. Whoever has **drawn them in**, with Shield Slam or Unbreakable, or by pulling them off the back line.
 2. **Stalkers**, such as giant spiders, leap at the person with the least armour.
-3. **Archers** aim at whoever is worst hurt.
+3. **Shooters** aim at whoever is worst hurt.
 4. Everything else goes for the nearest person. Warriors count as nearer than they are, Guardians most of all.
 
 See [Monsters](monsters.md) for the five jobs monsters do.
