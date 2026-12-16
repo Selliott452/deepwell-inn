@@ -2959,8 +2959,8 @@ const ABT={
  dice:(d)=>`Rolls a die: ${d(.17)} damage × the roll. A 6 crits and steals gold`,
  smoke:(d)=>`${d(.8)} damage to a group. Interrupts. For 4s, half their attacks miss`,
  jackpot:(d,h,t,a)=>`${d(2)} damage to everything within 4 tiles. Everyone else's abilities are ready, +10% ultimate`};
-// how somebody fights before any ability: the same on both paths
-const statStrip=a=>{const k=kitOf(a),u={};heroStats(u,a);return`<div class="pst"><span title="Before the monster's armour"><b>${num(u.pow*k.basic.m)}</b> ${k.basic.n} every ${+spdOf(a).toFixed(2)}s</span><span><b>${k.range}</b> range</span><span><b>${stopPc(a)}%</b> damage blocked</span><span title="Chance to step out of red ground in time"><b>${Math.round(k.dodge*100)}%</b> dodge slams</span></div>`};
+// what the class itself brings to a fight, whatever their level, gear or trait
+const statStrip=a=>{const k=kitOf(a),p=v=>Math.round(v*100)+'%';return`<div class="pst"><span title="An ordinary hit does ${p(k.basic.m)} of their attack">${k.basic.n}: <b>${p(k.basic.m)}</b> attack every <b>${k.spd}s</b></span>${[[k.range,'range','In tiles'],[p(k.arm/(100+k.arm)),'base block','Damage stopped in ordinary gear for their level'],[p(k.dodge),'dodge slams','Chance to step out of red ground in time']].map(([v,n,t])=>`<span title="${t}"><b>${v}</b> ${n}</span>`).join('')}</div>`};
 // what the passives are worth to this person
 const PAST={beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>. Gets up and heals between fights.`,
  scoundrel:a=>`<b>${luckOf(a)}×</b> gold from piles and chests, instead of 1.5× from piles. Grows with Jackpot's rank.`};
