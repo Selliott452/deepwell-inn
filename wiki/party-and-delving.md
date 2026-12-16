@@ -23,15 +23,14 @@ If the whole party dies, Sister Maren brings back the one who led them down.
 | **−** and **+** | Sets the target floor. You can aim one floor past the deepest you have reached |
 | **Send party down** | Starts a delve |
 | **Stay** | Cancels while they are still walking to the stairs |
-| **Recall** | Brings the party home now, and turns Auto off |
-| **Auto** | They keep delving on their own until you stop them |
-| **Auto progress** | While Auto is on, raises the target floor when the party is ready |
+| **Recall** | Brings the party home now |
+| **Auto progress** | Raises the target floor by itself when the party is ready |
 
 ## What happens on a delve
 
 1. Each person takes as many potions as their [belt](supplies.md#potion-belts) holds, strongest first.
 2. They walk down to the target floor. On the way they grab loot they can see. They use any linked [waystone](dungeon.md#waystones) to skip ahead.
-3. On the target floor they explore everything, fight, loot and open chests.
+3. On the target floor they explore everything, fight, loot and open chests. Then they [stay and hunt](#hunting).
 4. They turn for home, all together, when something in the next table happens.
 
 ### Why a party turns back
@@ -41,28 +40,26 @@ If the whole party dies, Sister Maren brings back the one who led them down.
 | Someone is badly hurt after a fight | They have no potions left, and no Cleric has healing left. Badly hurt means below 59% at level 1, falling a point a level to 40% from level 20 on |
 | The whole party is worn down | They average below 45% health after a fight, with no potions or healing left between them |
 | Someone is badly wounded on the way | They have no potions left and are below 40% at level 1, falling 2 points a level to 25% from level 9 on. Near a guardian it is 35% |
-| They have hunted long enough | On Auto: half a day on B1 to B4, and a day and a half from B5 down |
+| They have hunted long enough | Half a day on B1 to B4, and a day and a half from B5 down |
 | Every pack is full | Only on the target floor, and only once nobody has room |
-| The floor is finished | Not on Auto, where they stay and hunt instead |
+| The floor is explored | Only on your very first delve. After that they stay and hunt |
 | Someone dies | The survivors leave at once |
 | A guardian bars the way | The target is below a guardian that still stands |
 | You press Recall | |
 
 Going home, they pick up loot within a short walk if they are above half health, and climb the stairs or use waystones. [Homeward stones](supplies.md#homeward-stones) can carry them home instead.
 
-## Auto
+You start every delve yourself. The party goes when you send them, even if they are still hurt, so let them rest in bed first.
 
-With Auto on, the party rests until everyone is at full health, takes a short break, puts on any upgrades from the stash, and goes back down.
+## Hunting
 
-They don't leave the target floor when it is cleared. They hunt what is left, then patrol while new packs come to them. Those packs grow the longer they stay. See [Noise](dungeon.md#noise).
+The party doesn't leave the target floor when it is cleared. They hunt what is left, then patrol while new packs come to them. Those packs grow the longer they stay. See [Noise](dungeon.md#noise).
 
 After **half a day** of hunting on B1 to B4, or **a day and a half** from B5 down, they bring home what they have. Wounds or full packs can send them home sooner.
 
-Auto turns off if anyone dies.
-
 ## Auto progress
 
-Tick **Auto progress** and the target goes one floor deeper when both of these are true:
+Tick **Auto progress** and, during a delve or at the end of one, the target goes one floor deeper when both of these are true:
 
 - The floor is cleared with everyone above 60% health, **or** a delve came home with every pack full and nobody lost.
 - The party's average level is no more than 2 below the next floor's level.
@@ -79,7 +76,7 @@ It always stops on the floor before a guardian you haven't beaten. That fight is
 
 ## The summary
 
-A window opens when the last person is home. It shows the deepest floor, kills, gold, gear, materials, each person's experience and damage, and any upgrades found. How the fights went is in the [battle report](combat.md#the-battle-report). You can switch it off for Auto delves. The latest one is always on the stats board under **Last delve**.
+A window opens when the last person is home. It shows the deepest floor, kills, gold, gear, materials, each person's experience and damage, and any upgrades found. How the fights went is in the [battle report](combat.md#the-battle-report). The latest one is always on the stats board under **Last delve**.
 
 ---
 

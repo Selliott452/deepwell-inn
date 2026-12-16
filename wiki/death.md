@@ -7,7 +7,6 @@ Death is a setback, not the end of someone's story.
 - **Their pack stays where they fell**, with its gold, gear, materials and potions. Anyone who reaches that spot picks it up.
 - **The gear they wore stays with them**, and comes back when they do.
 - The survivors turn for home at once.
-- **Auto turns off.** Turn it back on when the party is ready.
 - After your first death, Vesk the necromancer moves into the crypt beside the cellar stairs.
 
 ## Raising the fallen

@@ -52,7 +52,7 @@ At dawn, floors with nobody on them gain a pack of monsters and a few pieces of 
 
 ## Noise
 
-A party on **Auto** stays on its target floor to hunt, and that makes noise.
+A party stays on its target floor to [hunt](party-and-delving.md#hunting), and that makes noise.
 
 - New packs arrive every 40 to 120 turns on B1 to B3, every 25 to 75 on B4 to B6, and every 15 to 45 below that. Big parties draw big packs, with longer between them.
 - Packs get bigger the longer the party stays, up to a limit that rises with the floor.

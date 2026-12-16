@@ -193,7 +193,6 @@ img.empty{opacity:.28}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .progb{display:flex;align-items:center;gap:8px;text-align:left;background:none;border-color:transparent;padding:4px 6px;min-height:34px}.progb i{flex:none;width:18px;height:18px;border:2px solid #c2ae90;border-radius:4px;display:grid;place-items:center;font:700 13px/1 sans-serif}.progb[aria-checked=true] i{background:#6fd36a;border-color:#6fd36a;color:#10200c}.progb small{display:block;color:var(--dim);font-size:13px;line-height:1.2}
-.autob.on{background:#2e5a3a;border-color:#6fd36a;color:#dfffd8}.autotag{color:#8ae05a;font-weight:700}
 .dhead .row{margin:6px 0 10px}.drows{display:flex;flex-direction:column;gap:6px}
 .drow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#00000038;border:1px solid #ffffff1a;border-radius:8px;padding:6px 8px}
 .drow.sel{border-color:var(--acc)}.drow.empty{justify-content:center;color:var(--mut,#a99);border-style:dashed;background:transparent;font:inherit;cursor:pointer;padding:10px}
@@ -1707,13 +1706,12 @@ const PCOL={1:'#8ae05a',2:'#6fb8ff',3:'#ffb35a',4:'#e07aff',5:'#ff7a8a'},PGS=[1]
 function ensureParties(){
  for(const a of S.advs)if(a.grp!==1){
   const crew=partyOf(1),L=crew[0];a.grp=1;a.pord=crew.length?Math.max(...crew.map(b=>b.pord??0))+1:0;
-  if(L){a.target=L.target;a.auto=L.auto;a.autoRest=0}
+  if(L)a.target=L.target
  }
 }
 const pname=g=>(S.pnames&&S.pnames[g])||'The party';
 let renG=0;
 const andList=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
-const partyReady=a=>mates(a).every(b=>b.status==='leaving'||(b.status==='inn'&&b.hp>=b.maxhp&&!(b.autoRest>0)));
 function goHome(a,why){
  if(a.ret)return;a.ret=why;
  // a party leaves together: one member's full pack or bad wounds turn everyone round
@@ -1844,19 +1842,19 @@ function actAdv(a){
  const f=seek(a,fl,'exp',n=>frontier(fl,n),pa);
  if(f){a.act='exploring';move(a,fl,f.step);return}
  if(wantDown&&fl.seen[di]){const p=toDown(a,fl,pa);if(p){a.act='heading for the stairs';move(a,fl,p.step);return}}
- // auto runs farm their target floor: hunt what's left, then patrol while new monsters drift in
+ // they stay on their target floor: hunt what's left, then patrol while new monsters drift in
  if(progTry(a,fl))return;
- if(a.auto&&(a.floor===a.target||sealed(fl))){huntAct(a,fl,pa);return}
+ if(stays()&&(a.floor===a.target||sealed(fl))){huntAct(a,fl,pa);return}
  // a party member with nothing left to do here waits for the leader rather than turning everyone round
  {const L=headOf(a);if(L!==a){a.act='waiting for '+L.name;return}}
  goHome(a,sealed(fl)&&a.floor<a.target?`the ${bossOf(fl).n} bars the way down`:`finished exploring B${a.floor}`);
 }
-// ---- auto progress: once the target floor is clear and the party is strong enough for the next, Auto aims one deeper.
+// ---- auto progress: once the target floor is clear and the party is strong enough for the next, they aim one deeper.
 // It holds on the floor before a guardian, so that fight is always the player's call
 const guarded=d=>{const f=S.floors[d];return isBossFloor(d)&&!(f&&(f.bossDone||!bossOf(f)))};
 const deeper=d=>isBossFloor(d+1)&&!guarded(d+1)&&d+1<MAXD?d+2:d+1;   // the next floor to aim for: a beaten guardian's floor is skipped, by waystone
 const progLv=d=>Math.max(1,floorLvl(d)-2),crewLv=c=>c.reduce((t,b)=>t+b.lvl,0)/c.length;
-const progOk=(a,c,d)=>S.prog&&a.auto&&leaderOf(a)===a&&d<=MAXD&&!guarded(a.target)&&!guarded(d)&&crewLv(c)>=progLv(d);
+const progOk=(a,c,d)=>S.prog&&leaderOf(a)===a&&d<=MAXD&&!guarded(a.target)&&!guarded(d)&&crewLv(c)>=progLv(d);
 function progTo(c,d,msg){
  for(const b of c)b.target=d;
  log(`${msg}${guarded(d+1)?` Auto progress stops there: the guardian of B${d+1} is next. Level ${floorLvl(d+1)} or higher and good gear are wise. Set the floor to B${d+1} when you want to fight it.`:''}`,'deep','d');dirty=true;
@@ -1869,9 +1867,9 @@ function progTry(a,fl){
  a.act='leading the way deeper';progTo(c,d,`B${fl.d} is clear, so ${a.name} presses on to B${d}.`);return true;
 }
 // a floor rich enough to fill every pack may never be cleared: coming home loaded and alive counts as well
-function progHome(a){
- const c=crewOf(a),L=leaderOf(a),r=S.last,d=deeper(L.target);
- if(r&&r.auto&&r.deep>=L.target&&/pack/.test(r.why||'')&&!r.m.some(m=>m.died)&&progOk(L,c,d))progTo(c,d,`B${L.target} filled every pack, so next the party aims for B${d}.`);
+function progHome(r){
+ const c=partyOf(1),L=c[0];if(!L)return;const d=deeper(L.target);
+ if(r.deep>=L.target&&/pack/.test(r.why||'')&&!r.m.some(m=>m.died)&&progOk(L,c,d))progTo(c,d,`B${L.target} filled every pack, so next the party aims for B${d}.`);
 }
 function progNote(a,crew){
  const d=deeper(a.target);
@@ -1883,14 +1881,16 @@ function progNote(a,crew){
 // a party that stays to hunt draws company. Packs keep arriving, fight or no fight, each bigger than the last, until the party leaves (closeRuns quiets the floors again)
 function stirFloor(fl,advs){
  const L=partyOf(1)[0];
- if(S.tick%Math.round(drawEvery(fl.d)*(BAL.every+(fl.d<4?25:fl.d<7?10:0)))||!L||!L.auto||L.ret||L.floor!==fl.d||!(fl.d===L.target||sealed(fl))||!(fl.noise||L.hunting)||busy(fl,advs.length))return;
+ if(S.tick%Math.round(drawEvery(fl.d)*(BAL.every+(fl.d<4?25:fl.d<7?10:0)))||!L||!stays()||L.ret||L.floor!==fl.d||!(fl.d===L.target||sealed(fl))||!(fl.noise||L.hunting)||busy(fl,advs.length))return;
  fl.noise=(fl.noise||0)+1;if(fl.noise===4)log(`The sounds of battle carry through B${fl.d}. Bigger and bigger packs are on their way.`,'bad','d');
  if(fl.mons.length>=(4+fl.d)*BAL.roam+noisy(fl)*2)return;
  if(fl.mons.filter(m=>m.drawn||advs.some(b=>cheb(b,m)<=8)).length>=BAL.full*advs.length)return;   // the party has its hands full: the next pack waits until they have thinned this one
  for(let k=0;k<12;k++){const p=randTile(fl,0);if(!p||!fl.seen[p.y*W+p.x]||advs.some(b=>cheb(b,p)<10))continue;
   const n=fl.mons.length;spawnMon(fl,p);for(const o of fl.mons.slice(n)){o.drawn=1;o.xp=Math.max(1,Math.round(o.xp*BAL.dxp))}break}
 }
-// an Auto party hunts its floor for a while and then brings home what it has: half a day on the first floors, a day and a half deeper down
+// a party hunts its target floor for a while and then brings home what it has: half a day on the first floors, a day and a half deeper down.
+// The very first delve is a short one: home as soon as the floor is explored
+const stays=()=>hasMet('healer');
 const huntFor=d=>d<5?DAY*.5:DAY*1.5;
 function huntDone(a,fl){
  if(!a.hunting||a.huntF!==fl.d){a.huntAt=S.tick;a.huntF=fl.d}
@@ -2187,8 +2187,6 @@ function die(a,fl,by){
  dirty=true;
  // nobody hunts on after losing a friend: the survivors make for home
  {const b=S.advs.find(x=>x.status==='dungeon'&&x.grp===a.grp&&!x.ret);if(b)goHome(b,`${a.name} has fallen`)}
- // and Auto stops, so the next trip waits until the innkeeper has seen to it. Anyone already back at the inn stays put too
- {const c=[a,...S.advs.filter(x=>a.grp&&x.grp===a.grp)];if(c.some(x=>x.auto)){for(const x of c){x.auto=false;x.autoRest=0}log(`Auto is off after the loss of ${a.name}. Turn it back on when the party is ready.`,'sys','d')}}
  // the whole party is gone: the healer brings back whoever led them down
  if(!S.advs.length){const L=S.fallen.find(x=>x.id===S.runLead)||a;
   newFace('healer','✚ Sister Maren, a healer, hears of the disaster below and hurries to the inn. She can also brew healing potions from herbs.');
@@ -2200,7 +2198,7 @@ const raiseCost=a=>raiseFree()?0:Math.round(10*a.lvl+a.lvl*a.lvl/3);
 function raise(a,how){
  S.fallen=S.fallen.filter(x=>x!==a);
  a.status='inn';a.hp=how==='healer'?Math.ceil(a.maxhp*.3):Math.ceil(a.maxhp*.5);a.ix=FRONT.x;a.iy=FRONT.y;a.goal=null;a.wait=8;a.ret=null;a.act='';a.pt=null;
- a.auto=false;a.autoRest=0;a.frz=0;a.grp=0;delete a.diedBy;delete a.diedD;delete a.diedDay;
+ a.frz=0;a.grp=0;delete a.diedBy;delete a.diedD;delete a.diedDay;
  S.advs.push(a);ensureParties();
  const m=S.dead.find(d=>d.id===a.id&&!d.raised);if(m)m.raised=how;
  innFx(a,how==='healer'?'revived':'risen',how==='healer'?'#ffe9a8':'#b88aff');burst('inn',a.ix,a.iy,how==='healer'?'#ffe9a8':'#b88aff',18);dirty=true;
@@ -2218,7 +2216,6 @@ function leaveRun(a,died){
  const r=runRec(a),m=runMate(a);delete a.run;if(!r)return;
  m.l1=a.lvl;m.k=(a.kills||0)-m.k;m.dd=(a.dealt||0)-m.dd;m.dt=(a.taken||0)-m.dt;m.h=a.healed||0;if(died)m.died=died;
  if(!died&&a.ret&&a.ret!=='with the party')r.why=a.ret;
- if(a.auto)r.auto=1;
 }
 // a delve is over once nobody from it is below, or still on the way down to join it
 function closeRuns(){
@@ -2226,7 +2223,7 @@ function closeRuns(){
   const r=S.runs[id];if(S.advs.some(x=>x.status==='dungeon'?x.run===+id:x.status==='leaving'&&r.grp&&x.grp===r.grp))continue;
   r.t=S.tick-r.t0;r.day=S.day;delete S.runs[id];S.last=r;if(r.f)S.lastRep={f:r.f};for(const d in S.floors)delete S.floors[d].noise;
   if(r.deep>=3&&r.m.some(m=>!m.died)&&!hasMet('trader')){restock();newFace('trader',TRADERMSG)}
-  if(!(r.auto&&S.sumOff)){sumDue=true;sumAt=performance.now()}
+  progHome(r);sumDue=true;sumAt=performance.now();
  }
 }
 // until they have crafted something, a party always brings home enough for one piece from whichever artisan you pick, and the first one home fills the common room, which pays for it
@@ -2252,7 +2249,7 @@ function arrive(a,stone){
  for(const it of b.items){S.stash.push(it);parts.push(it.n.toLowerCase())}
  a.pots.forEach((v,t)=>S.pots[t]+=v);a.pots=noPots();a.bag=newBag();a.status='inn';a.trips++;a.ret=null;a.act='';
  if(!S.advs.some(x=>x.status==='dungeon')){best('bestHaul',S.stats.haul);S.stats.haul=0;if(S.stats.t0!==undefined){best('longest',S.tick-S.stats.t0);delete S.stats.t0}}
- a.ix=STAIRS.x;a.iy=STAIRS.y;a.goal=null;a.wait=6;a.pt=null;if(a.auto)a.autoRest=AUTO_BREAK;
+ a.ix=STAIRS.x;a.iy=STAIRS.y;a.goal=null;a.wait=6;a.pt=null;
  log(`${a.name} ${stone?'appears at the cellar stairs':'climbs out of the cellar'}${parts.length?' with '+parts.join(', '):' empty-handed'}.`,'good');
  innFx(a,b.gold?'+'+b.gold+'g':'home','#ffd36a');
  if(!S.advs.some(x=>x.status==='dungeon'))newFace('healer','✚ Word of your first delve has spread. Sister Maren, a healer, moves into the inn. She brews healing potions from the herbs your party brings home.');
@@ -2264,7 +2261,7 @@ function enterDungeon(a){
  resetNav(a);if(leaderOf(a)===a)S.runLead=a.id;
  const f1=getFloor(1);joinRun(a);a.status='dungeon';a.hunting=0;a.glow=0;a.floor=1;a.x=f1.up.x;a.y=f1.up.y;a.ret=null;a.waitP=a.gateP=0;a.xpWarn=0;a.frz=0;a.webI=-1;a.bag=newBag();a.en=0;a.act='exploring';a.healed=0;mkPet(a);
  const p=Math.min(beltN(),pN(S));packPots(a,p);
- log(`${a.name} ${a.autoGo?'heads back down':'descends into the Deepwell'}${p?` with ${p} potion${p>1?'s':''}`:''}${a.autoGo?`, auto-delving B${a.target}`:`, ordered to delve to B${a.target}`}.`,'','d');a.autoGo=0;
+ log(`${a.name} descends into the Deepwell${p?` with ${p} potion${p>1?'s':''}`:''}, ordered to delve to B${a.target}.`,'','d');
  if(!S.focus){S.focus=a.id;S.view=1}
  dirty=true;
 }
@@ -2386,7 +2383,6 @@ function advDo(a){
  else if(a.doing==='board'&&!a.saidBoard){a.saidBoard=true;bubble(k,S.recruits.length?'new faces…':'nothing today')}
 }
 const DOING={sit:'Having a drink',warm:'Warming up by the hearth',train:'Training at the dummy',board:'Reading the recruiting board',trophy:'Admiring the trophies',stats:'Reading the stats board',stash:'Rummaging in the stash',browse:'Watching the artisans at work',shop:'Browsing the trader\'s stall',wander:'Wandering the inn'};
-const AUTO_BREAK=45;
 // the party gathers round the cellar stairs, and the leader goes down first. True while this one should stand and wait
 function atCellar(a){
  const near=b=>cheb({x:b.ix,y:b.iy},STAIRS)<=2,go=crewOf(a).filter(b=>b.status==='leaving');
@@ -2399,11 +2395,6 @@ function innTick(){
   if(a.status!=='inn'&&a.status!=='leaving')return;
   if(!walkI(a.ix,a.iy)){a.ix=FRONT.x;a.iy=FRONT.y;a.goal=null}
   const bed=BEDS[idx];
-  if(a.status==='inn'&&a.auto&&a.hp>=a.maxhp){
-   if(a.autoRest>0)a.autoRest--;
-   else if(partyReady(a)){progHome(a);const n=autoEquip(a);a.status='leaving';a.goal=STAIRS;a.doing=null;
-    if(n)log(`${a.name} swaps in ${n} upgrade${n>1?'s':''} from the stash before heading back down.`);a.autoGo=1;dirty=true}
-  }
   if(a.status==='inn'){
    const onBed=bed&&a.ix===bed.x&&a.iy===bed.y;
    if(a.hp<a.maxhp&&S.tick%(onBed?2:6)===0)a.hp=Math.min(a.maxhp,a.hp+(Math.random()*100<mealBuf('rest')?2:1));
@@ -3769,7 +3760,7 @@ function sumHTML(){
  const cell=(ic,c,t,n,u,k)=>`<span class="inv" role="img" style="--rc:${c}" data-tip="${k}" aria-label="${esc(t)}"><img src="${url(ic)}" alt="">${n?`<span class="n">${n}</span>`:''}${u?'<span class="upm">▲</span>':''}</span>`;
  h+=`<h3 class="ih">Brought home${ups?` <span class="smup">▲ ${ups} upgrade${ups===1?'':'s'} in the stash</span>`:''}</h3>`;
  h+=r.items.length||mk.length?`<div class="sml">${[...r.items].sort((p,q)=>q.q-p.q).map(i=>cell(itemIcon(i),RAR[i.q][1],`${i.n} · ${RAR[i.q][2]}${up(i)?' · an upgrade for someone':''}`,0,up(i),'i:'+i.id)).join('')}${mk.map(k=>cell(itemKey(k),MATS[k].c,`${cap1(MATS[k].n)}: ${r.mats[k]}`,r.mats[k],0,'m:'+k)).join('')}</div>`:`<p class="sub">${r.gold?'Only gold this time.':'Nothing this time.'}</p>`;
- return h+`<div class="row smf">${r.items.length?'<button class="go" data-tab="stash">Open the stash</button>':''}<button data-act="sumoff" aria-pressed="${!S.sumOff}" title="Summaries of Auto delves can stay on the stats board instead">Show after Auto delves: ${S.sumOff?'off':'on'}</button></div>`;
+ return h+(r.items.length?'<div class="row smf"><button class="go" data-tab="stash">Open the stash</button></div>':'');
 }
 function statsHTML(){
  const t=S.stats||{},k=S.trophies||{},N=v=>Math.round(v||0).toLocaleString('en-US'),sum=l=>l.reduce((a,m)=>a+(k[m.n]||0),0);
@@ -3802,19 +3793,18 @@ let popFrom=null,lastPop='',lastPopTab=null;
 function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.met[k]=2;const n=POPT[t]?t:null;if(n&&!tab)popFrom=document.activeElement;tab=n;dirty=true;if(!n&&popFrom&&popFrom.focus){try{popFrom.focus({preventScroll:true})}catch(e){}popFrom=null}}
 const bar=(v,m,c)=>`<span class="bar"><i style="width:${clamp(v/m*100,0,100)}%;background:${c}"></i></span>`;
 function statusText(a){
- if(a.status==='inn'){if(a.auto)return a.hp<a.maxhp?'Resting up before the next run':!(a.autoRest>0)&&!partyReady(a)?'Waiting for the rest of the party':'Taking a short break · heading back down soon';return a.hp<a.maxhp?'Resting in bed':DOING[a.doing]||'Relaxing in the common room'}
+ if(a.status==='inn'){return a.hp<a.maxhp?'Resting in bed':DOING[a.doing]||'Relaxing in the common room'}
  if(a.status==='leaving')return atCellar(a)?'Waiting at the cellar stairs for the party':'Heading down to the cellar';
  if(a.ret)return `B${a.floor} · heading home (${a.ret})`;
  return `B${a.floor} · ${a.act||'exploring'}`;
 }
-const autoBtn=a=>`<button class="autob${a.auto?' on':''}" data-act="autod" data-id="${a.id}" aria-pressed="${!!a.auto}" title="${a.auto?'Stop after this run':`Farm B${a.target}: they hunt there for a while, or until their packs fill or their health runs low, then bring everything home, rest, pick up upgrades and head back down. Turns off if someone dies`}">↻ Auto${a.auto?': on':''}</button>`;
-// floor stepper, send/recall/stay and auto-delve: used by the Delve popup and the foot of the party list
+// floor stepper, send/recall/stay and auto progress: used by the Delve popup and the foot of the party list
 function delveCtl(a,crew,follow=true){
   const dun=crew.find(x=>x.status==='dungeon'),L=crew.find(x=>x.status==='dungeon'&&x===crew[0])||dun;
-  const acts=dun?`${follow?`<button data-act="follow" data-id="${L.id}">${crew.some(x=>x.id===S.focus)?'Following':'Follow'}</button>`:''}<button data-act="recall" data-id="${L.id}" ${crew.every(x=>x.status!=='dungeon'||x.ret)?'disabled':''} title="${a.auto?'Come home and stop auto-delving':'Come home now'}">Recall</button>`
+  const acts=dun?`${follow?`<button data-act="follow" data-id="${L.id}">${crew.some(x=>x.id===S.focus)?'Following':'Follow'}</button>`:''}<button data-act="recall" data-id="${L.id}" ${crew.every(x=>x.status!=='dungeon'||x.ret)?'disabled':''} title="Come home now">Recall</button>`
    :crew.some(x=>x.status==='leaving')?`<button data-act="cancel" data-id="${a.id}">Stay</button>`
    :`<button class="go" data-act="send" data-id="${a.id}">${crew.length>1?'Send party down':'Send down'}</button>`;
-  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><span>B${a.target}</span><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div><div class="dact">${acts}${autoBtn(a)}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="While Auto is on, go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough. Stops on the floor before each guardian."><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${a.auto?progNote(a,crew):'Starts when Auto is on'}</small>`:''}</span></button>`;
+  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><span>B${a.target}</span><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div><div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough. Stops on the floor before each guardian."><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>`;
 }
 function rosterHTML(){
  // the party panel shows health, gear and abilities; this tab is just for giving orders
@@ -4271,7 +4261,7 @@ function partyHTML(){
  const pf=order.map((a,i)=>{
   const dun=a.status==='dungeon',dc=a.ret?'ret':dun?'dun':a.status==='leaving'?'go':'inn';
   const loc=dun||a.status==='leaving'?statusText(a):'Inn · '+statusText(a);
-  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}${a.auto?` <small class="autotag" title="Auto-delving B${a.target}">↻</small>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?Math.floor(a.bag.gold/1e3)+'k':a.bag.gold+'g'}</span>`:''}${stoneIc(a)}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:dun&&outBy(a,a.floor)?`<span class="xpdr none" title="Outmatched: ${esc(a.name)} is level ${a.lvl} on a level ${floorLvl(a.floor)} floor, so they deal ${outBy(a,a.floor)*2}% less damage and take ${outBy(a,a.floor)*2}% more. ${a.xp}/${xpNeed(a.lvl)} XP so far.">Low level</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
+  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}: ${esc(CL[a.cls].sum)}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?Math.floor(a.bag.gold/1e3)+'k':a.bag.gold+'g'}</span>`:''}${stoneIc(a)}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:dun&&outBy(a,a.floor)?`<span class="xpdr none" title="Outmatched: ${esc(a.name)} is level ${a.lvl} on a level ${floorLvl(a.floor)} floor, so they deal ${outBy(a,a.floor)*2}% less damage and take ${outBy(a,a.floor)*2}% more. ${a.xp}/${xpNeed(a.lvl)} XP so far.">Low level</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
  });
  for(let i=S.advs.length;i<MAXADV;i++)pf.push(i<S.beds?'<button class="pf empty" data-tab="recruit">Empty bed · hire someone</button>':'<button class="pf empty" data-tab="steward">No bed yet · build one</button>');
  return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+`<div class="plist" data-drop="1">${pf.join('')}</div>`+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
@@ -4312,9 +4302,9 @@ const TUT=[
  {id:'staff',t:'Hire your first artisan',say:'The common room was full after your first delve, so there is gold to spend. The workshops in the crafting hall are empty. Wick can hire an artisan to fill one, and they make gear for your party.',goals:[['Hire someone from Wick',()=>proN()>=1]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Blacksmith: metal weapons and armor. Leatherworker: bows, leather and bigger packs. Tailor: cloth. Jeweler: rings and amulets.','Look at who is in your party, then hire whoever makes gear for them. The blacksmith can outfit both a Warrior and a Cleric.','Each hire costs more than the last, and later ones wait until you have been deeper.']},
  {id:'craft',t:'Craft something',say:'Click your artisan and make a piece of gear. Better luck means better quality.',goals:[['Craft a piece of gear',()=>craftsN()>0]],at:()=>(TRK.find(hasPro)||'steward'),tab:()=>TRK.includes(tab)?tab:TRK.find(hasPro)||'steward',glow:'#pop [data-act=pcraft]:not(:disabled)',more:['Crafting takes gold and materials from your delves. If you are short, send the party to B2 for more.','Grey is poor, then white, green, blue, purple and orange. The deeper you have been, the better it can get.','New patterns turn up in the dungeon.']},
  {id:'kitchen',t:'Feed the party',say:'Hilde, the cook, serves one food and one drink to the whole party. Each gives a bonus for the day.',goals:[['Visit the kitchen',()=>tab==='kitchen']],at:'cook',tab:'kitchen',more:['A meal costs gold each day, so serve one once you can spare it.','New dishes open up as you reach new parts of the dungeon.']},
- {id:'auto',t:'Let them run themselves',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor with + as they get stronger, and turn on Auto to send them down again and again.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Turn on Auto',()=>S.advs.some(a=>a.auto)]],glow:'#party .dock [data-v="1"],#party .dock [data-act=autod]',more:['On Auto, the party rests between trips and sets off again once everyone is ready. If someone dies, Auto turns off.','The longer they stay on a floor, the bigger the packs that come for them. They come home after half a day of hunting, or a day and a half from B5 down, and sooner if somebody is badly hurt.','Tick Auto progress under the button and they go a floor deeper on their own whenever they are ready. They stop before each guardian.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
+ {id:'auto',t:'Send them deeper',say:'You do not have to use the stairs every time: the same orders are under the party list. Raise the floor with + as they get stronger, then send them down again once they have rested.',goals:[['Set the floor to B2 or deeper',()=>S.advs.some(a=>a.target>=2)],['Send the party down',()=>S.advs.some(a=>a.target>=2&&a.status!=='inn')]],glow:'#party .dock [data-v="1"],#party .dock [data-act=send]',more:['From now on they stay on the floor to hunt once they have explored it. The longer they stay, the bigger the packs that come for them.','They come home after half a day of hunting, or a day and a half from B5 down, and sooner if somebody is badly hurt.','Let everyone rest in bed before the next delve. Wounds come down with them.','You can aim one floor past the deepest you have reached.','If they keep turning back early, set a shallower floor for a while. If nothing hurts them, go deeper.','Floors far above their level teach them little.']},
  {id:'cal',t:'Check the calendar',say:'Some days are special: markets, feasts and stranger things. The calendar hangs in the adventurers\' room.',goals:[['Open the calendar',()=>tab==='cal']],at:[8,7],more:['Click today\'s event at the top of the screen to see what it does.','You are told the evening before, so you can plan around it.']},
- {id:'b5',t:'Reach B5',say:'Now push deeper. Tick Auto progress under the party list: while Auto is on, they move down a floor by themselves whenever they are strong enough. Keep their gear and potions topped up.',goals:[['Turn on Auto progress',()=>!!S.prog||S.deepest>=5],['Reach B5',()=>S.deepest>=5,()=>`B${Math.min(5,S.deepest)}/B5`]],glow:'#party .dock [data-act=prog][aria-checked=false]',more:['Auto progress only works while Auto is on, and Auto turns off if somebody dies. Turn it back on when they are ready.','You can still set the floor yourself with + and −.','Open chests and beaten monsters give the best loot. Elites are tougher and worth more.','Traps hurt. A Rogue disarms the ones they spot.','When someone dies, what was in their pack stays where they fell. The gear they wore comes home with them.']},
+ {id:'b5',t:'Reach B5',say:'Now push deeper. Tick Auto progress under the party list, and they move down a floor by themselves whenever they are strong enough. Keep their gear and potions topped up.',goals:[['Turn on Auto progress',()=>!!S.prog||S.deepest>=5],['Reach B5',()=>S.deepest>=5,()=>`B${Math.min(5,S.deepest)}/B5`]],glow:'#party .dock [data-act=prog][aria-checked=false]',more:['It stops before each guardian. That fight is always your call.','You can still set the floor yourself with + and −.','Open chests and beaten monsters give the best loot. Elites are tougher and worth more.','Traps hurt. A Rogue disarms the ones they spot.','When someone dies, what was in their pack stays where they fell. The gear they wore comes home with them.']},
  {id:'board',t:'Improve the recruiting board',say:'Old Brannoc, the innkeeper, looks after the recruiting board. Pay for a better one, and rarer adventurers start to answer.',goals:[['Upgrade the board to level 2',()=>boardLv()>=2]],at:'keeper',tab:'recruit',glow:'#pop [data-r=board]:not(:disabled)',more:['Rarity works like it does for gear: Common, Uncommon, Rare, Epic and Legendary.','Rarer adventurers have more health, attack and defence, and learn their abilities levels early. They also cost more to hire.','Each upgrade brings new faces right away, and at least one is Uncommon or better. The chances stay better every morning after that.','Short on gold? Send the party out again, or sell spare gear from the stash.','Each later upgrade waits until you have been deeper.']},
  {id:'third',t:'Grow the party',say:'Two is a start, but bigger parties go deeper. Build another bed and fill the gap in your team.',goals:[['Have three adventurers',()=>S.advs.length>=3,()=>`${Math.min(3,S.advs.length)}/3`]],at:()=>S.beds>S.advs.length+S.fallen.length?[9,7]:'steward',more:['The board tells you which classes your party is missing.','A Warrior in front, a Cleric behind and someone who hits hard is a solid team.','You can have five in the end.']},
  {id:'staff2',t:'Hire a second hand',say:'Word of your delves is spreading, and more skilled people will work for you. See who Wick has found.',goals:[['Have two hired staff',()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Another artisan covers more of your party\'s gear. You will be able to hire all four in time.']},
@@ -4326,7 +4316,7 @@ const TUT=[
 ];
 // lessons that wait for something to happen, and then go first
 const SIDE=[
- {id:'death',t:'Someone has fallen',when:()=>hasMet('necro')&&S.fallen.length>0,say:'It happens to every inn. Vesk, in the crypt by the cellar stairs, can bring them back, for a price.',goals:[['Talk to Vesk',()=>tab==='necro']],at:'necro',tab:'necro',more:['Auto turns off when someone dies. Turn it back on once the party is ready again.','They come back with the gear they died in. You need a free bed for them.','Every fifth day is the Day of Returning, when it costs nothing.','You can also lay someone to rest and keep their gear.']},
+ {id:'death',t:'Someone has fallen',when:()=>hasMet('necro')&&S.fallen.length>0,say:'It happens to every inn. Vesk, in the crypt by the cellar stairs, can bring them back, for a price.',goals:[['Talk to Vesk',()=>tab==='necro']],at:'necro',tab:'necro',more:['They come back with the gear they died in. You need a free bed for them.','Every fifth day is the Day of Returning, when it costs nothing.','You can also lay someone to rest and keep their gear.']},
  {id:'debt',t:'A little in the red',when:()=>S.gold<0,say:'Board cost more than you had. Nobody minds, but you cannot buy anything until the party brings more gold home.',goals:[],at:[21,13],more:['If the party is deep down with full packs, Recall gets their gold home sooner. Selling spare gear from the stash helps too.','Board is 2 gold for each adventurer every dawn, plus any food and drink you serve.','You can go back to plain fare in the kitchen to save money.']},
  {id:'shop',t:'The stall is open',when:()=>hasMet('trader'),say:'Sabira heard how deep you have been, and has set up outside the front door. Have a look at what she has brought.',goals:[['Visit the trader',()=>tab==='trade']],at:'trader',tab:'trade',more:['She brings new stock every fourth day. Once something is sold, it is gone until then.','Materials here can save you a trip when you are one short.']},
 ];
@@ -4464,7 +4454,6 @@ document.addEventListener('click',e=>{
  if(act==='tuton'){tutStart();return}
  if(act==='tutopen'){tutOpen=tutOpen===b.dataset.l?null:b.dataset.l;dirty=true;return}
  if(act==='prog'){S.prog=S.prog?0:1;dirty=true;return}
- if(act==='sumoff'){S.sumOff=S.sumOff?0:1;dirty=true;return}
  if(act==='stattab'){statTab=b.dataset.v;dirty=true;return}
  if(act==='mute'){muted=!muted;try{localStorage.setItem('deepwell-mute',muted?'1':'0')}catch(e){}if(!muted){initAudio();if(actx)actx.resume()}setMuteUI();return}
  if(act!=='dis'&&confirmDis){confirmDis=null;dirty=true}
@@ -4499,11 +4488,9 @@ document.addEventListener('click',e=>{
  const a=S.advs.find(x=>x.id===+b.dataset.id);
  if(act==='tgt'&&a){const t=clamp(a.target+ +b.dataset.v,1,Math.min(MAXD,S.deepest+1));for(const x of crewOf(a))x.target=t}
  else if(act==='send'&&a){for(const x of crewOf(a))if(x.status==='inn'){x.status='leaving';x.goal=STAIRS}S.sel=a.id}
- else if(act==='cancel'&&a){const c=crewOf(a),wasAuto=c.some(x=>x.auto);for(const x of c){if(x.status==='leaving'){x.status='inn';x.goal=null}x.auto=false}if(wasAuto)log(`${andList(c.map(x=>x.name))} will stay at the inn; auto-delve is off.`)}
+ else if(act==='cancel'&&a){for(const x of crewOf(a))if(x.status==='leaving'){x.status='inn';x.goal=null}}
  else if(act==='sendall'){for(const x of S.advs)if(x.status==='inn'){x.status='leaving';x.goal=STAIRS}}
- else if(act==='autoall'){const on=!(S.advs.length&&S.advs.every(x=>x.auto));for(const x of S.advs){x.auto=on;x.autoRest=0}log(on?'Everyone will keep delving on their own.':'Auto-delve is off for everyone; they stop after their current trip.')}
- else if(act==='autod'&&a){const c=crewOf(a),on=!a.auto,nm=c.length>1?pname(a.grp):a.name;for(const x of c){x.auto=on;x.autoRest=0}log(on?`${nm} will keep delving to B${a.target} on their own.`:`${nm} will stop auto-delving after this trip.`);if(a.auto&&a.status==='inn'&&a.hp<a.maxhp)log(`${a.name} rests up first.`)}
- else if(act==='recall'&&a){const c=crewOf(a);if(c.some(x=>x.auto)){for(const x of c)x.auto=false;log(`${c.length>1?pname(a.grp):a.name} is called home; auto-delve is off.`,'','d')}const d=c.find(x=>x.status==='dungeon'&&!x.ret);if(d)goHome(d,'recalled by the innkeeper')}
+ else if(act==='recall'&&a){const d=crewOf(a).find(x=>x.status==='dungeon'&&!x.ret);if(d)goHome(d,'recalled by the innkeeper')}
  else if(act==='follow'&&a){S.focus=a.id;S.sel=a.id;S.view=a.floor}
  else if(act==='dis'&&a&&a.status==='inn'){if(confirmDis!==a.id)confirmDis=a.id;else{log(`${a.name} packs up and leaves the inn. ${gearBack(a)}`);for(const[k]of SLOTS){const it=strip(a,k);if(it)S.stash.push(it)}S.advs=S.advs.filter(x=>x!==a);confirmDis=null}}
  else if(act==='supbuy'){const z=+b.dataset.z,r=b.dataset.r,c=supPrice(z,r)*SUPN;const k=zm(z,r),sm=shop().mats;if(supZ().includes(z)&&ROLES.includes(r)&&sm[k]>0&&S.gold>=c){S.gold-=c;sm[k]--;S.mats[k]=(S.mats[k]||0)+SUPN}}
@@ -4546,7 +4533,7 @@ function setParty(a,g,at){
  const prev=partyOf(g)[0];a.grp=g;dirty=true;
  if(old&&!partyOf(old).length&&S.pnames)delete S.pnames[old];
  placeAt(a,g,at??1e9,true);
- if(prev){a.target=prev.target;a.auto=prev.auto;a.autoRest=0}
+ if(prev)a.target=prev.target;
  const L=leaderOf(a);
  log(!prev?`${a.name} splits off into ${pname(g)}.`:L===a?`${a.name} joins ${pname(g)} and takes the lead.`:`${a.name} joins ${pname(g)}, led by ${L.name}.`);
 }

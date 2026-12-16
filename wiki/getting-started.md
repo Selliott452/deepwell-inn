@@ -19,7 +19,7 @@ Click **Pell the bard** in the common room. Pell's lessons run from an empty inn
 - **Potions.** Sister Maren arrives after your first delve. Turn on [Auto-brew](supplies.md#potions) so nobody goes down without a potion.
 - **Artisans.** Wick can hire your first one for 40 gold. After the first delve, that night's drinks bring your purse up to at least 80 gold, and the party brings home enough materials for a first craft, whichever artisan you pick. See [Crafting and stations](crafting.md).
 - **The trader.** Sabira sets up outside once a party has been to B3 and come home.
-- **Auto.** Turn it on to have the party keep delving on their own. On the first floors they come home after about half a day of hunting. See [Auto](party-and-delving.md#auto).
+- **Auto progress.** Tick it under the party list, and the party moves a floor deeper by itself whenever it is strong enough. See [Auto progress](party-and-delving.md#auto-progress).
 - **A third and fourth bed.** Bigger parties go much deeper. From the third bed on, the ones you have must be full first.
 - **A better recruiting board.** Old Brannoc can improve it for 60 gold, and then some recruits are Uncommon: stronger, and quicker to learn. Do it before you hire your third. See [Upgrading the board](adventurers.md#upgrading-the-board).
 - **Potion belts.** The tailor can sew them once you have reached B4, so everyone carries two potions instead of one.
