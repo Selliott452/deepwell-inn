@@ -518,11 +518,11 @@ const DIR8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 const inRoom=(F,p)=>p.x>=0&&p.y>=0&&p.x<F.w&&p.y<F.h;
 const beside=(F,o,me)=>DIR8.map(([a,b])=>({x:o.x+a,y:o.y+b})).filter(p=>inRoom(F,p)&&!occupied(F,p.x,p.y,me));
 // first step of the shortest way to a tile that passes the test
-function pathTo(F,u,ok,max=22,thru){
+function pathTo(F,u,ok,max=22,thru,ghost){
  const GW=F.w,GH=F.h,seen=new Uint8Array(GW*GH),q=[[u.x,u.y,0,null]];seen[u.y*GW+u.x]=1;
  if(u.side==='h'&&!thru)for(const z of F.zones)if(z.k==='wfire')for(let y=z.y-2;y<=z.y+2;y++)for(let x=z.x-2;x<=z.x+2;x++)if(x>=0&&y>=0&&x<GW&&y<GH&&inArea({x,y},z))seen[y*GW+x]=1;   // nobody walks into a guardian's fire
  if(u.side==='h'&&!thru)for(const z of F.zones)if(z.k==='tide'){const A=z.A;for(let y=A.y;y<A.y+A.h;y++)for(let x=A.x;x<A.x+A.w;x++)if(inArea({x,y},z))seen[y*GW+x]=1}   // or in front of a wave
- for(const o of F.u)if(!o.dead&&o!==u)seen[o.y*GW+o.x]=1;
+ if(!ghost)for(const o of F.u)if(!o.dead&&o!==u)seen[o.y*GW+o.x]=1;
  for(let i=0;i<q.length;i++){const[x,y,d,f]=q[i];if(d&&ok(x,y))return{x:f[0],y:f[1],d};if(d>=max)continue;
   for(const[a,b]of DIR8){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(seen[n]||!F.free(nx,ny)||a&&b&&(!F.free(x,ny)||!F.free(nx,y)))continue;seen[n]=1;q.push([nx,ny,d+1,f||[nx,ny]])}}
  return null;
@@ -616,14 +616,14 @@ const castable=t=>!!t.cast&&!!t.cast.intr&&t.cast.age>=.35;
 const isBack=h=>!kit(h).front;
 const big=m=>m.boss||m.k==='brute';
 function aim(F,h){
- const l=foes(F);if(!l.length)return null;const T=h.tac.t;
+ const l=foes(F),T=h.tac.t;
  const val=m=>{const n=dist(h,m)*.6+(m.id===h.tgt?-1.5:0)-(m.k==='web'?5:0),v=F.u.find(u=>u.id===(m.k==='web'?m.holds:m.tgt));
   if(T==='weak')return m.hp/60+n;
   if(T==='cast')return(m.k==='shaman'?-40:m.k==='archer'?-25:0)+n;
   if(T==='back')return(v&&!v.dead&&isBack(v)&&dist(m,v)<=2?-30:m.k==='stalker'?-15:0)+n;
   if(T==='big')return-m.max/200+n;
   return n};
- return l.map(m=>[val(m),m]).sort((a,b)=>a[0]-b[0])[0][1];
+ return l.map(m=>[val(m),m]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
 }
 // is now the moment for the ultimate, and where?
 function wantUlt(F,h){
@@ -675,7 +675,7 @@ function heroTurn(F,h){
  if(h.flee){const c=red.find(c=>c.id===h.flee);if(c&&inArea(h,c)&&stepTo(h,pathTo(F,h,(x,y)=>!red.some(r=>inArea({x,y},r)),c.k==='tide'?12:6,c.k==='tide'),.85))return;if(c&&!inArea(h,c))(c.dodged=c.dodged||new Set()).add(h.id);h.flee=0}
  if(F.zones.some(z=>z.k==='wfire'&&inArea(h,z))&&stepTo(h,pathTo(F,h,(x,y)=>!F.zones.some(z=>z.k==='wfire'&&inArea({x,y},z)),6,1),.85))return;
  if(h.ult>=100&&!(h.hush>0)){const o=wantUlt(F,h);if(o){castUlt(F,h,o);return}}
- const t=aim(F,h),sk=H.skill;if(!t)return;h.tgt=t.id;
+ const al=aim(F,h);if(!al.length)return;const go=way(F,h,al),t=go.t,sk=H.skill;h.tgt=t.id;
  if(h.cdS<=0&&!h.noS&&!(h.hush>0)){
   if(sk.id==='mend'){const w=party(F).filter(a=>a.hp<a.max*.78&&reaches(F,h,a,7)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w){h.cdS=sk.cd;h.lock=.35;emit(F,{k:'shot',s:h,u:w,c:'#ffe27a'});heal(F,h,w,(h.hpow||h.pow)*sk.heal,'Mend');return}}
   else if(!sk.id);
@@ -693,16 +693,16 @@ function heroTurn(F,h){
     if(sk.id==='slam'){m.taunt=3;m.tby=h.id}return}
   }}
  // the ones at the back keep their distance when somebody else can hold the line
- if(h.pet){const o=F.u.find(u=>u.id===h.owner.tgt);if(o&&!o.dead&&o.side==='m'){h.tgt=o.id;return bite(F,h,o)}}
+ if(h.pet){const o=F.u.find(u=>u.id===h.owner.tgt);if(o&&!o.dead&&o.side==='m'){const w=way(F,h,[o,...l.filter(m=>m!==o).sort((a,b)=>dist(h,a)-dist(h,b))]);h.tgt=w.t.id;return bite(F,h,w.t,w.p)}}
  if(isBack(h)&&!(h.kite>0)&&l.some(m=>dist(m,h)<=1)&&party(F).some(a=>!isBack(a))){h.kite=3;const p=beside(F,h,h).filter(p=>!l.some(m=>dist(m,p)<=1))[0];if(p){stepTo(h,p);return}}
  if(H.quick.id&&!h.noQ&&!(h.hush>0)&&h.cdQ<=0&&reaches(F,h,t,H.quick.reach||h.range)){quick(F,h,t,l);return}
- bite(F,h,t);
+ bite(F,h,t,go.p);
 }
 // an ordinary attack, or a step closer
-function bite(F,h,t){
+function bite(F,h,t,p){
  const H=kit(h);
  if(reaches(F,h,t,h.range)){if(h.cdA<=0){h.cdA=h.spd*(h.rage>0?.5:1);h.face=t.x>=h.x?1:-1;const b=H.basic;emit(F,h.range>1?{k:'shot',s:h,u:t,c:b.c||'#e8d8b0'}:{k:'swing',s:h,u:t});const did=wound(F,h,t,h.pow*b.m,b.n);if(h.path==='frost')chill(F,h,t,1);if(h.path==='inquisitor'){const w=party(F).filter(a=>a.hp<a.max*.95&&reaches(F,h,a,7)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w)heal(F,h,w,did*.3,H.pas.n)}}}
- else stepTo(h,pathTo(F,h,(x,y)=>reaches(F,{x,y},t,h.range))||nudge(F,h,t));
+ else stepTo(h,p);
 }
 
 // the quick ability: small, always going off, and better when used on the right target
@@ -839,8 +839,26 @@ function foeTurn(F,m){
   if(m.k==='archer'){const v=low.find(h=>reaches(F,m,h,9));if(v){startCast(F,m,{k:'pierce',n:m.act?m.act.n:'Piercing shot',T:1.8,cd:7,at:v.id,m:4.2,intr:1});m.prey=v.id;return}}
   if(m.k==='stalker'&&!(m.taunt>0)&&!(m.root>0)){const prey=soft[0];m.prey=prey.id;m.cdS=9;const p=beside(F,prey,m)[0];if(dist(m,prey)>1&&reaches(F,m,prey,9)&&p){emit(F,{k:'leap',u:m});stepTo(m,p);m.mvT=m.mv=.4;m.leap=F.t;m.cdA=.3;F.S.leaps++}return}
  }
- if(reaches(F,m,t,m.range)){if(m.cdA<=0){m.cdA=m.spd;m.face=t.x>=m.x?1:-1;emit(F,m.range>1?{k:'shot',s:m,u:t,c:m.act?m.act.c:'#ffb0a0'}:{k:'swing',s:m,u:t});wound(F,m,t,m.pow,'')}}
- else if(!(m.root>0))stepTo(m,pathTo(F,m,(x,y)=>reaches(F,{x,y},t,m.range))||nudge(F,m,t));
+ const go=way(F,m,m.taunt>0?[t]:[t,...hs.filter(h=>h!==t).sort((a,b)=>dist(m,a)-dist(m,b))]);t=go.t;m.tgt=t.id;
+ if(!go.p&&reaches(F,m,t,m.range)){if(m.cdA<=0){m.cdA=m.spd;m.face=t.x>=m.x?1:-1;emit(F,m.range>1?{k:'shot',s:m,u:t,c:m.act?m.act.c:'#ffb0a0'}:{k:'swing',s:m,u:t});wound(F,m,t,m.pow,'')}}
+ else if(!(m.root>0))stepTo(m,go.p);
+}
+// who to fight and the next step towards them: l[0] is the first choice, the rest are for when there is no way through to it
+function way(F,u,l){
+ const t=l[0],at=(x,y)=>o=>reaches(F,{x,y},o,u.range);
+ if(at(u.x,u.y)(t))return{t};
+ let p=pathTo(F,u,(x,y)=>at(x,y)(t));if(p)return{t,p};
+ const near=l.find(at(u.x,u.y));if(near)return{t:near};
+ if(l.length>1){let o;p=pathTo(F,u,(x,y)=>o=l.find(at(x,y)));if(p)return{t:o,p}}
+ return{t,p:squeeze(F,u,t)};
+}
+// everybody is in the way: queue up, and change places with a friend who loses nothing by it
+function squeeze(F,u,t){
+ const p=pathTo(F,u,(x,y)=>reaches(F,{x,y},t,u.range),999,0,1);if(!p)return nudge(F,u,t);
+ const v=F.u.find(o=>!o.dead&&o!==u&&o.x===p.x&&o.y===p.y);if(!v)return p;
+ const en=F.u.filter(o=>!o.dead&&o.side!==u.side),hits=(w,q)=>en.some(o=>reaches(F,q,o,w.range));
+ if(v.side===u.side&&(v.range>u.range||hits(u,v))&&(hits(v,u)||!hits(v,v))&&!v.boss&&v.k!=='pod'&&v.k!=='web'&&!(u.root>0||v.root>0||v.mv>0||v.lock>0||v.stag>0||v.frozen>0||v.cast||v.draw||v.web)){stepTo(v,{x:u.x,y:u.y});return p}
+ return F.see(u.x,u.y,t.x,t.y)?nudge(F,u,t):null;
 }
 // no free side next to the target: shuffle closer anyway
 function nudge(F,u,t){let b=null,bd=Math.hypot(u.x-t.x,u.y-t.y)-.2;for(const p of beside(F,u,u)){if(u.side==='h'&&hot(F,p))continue;const d=Math.hypot(p.x-t.x,p.y-t.y);if(d<bd){bd=d;b=p}}return b}
