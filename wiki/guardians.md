@@ -85,7 +85,13 @@ If they are driven off, read the [battle report](combat.md#the-battle-report) to
 - Access to the next zone, with everything it unlocks.
 - Four of them drop a [pattern](patterns.md#guardian-patterns): Barrow King (Barrow Signet), Hollow Matron (Matron’s Locket), Gorehorn (Gorehorn Mantle), Ashen Wyrm (Wyrmscale Band).
 
-Guardians don't come back once beaten. Beating the **Deepwell Heart** on B100 conquers the Deepwell, and you can keep playing afterwards.
+## Fighting one again
+
+A beaten guardian is **back on its throne whenever a party walks down to its floor again**. Set the floor to B10, B20 and so on to fight it. It is as strong as before, and drops the same rewards, except a pattern you already know.
+
+The waystone past it stays open. A party sent deeper from the inn takes the waystone and never meets it. A party already walking down the floors above it will.
+
+Beating the **Deepwell Heart** on B100 conquers the Deepwell, and you can keep playing afterwards.
 
 ---
 

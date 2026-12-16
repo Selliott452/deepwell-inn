@@ -1586,7 +1586,7 @@ const bands=d=>isBossFloor(d)?2:Math.min(5,2+Math.ceil(d/4));
 // a guardian left alone soon heals, so it has to be beaten in one go: come back stronger rather than sooner.
 const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne',tip:'It is said it can call its fallen back to their feet, unless someone stops it in time.'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden',tip:'She plants spore pods that hatch within seconds. Kill them while they are closed.'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel',tip:'The water in the hall rises and falls. When the wave comes, only a few rows of it stay calm.'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall',tip:'When she laments, every spell and skill falls silent, and the dead come to listen.'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena',tip:'It charges whoever stands furthest away. Step aside, and it meets the wall.'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault',tip:'Its ice armour sheds monsters until it breaks. Fire and heavy blows crack it best.'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall',tip:'It splits into images of itself, and is hard to hurt while any of them stand.'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral',tip:'She wraps people in silk. Cut the cocoon beside them to set them free.'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace',tip:'It sets the floor alight, and the floor stays alight.'},{n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell',tip:'It remembers every guardian that fell above it, and uses all their tricks, one after another.'}];   // one per ten floors; the last waits on B100
 const hallOf=b=>(BOSSES.find(o=>o.n===b.n)||{hall:'the guardian\'s hall'}).hall;
-function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} waits on its throne before the stairs down.${(t=>t?' '+t:'')((BOSSES.find(o=>o.n===b.n)||{}).tip)}`,'deep')}}
+function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} ${fl.bossDone?'is back on its throne':'waits on its throne before the stairs down'}.${(t=>t?' '+t:'')((BOSSES.find(o=>o.n===b.n)||{}).tip)}`,'deep')}}
 const isBossFloor=d=>d>0&&d%10===0;
 const bossOf=fl=>fl&&fl.mons.find(m=>m.boss);
 const sealed=fl=>!!(fl&&isBossFloor(fl.d)&&bossOf(fl));
@@ -1594,7 +1594,13 @@ function spawnBoss(fl){
  const d=fl.d,b=BOSSES[(d/10-1)%BOSSES.length],p=fl.arena?{x:fl.arena.tx,y:fl.arena.cy}:adjFree(fl,fl.down)||fl.down,hp=Math.round(FOE.king.hp*HARD.hp*HARD.boss*ease(d)*(d<MAXD?1:1.2)*powF(d));
  fl.mons.push({id:S.nextId++,n:b.n,g:'B',c:b.c,k:'king',hp,maxhp:hp,xp:Math.round(900*(1+(d-10)*DEPTH_SC*1.2)*(1+(d-10)*.009)),spd:10,en:0,x:p.x,y:p.y,boss:1,hx:p.x,hy:p.y,adds:0});
 }
-function bossDown(a,m,fl){
+// a beaten guardian is back on its throne when a party next walks down to its floor. The waystone past it stays open, so parties going deeper skip it
+function bossBack(fl){
+ if(!isBossFloor(fl.d)||bossOf(fl)||below(fl.d).length)return;
+ const A=fl.arena;if(A)fl.mons=fl.mons.filter(m=>m.x<A.x-1||m.x>A.x+A.w||m.y<A.y-1||m.y>A.y+A.h);
+ fl.bossDone=1;fl.hello=fl.bannered=0;spawnBoss(fl);
+}
+function bossDown(a,m,fl){const again=fl.bossDone;
  for(const r of new Set(S.advs.filter(x=>x.status==='dungeon'&&x.floor===fl.d).map(runRec)))if(r)r.boss.push(m.n);
  fl.bossDone=1;S.bossKills=(S.bossKills||0)+1;
  if(fl.d>=MAXD&&!S.won){S.won=S.day;log(`★ The Deepwell Heart is still. On day ${S.day} your adventurers have conquered the Deepwell, all ${MAXD} floors of it!`,'fest');bossBanner={d:fl.d,t:performance.now(),n:m.n,hall:'The Deepwell is conquered!',c:'#ffd36a',sub:`Day ${S.day}${a?` · ${a.name} struck the final blow`:''}`};sfx('level',fl.d)}
@@ -1602,8 +1608,8 @@ function bossDown(a,m,fl){
  const put=l=>{const p=spots.shift();if(p)fl.loot.push({...l,x:p.x,y:p.y})};
  put({k:'item',it:mkItem(fl.d,3,undefined,{q:qCapD(fl.d)})});put({k:'item',it:mkItem(fl.d,2)});{const z=zoneOf(fl.d),nz=zoneOf(fl.d+1);put({k:'mat',m:zm(z,'gem'),n:R(3,5)});if(nz>z&&fl.d<MAXD){put({k:'mat',m:zm(nz,'ore'),n:R(3,4)});put({k:'mat',m:zm(nz,'herb'),n:R(3,4)})}}put({k:'chest',d:fl.d});put({k:'gold',n:Math.round(30*fl.d*goldCut(fl.d))});{const bp=PATS.find(p=>p.boss===m.n);if(bp&&!knows(bp))put({k:'pattern',p:bp.id})}
  burst(fl.d,m.x,m.y,'#ffd36a',30);kick(fl.d,10,200);
- log(`The ${m.n} falls on B${fl.d}${a?`, ${a.name} landing the final blow`:''}!${fl.d<MAXD?' The stairs down are open, and its':' Its'} hoard lies scattered on the floor.`,'good');
- if(fl.d%10===0&&fl.d<MAXD){getFloor(fl.d-9);getFloor(fl.d+1);log(`◈ The waystone on B${fl.d-9} flares to life: it now links to B${fl.d+1} and back.`,'fest')}
+ log(`The ${m.n} falls${again?' again':''} on B${fl.d}${a?`, ${a.name} landing the final blow`:''}!${fl.d<MAXD&&!again?' The stairs down are open, and its':' Its'} hoard lies scattered on the floor.`,'good');
+ if(!again&&fl.d%10===0&&fl.d<MAXD){getFloor(fl.d-9);getFloor(fl.d+1);log(`◈ The waystone on B${fl.d-9} flares to life: it now links to B${fl.d+1} and back.`,'fest')}
 }
 
 // ---------- sight & paths ----------
@@ -1848,6 +1854,7 @@ function actAdv(a){
 // ---- auto progress: once the target floor is clear and the party is strong enough for the next, Auto aims one deeper.
 // It holds on the floor before a guardian, so that fight is always the player's call
 const guarded=d=>{const f=S.floors[d];return isBossFloor(d)&&!(f&&(f.bossDone||!bossOf(f)))};
+const deeper=d=>isBossFloor(d+1)&&!guarded(d+1)&&d+1<MAXD?d+2:d+1;   // the next floor to aim for: a beaten guardian's floor is skipped, by waystone
 const progLv=d=>Math.max(1,floorLvl(d)-2),crewLv=c=>c.reduce((t,b)=>t+b.lvl,0)/c.length;
 const progOk=(a,c,d)=>S.prog&&a.auto&&leaderOf(a)===a&&d<=MAXD&&!guarded(a.target)&&!guarded(d)&&crewLv(c)>=progLv(d);
 function progTo(c,d,msg){
@@ -1856,17 +1863,18 @@ function progTo(c,d,msg){
 }
 function progTry(a,fl){
  // judged on whoever is down there: somebody resting at the inn doesn't hold the others up, unless that's most of the party
- const c=crewOf(a),w=c.filter(b=>b.status==='dungeon'),d=a.target+1;
- if(a.floor!==a.target||w.length*2<c.length||!progOk(a,w,d)||w.some(b=>b.ret||b.hp<b.maxhp*.6))return false;
+ const c=crewOf(a),w=c.filter(b=>b.status==='dungeon'),d=deeper(a.target);
+ if(a.floor!==a.target||sealed(fl)||w.length*2<c.length||!progOk(a,w,d)||w.some(b=>b.ret||b.hp<b.maxhp*.6))return false;
+ if(d>a.target+1){progTo(c,d,`B${fl.d} is clear, so next the party takes the waystone to B${d}.`);goHome(a,`to take the waystone to B${d}`);return true}
  a.act='leading the way deeper';progTo(c,d,`B${fl.d} is clear, so ${a.name} presses on to B${d}.`);return true;
 }
 // a floor rich enough to fill every pack may never be cleared: coming home loaded and alive counts as well
 function progHome(a){
- const c=crewOf(a),L=leaderOf(a),r=S.last,d=L.target+1;
+ const c=crewOf(a),L=leaderOf(a),r=S.last,d=deeper(L.target);
  if(r&&r.auto&&r.deep>=L.target&&/pack/.test(r.why||'')&&!r.m.some(m=>m.died)&&progOk(L,c,d))progTo(c,d,`B${L.target} filled every pack, so next the party aims for B${d}.`);
 }
 function progNote(a,crew){
- const d=a.target+1;
+ const d=deeper(a.target);
  if(guarded(a.target))return `Beat the B${a.target} guardian to go on`;
  if(d>MAXD)return 'This is the deepest floor';
  if(guarded(d))return `Holding here: the B${d} guardian is best fought at level ${floorLvl(d)} or higher`;
@@ -2158,7 +2166,7 @@ function reachDepth(a){bossArrive(a);{const r=runRec(a);if(r)r.deep=Math.max(r.d
 function descend(a){
  if(a.floor>=MAXD)return;
  resetNav(a);
- const nf=getFloor(a.floor+1);a.floor=nf.d;a.x=nf.up.x;a.y=nf.up.y;reachDepth(a);
+ const nf=getFloor(a.floor+1);bossBack(nf);a.floor=nf.d;a.x=nf.up.x;a.y=nf.up.y;reachDepth(a);
  if(S.focus===a.id)S.view=a.floor;dirty=true;
 }
 function ascend(a){

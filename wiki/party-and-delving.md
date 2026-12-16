@@ -67,7 +67,7 @@ Tick **Auto progress** and the target goes one floor deeper when both of these a
 - The floor is cleared with everyone above 60% health, **or** a delve came home with every pack full and nobody lost.
 - The party's average level is no more than 2 below the next floor's level.
 
-It always stops on the floor before a guardian. That fight is your call. A note under the button says what it is waiting for.
+It always stops on the floor before a guardian you haven't beaten. That fight is your call. It skips the floor of one you have beaten: the party comes home, then takes the waystone past it. A note under the button says what it is waiting for.
 
 ## Packs
 
