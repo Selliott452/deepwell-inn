@@ -56,7 +56,7 @@ People move out of red ground by themselves, if they notice in time:
 
 Defence becomes **armour**, which takes a share off every hit. The character sheet shows that share, for example "Defence stops 38% of each hit".
 
-It depends on the class, and on how your defence compares with ordinary gear for your level. In ordinary gear:
+It depends on the class, and on how your defence compares with ordinary gear for your level. Ordinary gear gets much better with depth, so old armour slowly stops less. In ordinary gear:
 
 | Path | Stops |
 | --- | --: |

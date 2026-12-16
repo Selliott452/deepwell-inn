@@ -29,6 +29,10 @@ Whoever lands the killing blow gets the full experience. Party members within 10
 
 Each floor has a level (B1 is 4, B10 is 18, B50 is 78, B100 is 153). You get full experience up to 5 levels above it. Past that it drops by a tenth for each level, and stops completely at 15 levels above.
 
+### When a floor is above you
+
+People more than 3 levels below a floor's level are **outmatched** there. Each level past the first 3 takes 2% off the damage they deal and adds 2% to the damage they take, up to 30%. Their party card shows **Low level** in red; hover over it to see how much.
+
 ### More experience
 
 | Source | Bonus |

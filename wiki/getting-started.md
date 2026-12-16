@@ -26,7 +26,7 @@ Click **Pell the bard** in the common room. Pell's lessons run from an empty inn
 
 ## When are we ready to go deeper?
 
-Each floor has a level. A party at that level, in gear from about that floor, can usually handle it.
+Each floor has a level. A full party at that level can usually handle it, if their gear keeps up. From B7 down, every slot should be filled, with gear from no more than about seven floors up. Old gear makes a floor much harder.
 
 | Floor | Level |
 | --- | --: |
