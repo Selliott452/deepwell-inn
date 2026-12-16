@@ -4462,7 +4462,7 @@ document.addEventListener('click',e=>{
  // switching member keeps the open page and slot, so the same gear is easy to compare
  if(act==='pview'){pathView=b.dataset.p;dirty=true;return}
  if(act==='smember'){pathView=null;sheet=+b.dataset.id;S.sel=sheet;dirty=true;return}
- if(act==='sheet'){sheet=+b.dataset.id;sheetSlot=b.dataset.s||null;sheetTab=b.dataset.st||'gear';S.sel=sheet;dirty=true;return}
+ if(act==='sheet'){if(tab==='stash')setTab(null);sheet=+b.dataset.id;sheetSlot=b.dataset.s||null;sheetTab=b.dataset.st||'gear';S.sel=sheet;dirty=true;return}
  // party panel: first click focuses (follows them below, or picks them out at the inn); a second click opens their sheet
  if(act==='pf'){const p=S.advs.find(x=>x.id===+b.dataset.id);if(!p)return;const dun=p.status==='dungeon';
   if(sheet===p.id)sheet=null;
