@@ -1771,7 +1771,8 @@ function stoneHome(a,fl){
  return true;
 }
 const packN=()=>PACKUP[S.pack||0].n,bagLoad=a=>a.bag.items.length,onFloor=a=>S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&(b===a||(a.grp&&b.grp===a.grp)));
-const bagFull=a=>onFloor(a).every(b=>bagLoad(b)>=packN());
+// every pack below counts, wherever its owner is: a leader first down the stairs with a full pack must not turn the rest home
+const bagFull=a=>S.advs.filter(b=>b.status==='dungeon'&&(b===a||(a.grp&&b.grp===a.grp))).every(b=>bagLoad(b)>=packN());
 // nothing gets left behind: a full pack passes the piece to a teammate, and when nobody has room the worst piece is scrapped for gold.
 // on the way down half of each pack is kept free for the floor they're heading to
 function stow(a,it,fl,where){
