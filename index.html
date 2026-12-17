@@ -127,7 +127,6 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .cvwrap{position:relative;flex:1;min-height:300px;display:flex}
 #dunCv{flex:1;height:auto;background:#000;cursor:grab}
 #hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font:500 18px 'Alegreya Sans';font-variant-numeric:lining-nums;padding:20px;pointer-events:none}
-#logTabs{display:flex;gap:4px;padding:6px 10px 0;background:#07080a;border-top:1px solid #ffffff14}#logTabs button{min-height:30px;padding:3px 12px;font-size:14px}#logTabs button.on{background:#f3e6cf;color:#1a0c08;font-weight:700}
 .logl{list-style:none;margin:0;padding:6px 12px 8px;height:140px;overflow:auto;background:#07080a;font-size:15px}
 .logl li{padding:1px 0;color:#cdbfa8}
 .logl .good{color:var(--good)}.logl .bad{color:var(--bad)}.logl .sys{color:var(--gold)}.logl .deep{color:#a9c4ff}
@@ -308,7 +307,7 @@ body.shake{animation:cfxShake .45s}
 .trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.tr{display:flex;align-items:center;gap:8px;background:#00000030;border-radius:6px;padding:4px 10px 4px 6px}.tr img{width:32px;height:32px;image-rendering:pixelated}.tr span{flex:1;min-width:0}.tr.boss{outline:1px solid #ffd36a66}.vacant img{filter:grayscale(1) brightness(.6)}.abrew{background:#00000030;border-radius:6px;padding:10px}
 @media(prefers-reduced-motion:reduce){#pop,.popbox{animation:none}}
 .sup li{flex-wrap:wrap;gap:6px}.sup button{font-size:13px;padding:4px 8px}
-#tut{flex:none;box-sizing:border-box;min-height:140px;display:flex;gap:10px;align-items:flex-start;background:#07080a;padding:8px 12px 10px;font-size:15px;line-height:1.35}#tut .tb{display:flex;flex-wrap:wrap;gap:4px 20px}#tut .tx{flex:1 1 300px;min-width:0}#tut .td{flex:1 1 230px;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}#tut .tgoals{flex:1 1 190px}#tut .td .row{margin:0}#log[hidden],#logTabs[hidden]{display:none}#tut[hidden],#popTip[hidden]{display:none}#tut>img{width:44px;height:44px;image-rendering:pixelated;flex:none}.tb{flex:1;min-width:0}.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.th b{color:var(--gold);font-size:17px}.th span{color:var(--dim);font-size:13px;white-space:nowrap}#tut p,.tnow p{margin:2px 0 6px}#tut .row{margin-top:6px;gap:8px}#tut button{padding:5px 12px}
+#tut{flex:none;box-sizing:border-box;min-height:140px;display:flex;gap:10px;align-items:flex-start;background:#07080a;padding:8px 12px 10px;font-size:15px;line-height:1.35}#tut .tb{display:flex;flex-wrap:wrap;gap:4px 20px}#tut .tx{flex:1 1 300px;min-width:0}#tut .td{flex:1 1 230px;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}#tut .tgoals{flex:1 1 190px}#tut .td .row{margin:0}#log[hidden],#logI[hidden]{display:none}#tut{border-top:3px solid #000}#tut[hidden],#popTip[hidden]{display:none}#tut>img{width:44px;height:44px;image-rendering:pixelated;flex:none}.tb{flex:1;min-width:0}.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.th b{color:var(--gold);font-size:17px}.th span{color:var(--dim);font-size:13px;white-space:nowrap}#tut p,.tnow p{margin:2px 0 6px}#tut .row{margin-top:6px;gap:8px}#tut button{padding:5px 12px}
 .tgoals{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-weight:700}.tgoals li{display:flex;gap:8px;align-items:center}.tgoals i{width:18px;height:18px;flex:none;border:2px solid #ffffff55;border-radius:4px;font:700 13px/14px sans-serif;text-align:center;color:#12240c}.tgoals .ok i{background:var(--good);border-color:var(--good)}.tgoals .ok{color:var(--good)}.tgoals b{color:var(--gold)}
 #popTip,.tstrip{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 14px;background:#ffd36a1f;border-bottom:1px solid #ffd36a55;font-size:15px}#popTip img,.tstrip img{width:32px;height:32px;image-rendering:pixelated}
 .tstrip>div{flex:1 1 200px;min-width:0}.tstrip{border:1px solid #ffd36a55;border-radius:6px;margin:8px 0;padding:4px 10px}
@@ -368,6 +367,7 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
  <section id="innSide" aria-label="The inn">
   <canvas id="innCv" aria-label="Map of the inn. Click the cellar stairs, recruiting board, stash chests, the four artisans in the crafting hall, the cook, the trader, the healer, the necromancer, the goblin at the bar, the steward, the party manager, the bard or the calendar to open them."></canvas>
   <ol id="logI" class="logl" aria-live="polite" aria-label="Inn messages"></ol>
+  <div id="tut" role="region" aria-label="Tutorial" aria-live="polite" hidden></div>
  </section>
  <section id="dunSide" aria-label="The dungeon">
   <div class="dhead">
@@ -379,8 +379,6 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
    <div class="mapl"><div id="flrName"></div><div id="runCard"></div></div>
    <div class="zoom"><div><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><button id="repBtn" disabled>Battle report</button></div>
   </div>
-  <div id="logTabs" role="group" aria-label="Show" hidden><button data-log="d">Dungeon</button><button data-log="t">Tutorial</button></div>
-  <div id="tut" role="region" aria-label="Tutorial" aria-live="polite" hidden></div>
   <ol id="log" class="logl" aria-live="polite" aria-label="Dungeon messages"></ol>
  </section>
  <aside id="party" aria-label="Your adventurers"></aside>
@@ -4639,13 +4637,11 @@ const tutGoals=l=>l.goals.length?`<ul class="tgoals">${l.goals.map((g,i)=>`<li c
 // the same goals inside a character sheet, which covers the lesson
 const tutStrip=()=>{const l=tutNow();return l&&l.sh?`<div class="tstrip"><img src="${url('bard')}" alt=""><div>${tutGoals(l)}</div>${tutMet()&&!tutStale?'<span class="sub">Done! Close this window to go on.</span>':''}</div>`:''};
 const tutCount=l=>S.tut.side?'A quick word':`Lesson ${TUT.indexOf(l)+1} of ${TUT.length}`;
-// the lesson has its own tab beside the messages. Each new lesson opens it once, and when the last one is done the messages they were reading come back
+// while a lesson runs it takes the inn messages' place under the inn; when the tutorial ends they come back
 function logPane(){
- const l=tutNow();if(!l&&S.logTab==='t'){S.logTab='d';logStick.d=logDirty=true}
- if(l&&S.tut.saw!==l.id){S.tut.saw=l.id;if(S.logTab!=='t'){S.tut.was=S.logTab;S.logTab='t'}}
- const on=S.logTab==='t';
- $('#tut').hidden=!on;$('#log').hidden=on;$('#logTabs').hidden=!l;
- document.querySelectorAll('[data-log]').forEach(b=>{const o=(b.dataset.log==='t')===on;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
+ const l=tutNow(),was=!$('#tut').hidden;
+ $('#tut').hidden=!l;$('#logI').hidden=!!l;
+ if(was&&!l)logStick.i=logDirty=true;
 }
 function renderTut(){
  tutTick();
@@ -4735,7 +4731,7 @@ $('#playBtn').addEventListener('contextmenu',e=>{e.preventDefault();fast=!fast;s
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){setTab(b.dataset.tab);return}
- if(b.dataset.log!==undefined){if(b.dataset.log==='t'&&S.logTab!=='t')S.tut.was=S.logTab;S.logTab=b.dataset.log;logStick.d=true;renderLog();return}
+ 
  if(b.dataset.zoom){setZoom(zoom+ +b.dataset.zoom);return}
  if(b.id==='playBtn'){speed=speed?0:fast?4:1;dirty=true;return}
  if(b.dataset.floor){S.view=+b.dataset.floor;const fa=S.advs.find(a=>a.id===S.focus);if(fa&&fa.floor!==S.view)S.focus=null;const fl=S.floors[S.view];if(fl){cam.x=fl.up.x;cam.y=fl.up.y}dirty=true;return}
