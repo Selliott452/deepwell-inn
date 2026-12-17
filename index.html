@@ -316,7 +316,8 @@ body.shake{animation:cfxShake .45s}
 @keyframes tutg{from{box-shadow:0 0 0 0 #ffd36a00}to{box-shadow:0 0 12px 3px #ffd36aaa}}
 </style>
 <style>
-#ftoast{position:absolute;left:10px;bottom:32px;max-width:calc(100% - 150px);background:#0b0405e0;z-index:1;text-align:left}#ftoast[hidden]{display:none}
+.mapl{position:absolute;left:10px;bottom:28px;max-width:calc(100% - 150px);z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}.mapl>*{pointer-events:auto}#runCard:empty{display:none}#runCard .runc{width:230px;max-width:100%;background:#0b0405e6}
+#ftoast{background:#0b0405e0;text-align:left}#ftoast[hidden]{display:none}
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
 header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;right:16px;width:40px;height:40px;padding:0;display:grid;place-items:center}#optBtn[aria-expanded=true]{background:#ffffff22}
 #optMenu{position:absolute;top:54px;right:16px;z-index:30;width:270px;padding:8px 14px 14px;background:#2a1014;border:1px solid #ffffff33;border-radius:10px;box-shadow:0 12px 30px #000a}#optMenu[hidden]{display:none}
@@ -374,7 +375,7 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
   <div class="cvwrap">
    <canvas id="dunCv" aria-label="Dungeon map. Drag to look around, click an adventurer to follow them."></canvas>
    <div id="hint"></div>
-   <button id="ftoast" hidden></button>
+   <div class="mapl"><button id="ftoast" hidden></button><div id="runCard"></div></div>
    <div class="zoom"><div><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><button id="repBtn" disabled>Battle report</button></div>
   </div>
   <div id="logTabs" role="group" aria-label="Show"><button data-log="t" hidden>Tutorial</button><button data-log="">All</button><button data-log="d">Dungeon</button><button data-log="i">Inn</button></div>
@@ -4008,7 +4009,7 @@ function statusText(a){
  return `B${a.floor} · ${a.act||'exploring'}`;
 }
 // floor stepper, send/recall/stay and auto progress: used by the Delve popup and the foot of the party list
-// the delve at a glance, under the floor picker: what the party is after, how long until they head home, and how they are holding up
+// the delve at a glance, at the bottom left of the dungeon map: what the party is after, how long until they head home, and how they are holding up
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function runCard(crew){
  const w=crew.filter(b=>b.status==='dungeon');if(!w.length)return'';
@@ -4033,7 +4034,7 @@ function delveCtl(a,crew,follow=true){
   const acts=dun?`${follow?`<button data-act="follow" data-id="${L.id}">${crew.some(x=>x.id===S.focus)?'Following':'Follow'}</button>`:''}<button data-act="recall" data-id="${L.id}" ${crew.every(x=>x.status!=='dungeon'||x.ret)?'disabled':''} title="Come home now">Recall</button>`
    :crew.some(x=>x.status==='leaving')?`<button data-act="cancel" data-id="${a.id}">Stay</button>`
    :`<button class="go" data-act="send" data-id="${a.id}">${crew.length>1?'Send party down':'Send down'}</button>`;
-  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><button class="flb" data-act="floors" data-id="${a.id}" aria-haspopup="dialog" aria-label="Floor B${a.target}. Choose a floor" title="Choose a floor">B${a.target}<i aria-hidden="true">▾</i></button><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div>${follow?'':runCard(crew)}<div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough"><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>${S.prog?`<button class="progb sub2" role="checkbox" aria-checked="${!S.noStop}" data-act="gstop" title="On: the party waits on the floor before a guardian, and takes the waystone past one you have beaten. Off: they go on to fight guardians by themselves once their average level is high enough"><i aria-hidden="true">${S.noStop?'':'✓'}</i><span>Stop before guardians</span></button>`:''}`;
+  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><button class="flb" data-act="floors" data-id="${a.id}" aria-haspopup="dialog" aria-label="Floor B${a.target}. Choose a floor" title="Choose a floor">B${a.target}<i aria-hidden="true">▾</i></button><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div><div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough"><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>${S.prog?`<button class="progb sub2" role="checkbox" aria-checked="${!S.noStop}" data-act="gstop" title="On: the party waits on the floor before a guardian, and takes the waystone past one you have beaten. Off: they go on to fight guardians by themselves once their average level is high enough"><i aria-hidden="true">${S.noStop?'':'✓'}</i><span>Stop before guardians</span></button>`:''}`;
 }
 function rosterHTML(){
  // the party panel shows health, gear and abilities; this tab is just for giving orders
@@ -4529,7 +4530,7 @@ function partyHTML(){
  for(let i=S.advs.length;i<MAXADV;i++)pf.push(i<S.beds?'<button class="pf empty" data-tab="recruit">Empty bed · hire someone</button>':'<button class="pf empty" data-tab="steward">No bed yet · build one</button>');
  return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+`<div class="plist" data-drop="1">${pf.join('')}</div>`+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
 }
-let pDown=false,lastPanel='',lastParty='';
+let pDown=false,lastPanel='',lastParty='',lastRun='';
 $('#party').addEventListener('pointerdown',()=>pDown=true);
 // the row of floors has no scroll bar: drag it with the mouse, or swipe. Fading ends show there is more that way
 let fdrag=null,fskip=false;
@@ -4709,6 +4710,7 @@ function renderUI(){
  // a hundred floors would crowd out the map, so the buttons scroll, and follow the floor on show
  {const F=$('#floors'),k=S.view+'/'+maxF;if(F.dataset.h!==fh&&!fdrag){const st=F.scrollLeft;F.innerHTML=fh;F.scrollLeft=st;F.dataset.h=fh;floorEnds()}if(F.dataset.k!==k&&!fdrag){F.dataset.k=k;const b=F.querySelector('.on');if(b){const r=b.getBoundingClientRect(),q=F.getBoundingClientRect();F.scrollLeft+=r.left-q.left-(q.width-r.width)/2}}}
  $('#repBtn').disabled=!delves().length;
+ {const h=runCard(partyOf(1));if(h!==lastRun){$('#runCard').innerHTML=h;lastRun=h}}
  if(!pDown){const html=partyHTML();if(html!==lastParty){$('#party').innerHTML=html;lastParty=html;tickKits(0)}}
  const fl=S.floors[S.view];
  $('#hint').textContent=fl&&fl.seen.some(Boolean)?'':S.advs.length?'Unexplored. Click the cellar stairs in the inn to send your party down.':S.beds?'Nobody to send down yet. Click the recruiting board in the inn to hire adventurers.':'Nobody to send down yet. Talk to Wick, the steward, in the inn to build a bed.';
