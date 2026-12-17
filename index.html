@@ -4016,19 +4016,19 @@ function runCard(crew){
  if(L.ret){goal='Heading home';note=cap1(w.map(b=>b.ret).find(x=>x&&x!=='with the party')||'with the rest of the party');
   // what keeps them from leaving right now, if anything
   const acts=w.map(b=>b.act||''),wait=acts.find(x=>/^waiting/.test(x));
-  hold=fights.has(d)?'Finishing this fight first: nobody leaves mid-fight':w.some(b=>b.frz>0)?'Cutting free of a web first':acts.includes('grabbing loot')?'Picking up loot close by on the way':acts.includes('drinking a potion')?'Drinking a potion first':wait?cap1(wait.replace('waiting here for','waiting for'))+' to catch up':''}
- else if(boss&&fights.has(d)){goal=`Fighting the ${boss.n}`;note=`B${d} guardian`}
- else if(L.floor<L.target&&!boss){goal=`Heading down to B${L.target}`;note=fl.seen[fl.down.y*W+fl.down.x]?`Making for the stairs on B${d}`:`Looking for the stairs on B${d}`}
+  hold=fights.has(d)?'Finishing a fight':w.some(b=>b.frz>0)?'Cutting free of a web':acts.includes('grabbing loot')?'Picking up loot':acts.includes('drinking a potion')?'Drinking a potion':wait?cap1(wait.replace('waiting here for','waiting for')):''}
+ else if(boss&&fights.has(d)){goal=`Fighting the ${boss.n}`}
+ else if(L.floor<L.target&&!boss){goal=`Heading down to B${L.target}`;note=fl.seen[fl.down.y*W+fl.down.x]?'Making for the stairs':'Looking for the stairs'}
  else{
   let all=0,seen=0;for(let n=0;n<W*H;n++)if(fl.t[n]){all++;if(fl.seen[n])seen++}
   const left=L.hunting&&L.huntF===d?huntFor(d)-(S.tick-L.huntAt):null;
-  if(left!=null){goal=`Hunting on B${d}`;bar=Math.max(0,left/huntFor(d));note=`Home in ${mmss(Math.max(0,left)*STEP/1000/(fast?4:1))}, or sooner if packs fill`}
-  else if(boss){goal=`Find the ${boss.n}`;bar=seen/all;note=`B${d} guardian · ${Math.round(seen/all*100)}% explored`}
-  else{goal=`Exploring B${d}`;bar=seen/all;note=`${Math.round(seen/all*100)}% explored${!stays()?', then home':S.prog&&progOk(L,w,deeper(L.target))&&L.floor===L.target?`, then on to B${deeper(L.target)}`:stays()?', then a hunt':''}`}
+  if(left!=null){goal=`Hunting on B${d}`;bar=Math.max(0,left/huntFor(d));note=`Home in ${mmss(Math.max(0,left)*STEP/1000/(fast?4:1))}`}
+  else if(boss){goal=`Searching for the ${boss.n}`;bar=seen/all;note=`${Math.round(seen/all*100)}% explored`}
+  else{goal=`Exploring B${d}`;bar=seen/all;note=`${Math.round(seen/all*100)}% explored`}
  }
  const hp=w.reduce((s,b)=>s+b.hp,0)/w.reduce((s,b)=>s+b.maxhp,0),heals=w.filter(b=>CL[b.cls].heal).reduce((s,b)=>s+healsLeft(b),0);
  const st=[[`${Math.round(hp*100)}%`,'health',hp<.5?'var(--bad)':''],[`${w.reduce((s,b)=>s+bagLoad(b),0)}/${w.length*packN()}`,'packed'],[w.reduce((s,b)=>s+pN(b),0),'potions'],...(w.some(b=>CL[b.cls].heal)?[[heals,'heals']]:[])];
- return `<div class="runc" role="status" title="They come home when every pack is full, when someone is badly hurt with no potions left, or when the hunt is over"><b>${goal}${fights.has(d)&&!boss?' <small class="fightn">· fighting</small>':''}</b>${bar!=null?`<i class="runb"><b style="width:${Math.round(bar*100)}%"></b></i>`:''}<span class="sub">${note}</span>${hold?`<span class="runh">${hold}</span>`:''}<span class="runs">${st.map(([v,n,c])=>`<span><b${c?` style="color:${c}"`:''}>${v}</b> ${n}</span>`).join('')}</span></div>`;
+ return `<div class="runc" role="status" title="They come home when every pack is full, when someone is badly hurt with no potions left, or when the hunt is over"><b>${goal}${fights.has(d)&&!boss?' <small class="fightn">· fighting</small>':''}</b>${bar!=null?`<i class="runb"><b style="width:${Math.round(bar*100)}%"></b></i>`:''}${note?`<span class="sub">${note}</span>`:''}${hold?`<span class="runh">${hold}</span>`:''}<span class="runs">${st.map(([v,n,c])=>`<span><b${c?` style="color:${c}"`:''}>${v}</b> ${n}</span>`).join('')}</span></div>`;
 }
 function delveCtl(a,crew,follow=true){
   const dun=crew.find(x=>x.status==='dungeon'),L=crew.find(x=>x.status==='dungeon'&&x===crew[0])||dun;
