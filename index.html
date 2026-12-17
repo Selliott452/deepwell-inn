@@ -4400,10 +4400,14 @@ function craftHTML(trade){
  if(known.some(patOld))h+=`<div class="oldp"><label><input type="checkbox" data-old ${S.oldPats?'checked':''}> Show patterns from lower tiers</label></div>`;
  h+=recipeList('For the whole party',trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:['dummy']);
  if(trade==='jewel'&&S.stone)h+=`<p class="sub"><b style="color:#e8a0ff">Homeward stones</b> · ${stoneReady()?'<b class="up">ready</b>':`recharging, ready in ${stoneWait()}`}. They teleport the party home once they turn back and no monsters are near${stoneDays()?'':', with no recharge'}.</p>`;
- h+=({smith:()=>grp('Weapons',p=>!p.z&&p.slot==='main')+grp('Plate and off hands',p=>!p.z&&p.slot!=='main'),
-  leather:()=>grp('Bows and quivers',p=>!p.z&&HANDS.has(p.slot))+grp('Leather and furs',p=>!p.z&&!HANDS.has(p.slot)),
-  tailor:()=>grp('Cloth and capes',p=>!p.z&&(ARMS.has(p.slot)||p.slot==='back'))+grp('Staves, wands and tomes',p=>!p.z&&(p.slot==='main'||p.slot==='off')),
-  jewel:()=>grp('Rings',p=>!p.z&&p.slot==='ring')+grp('Amulets',p=>!p.z&&p.slot==='neck')})[trade]()+ZONES.map((Z,z)=>z?grp(`${Z.n} gear`,p=>p.z===z):'').reverse().join('');
+ // gear with a unique bonus comes first (the Cellars patterns, then each zone's, deepest first), then the plain patterns by kind
+ const kinds={smith:[['weapons',p=>p.slot==='main'],['plate armour',p=>ARMS.has(p.slot)],['off hands',p=>p.slot==='off']],
+  leather:[['bows and crossbows',p=>p.slot==='main'],['quivers',p=>p.slot==='off'],['leather and furs',p=>!HANDS.has(p.slot)]],
+  tailor:[['cloth and capes',p=>!HANDS.has(p.slot)],['staves and wands',p=>p.slot==='main'],['tomes',p=>p.slot==='off']],
+  jewel:[['rings',p=>p.slot==='ring'],['amulets',p=>p.slot==='neck']]}[trade],kindOf=p=>kinds.findIndex(([,f])=>f(p));
+ known.sort((a,b)=>kindOf(a)-kindOf(b));
+ h+=grp('Unique gear',p=>!p.base&&!p.z)+ZONES.map((Z,z)=>z?grp(`Unique ${Z.n.replace('The ','')} gear`,p=>p.z===z):'').reverse().join('')
+  +kinds.map(([n,f])=>grp('Basic '+n,p=>p.base&&f(p))).join('');
  h+=`<div class="cfoot"><span>Patterns known <b>${known.filter(one).length}/${mine.filter(one).length}</b></span><span class="odds" title="Chance of each rarity at this station's level. Upgrading it improves them. Patterns found in the dungeon are always at least Uncommon.">${craftOdds(stnOf(trade)).map((w,q)=>w?`<span style="color:${RAR[q+1][1]}">${RAR[q+1][2]} <b>${w}%</b></span>`:'').join('')}</span></div>`;
  return h;
 }
