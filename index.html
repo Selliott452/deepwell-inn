@@ -72,7 +72,7 @@ img.abi.cd{opacity:.35;filter:grayscale(.7)}
 #innSide{position:relative;background:#24401c;display:flex;flex-direction:column;min-height:0}
 #dunSide{background:var(--stone);display:flex;flex-direction:column;min-height:0;border-left:3px solid #000}
 canvas{display:block;width:100%;touch-action:none}
-#innCv{flex:1 1 0;min-height:0;height:0;background:#24401c;cursor:default}
+#logI{flex:none;border-top:3px solid #000}#innCv{flex:1 1 0;min-height:0;height:0;background:#24401c;cursor:default}
 .tabs{display:flex;gap:4px;padding:8px 10px 0;flex-wrap:wrap}#tabs>button{white-space:nowrap}
 .tabs button{border-radius:6px 6px 0 0;border-bottom:0;font-weight:500}
 #panel{overflow:auto;padding:12px 14px 14px}#panel[hidden]{display:none}
@@ -128,10 +128,10 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 #dunCv{flex:1;height:auto;background:#000;cursor:grab}
 #hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font:500 18px 'Alegreya Sans';font-variant-numeric:lining-nums;padding:20px;pointer-events:none}
 #logTabs{display:flex;gap:4px;padding:6px 10px 0;background:#07080a;border-top:1px solid #ffffff14}#logTabs button{min-height:30px;padding:3px 12px;font-size:14px}#logTabs button.on{background:#f3e6cf;color:#1a0c08;font-weight:700}
-#log{list-style:none;margin:0;padding:6px 12px 8px;height:140px;overflow:auto;background:#07080a;font-size:15px}
-#log li{padding:1px 0;color:#cdbfa8}
-#log .good{color:var(--good)}#log .bad{color:var(--bad)}#log .sys{color:var(--gold)}#log .deep{color:#a9c4ff}
-.xpdr{display:inline-block;font-size:12px;font-weight:700;color:#ffb35c;margin-left:4px}.xpdr.none{color:#ff7a5a}.pf .xpdr{margin:0;padding:0 5px;border-radius:4px;background:#ffb35c1f;white-space:nowrap}.pf .xpdr.none{background:#ff7a5a1f}#log .fest{color:#ffb35c;font-weight:700}
+.logl{list-style:none;margin:0;padding:6px 12px 8px;height:140px;overflow:auto;background:#07080a;font-size:15px}
+.logl li{padding:1px 0;color:#cdbfa8}
+.logl .good{color:var(--good)}.logl .bad{color:var(--bad)}.logl .sys{color:var(--gold)}.logl .deep{color:#a9c4ff}
+.xpdr{display:inline-block;font-size:12px;font-weight:700;color:#ffb35c;margin-left:4px}.xpdr.none{color:#ff7a5a}.pf .xpdr{margin:0;padding:0 5px;border-radius:4px;background:#ffb35c1f;white-space:nowrap}.pf .xpdr.none{background:#ff7a5a1f}.logl .fest{color:#ffb35c;font-weight:700}
 .evchip{margin-left:8px;padding:2px 8px;border-radius:10px;font:700 13px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;color:var(--ec);background:color-mix(in srgb,var(--ec) 16%,transparent);border:1px solid color-mix(in srgb,var(--ec) 55%,transparent);vertical-align:middle;cursor:pointer}
 .calhead{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.calm{font:700 22px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;color:var(--gold)}
 .calnow{display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ec) 60%,transparent);background:color-mix(in srgb,var(--ec) 12%,#00000040)}
@@ -162,7 +162,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .cday.today{outline:2px solid var(--gold);outline-offset:-1px}.cday.today .cn{color:var(--gold)}
 .cbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff18}.cbar i{display:block;height:100%;background:var(--gold)}
 .calist{display:flex;flex-direction:column;gap:6px}.cle{display:flex;gap:8px;align-items:flex-start}.cle b{color:var(--ec)}.cle .cali{font-size:20px}
-#log small{color:#776a58;margin-right:6px}
+.logl small{color:#776a58;margin-right:6px}
 .pt{width:40px;height:40px;image-rendering:pixelated;background:#00000059;border-radius:6px;flex:none}.ic{width:28px;height:28px;image-rendering:pixelated;flex:none}.mini{width:22px;height:22px;image-rendering:pixelated}.zoom{position:absolute;right:10px;bottom:10px;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.zoom>div{display:flex;gap:4px}.zoom button{min-width:40px;min-height:36px;padding:4px 8px;background:#0b0405e0}
 .dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:5}
 .dlg>div{background:var(--inn2);border:1px solid #ffffff33;border-radius:10px;padding:18px;max-width:340px}
@@ -308,7 +308,7 @@ body.shake{animation:cfxShake .45s}
 .trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.tr{display:flex;align-items:center;gap:8px;background:#00000030;border-radius:6px;padding:4px 10px 4px 6px}.tr img{width:32px;height:32px;image-rendering:pixelated}.tr span{flex:1;min-width:0}.tr.boss{outline:1px solid #ffd36a66}.vacant img{filter:grayscale(1) brightness(.6)}.abrew{background:#00000030;border-radius:6px;padding:10px}
 @media(prefers-reduced-motion:reduce){#pop,.popbox{animation:none}}
 .sup li{flex-wrap:wrap;gap:6px}.sup button{font-size:13px;padding:4px 8px}
-#tut{flex:none;box-sizing:border-box;min-height:140px;display:flex;gap:10px;align-items:flex-start;background:#07080a;padding:8px 12px 10px;font-size:15px;line-height:1.35}#tut .tb{display:flex;flex-wrap:wrap;gap:4px 20px}#tut .tx{flex:1 1 300px;min-width:0}#tut .td{flex:1 1 230px;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}#tut .tgoals{flex:1 1 190px}#tut .td .row{margin:0}#log[hidden],#logTabs button[hidden]{display:none}#tut[hidden],#popTip[hidden]{display:none}#tut>img{width:44px;height:44px;image-rendering:pixelated;flex:none}.tb{flex:1;min-width:0}.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.th b{color:var(--gold);font-size:17px}.th span{color:var(--dim);font-size:13px;white-space:nowrap}#tut p,.tnow p{margin:2px 0 6px}#tut .row{margin-top:6px;gap:8px}#tut button{padding:5px 12px}
+#tut{flex:none;box-sizing:border-box;min-height:140px;display:flex;gap:10px;align-items:flex-start;background:#07080a;padding:8px 12px 10px;font-size:15px;line-height:1.35}#tut .tb{display:flex;flex-wrap:wrap;gap:4px 20px}#tut .tx{flex:1 1 300px;min-width:0}#tut .td{flex:1 1 230px;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}#tut .tgoals{flex:1 1 190px}#tut .td .row{margin:0}#log[hidden],#logTabs[hidden]{display:none}#tut[hidden],#popTip[hidden]{display:none}#tut>img{width:44px;height:44px;image-rendering:pixelated;flex:none}.tb{flex:1;min-width:0}.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.th b{color:var(--gold);font-size:17px}.th span{color:var(--dim);font-size:13px;white-space:nowrap}#tut p,.tnow p{margin:2px 0 6px}#tut .row{margin-top:6px;gap:8px}#tut button{padding:5px 12px}
 .tgoals{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-weight:700}.tgoals li{display:flex;gap:8px;align-items:center}.tgoals i{width:18px;height:18px;flex:none;border:2px solid #ffffff55;border-radius:4px;font:700 13px/14px sans-serif;text-align:center;color:#12240c}.tgoals .ok i{background:var(--good);border-color:var(--good)}.tgoals .ok{color:var(--good)}.tgoals b{color:var(--gold)}
 #popTip,.tstrip{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 14px;background:#ffd36a1f;border-bottom:1px solid #ffd36a55;font-size:15px}#popTip img,.tstrip img{width:32px;height:32px;image-rendering:pixelated}
 .tstrip>div{flex:1 1 200px;min-width:0}.tstrip{border:1px solid #ffd36a55;border-radius:6px;margin:8px 0;padding:4px 10px}
@@ -367,6 +367,7 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
 <main>
  <section id="innSide" aria-label="The inn">
   <canvas id="innCv" aria-label="Map of the inn. Click the cellar stairs, recruiting board, stash chests, the four artisans in the crafting hall, the cook, the trader, the healer, the necromancer, the goblin at the bar, the steward, the party manager, the bard or the calendar to open them."></canvas>
+  <ol id="logI" class="logl" aria-live="polite" aria-label="Inn messages"></ol>
  </section>
  <section id="dunSide" aria-label="The dungeon">
   <div class="dhead">
@@ -378,9 +379,9 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
    <div class="mapl"><div id="flrName"></div><div id="runCard"></div></div>
    <div class="zoom"><div><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><button id="repBtn" disabled>Battle report</button></div>
   </div>
-  <div id="logTabs" role="group" aria-label="Show"><button data-log="t" hidden>Tutorial</button><button data-log="">All</button><button data-log="d">Dungeon</button><button data-log="i">Inn</button></div>
+  <div id="logTabs" role="group" aria-label="Show" hidden><button data-log="d">Dungeon</button><button data-log="t">Tutorial</button></div>
   <div id="tut" role="region" aria-label="Tutorial" aria-live="polite" hidden></div>
-  <ol id="log" aria-live="polite"></ol>
+  <ol id="log" class="logl" aria-live="polite" aria-label="Dungeon messages"></ol>
  </section>
  <aside id="party" aria-label="Your adventurers"></aside>
 </main>
@@ -1394,7 +1395,7 @@ function firstGift(fl){
  fl.loot.push({x:p.x,y:p.y,k:'item',it,gift:1});
 }
 function newGame(){
- sumDue=false;logStick=true;
+ sumDue=false;logStick={d:true,i:true};
  S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},pros:{},met:{},board:1,duo:1,tut:{id:'meet',f:{},seen:[]},logTab:'t',deepest:1,floors:{},advs:[],res:[],dummy:0,recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
  // the starting gold covers two beds and the first two faces on the board, a Warrior and a Cleric, who wait there until both are hired
  const trs=Object.keys(TRAITS).sort(()=>Math.random()-.5);
@@ -4640,12 +4641,11 @@ const tutStrip=()=>{const l=tutNow();return l&&l.sh?`<div class="tstrip"><img sr
 const tutCount=l=>S.tut.side?'A quick word':`Lesson ${TUT.indexOf(l)+1} of ${TUT.length}`;
 // the lesson has its own tab beside the messages. Each new lesson opens it once, and when the last one is done the messages they were reading come back
 function logPane(){
- const l=tutNow();if(!l&&S.logTab==='t'){S.logTab=S.tut&&S.tut.was||'';logStick=logDirty=true}
+ const l=tutNow();if(!l&&S.logTab==='t'){S.logTab='d';logStick.d=logDirty=true}
  if(l&&S.tut.saw!==l.id){S.tut.saw=l.id;if(S.logTab!=='t'){S.tut.was=S.logTab;S.logTab='t'}}
  const on=S.logTab==='t';
- $('#tut').hidden=!on;$('#log').hidden=on;
- document.querySelectorAll('[data-log]').forEach(b=>{const t=b.dataset.log==='t',o=b.dataset.log===(S.logTab||'');b.classList.toggle('on',o);b.setAttribute('aria-pressed',o);
-  if(t)b.hidden=!l});
+ $('#tut').hidden=!on;$('#log').hidden=on;$('#logTabs').hidden=!l;
+ document.querySelectorAll('[data-log]').forEach(b=>{const o=(b.dataset.log==='t')===on;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
 }
 function renderTut(){
  tutTick();
@@ -4719,20 +4719,23 @@ function renderUI(){
  dirty=false;
 }
 // newest at the bottom: the log follows along, unless you have scrolled up to read something
-let logStick=true,logRows=[];
-$('#log').addEventListener('scroll',e=>{const o=e.target;logStick=o.scrollHeight-o.scrollTop-o.clientHeight<20});
+let logStick={d:true,i:true},logRows={d:[],i:[]};
+const LOGS=[['#log','d','Nothing from the dungeon yet.'],['#logI','i','Nothing at the inn yet.']];
+for(const[sel,w]of LOGS)$(sel).addEventListener('scroll',e=>{const o=e.target;logStick[w]=o.scrollHeight-o.scrollTop-o.clientHeight<20});
 addEventListener('resize',()=>{logDirty=true});if(document.fonts)document.fonts.ready.then(()=>{logDirty=true});
-function renderLog(){logPane();if(S.logTab==='t'){logDirty=false;return}const o=$('#log'),at=o.scrollTop,
-  k=logStick?-1:[...o.children].findIndex(c=>c.offsetTop-o.offsetTop+c.offsetHeight>at),mark=logRows[k],gap=mark?o.children[k].offsetTop-at:0;   // what you were reading stays put, even as old messages drop off the top
- const w=S.logTab||'',l=S.log.filter(l=>!w||l.w===w);
- logRows=l.slice().reverse();o.innerHTML=logRows.map(l=>`<li class="${l.cls}"><small>D${l.d}</small>${esc(l.msg)}</li>`).join('')||'<li>Nothing from the dungeon yet.</li>';{const i=mark?logRows.indexOf(mark):-1;o.scrollTop=logStick?o.scrollHeight:i<0?0:o.children[i].offsetTop-gap}logDirty=false}
+function renderLog(){logPane();
+ for(const[sel,w,none]of LOGS){const o=$(sel);if(o.hidden)continue;const at=o.scrollTop,st=logStick[w],old=logRows[w],
+   k=st?-1:[...o.children].findIndex(c=>c.offsetTop-o.offsetTop+c.offsetHeight>at),mark=old[k],gap=mark?o.children[k].offsetTop-at:0;   // what you were reading stays put, even as old messages drop off the top
+  const rows=logRows[w]=S.log.filter(l=>l.w===w).reverse();o.innerHTML=rows.map(l=>`<li class="${l.cls}"><small>D${l.d}</small>${esc(l.msg)}</li>`).join('')||`<li>${none}</li>`;
+  const i=mark?rows.indexOf(mark):-1;o.scrollTop=st?o.scrollHeight:i<0?0:o.children[i].offsetTop-gap}
+ logDirty=false}
 
 // a secret: right-click Pause/Play to switch 4x speed on and off
 $('#playBtn').addEventListener('contextmenu',e=>{e.preventDefault();fast=!fast;speed=fast?4:1;dirty=true});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){setTab(b.dataset.tab);return}
- if(b.dataset.log!==undefined){if(b.dataset.log==='t'&&S.logTab!=='t')S.tut.was=S.logTab;S.logTab=b.dataset.log;logStick=true;renderLog();return}
+ if(b.dataset.log!==undefined){if(b.dataset.log==='t'&&S.logTab!=='t')S.tut.was=S.logTab;S.logTab=b.dataset.log;logStick.d=true;renderLog();return}
  if(b.dataset.zoom){setZoom(zoom+ +b.dataset.zoom);return}
  if(b.id==='playBtn'){speed=speed?0:fast?4:1;dirty=true;return}
  if(b.dataset.floor){S.view=+b.dataset.floor;const fa=S.advs.find(a=>a.id===S.focus);if(fa&&fa.floor!==S.view)S.focus=null;const fl=S.floors[S.view];if(fl){cam.x=fl.up.x;cam.y=fl.up.y}dirty=true;return}

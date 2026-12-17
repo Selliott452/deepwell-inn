@@ -64,7 +64,7 @@ The bar shows the day, your gold and your deepest floor, with these controls:
 | Stash | Everything you own, with filters, sorting and comparisons |
 | Stats board | **Overview**, **Last delve**, **Adventurers** and **Trophies** |
 | Calendar | The month, with today marked |
-| Message log | **All**, **Dungeon** or **Inn**, plus **Tutorial** while it is running |
+| Message logs | Inn news under the inn, dungeon news under the dungeon map. While the tutorial runs, switch the dungeon one between **Dungeon** and **Tutorial** |
 
 ## Saving
 
