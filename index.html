@@ -97,7 +97,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
 .list li{display:flex;gap:10px;align-items:center;background:#00000030;border-radius:6px;padding:6px 8px}
 .list li .grow{flex:1}
-.pat .psig{color:var(--good);font-size:14px;font-weight:700}.pat.locked{opacity:.55}.pat.locked img{filter:grayscale(1) brightness(.7)}.pat .lk{font-size:16px}
+.pat .uq{color:var(--gold)}.pat .psig{color:var(--good);font-size:14px;font-weight:700}.pat.locked{opacity:.55}.pat.locked img{filter:grayscale(1) brightness(.7)}.pat .lk{font-size:16px}
 .invbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}.invbar .grow{flex:1}
 .chips{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.chips button{min-height:32px;padding:4px 10px;font-size:14px}.chips button.on{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--gold);font-weight:700;border-color:var(--acc)}.chips .sub{margin-right:2px}
 .invgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;padding:8px;background:#0007;border:1px solid #ffffff1a;border-radius:8px;box-shadow:inset 0 2px 8px #0008}
@@ -4391,7 +4391,7 @@ function healHTML(){
 }
 function craftHTML(trade){
  const T=TRADES[trade],mine=PATS.filter(p=>tradeOf(p)===trade),known=mine.filter(knows),one=p=>!p.base||p.first;
- const row=p=>`<li class="pat${patOld(p)?' older':''}"><img class="ic" data-tip="c:${p.id}" src="${url(patIcon(p))}" alt=""><div class="grow"><div data-tip="c:${p.id}"><b>${p.n}</b><div class="sub">Level ${patLvs(p)} · ${patType(p)}</div>${p.sig?`<div class="psig">${sigStr(p)}</div>`:''}</div><div class="sub">${costStr(p.cost)}</div></div><button class="cbuy${S.gold>=p.g?' go':''}" data-act="pcraft" data-p="${p.id}" data-tip="c:${p.id}" aria-label="Craft ${p.n} for ${p.g} gold" ${S.gold>=p.g&&Object.entries(p.cost).every(([k,v])=>S.mats[k]>=v)?'':'disabled'}><span class="pu${S.gold>=p.g?'':' short'}">${p.g}<img src="${url(itemKey('gold'))}" alt=""></span></button></li>`;
+ const row=p=>`<li class="pat${patOld(p)?' older':''}"><img class="ic" data-tip="c:${p.id}" src="${url(patIcon(p))}" alt=""><div class="grow"><div data-tip="c:${p.id}"><b${p.base?'':' class="uq"'}>${p.n}</b><div class="sub">Level ${patLvs(p)} · ${patType(p)}</div>${p.sig?`<div class="psig">${sigStr(p)}</div>`:''}</div><div class="sub">${costStr(p.cost)}</div></div><button class="cbuy${S.gold>=p.g?' go':''}" data-act="pcraft" data-p="${p.id}" data-tip="c:${p.id}" aria-label="Craft ${p.n} for ${p.g} gold" ${S.gold>=p.g&&Object.entries(p.cost).every(([k,v])=>S.mats[k]>=v)?'':'disabled'}><span class="pu${S.gold>=p.g?'':' short'}">${p.g}<img src="${url(itemKey('gold'))}" alt=""></span></button></li>`;
  const grp=(t,f)=>{const l=known.filter(p=>!patOld(p)&&f(p)).flatMap(p=>[p,...(S.oldPats&&p.lv?known.filter(o=>o.line===p.line&&patOld(o)).sort((a,b)=>b.lv-a.lv):[])]);return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(row).join('')}</ul>`:''};
  const ups=RECIPES().filter(r=>r.hall);
  let h=`<div class="trades" role="group" aria-label="Artisans">${TRK.map(k=>`<button data-tab="${k}" class="${k===trade?'on':''}${hasPro(k)?'':' vacant'}" ${k===trade?'aria-current="true"':''}><img src="${url(k)}" alt=""><span>${TRADES[k].n}<small>${hasPro(k)?`Level ${stnOf(k)}`:'Not hired'}${ups.some(r=>r.hall===k&&canPay(r))?' <b title="Upgrade available">▲</b>':''}</small></span></button>`).join('')}</div>`;
