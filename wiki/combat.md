@@ -93,7 +93,7 @@ See [Monsters](monsters.md) for the five jobs monsters do.
 
 ## The battle report
 
-Press **Battle report** at the top of the screen. It is also in the summary when the party comes home and on the stats board under **Last delve**, and you can click the note that appears when a fight ends. It adds up every fight of the delve: the one under way, and the last one that saw any fighting. The [delve summary](party-and-delving.md#the-summary) sums up a whole trip.
+Press **Battle report**, under the zoom buttons at the bottom right of the dungeon map. It is also in the summary when the party comes home and on the stats board under **Last delve**, and you can click the note that appears when a fight ends. It adds up every fight of the delve: the one under way, and the last one that saw any fighting. The [delve summary](party-and-delving.md#the-summary) sums up a whole trip.
 
 **The party** shows each person's damage, healing, and what hurt them. A Scoundrel's line also counts the skills its Jackpot recharged and the ultimate charge it gave the others, since that help shows up in their damage, not the Scoundrel's. **The enemies** shows how many of each monster were slain, how much they hurt the party and with which attacks, and who they brought down. It is the quickest way to see why a delve went badly.
 
