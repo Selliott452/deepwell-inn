@@ -39,7 +39,7 @@ main{display:grid;grid-template-columns:min(calc((100dvh - 58px)*.92),42vw) minm
 #party{background:#140809;border-left:3px solid #000;display:flex;flex-direction:column;gap:6px;padding:8px;overflow:auto;min-height:0}
 #party h2{font-size:17px;margin:2px 2px 2px;display:flex;justify-content:space-between}
 .dock{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#1d0d0e;border-top:2px solid #ffffff24;display:flex;flex-direction:column;gap:6px;flex:none;z-index:2}
-.runc{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border:1px solid #ffffff1f;border-radius:7px;background:#0b040599;font-size:13px}.runc>b{font-size:14px}.runc .fightn{color:var(--bad);font-weight:700}.runb{display:block;height:5px;border-radius:3px;background:#ffffff1a;overflow:hidden}.runb b{display:block;height:100%;background:var(--gold)}.runs{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--dim)}.runs b{color:var(--ink)}
+.runc{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border:1px solid #ffffff1f;border-radius:7px;background:#0b040599;font-size:13px}.runc>b{font-size:14px}.runc .fightn{color:var(--bad);font-weight:700}.runc .runh{color:var(--gold)}.runb{display:block;height:5px;border-radius:3px;background:#ffffff1a;overflow:hidden}.runb b{display:block;height:100%;background:var(--gold)}.runs{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--dim)}.runs b{color:var(--ink)}
 .dock .step{justify-content:space-between}.dock .step .flb{font-size:18px}.dock .dact button{flex:1 1 auto}.dock .dact .go{flex-basis:100%}
 .pf{display:grid;grid-template-columns:28px 44px minmax(0,1fr);gap:4px 8px;align-items:center;text-align:left;padding:6px;border:2px solid #ffffff1a;border-radius:8px;background:#ffffff0a;flex:none}
 .pf .kit{grid-row:1/4;display:flex;flex-direction:column;gap:3px;align-self:start}
@@ -316,7 +316,7 @@ body.shake{animation:cfxShake .45s}
 @keyframes tutg{from{box-shadow:0 0 0 0 #ffd36a00}to{box-shadow:0 0 12px 3px #ffd36aaa}}
 </style>
 <style>
-.mapl{position:absolute;left:10px;bottom:28px;max-width:calc(100% - 150px);z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}.mapl>*{pointer-events:auto}#runCard:empty{display:none}#runCard .runc{width:230px;max-width:100%;background:#0b0405e6}
+.mapl{position:absolute;left:10px;bottom:10px;right:128px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}.mapl>*{pointer-events:auto}#runCard:empty{display:none}#flrName{font:600 12px 'Alegreya Sans',sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}#runCard{max-width:100%}#runCard .runc{width:230px;max-width:100%;background:#0b0405e6}
 #ftoast{background:#0b0405e0;text-align:left}#ftoast[hidden]{display:none}
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
 header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;right:16px;width:40px;height:40px;padding:0;display:grid;place-items:center}#optBtn[aria-expanded=true]{background:#ffffff22}
@@ -375,7 +375,7 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
   <div class="cvwrap">
    <canvas id="dunCv" aria-label="Dungeon map. Drag to look around, click an adventurer to follow them."></canvas>
    <div id="hint"></div>
-   <div class="mapl"><button id="ftoast" hidden></button><div id="runCard"></div></div>
+   <div class="mapl"><button id="ftoast" hidden></button><div id="flrName"></div><div id="runCard"></div></div>
    <div class="zoom"><div><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><button id="repBtn" disabled>Battle report</button></div>
   </div>
   <div id="logTabs" role="group" aria-label="Show"><button data-log="t" hidden>Tutorial</button><button data-log="">All</button><button data-log="d">Dungeon</button><button data-log="i">Inn</button></div>
@@ -3780,8 +3780,6 @@ function drawZoneBanner(ctx,fl,w,h,now){
   ctx.fillStyle=g;ctx.fillRect(0,h*.16,w,h*.17);ctx.fillStyle=Z.c;ctx.fillRect(w*.25,h*.16,w*.5,1);ctx.fillRect(w*.25,h*.33,w*.5,1);
   ctx.textAlign='center';ctx.font=`700 ${Math.round(Math.min(30,w/14))}px 'Pixelify Sans',sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(Z.n,w/2,h*.245);ctx.fillStyle=Z.c;ctx.fillText(Z.n,w/2,h*.245);
   ctx.font=`600 ${Math.round(Math.min(15,w/28))}px 'Alegreya Sans',sans-serif`;ctx.fillStyle='#f3e6cf';ctx.fillText(`${zoneSpan(zoneBanner.z)} · ${Z.q}`,w/2,h*.3);ctx.globalAlpha=1}}
- // the zone's name in the corner of the map
- ctx.textAlign='left';ctx.font=`600 12px 'Alegreya Sans',sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';const tx=`B${fl.d} · ${ZONES[z].n}`;ctx.strokeText(tx,10,h-10);ctx.fillStyle=ZONES[z].c;ctx.fillText(tx,10,h-10);
 }
 function drawPortal(ctx,fl,T,ox,oy,now){
  if(fl.portal&&fl.seen[fl.portal.y*W+fl.portal.x]){const P2=fl.portal,on=portalTo(fl,true)||portalTo(fl,false),cx=ox+(P2.x+.5)*T,cy=oy+(P2.y+.55)*T;
@@ -4014,8 +4012,11 @@ const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function runCard(crew){
  const w=crew.filter(b=>b.status==='dungeon');if(!w.length)return'';
  const L=w.includes(crew[0])?crew[0]:w[0],fl=getFloor(L.floor),d=fl.d,boss=sealed(fl)&&bossOf(fl);
- let goal,bar=null,note='';
- if(L.ret){goal='Heading home';note=cap1(w.map(b=>b.ret).find(x=>x&&x!=='with the party')||'with the rest of the party')}
+ let goal,bar=null,note='',hold='';
+ if(L.ret){goal='Heading home';note=cap1(w.map(b=>b.ret).find(x=>x&&x!=='with the party')||'with the rest of the party');
+  // what keeps them from leaving right now, if anything
+  const acts=w.map(b=>b.act||''),wait=acts.find(x=>/^waiting/.test(x));
+  hold=fights.has(d)?'Finishing this fight first: nobody leaves mid-fight':w.some(b=>b.frz>0)?'Cutting free of a web first':acts.includes('grabbing loot')?'Picking up loot close by on the way':acts.includes('drinking a potion')?'Drinking a potion first':wait?cap1(wait.replace('waiting here for','waiting for'))+' to catch up':''}
  else if(boss&&fights.has(d)){goal=`Fighting the ${boss.n}`;note=`B${d} guardian`}
  else if(L.floor<L.target&&!boss){goal=`Heading down to B${L.target}`;note=fl.seen[fl.down.y*W+fl.down.x]?`Making for the stairs on B${d}`:`Looking for the stairs on B${d}`}
  else{
@@ -4027,7 +4028,7 @@ function runCard(crew){
  }
  const hp=w.reduce((s,b)=>s+b.hp,0)/w.reduce((s,b)=>s+b.maxhp,0),heals=w.filter(b=>CL[b.cls].heal).reduce((s,b)=>s+healsLeft(b),0);
  const st=[[`${Math.round(hp*100)}%`,'health',hp<.5?'var(--bad)':''],[`${w.reduce((s,b)=>s+bagLoad(b),0)}/${w.length*packN()}`,'packed'],[w.reduce((s,b)=>s+pN(b),0),'potions'],...(w.some(b=>CL[b.cls].heal)?[[heals,'heals']]:[])];
- return `<div class="runc" role="status" title="They come home when every pack is full, when someone is badly hurt with no potions left, or when the hunt is over"><b>${goal}${fights.has(d)&&!boss?' <small class="fightn">· fighting</small>':''}</b>${bar!=null?`<i class="runb"><b style="width:${Math.round(bar*100)}%"></b></i>`:''}<span class="sub">${note}</span><span class="runs">${st.map(([v,n,c])=>`<span><b${c?` style="color:${c}"`:''}>${v}</b> ${n}</span>`).join('')}</span></div>`;
+ return `<div class="runc" role="status" title="They come home when every pack is full, when someone is badly hurt with no potions left, or when the hunt is over"><b>${goal}${fights.has(d)&&!boss?' <small class="fightn">· fighting</small>':''}</b>${bar!=null?`<i class="runb"><b style="width:${Math.round(bar*100)}%"></b></i>`:''}<span class="sub">${note}</span>${hold?`<span class="runh">${hold}</span>`:''}<span class="runs">${st.map(([v,n,c])=>`<span><b${c?` style="color:${c}"`:''}>${v}</b> ${n}</span>`).join('')}</span></div>`;
 }
 function delveCtl(a,crew,follow=true){
   const dun=crew.find(x=>x.status==='dungeon'),L=crew.find(x=>x.status==='dungeon'&&x===crew[0])||dun;
@@ -4710,7 +4711,7 @@ function renderUI(){
  // a hundred floors would crowd out the map, so the buttons scroll, and follow the floor on show
  {const F=$('#floors'),k=S.view+'/'+maxF;if(F.dataset.h!==fh&&!fdrag){const st=F.scrollLeft;F.innerHTML=fh;F.scrollLeft=st;F.dataset.h=fh;floorEnds()}if(F.dataset.k!==k&&!fdrag){F.dataset.k=k;const b=F.querySelector('.on');if(b){const r=b.getBoundingClientRect(),q=F.getBoundingClientRect();F.scrollLeft+=r.left-q.left-(q.width-r.width)/2}}}
  $('#repBtn').disabled=!delves().length;
- {const h=runCard(partyOf(1));if(h!==lastRun){$('#runCard').innerHTML=h;lastRun=h}}
+ {const h=runCard(partyOf(1));if(h!==lastRun){$('#runCard').innerHTML=h;lastRun=h}const Z=ZONES[zoneOf(S.view)],n=$('#flrName'),tx=`B${S.view} · ${Z.n}`;if(n.textContent!==tx){n.textContent=tx;n.style.color=Z.c}}   // the floor on show, above the card
  if(!pDown){const html=partyHTML();if(html!==lastParty){$('#party').innerHTML=html;lastParty=html;tickKits(0)}}
  const fl=S.floors[S.view];
  $('#hint').textContent=fl&&fl.seen.some(Boolean)?'':S.advs.length?'Unexplored. Click the cellar stairs in the inn to send your party down.':S.beds?'Nobody to send down yet. Click the recruiting board in the inn to hire adventurers.':'Nobody to send down yet. Talk to Wick, the steward, in the inn to build a bed.';

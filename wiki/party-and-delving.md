@@ -27,7 +27,7 @@ If the whole party dies, Sister Maren brings back the one who led them down.
 | **Recall** | Brings the party home now |
 | **Auto progress** | Raises the target floor by itself when the party is ready |
 
-While the party is below, a card at the bottom left of the dungeon map shows what they are doing: heading down, exploring (and how much of the floor they have seen), hunting with the time left before they come home, or heading home and why. It also shows their health, how full their packs are, and the potions and heals they have left.
+While the party is below, a card at the bottom left of the dungeon map shows what they are doing: heading down, exploring (and how much of the floor they have seen), hunting with the time left before they come home, or heading home, why, and what is holding them up (finishing a fight, grabbing loot on the way, or waiting for someone). The floor's name sits just above it. It also shows their health, how full their packs are, and the potions and heals they have left.
 
 ## What happens on a delve
 
