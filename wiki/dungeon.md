@@ -44,7 +44,12 @@ Monsters drop things too. An ordinary one has a 2.5% chance of gear, and an [eli
 
 ## Traps
 
-Floors hide up to four traps. Guardian floors have none. The first person to step on one loses **10% to 18% of their health**, and then it is spent. Food that reduces damage helps. A **Rogue** disarms any trap they can see within 3 tiles. In a fight, people only walk over a hidden trap when there is no other way to reach a monster.
+Floors hide up to four traps. Guardian floors have none. The first person to step on one loses **10% to 18% of their health**, and then it is spent. Food that reduces damage helps.
+
+- **Deep wounds.** What a trap takes is a deep wound, shown as a dark stripe at the end of the health bar. The Cleric can't heal it. A potion closes it, and so does getting home. Wounds add up over a delve, up to half someone's health.
+- **Alarms.** About 1 in 3 traps also rings an alarm. A pack from that floor appears out of sight and makes its way to the party.
+
+A **Rogue** disarms any trap they can see within 3 tiles. In a fight, people only walk over a hidden trap when there is no other way to reach a monster.
 
 ## New monsters and loot
 

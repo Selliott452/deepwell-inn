@@ -85,8 +85,8 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .glyph{font:700 26px/1 'Noto Sans Mono',monospace;width:32px;height:32px;display:grid;place-items:center;background:#000;border-radius:4px;flex:none}
 .st{font-size:15px;color:var(--gold)}
 .bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;color:var(--dim)}
-.bar{display:block;height:7px;background:#ffffff14;border-radius:4px;overflow:hidden;margin-top:2px}
-.bar i{display:block;height:100%}
+.bar{position:relative;display:block;height:7px;background:#ffffff14;border-radius:4px;overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%}.bar .wnd{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(-45deg,#7a1a14 0 2px,#2a0a08 2px 4px)}.wndt{color:#e0604a;font-weight:700}
 .kv{font-size:15px}
 .eq{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -1893,11 +1893,11 @@ function actAdv(a){
  const nearBoss=sealed(fl)&&cheb(a,bossOf(fl))<=8;
  // near a guardian, someone badly hurt with no potions left turns the party round
  if(nearBoss&&!a.ret&&pN(a)===0&&a.hp<a.maxhp*BAL.bback)goHome(a,'badly wounded by the '+bossOf(fl).n);
- if(a.hp<a.maxhp*(nearBoss?.5:.4)&&pN(a)>0){const t=bestPot(a);a.pots[t]--;stat('drunk');const h=Math.round(potHeal(a,t));if(a.trait==='Hearty')trVal(a,Math.min(a.maxhp-a.hp,h)*.2);a.hp=Math.min(a.maxhp,a.hp+h);fx(fl.d,a.x,a.y,'+'+h,'#97d96f');sfx('chime',fl.d);a.act='drinking a potion';return}
+ if(a.hp<a.maxhp*(nearBoss?.5:.4)&&pN(a)>0){const t=bestPot(a);a.pots[t]--;stat('drunk');a.wound=0;const h=Math.round(potHeal(a,t));if(a.trait==='Hearty')trVal(a,Math.min(a.maxhp-a.hp,h)*.2);a.hp=Math.min(a.maxhp,a.hp+h);fx(fl.d,a.x,a.y,'+'+h,'#97d96f');sfx('chime',fl.d);a.act='drinking a potion';return}
  if(CL[a.cls].heal&&a.cd<=0&&healsLeft(a)>0){
   const lb=isLight(a);
-  const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=6&&b.hp<b.maxhp*.7).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
-  if(t){const h=Math.round((6+a.lvl*2)*(lb?1.75:1));t.hp=Math.min(t.maxhp,t.hp+h);a.cd=14;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
+  const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=6&&b.hp<Math.min(b.maxhp*.7,healCap(b)-4)).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
+  if(t){const h=Math.round((6+a.lvl*2)*(lb?1.75:1));t.hp=Math.min(healCap(t),t.hp+h);a.cd=14;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
  }
  if(!a.ret){
   const lim=nearBoss?BAL.bback:backAt(a);
@@ -2153,7 +2153,7 @@ function ranksInto(u,a){
 // somebody in a fight walks onto a hidden trap: it hurts, but never kills
 function stepTrap(u){
  const d=u.adv.floor,fl=S.floors[d],i=u.y*W+u.x;if(fl.t[i]!==5||fl.kp.includes(i))return;
- fl.kp.push(i);const[nm,c]=TRAPN[zoneOf(d)],v=Math.min(u.hp-1,Math.round(u.max*R(10,18)/100*(1-mealBuf('tough')/100)));u.hp-=v;stat('traps');stat('taken',Math.round(v*u.show));
+ fl.kp.push(i);const[nm,c]=TRAPN[zoneOf(d)],v=Math.min(u.hp-1,Math.round(u.max*R(10,18)/100*(1-mealBuf('tough')/100)));u.hp-=v;stat('traps');stat('taken',Math.round(v*u.show));wound(u.adv,Math.round(v*u.show));alarm(fl,u);
  ENG.emit(fightOf(u.adv).F,{k:'word',u,s:cap1(nm)+'!',c});burst(d,u.x,u.y,c,14);sfx('hurt',d);
 }
 const HAZARD={
@@ -2197,7 +2197,7 @@ function startFight(fl,hs,first){
 function drinkUp(u){
  if(u.pet)return false;
  const a=u.adv;u.potCd=(u.potCd||0)-ENG.DT;if(u.potCd>0||u.hp>u.max*.35||!pN(a))return false;
- const t=bestPot(a);a.pots[t]--;stat('drunk');const h=Math.min(u.max-u.hp,Math.round(potHeal(a,t)*hk(a)));if(a.trait==='Hearty')trVal(a,h*.2*u.show);u.hp+=h;u.potCd=5;u.lock=.6;u.R.pots++;u.R.heal[POTS[t].n]=(u.R.heal[POTS[t].n]||0)+h;
+ const t=bestPot(a);a.pots[t]--;stat('drunk');a.wound=0;const h=Math.min(u.max-u.hp,Math.round(potHeal(a,t)*hk(a)));if(a.trait==='Hearty')trVal(a,h*.2*u.show);u.hp+=h;u.potCd=5;u.lock=.6;u.R.pots++;u.R.heal[POTS[t].n]=(u.R.heal[POTS[t].n]||0)+h;
  const F=fightOf(a).F;ENG.emit(F,{k:'heal',u,s:u,d:h});ENG.note(F,{k:'pot',s:`${u.n} drinks a potion`});return true;
 }
 function fightTick(){
@@ -2215,7 +2215,7 @@ function fightTick(){
  }
 }
 function syncFight(L){
- const put=u=>{if(u.pet){const p=!u.temp&&u.owner.adv.pet;if(p){p.x=u.x;p.y=u.y;p.f=L.d;p.dead=false;p.hp=Math.max(1,Math.round(p.maxhp*u.hp/u.max))}return}const o=u.adv||u.gm;o.x=u.x;o.y=u.y;if(u.adv){o.hp=clamp(Math.ceil(u.hp*u.show),1,o.maxhp);o.ult=u.ult}else{o.hp=Math.max(0,u.hp);o.rage=u.rage?1:0;if(u.boss){o.adds=u.waves||0;o.raised=u.raised}}};
+ const put=u=>{if(u.pet){const p=!u.temp&&u.owner.adv.pet;if(p){p.x=u.x;p.y=u.y;p.f=L.d;p.dead=false;p.hp=Math.max(1,Math.round(p.maxhp*u.hp/u.max))}return}const o=u.adv||u.gm;o.x=u.x;o.y=u.y;if(u.adv){o.hp=clamp(Math.ceil(u.hp*u.show),1,healCap(o));o.ult=u.ult}else{o.hp=Math.max(0,u.hp);o.rage=u.rage?1:0;if(u.boss){o.adds=u.waves||0;o.raised=u.raised}}};
  const evs=L.F.ev.splice(0);
  for(const e of evs)if(e.k==='hit'&&e.s.side==='h'){const a=(e.s.owner||e.s).adv;a.dealt=(a.dealt||0)+e.d;stat('dealt',e.d);if(a.trait==='Bold')trVal(a,e.d*.13);best('hit',e.d,{who:a.name,n:e.u.gm.n})}else if(e.k==='hit'&&e.u.adv){const v=Math.round(e.d*e.u.show);e.u.adv.taken=(e.u.adv.taken||0)+v;stat('taken',v)}
  for(const u of L.F.u)if(!u.dead)put(u);
@@ -2306,12 +2306,23 @@ function pickup(a,fl){
  }
 }
 // hidden traps: the first to step on one is hurt by a share of their health, then the trap is spent. Returns false if it killed them.
+// That hurt is a deep wound: the Cleric can't heal it, only a potion or getting home. About a third of traps are also alarms, which bring a pack running
+const WOUND_MAX=.5,ALARM=.35;
+const healCap=a=>a.maxhp-(a.wound||0);
+function wound(a,d){a.wound=Math.min(Math.round(a.maxhp*WOUND_MAX),(a.wound||0)+d);a.hp=Math.min(a.hp,healCap(a));stat('wounds')}
+function alarm(fl,at){
+ if(Math.random()>=ALARM)return;
+ const advs=S.advs.filter(b=>b.status==='dungeon'&&b.floor===fl.d);
+ for(let k=0;k<30;k++){const p=randTile(fl,0);if(!p||advs.some(b=>cheb(b,p)<8)||cheb(at,p)>18)continue;
+  const n=fl.mons.length;spawnMon(fl,p);const got=fl.mons.slice(n);if(!got.length)continue;for(const o of got)o.drawn=1;
+  stat('alarms');fx(fl.d,at.x,at.y-.9,'alarm!','#ff5e4d');sfx('hurt',fl.d);log(`An alarm rings out on B${fl.d}. A pack of ${got.length} is on its way.`,'bad','d');return}
+}
 const TRAPN=[['spike trap','#c8ccd4'],['spore trap','#8ae05a'],['harpoon trap','#6fb8ff'],['bone-spike trap','#e8e0d0'],['flame jet','#ff8a2a'],['ice-spike trap','#bfe8ff'],['crystal-shard trap','#f0a8ff'],['poison dart trap','#8ae05a'],['lava vent','#ff5a2a'],['void rift','#c84aff']];
 function springTrap(a,fl,n){
  fl.kp.push(n);
  const[nm,c]=TRAPN[zoneOf(fl.d)],d=Math.max(2,Math.round(a.maxhp*R(10,18)/100*(1-mealBuf('tough')/100)));
  stat('traps');stat('taken',d);a.taken=(a.taken||0)+d;
- a.hp-=d;hurt('da'+a.id,0,1);burst(fl.d,a.x,a.y,c,14);impact(fl.d,a.x,a.y,c,true);kick(fl.d,4,30);sfx('hurt',fl.d);
+ a.hp-=d;if(a.hp>0){wound(a,d);fx(fl.d,a.x,a.y-1,'deep wound','#c0392b')}alarm(fl,a);hurt('da'+a.id,0,1);burst(fl.d,a.x,a.y,c,14);impact(fl.d,a.x,a.y,c,true);kick(fl.d,4,30);sfx('hurt',fl.d);
  fx(fl.d,a.x,a.y,'-'+d,'#ff5e4d');fx(fl.d,a.x,a.y-.5,nm+'!',c);
  if(a.hp<=0){die(a,fl,an(nm));return false}
  return true;
@@ -2352,7 +2363,7 @@ const raiseCost=a=>raiseFree()?0:Math.round(10*a.lvl+a.lvl*a.lvl/3);
 // bring someone back from the crypt: they wake at the inn with the gear they died in, and rejoin the party at the back
 function raise(a,how){
  S.fallen=S.fallen.filter(x=>x!==a);
- a.status='inn';a.hp=how==='healer'?Math.ceil(a.maxhp*.3):Math.ceil(a.maxhp*.5);a.ix=FRONT.x;a.iy=FRONT.y;a.goal=null;a.wait=8;a.ret=null;a.act='';a.pt=null;
+ a.status='inn';a.wound=0;a.hp=how==='healer'?Math.ceil(a.maxhp*.3):Math.ceil(a.maxhp*.5);a.ix=FRONT.x;a.iy=FRONT.y;a.goal=null;a.wait=8;a.ret=null;a.act='';a.pt=null;
  a.frz=0;a.grp=0;delete a.diedBy;delete a.diedD;delete a.diedDay;
  if(roomP()||!roomR()){S.advs.push(a);ensureParties()}else S.res.push(a);
  const m=S.dead.find(d=>d.id===a.id&&!d.raised);if(m)m.raised=how;
@@ -2402,7 +2413,7 @@ function arrive(a,stone){
  stat('found',b.items.length);stat('mined',b.gold);stat('matsIn',Object.values(b.mats).reduce((t,v)=>t+v,0));S.stats.haul=(S.stats.haul||0)+b.gold;
  for(const k in b.mats)if(b.mats[k]){S.mats[k]=(S.mats[k]||0)+b.mats[k];parts.push(b.mats[k]+' '+MATS[k].n)}
  for(const it of b.items){S.stash.push(it);parts.push(it.n.toLowerCase())}
- a.pots.forEach((v,t)=>S.pots[t]+=v);a.pots=noPots();a.bag=newBag();a.status='inn';a.trips++;a.ret=null;a.act='';
+ a.pots.forEach((v,t)=>S.pots[t]+=v);a.pots=noPots();a.bag=newBag();a.wound=0;a.status='inn';a.trips++;a.ret=null;a.act='';
  if(!S.advs.some(x=>x.status==='dungeon')){best('bestHaul',S.stats.haul);S.stats.haul=0;if(S.stats.t0!==undefined){best('longest',S.tick-S.stats.t0);delete S.stats.t0}}
  a.ix=STAIRS.x;a.iy=STAIRS.y;a.goal=null;a.wait=6;a.pt=null;
  log(`${a.name} ${stone?'appears at the cellar stairs':'climbs out of the cellar'}${parts.length?' with '+parts.join(', '):' empty-handed'}.`,'good');
@@ -3997,6 +4008,8 @@ let popFrom=null,lastPop='',lastPopTab=null;
 // 'roster' (or null) closes the popup; anything else opens that popup over the game
 function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.met[k]=2;const n=POPT[t]?t:null;if(n&&!tab)popFrom=document.activeElement;tab=n;dirty=true;if(!n&&popFrom&&popFrom.focus){try{popFrom.focus({preventScroll:true})}catch(e){}popFrom=null}}
 const bar=(v,m,c)=>`<span class="bar"><i style="width:${clamp(v/m*100,0,100)}%;background:${c}"></i></span>`;
+// health, with a deep wound shown as a dark stripe at the end of the bar that healing can't fill
+const hpLine=a=>`<span${a.wound?` title="Deep wound: ${a.wound} health can't be healed until they drink a potion or get home"`:''}>HP ${a.hp}/${a.maxhp}${a.wound?` <small class="wndt">−${a.wound}</small>`:''}<span class="bar"><i style="width:${clamp(a.hp/a.maxhp*100,0,100)}%;background:#ff5e4d"></i>${a.wound?`<b class="wnd" style="width:${clamp(a.wound/a.maxhp*100,0,100)}%"></b>`:''}</span></span>`;
 function statusText(a){
  if(isRes(a))return DOING.res;
  if(a.status==='inn'){return a.hp<a.maxhp?'Resting in bed':DOING[a.doing]||'Relaxing in the common room'}
@@ -4440,7 +4453,7 @@ const memTabs=a=>crewTab()?`<div class="mtabs${S.res.length?' many':''}" role="t
 // the whole party at a glance: sheet is 'party' while it shows. Click anyone to open their own tabs
 function povCard(a,lead){const g=G(a),up=a.status==='inn'?new Set(S.stash.filter(x=>better(a,x)).map(x=>x.slot)).size:0;
   return `<button class="pov" style="--cc:${CL[a.cls].c}" data-act="smember" data-id="${a.id}" data-mv="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-label="Open ${esc(a.name)}'s character sheet"><span class="grip" title="Drag to move" aria-hidden="true">⠿</span><img src="${url(advKey(a))}" alt=""><div><div class="povn">${!lead?'':'<span class="crown" title="Party leader">♛</span>'}<b${rarC(a)}>${esc(a.name)}</b>${traitChip(a)}${up?`<span class="up">▲ ${up} upgrade${up>1?'s':''}</span>`:''}</div><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>
-  <div><div class="povb"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></div><div class="povt">${[[atkOf(a),'Attack'],[`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'Defence'],[Math.round(critOf(a)*100)+'%','Crit'],[g.length?Math.round(g.reduce((t,x)=>t+itemLv(x),0)/g.length):'–','Gear level']].map(([v,n])=>`<span><b>${v}</b>${n}</span>`).join('')}</div></div></button>`}
+  <div><div class="povb">${hpLine(a)}<span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></div><div class="povt">${[[atkOf(a),'Attack'],[`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'Defence'],[Math.round(critOf(a)*100)+'%','Crit'],[g.length?Math.round(g.reduce((t,x)=>t+itemLv(x),0)/g.length):'–','Gear level']].map(([v,n])=>`<span><b>${v}</b>${n}</span>`).join('')}</div></div></button>`}
 // the reserves, under the party
 function resHTML(c){
  if(!resN()&&!S.res.length)return'';
@@ -4524,7 +4537,7 @@ function partyHTML(){
  const pf=order.map((a,i)=>{
   const dun=a.status==='dungeon',dc=a.ret?'ret':dun?'dun':a.status==='leaving'?'go':'inn';
   const loc=dun||a.status==='leaving'?statusText(a):'Inn · '+statusText(a);
-  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?Math.floor(a.bag.gold/1e3)+'k':a.bag.gold+'g'}</span>`:''}${stoneIc(a)}</span><span class="bars"><span>HP ${a.hp}/${a.maxhp}${bar(a.hp,a.maxhp,'#ff5e4d')}</span><span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:dun&&outBy(a,a.floor)?`<span class="xpdr none" title="Outmatched: ${esc(a.name)} is level ${a.lvl} on a level ${floorLvl(a.floor)} floor, so they deal ${outBy(a,a.floor)*2}% less damage and take ${outBy(a,a.floor)*2}% more. ${a.xp}/${xpNeed(a.lvl)} XP so far.">Low level</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
+  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?Math.floor(a.bag.gold/1e3)+'k':a.bag.gold+'g'}</span>`:''}${stoneIc(a)}</span><span class="bars">${hpLine(a)}<span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:dun&&outBy(a,a.floor)?`<span class="xpdr none" title="Outmatched: ${esc(a.name)} is level ${a.lvl} on a level ${floorLvl(a.floor)} floor, so they deal ${outBy(a,a.floor)*2}% less damage and take ${outBy(a,a.floor)*2}% more. ${a.xp}/${xpNeed(a.lvl)} XP so far.">Low level</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
  });
  for(let i=S.advs.length;i<MAXADV;i++)pf.push(i<S.beds?'<button class="pf empty" data-tab="recruit">Empty bed · hire someone</button>':'<button class="pf empty" data-tab="steward">No bed yet · build one</button>');
  return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+`<div class="plist" data-drop="1">${pf.join('')}</div>`+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
@@ -4591,6 +4604,7 @@ const SIDE=[
  {id:'shop',t:'The stall is open',when:()=>hasMet('trader'),say:'Sabira heard how deep you have been, and has set up outside the front door. Have a look at what she has brought.',goals:[['Visit the trader',()=>tab==='trade']],at:'trader',tab:'trade',more:['She brings new stock every fourth day. Once something is sold, it is gone until then.','Materials here can save you a trip when you are one short.']},
  {id:'retry',t:'The guardian won',now:1,when:()=>S.tut.lost>0&&!S.advs.some(a=>a.status==='dungeon')&&!(S.floors[S.tut.lost]||{}).bossDone,say:'Most parties lose their first try. Read the Battle report, under the map\'s zoom buttons, to see what hurt them. Then go back a few floors to level up and find better gear.',goals:[['Open the Battle report',()=>!!repDlg]],tab:'delve',glow:REPGLOW,more:['Hurt by Dread pulse? Bring someone who can interrupt, and set them to "Hold it to interrupt or shatter".','Hurt by Crushing blow? A Guardian braces for it, and Rogues, Rangers and Warriors are good at stepping out.','Hurt by its helpers? Bring more abilities that hit groups, and someone on "Healers and shooters first".','The floor list shows the level each guardian is meant for.']},
  {id:'hurt',t:'They came home hurt',when:()=>!!S.last&&/wounded|hurt/.test(S.last.why||'')&&!S.advs.some(a=>a.status==='dungeon'),say:'The party turned back because somebody was badly hurt and out of potions. It happens, and they kept what they found. If it keeps happening, spend a few days on a shallower floor, levelling up and finding better gear.',goals:[],more:['Let them rest in bed before you send them again.','Keep auto-brew on, and have Linnet the tailor sew potion belts once you have been to B4.','The Battle report, under the map\'s zoom buttons, shows what did the damage.','A Cleric tends wounds between fights, so the party lasts longer.']},
+ {id:'trap',t:'A trap went off',now:1,when:()=>!!(S.stats&&(S.stats.wounds||S.stats.alarms)),say:'Someone stepped on a hidden trap. What it took is a deep wound, the dark stripe at the end of their health bar: the Cleric can\'t heal it, only a potion or getting home. About a third of traps also ring an alarm, and a pack comes running.',goals:[],glow:'#party .wnd',more:['A Rogue disarms traps within 3 tiles before anyone steps on them.','Wounds add up over a delve, so a party that walks into several turns home sooner.','A sprung or disarmed trap shows on the map and is harmless from then on.']},
  {id:'skill',sh:1,t:'A new ability',when:()=>S.advs.some(a=>rankAt(skLv(a),1)>0),say:'At level 3, people learn their main ability. Some of these interrupt: used while a gold bar fills over a monster, they stop the move and leave it reeling, so it takes more damage.',goals:[['Look at it under Specialization',()=>sheetTab==='path'&&sheet>0&&rankAt(skLv(advOf(sheet)),1)>0]],at:'manager',glow:'#sheet [data-st=path]:not(.on)',more:['"Use it as soon as it is ready" does the most damage.','"Hold it to interrupt or shatter" keeps it for the moves that matter, or for a frozen monster. Good against healers, shooters and guardians.','With two people who interrupt, set one to hold and let the other use theirs freely.','Abilities that don\'t interrupt follow a rule of their own, written under them.']},
  {id:'ult',sh:1,t:'The first ultimate',when:()=>S.advs.some(a=>rankAt(skLv(a),2)>0),say:'At level 6, people learn an ultimate. It charges as they fight, and the charge carries over to the next fight. Under Specialization, choose when they use it.',goals:[['Look at it under Specialization',()=>sheetTab==='path'&&sheet>0&&rankAt(skLv(advOf(sheet)),2)>0]],at:'manager',glow:'#sheet [data-st=path]:not(.on)',more:['"When it matters most" waits for a crowd or a friend in trouble. The exact rule is written under it.','"Save for brutes and guardians" keeps the charge for the biggest monsters.','Ability ranks keep coming after this: one of the three goes up at level 10, 15, 20 and so on.']},
  {id:'kit',t:'Upgrades for everyone',when:()=>S.deepest>=5&&proN()>0,say:'Each artisan can make something for the whole party. Look for "For the whole party" at the top of their workshop.',goals:[['Look in a workshop',()=>TRK.includes(tab)]],at:()=>TRK.find(hasPro),more:['Linnet, the tailor: potion belts, so everyone carries more potions. Get these first if they keep coming home hurt.','Tove, the leatherworker: bigger packs, so more loot comes home each delve.','Ozric, the jeweler: homeward stones, which teleport the party home once it turns back.','Garrick, the blacksmith: a training dummy, which lets you keep extra adventurers in reserve.','They cover people you hire later too. Each can be improved again deeper down.']},
