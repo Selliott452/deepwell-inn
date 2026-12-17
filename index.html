@@ -86,7 +86,7 @@ h2{font:700 20px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;mar
 .st{font-size:15px;color:var(--gold)}
 .bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;color:var(--dim)}
 .bar{position:relative;display:block;height:7px;background:#ffffff14;border-radius:4px;overflow:hidden;margin-top:2px}
-.bar i{display:block;height:100%}.bar .wnd{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(-45deg,#7a1a14 0 2px,#2a0a08 2px 4px)}.wndt{color:#e0604a;font-weight:700}
+.bar i{display:block;height:100%}.bar .wnd{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(-45deg,#7a1a14 0 2px,#2a0a08 2px 4px)}
 .kv{font-size:15px}
 .eq{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -4009,7 +4009,7 @@ let popFrom=null,lastPop='',lastPopTab=null;
 function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.met[k]=2;const n=POPT[t]?t:null;if(n&&!tab)popFrom=document.activeElement;tab=n;dirty=true;if(!n&&popFrom&&popFrom.focus){try{popFrom.focus({preventScroll:true})}catch(e){}popFrom=null}}
 const bar=(v,m,c)=>`<span class="bar"><i style="width:${clamp(v/m*100,0,100)}%;background:${c}"></i></span>`;
 // health, with a deep wound shown as a dark stripe at the end of the bar that healing can't fill
-const hpLine=a=>`<span${a.wound?` title="Deep wound: ${a.wound} health can't be healed until they drink a potion or get home"`:''}>HP ${a.hp}/${a.maxhp}${a.wound?` <small class="wndt">−${a.wound}</small>`:''}<span class="bar"><i style="width:${clamp(a.hp/a.maxhp*100,0,100)}%;background:#ff5e4d"></i>${a.wound?`<b class="wnd" style="width:${clamp(a.wound/a.maxhp*100,0,100)}%"></b>`:''}</span></span>`;
+const hpLine=a=>`<span${a.wound?` title="Deep wound: ${a.wound} health can't be healed until they drink a potion or get home"`:''}>HP ${a.hp}/${a.maxhp}<span class="bar"><i style="width:${clamp(a.hp/a.maxhp*100,0,100)}%;background:#ff5e4d"></i>${a.wound?`<b class="wnd" style="width:${clamp(a.wound/a.maxhp*100,0,100)}%"></b>`:''}</span></span>`;
 function statusText(a){
  if(isRes(a))return DOING.res;
  if(a.status==='inn'){return a.hp<a.maxhp?'Resting in bed':DOING[a.doing]||'Relaxing in the common room'}
