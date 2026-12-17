@@ -317,7 +317,7 @@ body.shake{animation:cfxShake .45s}
 </style>
 <style>
 .mapl{position:absolute;left:10px;bottom:10px;right:128px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}.mapl>*{pointer-events:auto}#runCard:empty{display:none}#flrName{font:600 12px 'Alegreya Sans',sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}#runCard{max-width:100%}#runCard .runc{width:230px;max-width:100%;background:#0b0405e6}
-#ftoast{background:#0b0405e0;text-align:left}#ftoast[hidden]{display:none}
+
 @media(max-width:700px){header .speed{flex-wrap:wrap}header .speed>*{flex:1 0 auto}}
 header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;right:16px;width:40px;height:40px;padding:0;display:grid;place-items:center}#optBtn[aria-expanded=true]{background:#ffffff22}
 #optMenu{position:absolute;top:54px;right:16px;z-index:30;width:270px;padding:8px 14px 14px;background:#2a1014;border:1px solid #ffffff33;border-radius:10px;box-shadow:0 12px 30px #000a}#optMenu[hidden]{display:none}
@@ -375,7 +375,7 @@ header{position:relative;padding-right:68px}#optBtn{position:absolute;top:8px;ri
   <div class="cvwrap">
    <canvas id="dunCv" aria-label="Dungeon map. Drag to look around, click an adventurer to follow them."></canvas>
    <div id="hint"></div>
-   <div class="mapl"><button id="ftoast" hidden></button><div id="flrName"></div><div id="runCard"></div></div>
+   <div class="mapl"><div id="flrName"></div><div id="runCard"></div></div>
    <div class="zoom"><div><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div><button id="repBtn" disabled>Battle report</button></div>
   </div>
   <div id="logTabs" role="group" aria-label="Show"><button data-log="t" hidden>Tutorial</button><button data-log="">All</button><button data-log="d">Dungeon</button><button data-log="i">Inn</button></div>
@@ -2245,7 +2245,7 @@ function endFight(L){
  fights.delete(L.d);L.fl.mons=L.fl.mons.filter(m=>!PROPN[m.k]);const F=L.F,hs=[...L.h.values()];for(const u of hs)if(!u.dead)u.adv.foe=null;
  const r={win:F.over==='win',t:F.t,up:hs.filter(u=>!u.dead).length,n:hs.length};tally(L);
  if(F.over==='time')log(`The fight on B${L.d} breaks off.`,'','d');
- if(F.over!=='time'&&(F.t>=3||L.m.size>2)){toast(r);log(r.win?`The fight on B${L.d} is won in ${Math.round(F.t)} seconds${r.up<r.n?`, with ${r.up} of ${r.n} standing`:''}.`:`The party loses the fight on B${L.d}.`,r.win?'good':'bad','d')}
+ if(F.over!=='time'&&(F.t>=3||L.m.size>2)){log(r.win?`The fight on B${L.d} is won in ${Math.round(F.t)} seconds${r.up<r.n?`, with ${r.up} of ${r.n} standing`:''}.`:`The party loses the fight on B${L.d}.`,r.win?'good':'bad','d')}
  const al=hs.filter(u=>!u.dead&&u.adv.status==='dungeon').map(u=>u.adv);if(!al.length)return;
  for(const a of al)if(a.pet){const p=a.pet;p.hp=Math.min(p.maxhp,Math.round(p.dead?p.maxhp*.5:p.hp+p.maxhp*.35));if(p.dead){p.dead=false;p.x=a.x;p.y=a.y}p.f=a.floor}   // wolves lick their wounds
  L.fl.rest=S.tick+90;
@@ -3897,9 +3897,7 @@ let statTab='all';
 const spanStr=t=>{const h=Math.max(1,Math.round(t/DAY*24)),d=Math.floor(h/24),u=(n,w)=>n+' '+w+(n===1?'':'s');return [d&&u(d,'day'),h%24&&u(h%24,'hour')].filter(Boolean).join(' ')};
 // ---------- the battle report ----------
 // one for each delve, added up from all its fights and kept with the delve's record: the one under way, and the last one that saw any fighting
-const toastEl=$('#ftoast');let toastT=0;
 const delves=()=>[...Object.values(S.runs||{}).filter(r=>r.f).map(r=>[r,'This delve']),...(S.lastRep?[[S.lastRep,'Last delve']]:[])];
-function toast(r){toastEl.innerHTML=`<b class="${r.win?'g':'b'}">${r.win?'Fight won':'Fight lost'}</b> in ${Math.round(r.t)}s. See the delve so far`;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,15000)}
 const secStr=t=>{t=Math.round(t);return t<60?t+'s':Math.floor(t/60)+'m '+t%60+'s'};
 function repHTML(i){
  const l=delves(),[r,nm]=l[i],f=r.f,hs=Object.entries(f.h),ms=Object.entries(f.m),sum=ENG.sum,rows=o=>Object.entries(o).filter(x=>Math.round(x[1])>0).sort((a,b)=>b[1]-a[1]),dealt=o=>sum(o.dmg);
@@ -3934,7 +3932,7 @@ function closeFloors(){const q=flrDlg.from+' [data-act=floors]';flrDlg.remove();
 // the game waits while the report is open
 let repDlg=null,repWas=1;
 function openReport(i=0){
- if(!delves().length||repDlg)return;toastEl.hidden=true;repWas=speed;speed=0;dirty=true;
+ if(!delves().length||repDlg)return;repWas=speed;speed=0;dirty=true;
  repDlg=document.createElement('div');repDlg.className='dlg rep';repDlg.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Battle report">${repHTML(i)}</div>`;document.body.append(repDlg);repDlg.querySelector('[data-x]').focus();
  repDlg.addEventListener('click',e=>{
   if(e.target===repDlg||e.target.closest('[data-x]')){closeReport();return}
@@ -3948,7 +3946,7 @@ document.addEventListener('pointerdown',e=>{const G=e.target.closest('.rgrid');i
 document.addEventListener('pointermove',e=>{if(!rdrag)return;const{G,x,s}=rdrag;if(!(e.buttons&1)){G.classList.remove('drag');rdrag=null;return}G.classList.add('drag');G.scrollLeft=s-(e.clientX-x)});
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(rdrag)rdrag.G.classList.remove('drag');rdrag=null});
 document.addEventListener('change',e=>{if(e.target.matches('[data-old]')){S.oldPats=e.target.checked?1:0;dirty=true}});
-for(const b of[$('#repBtn'),toastEl])b.addEventListener('click',()=>openReport());
+$('#repBtn').addEventListener('click',()=>openReport());
 document.addEventListener('click',e=>{if(e.target.closest('[data-rep]'))openReport()});
 const repRow=()=>delves().length?'<div class="row" style="margin:10px 0"><button class="go" data-rep>Battle report</button></div>':'';
 // tactics can be changed at any time, even in the middle of a fight
@@ -4567,7 +4565,7 @@ const TUT=[
  {id:'watch',t:'Watch a fight',say:'Fights run by themselves. Red ground means a blow is about to land there, and people step out if they notice in time. A gold bar over a monster is a move that can be interrupted. A red bar can only be dodged or braced for.',goals:[['See a fight through',()=>{if(fights.size)S.tut.f.fs=1;return!!S.tut.f.fs&&!fights.size||!S.advs.some(a=>a.status==='dungeon'||a.status==='leaving')}]],more:['Everyone close by joins in, and so do the monsters around them. A big pack is more dangerous than any one monster.','Know the monsters. Brutes slam the ground, healers mend their friends, shooters aim big shots at whoever is worst hurt, and stalkers leap at the person with the least armour.','Below 35% health, people drink a potion, if they have one.','Defence takes a share off every hit. Point at Defence on the Equipment tab to see how much.','Drag the dungeon map to look around, and use + and − to zoom.']},
  {id:'home',t:'Wait for them to come home',say:'Gold, gear and materials only count once they are carried back to the inn. Recall brings the party home early. A summary opens once they are all back.',goals:[['Finish the first delve',()=>hasMet('healer')&&S.advs.some(a=>a.status==='inn')]],more:['If someone comes out of a fight in bad shape, with no potions or healing left, the party turns back.','Each person carries up to 8 pieces of gear. Once every pack is full, they head home.','Gold pays for nearly everything. Materials are for crafting and potions.','Every dawn you pay board: 2 gold for each adventurer.']},
  {id:'stash',t:'Sort the loot',say:'Everything they found is in the stash chests. A green ▲ marks something better than what somebody is wearing.',goals:[['Open the stash',()=>tab==='stash'],['Equip any ▲ upgrades',()=>!!S.tut.f.eq||!S.stash.some(i=>upFor(i).length)]],at:[21,13],tab:'stash',glow:'#pop .inv:has(.upm)',more:['Select an item to compare it with what each person wears. You can only swap gear while they are at the inn.','A two-handed weapon is compared with a one-handed weapon and off hand together. "Equip both" puts on the pair.','Keep armour up to date. Old armour stops less and less as you go deeper.','A character sheet also has "Equip best from stash", which does it in one click.','"Sell non-upgrades" clears out whatever nobody needs.']},
- {id:'report',t:'Read the battle report',say:'The Battle report adds up every fight of the delve: who did the damage, who did the healing, and which monsters hurt you most. Find it under the map\'s zoom buttons. Check it whenever a delve goes badly.',goals:[['Open the Battle report',()=>!!repDlg]],tab:'delve',glow:REPGLOW,more:['If one person takes most of the damage, give them better armour, or have someone protect them.','If slams or big shots hurt you most, have someone interrupt them.','If monsters keep getting healed, set someone to attack healers and shooters first.','It is also in the summary when the party comes home, and on the stats board under Last delve. During a delve, click the note that appears after each fight.']},
+ {id:'report',t:'Read the battle report',say:'The Battle report adds up every fight of the delve: who did the damage, who did the healing, and which monsters hurt you most. Find it under the map\'s zoom buttons. Check it whenever a delve goes badly.',goals:[['Open the Battle report',()=>!!repDlg]],tab:'delve',glow:REPGLOW,more:['If one person takes most of the damage, give them better armour, or have someone protect them.','If slams or big shots hurt you most, have someone interrupt them.','If monsters keep getting healed, set someone to attack healers and shooters first.','It is also in the summary when the party comes home, and on the stats board under Last delve.']},
  {id:'style',sh:1,t:'Choose how they fight',say:'Open someone\'s Specialization. Each class has two paths with different abilities, and Attacks sets who they go for. Start with your Warrior: have them go for whoever threatens the back line, so monsters are pulled off your Cleric.',goals:[['Look at someone\'s other path',()=>sheet>0&&!!pathView&&pathView!==(advOf(sheet)||{}).path],['Set your Warrior to "Whoever threatens the back line"',()=>!S.advs.some(a=>a.cls==='Warrior')||S.advs.some(a=>a.cls==='Warrior'&&tacOf(a).t==='back')]],at:()=>{const a=S.advs.find(a=>a.cls==='Warrior'&&a.status==='inn')||S.advs.find(a=>a.status==='inn');return a?'i'+a.id:null},glow:()=>['#sheet [data-st=path]:not(.on)',!S.tut.f[0]&&'#sheet .ptabs button:not(.on)',!S.tut.f[1]&&(advOf(sheet)||{}).cls==='Warrior'&&'#sheet #tac-t'].filter(Boolean).join(),more:['Warrior: a Guardian braces for blows and draws monsters in. A Berserker heals by hitting, and spins through crowds.','Cleric: a Lightbringer heals the party steadily. An Inquisitor heals by hurting monsters, and can interrupt.','Rogue: an Assassin poisons and finishes off the wounded. A Scoundrel blinds groups and finds better loot.','Mage: a Pyromancer burns groups. A Frost Mage freezes them, and a heavy blow shatters the ice for extra damage.','Ranger: a Marksman shoots from far off and marks targets. A Beastmaster fights beside a wolf.','"Healers and shooters first" suits Rogues and Rangers, who can reach them.','Switching paths is free, but has to wait until they are at the inn. Tactics can change at any time, even in a fight.']},
  {id:'healer',t:'Stock up on potions',say:'Sister Maren has moved in. She brews potions from herbs, and can do it without being asked.',goals:[['Talk to Sister Maren',()=>tab==='heal'],['Turn on auto-brew',()=>!!S.autoPot]],at:'healer',tab:'heal',glow:'#pop [data-act=autopot][data-v="1"]',more:['Potions keep people alive in a hard fight. Clerics also tend wounds between fights, but only so many times per delve.','Auto-brew keeps enough ready for everyone, as long as you have the herbs.','Each person carries one potion. The tailor can sew belts that hold more.','If everyone falls, Maren brings the party\'s leader back for free.']},
  {id:'staff',t:'Hire your first artisan',say:'The common room was full after your first delve, so there is gold to spend. The workshops in the crafting hall are empty. Wick can hire an artisan to fill one, and they make gear for your party.',goals:[['Hire someone from Wick',()=>proN()>=1]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:['Blacksmith: metal weapons and armor. Leatherworker: bows, leather and bigger packs. Tailor: cloth. Jeweler: rings and amulets.','Look at who is in your party, then hire whoever makes gear for them. The blacksmith can outfit both a Warrior and a Cleric.','Each hire costs more than the last, and later ones wait until you have been deeper.']},
@@ -4975,7 +4973,7 @@ async function unpackSave(t){
   if(s.v!==1||!['advs','recruits','stash','log','pots','fallen'].every(k=>Array.isArray(s[k]))||!['mats','floors','halls','tut','stats','trophies'].every(k=>obj(s[k]))||!['tick','day','gold','deepest','nextId','beds'].every(k=>Number.isFinite(s[k])))return null;
   s.res=Array.isArray(s.res)?s.res:[];return s}catch(e){return null}
 }
-const leaveInn=()=>{fights.clear();lastView=null;toastEl.hidden=true;bossBanner=null;fxs=[];anims.clear();sheet=null;setTab(null);for(const k in decals)delete decals[k];cam.x=W/2;cam.y=H/2;dirty=logDirty=true};
+const leaveInn=()=>{fights.clear();lastView=null;bossBanner=null;fxs=[];anims.clear();sheet=null;setTab(null);for(const k in decals)delete decals[k];cam.x=W/2;cam.y=H/2;dirty=logDirty=true};
 // swaps the inn for another. If the game can't show it, the old one comes straight back
 function useSave(s){const was=S;try{leaveInn();S=s;renderUI();renderLog();for(let i=0;i<3;i++)tick();drawInn(performance.now());drawDun(performance.now());save();return true}catch(e){S=was;leaveInn();save();return false}}
 const innLine=s=>`day ${num(s.day)}, ${num(s.gold)} gold, deepest floor B${num(s.deepest)}, ${s.advs.length} ${s.advs.length===1?'adventurer':'adventurers'}`;
@@ -5004,7 +5002,7 @@ $('#newBtn').addEventListener('click',()=>{optMenu(false);
  const d=document.createElement('div');d.className='dlg';
  d.innerHTML=`<div><h2>Start a new game?</h2><p>Your inn, adventurers and every dungeon floor will be lost.</p><div class="row"><button class="go" id="ngYes">Start over</button><button id="ngNo">Keep playing</button></div></div>`;
  document.body.append(d);
- d.addEventListener('click',e=>{if(e.target.id==='ngYes'){fights.clear();lastView=null;toastEl.hidden=true;for(const k in decals)delete decals[k];newGame();save();cam.x=W/2;cam.y=H/2}if(e.target.id==='ngYes'||e.target.id==='ngNo'||e.target===d)d.remove()});
+ d.addEventListener('click',e=>{if(e.target.id==='ngYes'){fights.clear();lastView=null;for(const k in decals)delete decals[k];newGame();save();cam.x=W/2;cam.y=H/2}if(e.target.id==='ngYes'||e.target.id==='ngNo'||e.target===d)d.remove()});
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('#optMenu').hidden){optMenu(false);$('#optBtn').focus();return}
