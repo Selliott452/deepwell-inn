@@ -4329,7 +4329,7 @@ const BEDCOST=[20,20,40,80,120],bedWait=()=>S.beds>=2&&S.advs.length+S.fallen.le
 const canPay=r=>!r.shut&&S.gold>=r.g&&Object.entries(r.cost).every(([k,v])=>(S.mats[k]||0)>=v)&&!(r.need>S.deepest);
 const costStr=(c,g)=>{const one=(n,have,k,nm)=>`<span class="pu${have>=n?'':' short'}${k==='gold'?' gold':''}" title="${n} ${nm} (you have ${have})">${n}<img src="${url(itemKey(k))}" alt="${nm}"></span>`;
  return `<span class="costs">${Object.entries(c).map(([k,v])=>one(v,S.mats[k]||0,k,MATS[k].n)).join('')}${g?one(g,S.gold,'gold','gold'):''}</span>`};
-// the materials this window can use, listed down its right side by zone, deepest first. Gold stays in the header
+// every material you have, plus any this window needs that you have none of, listed down its right side by zone, deepest first. Gold stays in the header
 const purseHTML=tab=>TRADES[tab]||tab==='steward'||tab==='recruit'||tab==='heal'||tab==='trade'||tab==='dice'?`<span class="pu gold" title="Gold">${S.gold}<img src="${url(itemKey('gold'))}" alt="gold"></span>`:'';
 function matsHTML(tab){
  if((TRADES[tab]&&!hasPro(tab))||(tab==='trade'&&!hasMet('trader')))return'';
@@ -4339,6 +4339,7 @@ function matsHTML(tab){
  else if(tab==='steward'){for(const r of rec)if(r.hall)add(r.cost,1)}
  else if(tab==='trade'){const m=shop().mats;for(const k in m)if(m[k]>0)ks.add(k)}
  else return'';
+ for(const k in MATS)if(S.mats[k]>0)ks.add(k);
  let h='';
  for(let z=ZONES.length-1;z>=0;z--){const l=Object.keys(MATS).filter(k=>ks.has(k)&&(MATS[k].z||0)===z);
   if(l.length)h+=`<h4 style="color:${ZONES[z].c}">${ZONES[z].n.replace('The ','')}</h4>`+l.map(k=>`<div class="mt${S.mats[k]?'':' none'}" title="${S.mats[k]||0} ${MATS[k].n}"><b>${S.mats[k]||0}</b><img src="${url(itemKey(k))}" alt=""><span>${MATS[k].n}</span></div>`).join('')}
