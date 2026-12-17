@@ -656,7 +656,7 @@ function castUlt(F,h,o){
  if(U.id==='meteor')F.zones.push({k:'meteor',x:o.x,y:o.y,r:2.2,T:1.1,t:1.1,by:h,n:9});
  if(U.id==='wrath'){emit(F,{k:'area',x:o.x,y:o.y,r:2.2,c:'#fff4c0',big:1});for(const m of foes(F))if(inArea(m,{x:o.x,y:o.y,r:2.2})){wound(F,h,m,h.pow*2.6,U.n,{big:1,u:1});if(!m.dead){m.stag=Math.max(m.stag,m.boss?.8:2);if(m.cast&&m.cast.intr)interrupt(F,h,m)}}for(const a of party(F))heal(F,h,a,(h.hpow||h.pow)*2.4,U.n)}
  if(U.id==='pack'){const w=wolfOf(F,h);if(w&&w.dead){const p=beside(F,h,h)[0];if(p){w.dead=0;w.hp=Math.round(w.max*.7);w.x=w.px=p.x;w.y=w.py=p.y;w.mv=0}}else if(w)w.hp=Math.min(w.max,w.hp+Math.round(w.max*.5));else addWolf(F,h);for(let i=0;i<2;i++){const t=addWolf(F,h,{temp:1,life:10*rk});if(t)emit(F,{k:'blink',u:t,x:t.x,y:t.y})}}
- if(U.id==='jackpot'){for(const m of foes(F).filter(m=>reaches(F,h,m,4))){emit(F,{k:'shot',s:h,u:m,c:'#ffd36a'});wound(F,h,m,h.pow*2,U.n,{big:1,u:1})}for(const a of party(F))if(a!==h){a.cdS=0;a.cdQ=0;if(a.ult<100){a.ult=Math.min(100,a.ult+10);if(a.ult>=100)emit(F,{k:'ready',u:a})}emit(F,{k:'word',u:a,s:'Ready!',c:'#ffd36a'})}}
+ if(U.id==='jackpot'){for(const m of foes(F).filter(m=>reaches(F,h,m,4))){emit(F,{k:'shot',s:h,u:m,c:'#ffd36a'});wound(F,h,m,h.pow*2,U.n,{big:1,u:1})}for(const a of party(F))if(a!==h){h.R.rech=(h.R.rech||0)+(a.cdS>0)+(a.cdQ>0);a.cdS=0;a.cdQ=0;if(a.ult<100){h.R.ultg=(h.R.ultg||0)+Math.min(10,100-a.ult);a.ult=Math.min(100,a.ult+10);if(a.ult>=100)emit(F,{k:'ready',u:a})}emit(F,{k:'word',u:a,s:'Ready!',c:'#ffd36a'})}}
  if(U.id==='exec'){const m=o.m;behind(F,h,m);heavy(F,h,m,U.m*(m.hp<m.max*.4?2:1),'Execute',{sure:1});if(m.dead){h.ult=50;emit(F,{k:'word',u:h,s:'Half charge back',c:'#c6f05a'})}}
 }
 function behind(F,h,m){const sp=beside(F,m,h).sort((p,q)=>q.x-p.x)[0];if(sp&&dist(h,m)>1){emit(F,{k:'blink',u:h,x:h.x,y:h.y});h.x=h.px=sp.x;h.y=h.py=sp.y;h.mv=0}h.face=m.x>=h.x?1:-1}
@@ -2227,7 +2227,7 @@ function syncFight(L){
  }
 }
 // adds a fight to its delve's record, for the battle report: what everyone did, and what each kind of monster did to them
-const REPN=['ults','intr','shat','comb','six','setup','dodge','brace','pots'];
+const REPN=['ults','intr','shat','comb','six','setup','dodge','brace','pots','rech','ultg'];
 function tally(L){
  const r=L.rec,F=L.F;if(F.over!=='win'&&S.tut&&F.u.some(u=>u.boss&&!u.dead))S.tut.lost=L.d;if(!r)return;
  const f=r.f||(r.f={n:0,w:0,t:0,lo:L.d,hi:L.d,h:{},m:{}}),add=(o,k,v)=>{if(v)o[k]=(o[k]||0)+v},foe=n=>f.m[n]||(f.m[n]={s:0,g:0,d:{},x:[]});
@@ -3909,7 +3909,7 @@ function repHTML(i){
  return`<div class="rhead"><h2>Battle report</h2><button data-x>Close</button></div>
  ${l.length>1?`<div class="row rnav">${l.map(([,n],j)=>`<button data-r="${j}" aria-pressed="${i===j}">${n}</button>`).join('')}</div>`:''}
  <p class="sub">${nm}${nm==='This delve'?' so far':''} · ${f.lo===f.hi?'B'+f.lo:`B${f.lo} to B${f.hi}`} · ${f.w} of ${f.n} fight${f.n===1?'':'s'} won · ${secStr(f.t)} of fighting</p>
- <h3 class="ih">The party</h3><div class="rgrid" tabindex="0" role="group" aria-label="The party">${hs.sort((a,b)=>dealt(b[1])-dealt(a[1])).map(([id,o])=>{const a=[...S.advs,...S.res,...S.fallen].find(a=>a.id===+id),c=o.c,hl=rows(o.heal),tk=rows(o.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[c.ults,'ultimates'],[c.intr,'interrupts'],[c.shat,'shatters'],[c.comb,'combustions'],[c.six,'sixes rolled'],[c.setup,'freezes shattered'],[c.dodge,'slams dodged'],[c.brace,'slams braced'],[c.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).join(' · ');
+ <h3 class="ih">The party</h3><div class="rgrid" tabindex="0" role="group" aria-label="The party">${hs.sort((a,b)=>dealt(b[1])-dealt(a[1])).map(([id,o])=>{const a=[...S.advs,...S.res,...S.fallen].find(a=>a.id===+id),c=o.c,hl=rows(o.heal),tk=rows(o.taken),hm=Math.max(1,...hl.map(x=>x[1]),...tk.map(x=>x[1])),ch=[[c.ults,'ultimates'],[c.intr,'interrupts'],[c.shat,'shatters'],[c.comb,'combustions'],[c.six,'sixes rolled'],[c.rech,'skills recharged'],[c.setup,'freezes shattered'],[c.dodge,'slams dodged'],[c.brace,'slams braced'],[c.pots,'potions']].filter(x=>x[0]).map(([n,s])=>`<b>${n}</b> ${n>1?s:s.replace(/(?<=x)es\b|s\b/,'')}`).concat(c.ultg?[`<b>${Math.round(c.ultg)}%</b> ultimate given`]:[]).join(' · ');
   return`<section><div class="rwho">${a?`<img src="${url(advKey(a))}" alt="">`:'<span></span>'}<div><b>${o.n}</b> <span class="sub">${o.cls}, ${kitOf(o).path}${o.fell?`, fell on B${o.fell}`:''}</span><div class="sub">${ch}</div></div></div>
   <b>${num(dealt(o))} damage${pct(dealt(o),all)}</b>${rows(o.dmg).map(([n,x])=>line(n,x,'var(--acc)',top)).join('')}
   ${hl.length?`<b>${num(sum(o.heal))} healing</b>${hl.map(([n,x])=>line(n,x,'var(--good)',hm)).join('')}`:''}
