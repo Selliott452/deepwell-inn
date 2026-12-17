@@ -4391,7 +4391,7 @@ function healHTML(){
 }
 function craftHTML(trade){
  const T=TRADES[trade],mine=PATS.filter(p=>tradeOf(p)===trade),known=mine.filter(knows),one=p=>!p.base||p.first;
- const row=p=>`<li class="pat${patOld(p)?' older':''}"><img class="ic" data-tip="c:${p.id}" src="${url(patIcon(p))}" alt=""><div class="grow"><div data-tip="c:${p.id}"><b style="color:${p.base?'var(--ink)':p.c}">${p.n}</b><div class="sub">Level ${patLvs(p)} · ${patType(p)}</div>${p.sig?`<div class="psig">${sigStr(p)}</div>`:''}</div><div class="sub">${costStr(p.cost)}</div></div><button class="cbuy${S.gold>=p.g?' go':''}" data-act="pcraft" data-p="${p.id}" data-tip="c:${p.id}" aria-label="Craft ${p.n} for ${p.g} gold" ${S.gold>=p.g&&Object.entries(p.cost).every(([k,v])=>S.mats[k]>=v)?'':'disabled'}><span class="pu${S.gold>=p.g?'':' short'}">${p.g}<img src="${url(itemKey('gold'))}" alt=""></span></button></li>`;
+ const row=p=>`<li class="pat${patOld(p)?' older':''}"><img class="ic" data-tip="c:${p.id}" src="${url(patIcon(p))}" alt=""><div class="grow"><div data-tip="c:${p.id}"><b>${p.n}</b><div class="sub">Level ${patLvs(p)} · ${patType(p)}</div>${p.sig?`<div class="psig">${sigStr(p)}</div>`:''}</div><div class="sub">${costStr(p.cost)}</div></div><button class="cbuy${S.gold>=p.g?' go':''}" data-act="pcraft" data-p="${p.id}" data-tip="c:${p.id}" aria-label="Craft ${p.n} for ${p.g} gold" ${S.gold>=p.g&&Object.entries(p.cost).every(([k,v])=>S.mats[k]>=v)?'':'disabled'}><span class="pu${S.gold>=p.g?'':' short'}">${p.g}<img src="${url(itemKey('gold'))}" alt=""></span></button></li>`;
  const grp=(t,f)=>{const l=known.filter(p=>!patOld(p)&&f(p)).flatMap(p=>[p,...(S.oldPats&&p.lv?known.filter(o=>o.line===p.line&&patOld(o)).sort((a,b)=>b.lv-a.lv):[])]);return l.length?`<h3 class="ih">${t}</h3><ul class="list">${l.map(row).join('')}</ul>`:''};
  const ups=RECIPES().filter(r=>r.hall);
  let h=`<div class="trades" role="group" aria-label="Artisans">${TRK.map(k=>`<button data-tab="${k}" class="${k===trade?'on':''}${hasPro(k)?'':' vacant'}" ${k===trade?'aria-current="true"':''}><img src="${url(k)}" alt=""><span>${TRADES[k].n}<small>${hasPro(k)?`Level ${stnOf(k)}`:'Not hired'}${ups.some(r=>r.hall===k&&canPay(r))?' <b title="Upgrade available">▲</b>':''}</small></span></button>`).join('')}</div>`;
@@ -4400,13 +4400,13 @@ function craftHTML(trade){
  if(known.some(patOld))h+=`<div class="oldp"><label><input type="checkbox" data-old ${S.oldPats?'checked':''}> Show patterns from lower tiers</label></div>`;
  h+=recipeList('For the whole party',trade==='leather'?['pack']:trade==='jewel'?['stone']:trade==='tailor'?['belt']:['dummy']);
  if(trade==='jewel'&&S.stone)h+=`<p class="sub"><b style="color:#e8a0ff">Homeward stones</b> · ${stoneReady()?'<b class="up">ready</b>':`recharging, ready in ${stoneWait()}`}. They teleport the party home once they turn back and no monsters are near${stoneDays()?'':', with no recharge'}.</p>`;
- // gear with a unique bonus comes first (the Cellars patterns, then each zone's, deepest first), then the plain patterns by kind
+ // gear with a unique bonus comes first, found and zone patterns together, then the plain patterns by kind
  const kinds={smith:[['weapons',p=>p.slot==='main'],['plate armour',p=>ARMS.has(p.slot)],['off hands',p=>p.slot==='off']],
   leather:[['bows and crossbows',p=>p.slot==='main'],['quivers',p=>p.slot==='off'],['leather and furs',p=>!HANDS.has(p.slot)]],
   tailor:[['cloth and capes',p=>!HANDS.has(p.slot)],['staves and wands',p=>p.slot==='main'],['tomes',p=>p.slot==='off']],
   jewel:[['rings',p=>p.slot==='ring'],['amulets',p=>p.slot==='neck']]}[trade],kindOf=p=>kinds.findIndex(([,f])=>f(p));
- known.sort((a,b)=>kindOf(a)-kindOf(b));
- h+=grp('Unique gear',p=>!p.base&&!p.z)+ZONES.map((Z,z)=>z?grp(`Unique ${Z.n.replace('The ','')} gear`,p=>p.z===z):'').reverse().join('')
+ known.sort((a,b)=>kindOf(a)-kindOf(b)||patD(b)-patD(a));
+ h+=grp('Unique gear',p=>!p.base)
   +kinds.map(([n,f])=>grp('Basic '+n,p=>p.base&&f(p))).join('');
  h+=`<div class="cfoot"><span>Patterns known <b>${known.filter(one).length}/${mine.filter(one).length}</b></span><span class="odds" title="Chance of each rarity at this station's level. Upgrading it improves them. Patterns found in the dungeon are always at least Uncommon.">${craftOdds(stnOf(trade)).map((w,q)=>w?`<span style="color:${RAR[q+1][1]}">${RAR[q+1][2]} <b>${w}%</b></span>`:'').join('')}</span></div>`;
  return h;
