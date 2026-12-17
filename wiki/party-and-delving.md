@@ -27,6 +27,8 @@ If the whole party dies, Sister Maren brings back the one who led them down.
 | **Recall** | Brings the party home now |
 | **Auto progress** | Raises the target floor by itself when the party is ready |
 
+While the party is below, a card under the floor shows what they are doing: heading down, exploring (and how much of the floor they have seen), hunting with the time left before they come home, or heading home and why. It also shows their health, how full their packs are, and the potions and heals they have left.
+
 ## What happens on a delve
 
 1. Each person takes as many potions as their [belt](supplies.md#potion-belts) holds, strongest first.

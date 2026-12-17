@@ -39,6 +39,7 @@ main{display:grid;grid-template-columns:min(calc((100dvh - 58px)*.92),42vw) minm
 #party{background:#140809;border-left:3px solid #000;display:flex;flex-direction:column;gap:6px;padding:8px;overflow:auto;min-height:0}
 #party h2{font-size:17px;margin:2px 2px 2px;display:flex;justify-content:space-between}
 .dock{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#1d0d0e;border-top:2px solid #ffffff24;display:flex;flex-direction:column;gap:6px;flex:none;z-index:2}
+.runc{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border:1px solid #ffffff1f;border-radius:7px;background:#0b040599;font-size:13px}.runc>b{font-size:14px}.runc .fightn{color:var(--bad);font-weight:700}.runb{display:block;height:5px;border-radius:3px;background:#ffffff1a;overflow:hidden}.runb b{display:block;height:100%;background:var(--gold)}.runs{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--dim)}.runs b{color:var(--ink)}
 .dock .step{justify-content:space-between}.dock .step .flb{font-size:18px}.dock .dact button{flex:1 1 auto}.dock .dact .go{flex-basis:100%}
 .pf{display:grid;grid-template-columns:28px 44px minmax(0,1fr);gap:4px 8px;align-items:center;text-align:left;padding:6px;border:2px solid #ffffff1a;border-radius:8px;background:#ffffff0a;flex:none}
 .pf .kit{grid-row:1/4;display:flex;flex-direction:column;gap:3px;align-self:start}
@@ -4007,12 +4008,32 @@ function statusText(a){
  return `B${a.floor} · ${a.act||'exploring'}`;
 }
 // floor stepper, send/recall/stay and auto progress: used by the Delve popup and the foot of the party list
+// the delve at a glance, under the floor picker: what the party is after, how long until they head home, and how they are holding up
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function runCard(crew){
+ const w=crew.filter(b=>b.status==='dungeon');if(!w.length)return'';
+ const L=w.includes(crew[0])?crew[0]:w[0],fl=getFloor(L.floor),d=fl.d,boss=sealed(fl)&&bossOf(fl);
+ let goal,bar=null,note='';
+ if(L.ret){goal='Heading home';note=cap1(w.map(b=>b.ret).find(x=>x&&x!=='with the party')||'with the rest of the party')}
+ else if(boss&&fights.has(d)){goal=`Fighting the ${boss.n}`;note=`B${d} guardian`}
+ else if(L.floor<L.target&&!boss){goal=`Heading down to B${L.target}`;note=fl.seen[fl.down.y*W+fl.down.x]?`Making for the stairs on B${d}`:`Looking for the stairs on B${d}`}
+ else{
+  let all=0,seen=0;for(let n=0;n<W*H;n++)if(fl.t[n]){all++;if(fl.seen[n])seen++}
+  const left=L.hunting&&L.huntF===d?huntFor(d)-(S.tick-L.huntAt):null;
+  if(left!=null){goal=`Hunting on B${d}`;bar=Math.max(0,left/huntFor(d));note=`Home in ${mmss(Math.max(0,left)*STEP/1000/(fast?4:1))}, or sooner if packs fill`}
+  else if(boss){goal=`Find the ${boss.n}`;bar=seen/all;note=`B${d} guardian · ${Math.round(seen/all*100)}% explored`}
+  else{goal=`Exploring B${d}`;bar=seen/all;note=`${Math.round(seen/all*100)}% explored${!stays()?', then home':S.prog&&progOk(L,w,deeper(L.target))&&L.floor===L.target?`, then on to B${deeper(L.target)}`:stays()?', then a hunt':''}`}
+ }
+ const hp=w.reduce((s,b)=>s+b.hp,0)/w.reduce((s,b)=>s+b.maxhp,0),heals=w.filter(b=>CL[b.cls].heal).reduce((s,b)=>s+healsLeft(b),0);
+ const st=[[`${Math.round(hp*100)}%`,'health',hp<.5?'var(--bad)':''],[`${w.reduce((s,b)=>s+bagLoad(b),0)}/${w.length*packN()}`,'packed'],[w.reduce((s,b)=>s+pN(b),0),'potions'],...(w.some(b=>CL[b.cls].heal)?[[heals,'heals']]:[])];
+ return `<div class="runc" role="status" title="They come home when every pack is full, when someone is badly hurt with no potions left, or when the hunt is over"><b>${goal}${fights.has(d)&&!boss?' <small class="fightn">· fighting</small>':''}</b>${bar!=null?`<i class="runb"><b style="width:${Math.round(bar*100)}%"></b></i>`:''}<span class="sub">${note}</span><span class="runs">${st.map(([v,n,c])=>`<span><b${c?` style="color:${c}"`:''}>${v}</b> ${n}</span>`).join('')}</span></div>`;
+}
 function delveCtl(a,crew,follow=true){
   const dun=crew.find(x=>x.status==='dungeon'),L=crew.find(x=>x.status==='dungeon'&&x===crew[0])||dun;
   const acts=dun?`${follow?`<button data-act="follow" data-id="${L.id}">${crew.some(x=>x.id===S.focus)?'Following':'Follow'}</button>`:''}<button data-act="recall" data-id="${L.id}" ${crew.every(x=>x.status!=='dungeon'||x.ret)?'disabled':''} title="Come home now">Recall</button>`
    :crew.some(x=>x.status==='leaving')?`<button data-act="cancel" data-id="${a.id}">Stay</button>`
    :`<button class="go" data-act="send" data-id="${a.id}">${crew.length>1?'Send party down':'Send down'}</button>`;
-  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><button class="flb" data-act="floors" data-id="${a.id}" aria-haspopup="dialog" aria-label="Floor B${a.target}. Choose a floor" title="Choose a floor">B${a.target}<i aria-hidden="true">▾</i></button><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div><div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough"><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>${S.prog?`<button class="progb sub2" role="checkbox" aria-checked="${!S.noStop}" data-act="gstop" title="On: the party waits on the floor before a guardian, and takes the waystone past one you have beaten. Off: they go on to fight guardians by themselves once their average level is high enough"><i aria-hidden="true">${S.noStop?'':'✓'}</i><span>Stop before guardians</span></button>`:''}`;
+  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><button class="flb" data-act="floors" data-id="${a.id}" aria-haspopup="dialog" aria-label="Floor B${a.target}. Choose a floor" title="Choose a floor">B${a.target}<i aria-hidden="true">▾</i></button><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div>${follow?'':runCard(crew)}<div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough"><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>${S.prog?`<button class="progb sub2" role="checkbox" aria-checked="${!S.noStop}" data-act="gstop" title="On: the party waits on the floor before a guardian, and takes the waystone past one you have beaten. Off: they go on to fight guardians by themselves once their average level is high enough"><i aria-hidden="true">${S.noStop?'':'✓'}</i><span>Stop before guardians</span></button>`:''}`;
 }
 function rosterHTML(){
  // the party panel shows health, gear and abilities; this tab is just for giving orders
