@@ -4026,8 +4026,8 @@ function runCard(crew){
   else if(boss){goal=`Searching for the ${boss.n}`;bar=seen/all;note=`${Math.round(seen/all*100)}% explored`}
   else{goal=`Exploring B${d}`;bar=seen/all;note=`${Math.round(seen/all*100)}% explored`}
  }
- const hp=w.reduce((s,b)=>s+b.hp,0)/w.reduce((s,b)=>s+b.maxhp,0),heals=w.filter(b=>CL[b.cls].heal).reduce((s,b)=>s+healsLeft(b),0);
- const st=[[`${Math.round(hp*100)}%`,'health',hp<.5?'var(--bad)':''],[`${w.reduce((s,b)=>s+bagLoad(b),0)}/${w.length*packN()}`,'packed'],[w.reduce((s,b)=>s+pN(b),0),'potions'],...(w.some(b=>CL[b.cls].heal)?[[heals,'heals']]:[])];
+ const hp=w.reduce((s,b)=>s+b.hp,0)/w.reduce((s,b)=>s+b.maxhp,0);
+ const st=[[`${Math.round(hp*100)}%`,'health',hp<.5?'var(--bad)':''],[`${w.reduce((s,b)=>s+bagLoad(b),0)}/${w.length*packN()}`,'packed'],[w.reduce((s,b)=>s+pN(b),0),'potions']];
  return `<div class="runc" role="status" title="They come home when every pack is full, when someone is badly hurt with no potions left, or when the hunt is over"><b>${goal}${fights.has(d)&&!boss?' <small class="fightn">· fighting</small>':''}</b>${bar!=null?`<i class="runb"><b style="width:${Math.round(bar*100)}%"></b></i>`:''}${note?`<span class="sub">${note}</span>`:''}${hold?`<span class="runh">${hold}</span>`:''}<span class="runs">${st.map(([v,n,c])=>`<span><b${c?` style="color:${c}"`:''}>${v}</b> ${n}</span>`).join('')}</span></div>`;
 }
 function delveCtl(a,crew,follow=true){
