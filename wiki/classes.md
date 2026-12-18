@@ -1,6 +1,6 @@
 # Classes and abilities
 
-There are five classes from the start, and a sixth, the [Druid](#druid), once you [free Sorrel](guardians.md#captives) from the guardian of B20. Each has **two specializations**, also called paths, and you can switch between them whenever that person is at the inn. Switching changes their four abilities and nothing else: health, attack, armour, range, speed and ordinary attacks belong to the class. They use their abilities by themselves, following the [tactics](#tactics) you set.
+There are five classes from the start. A sixth, the [Druid](#druid), joins once you [free Sorrel](guardians.md#captives) from the guardian of B20, and a seventh, the [Bard](#bard), once you free Ondine from the guardian of B30. Each has **two specializations**, also called paths, and you can switch between them whenever that person is at the inn. Switching changes their four abilities and nothing else: health, attack, armour, range, speed and ordinary attacks belong to the class. They use their abilities by themselves, following the [tactics](#tactics) you set.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Class | Role | Health | Attack | Defence | Range | Sight |
 | :-: | --- | --- | --: | --: | --: | --: | --: |
@@ -10,6 +10,7 @@ There are five classes from the start, and a sixth, the [Druid](#druid), once yo
 | <img src="img/class-cleric.png" width="32" alt=""> | [Cleric](#cleric) | Healer | 26 | 4 | 2 | 4 | 6 |
 | <img src="img/class-ranger.png" width="32" alt=""> | [Ranger](#ranger) | Ranged | 22 | 5 | 1 | 7 | 8 |
 | <img src="img/class-druid.png" width="32" alt=""> | [Druid](#druid) | Healer or tank | 26 | 5 | 2 | 4 | 7 |
+| <img src="img/class-bard.png" width="32" alt=""> | [Bard](#bard) | Support or control | 22 | 4 | 1 | 4 | 7 |
 
 Those are level 1 stats, before gear. Range and sight are in tiles. See [Levels, traits and hiring](adventurers.md) for how stats grow.
 
@@ -241,6 +242,54 @@ A bear at the front, drawing monsters away from everyone else. Health 660 and ar
 
 Monsters attack a Shapeshifter over anyone up to 2.5 tiles closer.
 
+## Bard
+
+<img src="img/class-bard.png" width="48" alt="">
+
+**Support or control, by path.** Only on the recruiting board once [Ondine](the-inn.md#ondine-the-bard) has sent word. A Bard fights from 4 tiles away and plays **one song in every fight**, heard within 5 tiles. You pick the song under Specialization, and can change it at any time. Two Bards playing the same song don't add up: only the stronger counts. Different songs do add up.
+
+| One-handed | Off hand | Two-handed | Armor |
+| --- | --- | --- | --- |
+| Dagger, Wand | Tome | | Leather |
+
+### Warchanter
+
+Makes the party stronger.
+
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
+| :-: | --- | --: | --- | --- | --- |
+| <img src="img/ability-chord.png" width="32" alt=""> | **Ringing Chord** | 1 | A ringing chord that hurts a monster and every monster beside it. | 45% to each | Every 2 seconds |
+| <img src="img/ability-reel.png" width="32" alt=""> | **Quickstep Reel** | 3 | Allies within 5 tiles attack 20% faster. Used once 2 allies within 5 tiles are fighting. | Lasts 4 seconds | Every 8 seconds |
+| <img src="img/ability-anthem.png" width="32" alt=""> | **Anthem of the Deep** | 6 | Allies within 5 tiles recharge their abilities 50% faster, and the song is twice as strong. | Lasts 8 seconds | Charged by allies landing hits while they hear the song |
+| <img src="img/ability-song.png" width="32" alt=""> | **Battle Songs** | 1 | Plays one song to allies within 5 tiles in every fight. | | Passive |
+
+| Song | Allies within 5 tiles |
+| --- | --- |
+| **Hymn of Steel** | Deal 8% more damage |
+| **Marching Song** | Attack 10% faster |
+| **Ballad of Stone** | Take 8% less damage |
+
+A Warchanter starts on Hymn of Steel.
+
+### Dirgesinger
+
+Weakens monsters, and silences the dangerous ones.
+
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
+| :-: | --- | --: | --- | --- | --- |
+| <img src="img/ability-sour.png" width="32" alt=""> | **Sour Note** | 1 | A jarring note that hurts a monster and lowers its armour by 20%. | 55%, lasts 4 seconds | Every 2 seconds |
+| <img src="img/ability-hush.png" width="32" alt=""> | **Hush** | 3 | **Interrupts** a monster up to 6 tiles away and silences it, so it can't use its moves. A guardian is silenced for half as long. | 80%, lasts 3 seconds | Every 7 seconds |
+| <img src="img/ability-lullaby.png" width="32" alt=""> | **Lullaby** | 6 | Every monster in a wide circle falls asleep. The first hit wakes it, for double damage. A guardian attacks 40% slower instead. | Lasts 5 seconds | Charged by hits on monsters that hear the song |
+| <img src="img/ability-dirge.png" width="32" alt=""> | **Dirges** | 1 | Plays one song to monsters within 5 tiles in every fight. | | Passive |
+
+| Song | Monsters within 5 tiles |
+| --- | --- |
+| **Elegy** | Deal 8% less damage |
+| **Drone** | Attack 10% slower |
+| **Discord** | Take 8% more damage |
+
+A Dirgesinger starts on Elegy. The battle report shows the extra damage from Hymn of Steel and Discord under the Bard, and the damage Ballad of Stone and Elegy took off under each person as "prevented".
+
 ## Tactics
 
 Open someone's character sheet and choose **Specialization**. It shows what each ability does in numbers, for that person in the gear they have on, as you would see them in a fight before the monster's armour. The percentage after a damage number is its share of their attack, including the ability's rank. Each tactic sits under the ability it controls.
@@ -252,13 +301,14 @@ You can change tactics at any time, even in the middle of a fight, and each path
 | **Who to attack** | Whatever is closest · The weakest monster · Healers and shooters first · Whoever threatens the back line · The biggest monster |
 | **When to use their ultimate** | As soon as it is ready · When it matters, such as a crowd or a friend in trouble · Save for brutes and guardians |
 | **When to use an interrupting ability** | As soon as it is ready · Hold it to interrupt or shatter |
+| **Which song to play** (Bards) | Three songs for each path. See [Bard](#bard) |
 
 Rangers and Rogues start on "Healers and shooters first". Everyone else starts on "Whatever is closest".
 
 ## Putting a party together
 
 - **Warrior, Cleric, and people who hit hard** is the classic team. Everyone starts with the first two.
-- **Bring someone who interrupts.** Guardian, Assassin, Scoundrel, Marksman, Beastmaster, Inquisitor and Grovewarden all can.
+- **Bring someone who interrupts.** Guardian, Assassin, Scoundrel, Marksman, Beastmaster, Inquisitor, Grovewarden and Dirgesinger all can.
 - **A Frost Mage beside someone with a heavy blow** freezes monsters for the other to [shatter](combat.md#combinations).
 - **Guardian and Lightbringer** keep people alive. **Berserker and Inquisitor** deal more damage and heal from it.
 - **A Rogue** pays off everywhere: they disarm traps and bring home more gold.
