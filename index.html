@@ -463,7 +463,7 @@ const HERO={
  Bonecaller:{id:'grave',cls:'Bonecaller',path:'Gravecaller',role:'Summoner',c:'#7affc8',...BODY.Bonecaller,
   quick:{id:'bdart',ic:'bonedart',n:'Bone Dart',cd:2,m:.55,d:'A shard of bone thrown at a monster.'},
   skill:{id:'raise',ic:'raise',n:'Raise',cd:7,T:10,n2:3,d:'Raises 3 skeletons from fallen monsters for 10 seconds.'},
-  ult:{id:'legion',ic:'legion',n:'Legion',T:12,d:'Raises a skeleton from every fallen monster in the fight, for 12 seconds.',by:'monsters dying nearby'},
+  ult:{id:'legion',ic:'legion',n:'Legion',T:12,d:'Raises a skeleton from every fallen monster in the fight, up to 10, for 12 seconds.',by:'monsters dying nearby'},
   pas:{id:'grave',ic:'harvest',n:'Grave Harvest',ch:.4,max:4,d:'A monster slain within 5 tiles has a 40% chance to rise as a skeleton for 10 seconds, up to 4 at once.'}},
  Bard:{id:'warchant',cls:'Bard',path:'Warchanter',role:'Support',c:'#ffb84a',...BODY.Bard,song:'hymn',songs:['hymn','march','stone'],
   quick:{id:'chord',ic:'chord',n:'Ringing Chord',cd:2,m:.45,d:'A ringing chord that hurts a monster and every monster beside it.'},
@@ -2299,10 +2299,10 @@ function sendForDruids(){if(!hasMet('druid')||S.druids)return;S.druids=1;const a
  log(`❦ Sorrel sends word into the woods. ${a.name}, a druid, has already pinned a note to the recruiting board, and more will follow.`,'fest','i');sfx('level');dirty=true;save()}
 // one path on a card: its abilities, its passive, and a Bard's songs
 function pathCard(k){
- const ab=b=>`<span style="display:inline-flex;align-items:center;gap:5px"><img src="${url(abIcon(b.ic))}" alt="" style="width:20px;height:20px;image-rendering:pixelated">${b.n}</span>`;
+ const ab=(b,i)=>`<span data-tip="kp:${k.id}:${i}" style="display:inline-flex;align-items:center;gap:5px;cursor:help"><img src="${url(abIcon(b.ic))}" alt="" style="width:20px;height:20px;image-rendering:pixelated">${b.n}</span>`;
  return `<div class="drow"><img class="ic" src="${url(abIcon(k.ult.ic))}" alt=""><span style="flex:1 1 0;min-width:0"><b style="color:${k.c}">${k.path}</b> <small class="sub">${k.role}</small>
   <span style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:5px 0">${[k.quick,k.skill,k.ult].map(ab).join('')}</span>
-  <span class="sub" style="display:flex;gap:5px;align-items:flex-start"><img src="${url(abIcon(k.pas.ic))}" alt="" style="width:20px;height:20px;image-rendering:pixelated;flex:none"><span><b>${k.pas.n}</b>, always on. ${k.songs?'Plays one song to '+(ENG.SONG[k.song].w?'allies':'monsters')+' within 5 tiles: '+k.songs.map(g=>`<b>${ENG.SONG[g].n}</b> (${ENG.SONG[g].d.replace(/^(Allies|Monsters) within 5 tiles /,'').replace(/\.$/,'')})`).join(', ')+'.':k.pas.d}</span></span></span></div>`;
+  <span class="sub" data-tip="kp:${k.id}:3" style="display:flex;gap:5px;align-items:flex-start;cursor:help"><img src="${url(abIcon(k.pas.ic))}" alt="" style="width:20px;height:20px;image-rendering:pixelated;flex:none"><span><b>${k.pas.n}</b>, always on. ${k.songs?'Plays one song to '+(ENG.SONG[k.song].w?'allies':'monsters')+' within 5 tiles: '+k.songs.map(g=>`<b>${ENG.SONG[g].n}</b> (${ENG.SONG[g].d.replace(/^(Allies|Monsters) within 5 tiles /,'').replace(/\.$/,'')})`).join(', ')+'.':k.pas.d}</span></span></span></div>`;
 }
 function druidHTML(){
  if(!hasMet('druid'))return '<p>The table on the right is empty.</p>';
@@ -5377,6 +5377,8 @@ function tipHTML(key){
  const[k,x,y]=key.split(':');
  if(k==='meal')return tipMeal();
  if(k==='stone')return S.stone?tipHead('homestone','Homeward stone','#e8a0ff',stoneReady()?'Ready':`Ready in ${stoneWait()}`)+`<div>Teleports the party home once they turn back and no monsters are near.</div><div class="tps">${cap1(recharge(stoneDays()))}.</div>`:'';
+ if(k==='kp'){const K=ENG.KIT[x],b=K&&[K.quick,K.skill,K.ult,K.pas][+y];if(!b)return '';const i=+y;
+  return tipHead(abIcon(b.ic),b.n,K.c,i===3?'Passive':i===2?'Ultimate':`Every ${b.cd}s`)+`<div>${b.d}</div>`+(i===3&&K.songs?`<div class="tps">Songs: ${K.songs.map(g=>ENG.SONG[g].n).join(', ')}.</div>`:'')+(i===2?`<div class="tps">Charged by ${b.by}.</div>`:'')+`<div class="tps">${K.path} · from level ${[1,3,6,1][i]}</div>`}
  if(k==='c'){const p=PAT(x);return p?tipCraft(p):''}
  if(k==='m'){const m=MATS[x];return m?tipHead(itemKey(x),cap1(m.n),m.c,`You have ${S.mats[x]||0}`)+`<div>${MATUSE[m.r||x]||''}</div><div class="tps">Found in ${matWhere(x)}.</div>`:''}
  if(k==='potion'){const p=POTS[x];return tipHead(itemKey('potion',p.c),p.n,p.c,`You have ${S.pots[x]}`)+`<div>Heals <b>${p.h}</b> health.</div>`}
