@@ -2215,10 +2215,13 @@ function sendForDruids(){if(!hasMet('druid')||S.druids)return;S.druids=1;const a
  log(`❦ Sorrel sends word into the woods. ${a.name}, a druid, has already pinned a note to the recruiting board, and more will follow.`,'fest','i');sfx('level');dirty=true;save()}
 function druidHTML(){
  if(!hasMet('druid'))return '<p>The table on the right is empty.</p>';
- const C=HERO.Druid,A=ALT.Druid,li=k=>`<li><b style="color:${k.c}">${k.path}</b> <small>${k.role}</small><br><span class="sub">${k.quick.n}, ${k.skill.n} and ${k.ult.n}. ${k.pas.n}: ${k.pas.d}</span></li>`;
+ const ab=b=>`<span style="display:inline-flex;align-items:center;gap:5px"><img src="${url(abIcon(b.ic))}" alt="" style="width:20px;height:20px;image-rendering:pixelated">${b.n}</span>`;
+ const card=k=>`<div class="drow"><img class="ic" src="${url(abIcon(k.ult.ic))}" alt=""><span style="flex:1 1 0;min-width:0"><b style="color:${k.c}">${k.path}</b> <small class="sub">${k.role}</small>
+  <span style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:5px 0">${[k.quick,k.skill,k.ult].map(ab).join('')}</span>
+  <span class="sub" style="display:flex;gap:5px;align-items:flex-start"><img src="${url(abIcon(k.pas.ic))}" alt="" style="width:20px;height:20px;image-rendering:pixelated;flex:none"><span><b>${k.pas.n}</b>, always on. ${k.pas.d}</span></span></span></div>`;
  return `<p class="sub">Sorrel was held by the guardian of B20 until your party freed her. Druids heal from range, or take the shape of a bear to hold the front. They wear leather and fight with staves and spears.</p>
- <h3 class="ih">The two paths</h3><ul class="list">${li(C)}${li(A)}</ul>
- ${S.druids?`<p>Druids now answer the recruiting board, alongside everyone else.</p>`:`<div class="row"><button class="go" data-act="druids">Send word to the druids</button></div><p class="sub">From then on, druids can turn up on the recruiting board. One answers straight away.</p>`}`;
+ <h3 class="ih">The two paths</h3><div class="drows">${card(HERO.Druid)}${card(ALT.Druid)}</div>
+ ${S.druids?`<p>Druids now answer the recruiting board, alongside everyone else.</p>`:`<p class="sub">Once she sends word, druids can turn up on the recruiting board. One answers straight away.</p><div class="row"><button class="go" data-act="druids">Send word to the druids</button></div>`}`;
 }
 function soulHTML(){
  if(!hasMet('soul'))return '<p>Nobody stands by the far wall.</p>';
