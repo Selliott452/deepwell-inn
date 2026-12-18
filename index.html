@@ -2046,11 +2046,12 @@ function sfx(k,f){
 // background music: fetched only if music is on. Most browsers allow it to start only after a click or key press.
 // The inn's track opens very quietly, so the first time it starts SKIP seconds in, where it can be heard; repeats play it whole
 // Each track has two players that take turns: the next one fades in under the last seconds of the one before, so there is no gap where it starts over.
-// While the party is in the Crystal Caverns its own track takes over: one fades out as the other fades in, and back again when they leave
+// Some zones have their own track, which takes over while the party is there: one fades out as the other fades in, and back again when they leave
 {const el=id=>document.getElementById(id),put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},OVER=7,IN=3,OUT=5,SKIP=8,SWAP=4000;
  const mkT=(src,w)=>({w,pl:[0,1].map(()=>{const au=new Audio(src);au.preload='none';return{au,g:null}}),cur:0});
- const T=[mkT('music/deepwell-inn.mp3',1),mkT('music/hope.mp3',0)],pl=T.flatMap(t=>t.pl);let clock=0,last=0;
- const want=()=>{const w=typeof partyOf==='function'&&S&&partyOf(1).filter(b=>b.status==='dungeon');return w&&w.length&&zoneOf(w[0].floor)===6?1:0};   // which track: 1 for the Crystal Caverns
+ const T=[mkT('music/deepwell-inn.mp3',1),mkT('music/hope.mp3',0),mkT('music/ominous.mp3',0)],pl=T.flatMap(t=>t.pl);let clock=0,last=0;
+ const ZMUS={6:1,3:2};   // zone: track. The Ossuary and the Crystal Caverns
+ const want=()=>{const w=typeof partyOf==='function'&&S&&partyOf(1).filter(b=>b.status==='dungeon');return w&&w.length&&ZMUS[zoneOf(w[0].floor)]||0};   // which track: the zone's own, or the inn's
  let on=!muted,touched=false;try{const m=localStorage.getItem('deepwell-music');if(m)on=m==='1'}catch(e){}   // someone who plays with sound off starts with music off too
  T[0].pl[0].au.currentTime=SKIP;if(on)T[0].pl[0].au.preload='auto';let born=0;T[0].pl[0].au.addEventListener('playing',()=>born=performance.now(),{once:true});
  const probe=T[0].pl[1].au;probe.volume=.5;const fixed=probe.volume!==.5;   // iPhones ignore the volume of a file, so there the music goes through the synthesizer's mixer

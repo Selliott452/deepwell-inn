@@ -50,7 +50,7 @@ The bar shows the day, your gold and your deepest floor, with these controls:
 - **Pause** or **Play**
 - The **gear** at the top right, which opens the settings:
   - **Sound effects** on or off
-  - **Music** on or off. It starts as the page loads if your browser allows that, or else at your first click, and stops while the game is in a background tab. While the party is in the Crystal Caverns, the music changes to their own track and changes back when they leave
+  - **Music** on or off. It starts as the page loads if your browser allows that, or else at your first click, and stops while the game is in a background tab. While the party is in the Ossuary or the Crystal Caverns, the music changes to that zone's own track and changes back when they leave
   - **Volume**, which opens a slider each for the sound effects and the music
   - **Export save** and **Import save**, for [moving or backing up your inn](#saving)
   - **New game**, which asks first and then erases your inn for good
