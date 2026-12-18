@@ -29,7 +29,7 @@ You run an inn above a hundred-floor dungeon. You build beds, hire adventurers, 
 | Page | What it covers |
 | --- | --- |
 | [The party and delving](party-and-delving.md) | Orders, hunting, Auto progress, what makes a party turn back, and what they carry |
-| [Classes and abilities](classes.md) | The seven classes, their two paths each, every ability, and tactics |
+| [Classes and abilities](classes.md) | The eight classes, their two paths each, every ability, and tactics |
 | [Levels, traits and hiring](adventurers.md) | Stats, experience, personality traits and the recruiting board |
 | [Combat](combat.md) | What to watch for, how damage and defence work, the battle report, and every status effect |
 

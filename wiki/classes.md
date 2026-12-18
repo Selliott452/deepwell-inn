@@ -1,6 +1,6 @@
 # Classes and abilities
 
-There are five classes from the start. A sixth, the [Druid](#druid), joins once you [free Sorrel](guardians.md#captives) from the guardian of B20, and a seventh, the [Bard](#bard), once you free Ondine from the guardian of B30. Each has **two specializations**, also called paths, and you can switch between them whenever that person is at the inn. Switching changes their four abilities and nothing else: health, attack, armour, range, speed and ordinary attacks belong to the class. They use their abilities by themselves, following the [tactics](#tactics) you set.
+There are five classes from the start. A sixth, the [Druid](#druid), joins once you [free Sorrel](guardians.md#captives) from the guardian of B20, a seventh, the [Bard](#bard), once you free Ondine from the guardian of B30, and an eighth, the [Bonecaller](#bonecaller), once you free Morrow from the guardian of B40. Each has **two specializations**, also called paths, and you can switch between them whenever that person is at the inn. Switching changes their four abilities and nothing else: health, attack, armour, range, speed and ordinary attacks belong to the class. They use their abilities by themselves, following the [tactics](#tactics) you set.
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Class | Role | Health | Attack | Defence | Range | Sight |
 | :-: | --- | --- | --: | --: | --: | --: | --: |
@@ -11,6 +11,7 @@ There are five classes from the start. A sixth, the [Druid](#druid), joins once 
 | <img src="img/class-ranger.png" width="32" alt=""> | [Ranger](#ranger) | Ranged | 22 | 5 | 1 | 7 | 8 |
 | <img src="img/class-druid.png" width="32" alt=""> | [Druid](#druid) | Healer or tank | 26 | 5 | 2 | 4 | 7 |
 | <img src="img/class-bard.png" width="32" alt=""> | [Bard](#bard) | Support or control | 22 | 4 | 1 | 4 | 7 |
+| <img src="img/class-bonecaller.png" width="32" alt=""> | [Bonecaller](#bonecaller) | Summoner or drain | 20 | 5 | 1 | 4 | 7 |
 
 Those are level 1 stats, before gear. Range and sight are in tiles. See [Levels, traits and hiring](adventurers.md) for how stats grow.
 
@@ -289,6 +290,40 @@ Weakens monsters, and silences the dangerous ones.
 | **Discord** | Take 8% more damage |
 
 A Dirgesinger starts on Elegy. The battle report shows the extra damage from Hymn of Steel and Discord under the Bard, and the damage Ballad of Stone and Elegy took off under each person as "prevented".
+
+## Bonecaller
+
+<img src="img/class-bonecaller.png" width="48" alt="">
+
+**Summoner or drain, by path.** Only on the recruiting board once [Morrow](the-inn.md#morrow-the-bonecaller) has sent word. A Bonecaller fights from 4 tiles away.
+
+| One-handed | Off hand | Two-handed | Armor |
+| --- | --- | --- | --- |
+| Wand | Tome | Staff | Cloth |
+
+### Gravecaller
+
+Raises skeletons where monsters fell. The more that fall, the more it has to work with. Each spot can only be raised once, by anyone: a skeleton raised from the Barrow King's fallen helpers is one his Grave call can't bring back.
+
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
+| :-: | --- | --: | --- | --- | --- |
+| <img src="img/ability-bonedart.png" width="32" alt=""> | **Bone Dart** | 1 | A shard of bone thrown at a monster. | 55% | Every 2 seconds |
+| <img src="img/ability-raise.png" width="32" alt=""> | **Raise** | 3 | Raises 3 skeletons from fallen monsters, nearest the target first. Used once a monster has fallen. | Lasts 10 seconds | Every 7 seconds |
+| <img src="img/ability-legion.png" width="32" alt=""> | **Legion** | 6 | Raises a skeleton from every fallen monster in the fight, up to 10. | Lasts 12 seconds | Charged by monsters dying within 5 tiles |
+| <img src="img/ability-harvest.png" width="32" alt=""> | **Grave Harvest** | 1 | A monster slain within 5 tiles has a 40% chance to rise as a skeleton for 10 seconds, up to 4 at once. | | Passive |
+
+A skeleton's health and damage grow with the Bonecaller's, like a Beastmaster's wolf. Monsters attack skeletons like anyone else, so they also soak up hits.
+
+### Bloodbinder
+
+Drains life to keep itself and everyone else standing.
+
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Ability | Level | What it does | Power | Ready |
+| :-: | --- | --: | --- | --- | --- |
+| <img src="img/ability-siphon.png" width="32" alt=""> | **Siphon** | 1 | Drains a monster, healing the Bonecaller for half the damage. | 60% | Every 2 seconds |
+| <img src="img/ability-pact.png" width="32" alt=""> | **Blood Pact** | 3 | Pays 15% of its own health to heal the worst hurt ally for three times as much. Used on an ally below 70% health, only while the Bonecaller is above 50%. | Heals 45% of the Bonecaller's health | Every 6 seconds |
+| <img src="img/ability-tide.png" width="32" alt=""> | **Crimson Tide** | 6 | Each second, drains every monster within 4 tiles, and every ally heals for 30% of the damage. | 90% to each, lasts 6 seconds | Charged by dealing damage |
+| <img src="img/ability-thick.png" width="32" alt=""> | **Thick Blood** | 1 | Below 35% health, takes 20% less damage. | | Passive |
 
 ## Tactics
 

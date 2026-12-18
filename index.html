@@ -406,6 +406,7 @@ const CL={
  Cleric:{c:'#ffe27a',hp:26,atk:4,def:2,range:1,spd:10,vis:6,heal:1,role:'Healer',own:[`Between fights, heals anyone below 70% health, ${HEALS.base} times a delve`]},
  Ranger:{c:'#4fe0b0',hp:22,atk:5,def:1,range:6,spd:10,vis:8,role:'Ranged',own:['Attacks from long range and spots monsters early']},
  Druid:{c:'#7ad04a',hp:26,atk:5,def:2,range:4,spd:10,vis:7,role:'Healer or tank',own:['Heals from range, or turns into a bear to hold the front, by path']},
+ Bonecaller:{c:'#7affc8',hp:20,atk:5,def:1,range:4,spd:10,vis:7,role:'Summoner or drain',own:['Raises skeletons from fallen monsters, or drains life to heal, by path']},
  Bard:{c:'#e07ab8',hp:22,atk:4,def:1,range:4,spd:10,vis:7,role:'Support or control',own:['Plays one song in every fight that strengthens allies or weakens monsters within 5 tiles, by path']},
 };
 // ---------- the fight engine ----------
@@ -422,6 +423,7 @@ const BODY={
  Ranger:{hp:390,pow:40,arm:18,crit:.11,spd:1.15,range:7,dodge:.85,basic:{n:'Arrow',m:.55}},
  Rogue:{hp:410,pow:32,arm:18,crit:.15,spd:.8,range:1,dodge:.95,front:1,basic:{n:'Stab',m:.47}},
  Druid:{hp:430,pow:33,arm:25,crit:.07,spd:1.35,range:4,dodge:.8,basic:{n:'Thorn',m:.58,c:'#8ae05a'}},
+ Bonecaller:{hp:380,pow:32,arm:15,crit:.07,spd:1.3,range:4,dodge:.8,basic:{n:'Grave bolt',m:.58,c:'#7affc8'}},
  Bard:{hp:400,pow:26,arm:20,crit:.07,spd:1.3,range:4,dodge:.85,basic:{n:'Note',m:.6,c:'#f0a8ff'}}};
 // who the heroes are: the first path of each class
 // a Bard plays one song in every fight, heard within 5 tiles. w: allies hear it, or monsters. Two of the same song don't add up; different songs do
@@ -458,6 +460,11 @@ const HERO={
   skill:{id:'tangle',ic:'tangle',n:'Entangle',cd:7,m:.8,r:1,reach:5,intr:1,d:'Vines root a group in place for 3 seconds and interrupt them.'},
   ult:{id:'grow',ic:'growth',n:'Wild Growth',heal:.95,d:'For 6 seconds, every ally heals a little each second.',by:'healing'},
   pas:{id:'grove',ic:'bloom',n:'Lifebloom',d:'Each heal from the druid heals another 40% of its total over the next 3 seconds.'}},
+ Bonecaller:{id:'grave',cls:'Bonecaller',path:'Gravecaller',role:'Summoner',c:'#7affc8',...BODY.Bonecaller,
+  quick:{id:'bdart',ic:'bonedart',n:'Bone Dart',cd:2,m:.55,d:'A shard of bone thrown at a monster.'},
+  skill:{id:'raise',ic:'raise',n:'Raise',cd:7,T:10,n2:3,d:'Raises 3 skeletons from fallen monsters for 10 seconds.'},
+  ult:{id:'legion',ic:'legion',n:'Legion',T:12,d:'Raises a skeleton from every fallen monster in the fight, for 12 seconds.',by:'monsters dying nearby'},
+  pas:{id:'grave',ic:'harvest',n:'Grave Harvest',ch:.4,max:4,d:'A monster slain within 5 tiles has a 40% chance to rise as a skeleton for 10 seconds, up to 4 at once.'}},
  Bard:{id:'warchant',cls:'Bard',path:'Warchanter',role:'Support',c:'#ffb84a',...BODY.Bard,song:'hymn',songs:['hymn','march','stone'],
   quick:{id:'chord',ic:'chord',n:'Ringing Chord',cd:2,m:.45,d:'A ringing chord that hurts a monster and every monster beside it.'},
   skill:{id:'reel',ic:'reel',n:'Quickstep Reel',cd:8,T:4,v:.2,d:'For 4 seconds, allies within 5 tiles attack 20% faster.'},
@@ -466,6 +473,11 @@ const HERO={
 };
 // the second path of each class
 const ALT={
+ Bonecaller:{id:'blood',cls:'Bonecaller',path:'Bloodbinder',role:'Life drain',c:'#ff5a6a',...BODY.Bonecaller,
+  quick:{id:'siphon',ic:'siphon',n:'Siphon',cd:2,m:.6,leech:.5,d:'Drains a monster, healing the Bonecaller for half the damage.'},
+  skill:{id:'pact',ic:'pact',n:'Blood Pact',cd:6,cost:.15,heal:3,d:'Pays 15% of its own health to heal the worst hurt ally for three times as much. Only above half health.'},
+  ult:{id:'tide',ic:'tide',n:'Crimson Tide',T:6,r:4,m:.9,share:.3,d:'For 6 seconds, drains every monster within 4 tiles each second, and every ally heals for 30% of the damage.',by:'dealing damage'},
+  pas:{id:'blood',ic:'thick',n:'Thick Blood',d:'Below 35% health, takes 20% less damage.'}},
  Bard:{id:'dirge',cls:'Bard',path:'Dirgesinger',role:'Control',c:'#b07aff',...BODY.Bard,song:'elegy',songs:['elegy','drone','discord'],
   quick:{id:'sour',ic:'sour',n:'Sour Note',cd:2,m:.55,d:'A jarring note that hurts a monster and lowers its armour by 20% for 4 seconds.'},
   skill:{id:'hushs',ic:'hush',n:'Hush',cd:7,m:.8,reach:6,intr:1,far:1,T:3,d:'Interrupts a monster and silences it for 3 seconds, so it cannot use its moves. A guardian is silenced for half as long.'},
@@ -503,7 +515,8 @@ const ALT={
   pas:{id:'shifter',ic:'hide',n:'Thick Hide',back:.35,d:'35% of each hit taken comes back as health over the next few seconds.'}},
 };
 const WOLF={id:'wolf',cls:'Wolf',path:'Wolf',role:'Companion',hold:1,c:'#c8d8ff',hp:560,arm:25,crit:.1,spd:1,range:1,dodge:.8,front:1,basic:{n:'Wolf bite',m:.8},quick:{id:''},skill:{id:''},ult:{id:'',n:''}};
-const KIT={wolf:WOLF};for(const c in HERO){KIT[HERO[c].id]=HERO[c];KIT[ALT[c].id]=ALT[c]}
+const SKEL={id:'skel',cls:'Skeleton',path:'Skeleton',role:'Servant',hold:1,c:'#e6e0cc',hp:420,arm:15,crit:.05,spd:1.1,range:1,dodge:.5,front:1,pw:1.2,basic:{n:'Bone claw',m:.7},quick:{id:''},skill:{id:''},ult:{id:'',n:''}};
+const KIT={wolf:WOLF,skel:SKEL};for(const c in HERO){KIT[HERO[c].id]=HERO[c];KIT[ALT[c].id]=ALT[c]}
 const kit=h=>KIT[h.path]||HERO[h.cls];
 const FOE={
  swarm:{hp:120,pow:12,arm:0,spd:.9,range:1,mv:.2},
@@ -520,7 +533,7 @@ const PROPS=new Set(['pod','web','image']);   // made by a guardian, and gone wh
 const TARGETS={near:'Whatever is closest',weak:'The weakest monster',cast:'Healers and shooters first',back:'Whoever threatens the back line',big:'The biggest monster'};
 const ULTS={now:'As soon as it is ready',need:'When it matters most',save:'Save for brutes and guardians'};
 const SKILLS={now:'Use it as soon as it is ready',hold:'Hold it to interrupt or shatter'};
-const DEFT={Warrior:{t:'near',u:'need',s:'now'},Cleric:{t:'near',u:'need',s:'now'},Mage:{t:'near',u:'need',s:'now'},Ranger:{t:'cast',u:'need',s:'now'},Rogue:{t:'cast',u:'need',s:'now'},Druid:{t:'near',u:'need',s:'now'},Bard:{t:'near',u:'need',s:'now'}};
+const DEFT={Warrior:{t:'near',u:'need',s:'now'},Cleric:{t:'near',u:'need',s:'now'},Mage:{t:'near',u:'need',s:'now'},Ranger:{t:'cast',u:'need',s:'now'},Rogue:{t:'cast',u:'need',s:'now'},Druid:{t:'near',u:'need',s:'now'},Bard:{t:'near',u:'need',s:'now'},Bonecaller:{t:'near',u:'need',s:'now'}};
 // the usual tactics for a path, where they differ from the class
 const defTac=(c,p)=>({...DEFT[c],...(KIT[p]&&KIT[p].song?{g:KIT[p].song}:{})});
 const songOf=h=>{const K=kit(h);return K.songs&&K.songs.includes(h.tac.g)?h.tac.g:K.song};
@@ -537,6 +550,12 @@ const tally=()=>({casts:{},landed:{},stopped:{},foeHeal:0,froze:0,leaps:0,comb:0
 const record=()=>({dmg:{},heal:{},over:0,taken:{},by:{},cut:0,intr:0,shat:0,dodge:0,brace:0,ults:0,ready:0,down:0,pots:0,recent:[]});
 const foes=F=>F.u.filter(u=>u.side==='m'&&!u.dead),heroes=F=>F.u.filter(u=>u.side==='h'&&!u.dead);
 const isHero=u=>u.side==='h'&&!u.pet,party=F=>F.u.filter(u=>isHero(u)&&!u.dead);
+// a skeleton raised where a monster fell: the spot is used up, so nothing else can raise it
+function addSkel(F,h,g,life,leg){
+ const at=!occupied(F,g.x,g.y)?g:beside(F,g,h)[0];if(!at)return null;F.graves=F.graves.filter(o=>o!==g);const m=Math.round(SKEL.hp*(h.hpow||h.pow)/kit(h).pow);
+ const s=F.add({side:'h',pet:1,temp:1,skel:1,leg:leg?1:0,life,cls:'Skeleton',path:'skel',n:'Skeleton',owner:h,tac:h.tac,max:m,hp:m,pow:h.pow*SKEL.pw,arm:SKEL.arm,crit:SKEL.crit,range:1,spd:SKEL.spd,ult:0,mvS:.2,R:record()},at.x,at.y);
+ emit(F,{k:'blink',u:s,x:s.x,y:s.y});emit(F,{k:'word',u:s,s:'Risen',c:'#7affc8'});return s}
+const skelsOf=(F,h)=>F.u.filter(u=>u.skel&&!u.dead&&u.owner===h&&!u.leg).length;
 const wolfOf=(F,h)=>F.u.find(u=>u.pet&&!u.temp&&u.owner===h);
 function addWolf(F,h,o={}){
  const at=beside(F,h,h).sort((a,b)=>b.x-a.x)[0];if(!at)return null;const m=Math.round(WOLF.hp*(h.hpow||h.pow)/kit(h).pow*(o.temp?.6:1));
@@ -593,6 +612,7 @@ function wound(F,s,t,raw,ab,o={}){if(!(o&&o.dot)){s.run=0;if(dist(s,t)<=1)t.run=
   if(t.web){saved+=d*.5;d*=.5}   // silk softens blows as well
   if(t.bear>0){const k=kit(t).ult.cut;saved+=d*k;d*=1-k;if(t.bearHp>0){const a=Math.min(d-1,t.bearHp);t.bearHp-=a;saved+=a;d-=a}}
   if(F.zones.some(z=>z.k==='sanct'&&inArea(t,z))){saved+=d*.3;d*=.7}
+  if(t.path==='blood'&&t.hp<t.max*.35){saved+=d*.2;d*=.8}
   if(tg&&tg.cut){const k=tg.cut;saved+=d*k;d*=1-k}
  }
  if(t.side==='h')d=F.cfg.harm(F,s,t,d,o);
@@ -614,7 +634,7 @@ const FIRE=new Set(['Burning','Burning ground','Fireball','Scorch']);
 function thaw(F,s,t){t.ice=0;t.cast=null;t.stag=2;F.S.broke++;emit(F,{k:'combo',u:t,s:'ARMOUR BROKEN',c:'#bfe8ff',r:1.5});note(F,{k:'intr',s:`${(s.owner||s).n} breaks the ice armour`,good:1})}
 // what fills each ultimate
 function gain(F,s,crit,o){
- const v={marksman:o.q?2:4.5,assassin:crit?o.q?3:6.5:0,berserker:2.2,inquisitor:3.2,pyro:o.dot?1:1.6,beast:o.tmp?.6:2.6,scoundrel:o.q?1.4:1.2}[s.path];if(v)charge(F,s,v);
+ const v={blood:2,grave:1,marksman:o.q?2:4.5,assassin:crit?o.q?3:6.5:0,berserker:2.2,inquisitor:3.2,pyro:o.dot?1:1.6,beast:o.tmp?.6:2.6,scoundrel:o.q?1.4:1.2}[s.path];if(v)charge(F,s,v);
 }
 function fall(F,t,s){
  if(isHero(t))for(const w of F.u)if(w.owner===t&&!w.dead){w.dead=1;w.hp=0;w.dieT=F.t;emit(F,{k:'gone',u:w})}
@@ -623,12 +643,13 @@ function fall(F,t,s){
  if(t.side==='h'){const by={};for(const[at,k,d]of t.R.recent)if(F.t-at<=4)by[k]=(by[k]||0)+d;t.R.down=F.t;t.R.slay=s.n;t.R.why=Object.entries(by).sort((a,b)=>b[1]-a[1]);note(F,{k:'down',s:`${t.n} falls`,bad:1})}
  else if(PROPS.has(t.k)){if(t.k==='web')F.S.freed++;if(t.k==='image')F.S.imgX++}
  else{if(t.boss)for(const o of F.u)if(PROPS.has(o.k)&&!o.dead)wither(F,o);
-  if(!t.boss&&!t.risen)F.graves.push({k:t.k,x:t.x,y:t.y});
+  if(!t.boss&&!t.risen){const g={k:t.k,x:t.x,y:t.y};F.graves.push(g);
+   for(const b of party(F)){if(b.path!=='grave'||dist(b,t)>5)continue;charge(F,b,9);const P=kit(b).pas;if(skelsOf(F,b)<P.max&&F.rnd()<P.ch&&F.graves.includes(g))addSkel(F,b,g,10)}}
   if(t.boss||t.k==='brute'||t.k==='shaman')note(F,{k:'kill',s:`${t.n} dies`,good:1});if(s.path==='assassin')charge(F,s,14)}
 }
 const wither=(F,o)=>{o.dead=1;o.hp=0;o.dieT=F.t;emit(F,{k:'gone',u:o})};
 // the other heals are a share of damage, which ranks have already raised
-const RKHEAL=new Set(['Mend','Glimmer','Sanctuary','Wrath','Thorn Lash','Wild Growth']);
+const RKHEAL=new Set(['Mend','Glimmer','Sanctuary','Wrath','Thorn Lash','Wild Growth','Blood Pact']);
 function heal(F,s,t,v,ab){if(t.dead)return;if(s.rk&&RKHEAL.has(ab))v*=s.rk[ab]||1;const h=Math.round(v*(.95+F.rnd()*.1)),real=Math.min(h,t.max-t.hp);t.hp+=real;if(real)emit(F,{k:'heal',s,u:t,d:real});
  s.R.heal[ab]=(s.R.heal[ab]||0)+real;s.R.over+=h-real;if(s.path==='light'&&ab!=='Sanctuary'||s.path==='grove'&&ab!=='Wild Growth'&&ab!=='Lifebloom')charge(F,s,real/(s.hpow||s.pow)*5);
  if(s.path==='grove'&&ab!=='Lifebloom'&&h>0)t.bloom={by:s,v:h*.4/3,n:3,T:1}}
@@ -682,6 +703,8 @@ function wantUlt(F,h){
  case'bear':return l.some(m=>dist(h,m)<=3)&&(eager||h.hp<h.max*.6||l.length>=4||l.some(big))?{}:null;
  case'anthem':return party(F).filter(a=>a!==h&&dist(a,h)<=5).length>=2&&(eager||l.length>=4||l.some(big))?{}:null;
  case'lull':{const[best,n]=crowd(ALT.Bard.ult.r);return best&&(eager||n>=3||l.some(big))?{x:best.x,y:best.y}:null}
+ case'legion':return F.graves.length>=(eager?1:3)&&(eager||l.length>=3||l.some(big))?{}:null;
+ case'tide':{const n=l.filter(m=>dist(h,m)<=ALT.Bonecaller.ult.r).length;return n&&(eager||n>=3||l.some(m=>big(m)&&dist(h,m)<=ALT.Bonecaller.ult.r)||hs.some(a=>a.hp<a.max*.5))?{}:null}
  case'jackpot':return l.some(m=>reaches(F,h,m,4))&&(eager||hs.filter(a=>a!==h&&a.cdS>1.5).length>=Math.min(2,hs.length-1)&&(l.length>=3||l.some(big)))?{}:null;
  case'storm':return l.some(m=>reaches(F,h,m,8))&&(eager||l.length>=4||l.some(big))?{}:null;
  case'exec':{const k=l.filter(m=>reaches(F,h,m,9)).sort((a,b)=>b.hp-a.hp),m=u==='now'?k.find(m=>m.id===h.tgt)||k[0]:k.find(m=>m.hp<m.max*.4&&(u==='save'?big(m):m.hp>h.pow*1.5));return m?{m}:null}
@@ -697,6 +720,8 @@ function castUlt(F,h,o){
  if(U.id==='grow'){h.grow=6;h.grT=0}
  if(U.id==='bear'){h.bear=U.T;h.bearHp=Math.round(h.max*U.soak*rk);emit(F,{k:'word',u:h,s:'Bear form',c:'#c8a050'})}
  if(U.id==='rage')h.rage=8*rk;
+ if(U.id==='legion'){emit(F,{k:'area',x:h.x,y:h.y,r:6,c:'#7affc8',big:1});for(const g of F.graves.slice(0,10))addSkel(F,h,g,U.T*rk,1)}
+ if(U.id==='tide'){h.tide=U.T*rk;h.tdT=0}
  if(U.id==='anthem'){h.anth=U.T*rk;emit(F,{k:'area',x:h.x,y:h.y,r:5,c:'#ffb84a',big:1})}
  if(U.id==='lull'){emit(F,{k:'area',x:o.x,y:o.y,r:U.r,c:'#c8a0ff',big:1});for(const m of foes(F))if(inArea(m,{x:o.x,y:o.y,r:U.r})){if(m.boss)m.lull=U.T*rk;else if(!PROPS.has(m.k)){m.sleep=U.T*rk;m.cast=null;emit(F,{k:'word',u:m,s:'Asleep',c:'#c8a0ff'})}}}
  if(U.id==='meteor')F.zones.push({k:'meteor',x:o.x,y:o.y,r:2.2,T:1.1,t:1.1,by:h,n:9});
@@ -711,6 +736,7 @@ function heroTurn(F,h){
  const H=kit(h),l=foes(F);if(!l.length)return;
  if(h.ult>=100)h.R.ready+=DT;
  if(h.wall>0)h.wall-=DT;if(h.rage>0)h.rage-=DT;if(h.anth>0)h.anth-=DT;
+ if(h.tide>0){h.tide-=DT;if((h.tdT-=DT)<=0){h.tdT=1;const U=ALT.Bonecaller.ult;emit(F,{k:'area',x:h.x,y:h.y,r:U.r,c:'#c83a4a'});let s=0;for(const m of l.filter(m=>dist(h,m)<=U.r)){emit(F,{k:'shot',s:m,u:h,c:'#ff5a6a'});s+=wound(F,h,m,h.pow*U.m,U.n,{u:1})}if(s)for(const a of party(F))heal(F,h,a,s*U.share,U.n)}}
  if(h.bear>0&&(h.bear-=DT)<=0)h.bearHp=0;
  if(h.grow>0){h.grow-=DT;if((h.grT-=DT)<=0){h.grT=1;for(const a of heroes(F))heal(F,h,a,(h.hpow||h.pow)*kit(h).ult.heal,'Wild Growth')}}
  if(h.bloom&&(h.bloom.T-=DT)<=0){const b=h.bloom;b.T=1;heal(F,b.by,h,b.v,'Lifebloom');if(--b.n<=0)h.bloom=null}
@@ -738,6 +764,8 @@ function heroTurn(F,h){
   else if(sk.id==='tangle'){let best=null,n=0;for(const m of l)if(reaches(F,h,m,sk.reach)){const k=l.filter(o=>dist(o,m)<=sk.r).length+(castable(m)?3:0)+(m===t?.5:0);if(k>n){n=k;best=m}}
    if(best&&(h.tac.s==='now'||l.some(o=>castable(o)&&dist(o,best)<=sk.r))){h.cdS=sk.cd;h.lock=.35;emit(F,{k:'skill',u:h,s:sk.n,c:H.c});emit(F,{k:'shot',s:h,u:best,c:'#7ad04a'});emit(F,{k:'area',x:best.x,y:best.y,r:sk.r,c:'#7ad04a'});
     for(const o of l.filter(o=>dist(o,best)<=sk.r)){heavy(F,h,o,sk.m,sk.n,{intr:1});o.root=Math.max(o.root||0,3)}return}}
+  else if(sk.id==='raise'){if(F.graves.length&&l.length){h.cdS=sk.cd;h.lock=.35;emit(F,{k:'skill',u:h,s:sk.n,c:H.c});const T=sk.T*((h.rk||{})[sk.n]||1);for(const g of F.graves.slice().sort((a,b)=>dist(a,t)-dist(b,t)).slice(0,sk.n2))addSkel(F,h,g,T);return}}
+  else if(sk.id==='pact'){const w=party(F).filter(a=>a!==h&&a.hp<a.max*.7&&reaches(F,h,a,7)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w&&h.hp>h.max*.5){h.cdS=sk.cd;h.lock=.35;const c=Math.round(h.max*sk.cost);h.hp-=c;h.R.paid=(h.R.paid||0)+c;emit(F,{k:'word',u:h,s:'−'+c,c:'#ff5a6a'});emit(F,{k:'shot',s:h,u:w,c:'#ff5a6a'});heal(F,h,w,c*sk.heal,sk.n);return}}
   else if(sk.id==='reel'){const near=party(F).filter(a=>dist(a,h)<=5);if(near.length>=2&&l.some(m=>near.some(a=>reaches(F,a,m,a.range)))){h.cdS=sk.cd;h.lock=.35;emit(F,{k:'skill',u:h,s:sk.n,c:H.c});emit(F,{k:'area',x:h.x,y:h.y,r:5,c:'#ffb84a'});const T=sk.T*((h.rk||{})[sk.n]||1);for(const a of heroes(F))if(dist(a,h)<=5)a.reel=T;return}}
   else if(sk.id==='roar'){const r=l.filter(m=>dist(h,m)<=3);if(r.some(m=>m.tgt!==h.id&&!(m.taunt>0&&m.tby===h.id))){h.cdS=sk.cd;h.lock=.35;emit(F,{k:'skill',u:h,s:sk.n,c:H.c});emit(F,{k:'area',x:h.x,y:h.y,r:3,c:'#ffb04a'});const T=3*((h.rk||{})[sk.n]||1);for(const m of r){m.taunt=T;m.tby=h.id}return}}
   else if(sk.id==='burst'){let best=null,n=0;for(const m of l)if(reaches(F,h,m,6)){const k=l.filter(o=>dist(o,m)<=sk.r&&!(o.frozen>0)).length+(m===t?.5:0);if(k>n){n=k;best=m}}if(best){h.cdS=sk.cd;h.lock=.35;emit(F,{k:'shot',s:h,u:best,c:'#9fe8ff'});emit(F,{k:'area',x:best.x,y:best.y,r:sk.r,c:'#9fe8ff'});for(const o of l.filter(o=>dist(o,best)<=sk.r)){wound(F,h,o,h.pow*sk.m,sk.n);chill(F,h,o,sk.chill)}return}}
@@ -776,6 +804,8 @@ function quick(F,h,t,l){
  if(q.id==='smite'){shot('#fff4c0');const d=wound(F,h,t,p,q.n),w=party(F).filter(a=>a.hp<a.max&&reaches(F,h,a,7)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w)heal(F,h,w,d*q.leech,q.n)}
  if(q.id==='thorn'){shot('#8ae05a');wound(F,h,t,p,q.n);const w=party(F).filter(a=>a.hp<a.max*.95&&reaches(F,h,a,7)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w)heal(F,h,w,(h.hpow||h.pow)*q.heal,q.n)}
  if(q.id==='maul'){cut(t,'#e8c890');wound(F,h,t,p,q.n)}
+ if(q.id==='bdart'){shot('#e6e0cc');wound(F,h,t,p,q.n,{q:1})}
+ if(q.id==='siphon'){shot('#ff5a6a');const d=wound(F,h,t,p,q.n);heal(F,h,h,d*q.leech,q.n)}
  if(q.id==='chord'){shot('#ffd36a');emit(F,{k:'area',x:t.x,y:t.y,r:1,c:'#ffd36a'});for(const m of l.filter(m=>dist(m,t)<=1))wound(F,h,m,p,q.n)}
  if(q.id==='sour'){shot('#c8a0ff');wound(F,h,t,p,q.n);if(!t.dead)t.shred=4}
  if(q.id==='scorch'){shot('#ff8a3a');wound(F,h,t,p,q.n);ignite(F,h,t)}
@@ -1008,6 +1038,8 @@ const TACU={
 TACU.meteor=TACU.bliz;TACU.grow=TACU.sanct;
 TACU.anthem=['When the party is in a big fight','Once 2 allies are within 5 tiles.','2 allies within 5 tiles, and 4+ monsters or a brute or guardian.','.'];
 TACU.lull=['On a crowd','On the biggest group in reach.','3+ monsters together. Brutes and guardians count as 2.',', on the biggest group.'];
+TACU.legion=['When there are fallen to raise','Once anything has fallen.','3+ fallen monsters, and 3+ monsters left or a brute or guardian.','.'];
+TACU.tide=['When monsters are close or people are hurt','Once a monster is within 4 tiles.','3+ monsters within 4 tiles, a brute or guardian within 4, or anyone below 50% health.','.'];
 TACU.bear=['When hurt or outnumbered','Once a monster is within 3 tiles.','Below 60% health, 4+ monsters, or a brute or guardian.','.'];
 // skills without a setting still follow a rule worth knowing
 const TACF={
@@ -1016,7 +1048,9 @@ const TACF={
  fireball:'Aims for the most monsters, burning ones first.',
  burst:'Aims for the most monsters not yet frozen.',
  roar:'Used once a monster within 3 tiles is attacking someone else.',
- reel:'Used once 2 allies within 5 tiles are fighting.'};
+ reel:'Used once 2 allies within 5 tiles are fighting.',
+ raise:'Used once a monster has fallen, on the fallen nearest the target.',
+ pact:'Used on an ally below 70% health, while the Bonecaller is above 50%.'};
 // every setting for one hero: [key, heading, {choice:[name, what it does]}], or a plain note
 function tacInfo(h){
  const K=kit(h),U=TACU[K.ult.id],s=K.skill,n=s.n;
@@ -1027,7 +1061,7 @@ function tacInfo(h){
  if(K.songs)L.push({k:'g',h:'Which song to play',o:Object.fromEntries(K.songs.map(g=>[g,[SONG[g].n,SONG[g].d]]))});
  return L;
 }
-return{DT,HERO,ALT,KIT,FOE,SONG,kit,defTac,newFight,step,addWolf,ignite,emit,note,record,verdicts,tacInfo,sum};
+return{DT,HERO,ALT,KIT,FOE,SONG,SKEL,kit,defTac,newFight,step,addWolf,ignite,emit,note,record,verdicts,tacInfo,sum};
 })();
 // ---------- paths & abilities ----------
 const{HERO,ALT,KIT,FOE,kit:kitOf}=ENG,WOLF=KIT.wolf,kitsOf=c=>[HERO[c],ALT[c]],slots=k=>[k.quick,k.skill,k.ult];
@@ -1165,6 +1199,7 @@ const CUSE={
  Ranger:{w:['bow','xbow'],a:['leather'],o:['quiver']},
  Druid:{w:['staff','spear'],a:['leather'],o:['tome']},
  Bard:{w:['dagger','wand'],a:['leather'],o:['tome']},
+ Bonecaller:{w:['staff','wand'],a:['cloth'],o:['tome']},
 };
 function fits(a,i){if(!i)return true;const u=CUSE[a.cls];if(!u)return true;
  if(i.slot==='main')return u.w.includes(i.kind);if(i.slot==='off')return u.o.includes(i.ok||'shield');if(ARMS.has(i.slot))return u.a.includes(i.arm||'plate');return true}
@@ -1180,7 +1215,7 @@ const TWOM={staff:1.3,bow:1.3,great:1.36,twin:1.34},TWO=Object.keys(TWOM),WOODEN
 const ARMHP=1.8,SMULT={chest:1,legs:.6,head:.5,off:.6,feet:.3,hands:.3};
 const SWEIGHT=[['main',20],['chest',13],['head',10],['legs',10],['feet',8],['hands',8],['off',8],['back',6],['neck',6],['ring',6]];
 const STATN={atk:'atk',def:'def',hp:'HP',crit:'crit'};
-const KITS={Warrior:[['main',{kind:'sword'}],['off',{tier:1}],['chest',{tier:1}]],Rogue:[['main',{kind:'dagger'}],['head',{tier:0}],['chest',{tier:1}]],Mage:[['main',{kind:'staff'}],['chest',{tier:0}]],Cleric:[['main',{kind:'mace'}],['chest',{tier:0}],['neck',{}]],Ranger:[['main',{kind:'bow'}],['head',{tier:0}],['chest',{tier:1}],['feet',{tier:1}]],Druid:[['main',{kind:'staff'}],['chest',{tier:1}]],Bard:[['main',{kind:'dagger'}],['chest',{tier:1}]]};
+const KITS={Warrior:[['main',{kind:'sword'}],['off',{tier:1}],['chest',{tier:1}]],Rogue:[['main',{kind:'dagger'}],['head',{tier:0}],['chest',{tier:1}]],Mage:[['main',{kind:'staff'}],['chest',{tier:0}]],Cleric:[['main',{kind:'mace'}],['chest',{tier:0}],['neck',{}]],Ranger:[['main',{kind:'bow'}],['head',{tier:0}],['chest',{tier:1}],['feet',{tier:1}]],Druid:[['main',{kind:'staff'}],['chest',{tier:1}]],Bard:[['main',{kind:'dagger'}],['chest',{tier:1}]],Bonecaller:[['main',{kind:'staff'}],['chest',{tier:0}]]};
 
 // ---------- inn map ----------
 // walls:   # wall  W window  H hearth  N notice board  h bottle shelves
@@ -1475,7 +1510,7 @@ function rollRar(){let r=Math.random()*100;const o=BOARD[boardLv()-1].o;for(let 
 // the first two faces wait on the board until both are hired. If the purse has run low, the one still waiting asks for less, so nobody gets stuck
 const waiting=()=>!!S.duo&&S.recruits.length>0;
 function mkRecruit(c,q,feast){const top=S.deepest<=10?Math.ceil(S.deepest/2)+1:Math.round(floorLvl(S.deepest)*.65),lvl=clamp(R(Math.max(1,Math.round(top*.6)),top),1,MAXLV);const a=mkAdv(c,lvl,null,q);a.cost=Math.round((15+lvl*22+lvl*lvl/3+R(0,10))*RARE.cost[a.q]*(feast?.6:1));return a}
-const boardCls=()=>Object.keys(CL).filter(c=>(c!=='Druid'||S.druids)&&(c!=='Bard'||S.bards));
+const boardCls=()=>Object.keys(CL).filter(c=>(c!=='Druid'||S.druids)&&(c!=='Bard'||S.bards)&&(c!=='Bonecaller'||S.bones));
 function rollRecruits(fresh){
  if(waiting()&&!fresh){for(const a of S.recruits)a.cost=Math.min(a.cost,Math.max(0,S.gold-Math.max(0,S.advs.length+1-S.beds)*20));return}
  S.duo=0;
@@ -1755,6 +1790,7 @@ const hallOf=b=>(BOSSES.find(o=>o.n===b.n)||{hall:'the guardian\'s hall'}).hall;
 const CAPT={10:{k:'cook',n:'Hilde, a cook',join:'♨ Hilde the cook is home with the party. She takes over the kitchen, and can serve the party food and drink that strengthen them for the day.'},
  20:{k:'druid',n:'Sorrel, a druid',join:'❦ Sorrel the druid is home with the party. She takes a table in the common room, and she knows druids who would gladly join you.'},
  30:{k:'ondine',n:'Ondine, a bard',join:'♪ Ondine the bard is home with the party. She takes the stool beside Pell, and she knows bards who would gladly join an inn like this.'},
+ 40:{k:'morrow',n:'Morrow, a bonecaller',join:'☠ Morrow the bonecaller is home with the party. Vesk looks up from the crypt: an old apprentice, back at last. He knows others of his craft who would join an inn like this.'},
  50:{k:'soul',n:'Ysra, a soul forger',join:'✦ Ysra the soul forger is home with the party. She takes a place by the far wall of the adventurers\' room, and can remake a level 100 adventurer into a rarer one, though they start again at level 1.'},
  60:{k:'nix',n:'Nix, a goblin with a pocketful of dice',join:'⚄ Nix the goblin is home with the party. She takes the end stool at the bar, and she likes to gamble.'}};
 const capOf=d=>{const c=CAPT[d];if(!c||hasMet(c.k))return null;S.caps=S.caps||{};return S.caps[c.k]||(S.caps[c.k]={st:'held'})};
@@ -2285,6 +2321,15 @@ function ondineHTML(){
  <p class="sub">Pick each Bard's song under Specialization.</p>
  ${S.bards?`<p>Bards now answer the recruiting board, alongside everyone else.</p>`:`<p class="sub">Once she sends word, bards can turn up on the recruiting board. One answers straight away.</p><div class="row"><button class="go" data-act="bards">Send word to the bards</button></div>`}`;
 }
+// Morrow, freed from the guardian of B40: he sends word, and bonecallers start answering the recruiting board
+function sendForBones(){if(!hasMet('morrow')||S.bones)return;S.bones=1;const a=mkRecruit('Bonecaller',Math.max(2,rollRar()),evIs('feast'));a.path=HERO.Bonecaller.id;S.recruits.push(a);stat('bones');
+ log(`☠ Morrow sends word through the dark. ${a.name}, a bonecaller, has already pinned a note to the recruiting board, and more will follow.`,'fest','i');sfx('level');dirty=true;save()}
+function morrowHTML(){
+ if(!hasMet('morrow'))return '<p>Only Vesk tends the crypt.</p>';
+ return `<p class="sub">Morrow learned his craft from Vesk, then went down into the Deepwell to learn more, until the guardian of B40 kept him in its hall. Your party freed him. Bonecallers fight from range, and either raise the monsters the party has slain or drain life to keep everyone standing. They wear cloth and fight with staves and wands.</p>
+ <h3 class="ih">The two paths</h3><div class="drows">${pathCard(HERO.Bonecaller)}${pathCard(ALT.Bonecaller)}</div>
+ ${S.bones?`<p>Bonecallers now answer the recruiting board, alongside everyone else.</p>`:`<p class="sub">Once he sends word, bonecallers can turn up on the recruiting board. One answers straight away.</p><div class="row"><button class="go" data-act="bones">Send word to the bonecallers</button></div>`}`;
+}
 function soulHTML(){
  if(!hasMet('soul'))return '<p>Nobody stands by the far wall.</p>';
  const all=[...S.advs,...S.res].filter(a=>a.lvl>=MAXLV),top=RAR.length-1;
@@ -2693,7 +2738,7 @@ const askWick=()=>'<div class="row"><button class="go" data-tab="steward">Talk t
 // and the trader once somebody has been to B3 or deeper and come home.
 // S.met[k] is 1 when they have just arrived (a mark shows over them) and 2 once you have spoken to them
 const TRADERMSG='⚖ Word of what lies on B3 has reached the road. Sabira the trader pulls up her wagon and opens a stall outside. She sells gear to suit your party, and crafting materials.';
-const LATER={cook:'kitchen',healer:'heal',necro:'necro',trader:'trade',nix:'dice',soul:'soul',druid:'druid',ondine:'ondine'},hasMet=k=>!!(S.met&&S.met[k]);
+const LATER={cook:'kitchen',healer:'heal',necro:'necro',trader:'trade',nix:'dice',soul:'soul',druid:'druid',ondine:'ondine',morrow:'morrow'},hasMet=k=>!!(S.met&&S.met[k]);
 const onStaff=n=>PROS[n.k]?hasPro(n.k):LATER[n.k]?hasMet(n.k):true;
 function newFace(k,msg){
  if(hasMet(k))return;
@@ -2720,6 +2765,7 @@ const STAFF=[
  {k:'nix',s:'nix',name:'Nix, the goblin · roll dice for gold. Freed from the B60 guardian',x:1,y:22,spots:[[1,22]],seat:1,tab:'dice'},   // keeps the end stool at the bar
  {k:'soul',s:'soul',name:'Ysra, the soul forger · makes a level 100 adventurer rarer, back at level 1. Freed from the B50 guardian',x:20,y:10,spots:[[20,10],[19,10],[21,10],[20,11]],tab:'soul'},   // by the far wall of the adventurers' room
  {k:'druid',s:'druid',name:'Sorrel, the druid · can bring druids to the recruiting board. Freed from the B20 guardian',x:15,y:15,spots:[[15,15]],seat:1,tab:'druid'},
+ {k:'morrow',s:'morrow',name:'Morrow, the bonecaller · can bring bonecallers to the recruiting board. Freed from the B40 guardian',x:21,y:21,spots:[[21,21]],tab:'morrow'},
  {k:'ondine',s:'ondine',name:'Ondine, the bard · can bring bards to the recruiting board. Freed from the B30 guardian',x:15,y:19,spots:[[15,19]],tab:'ondine'},   // at the right-hand table in the common room
  {k:'cat',s:'cat',name:'Ember, the inn cat',x:12,y:14,cat:1},
 ];
@@ -3049,14 +3095,14 @@ Object.assign(CUSTOM,{
  voidwisp:MK.wisp('#6a2a9a','#f0c8ff'),maw:MK.slime('#5a1a8a','#ff5aff'),voiddrake:MK.dragon('#4a1a7a','#8a5ac8','#ff5aff'),
 });
 const SKIN=['#f2c9a0','#e0ac7e','#c68a5c','#9a6440','#6e452c','#f6d7b8'],HAIR=['#2a1c14','#5a3a22','#a0622c','#d8b060','#e8e0d0','#7a2a1a','#1a1a1a'];
-const BASECOL={Warrior:'#a83a30',Rogue:'#3c5a34',Mage:'#3a58b0',Cleric:'#e6dcc4',Ranger:'#3a7a5a',Druid:'#5a6a2a',Bard:'#8a3a6a'};
+const BASECOL={Warrior:'#a83a30',Rogue:'#3c5a34',Mage:'#3a58b0',Cleric:'#e6dcc4',Ranger:'#3a7a5a',Druid:'#5a6a2a',Bard:'#8a3a6a',Bonecaller:'#3a3a4a'};
 function lookOf(a){
- const g=a.gear||{},base=BASECOL[a.cls],caster=a.cls==='Mage'||a.cls==='Cleric';
+ const g=a.gear||{},base=BASECOL[a.cls],caster=a.cls==='Mage'||a.cls==='Cleric'||a.cls==='Bonecaller';
  const o={skin:SKIN[a.id%6],hair:HAIR[(a.id*5+3)%7],body:base,legs:'#4a3a30',belt:'#3a2a1a'};
  if(g.chest&&g.chest.arm!=='cloth')o.body=g.chest.col;
- else if(caster||g.chest){o.robe=1;o.trim=a.cls==='Cleric'?'#d8a830':'#d8c050';if(g.chest)o.body=g.chest.col}
+ else if(caster||g.chest){o.robe=1;o.trim=a.cls==='Cleric'?'#d8a830':a.cls==='Bonecaller'?'#7affc8':'#d8c050';if(g.chest)o.body=g.chest.col}
  if(g.legs)o.legs=g.legs.col;if(g.feet)o.boots=shade(g.feet.col,-.15);if(g.hands)o.gloves=g.hands.col;
- if(g.head){const t=g.head.tier,ar=g.head.arm;o.hat=ar==='cloth'?'hood':ar==='leather'?'cap':ar==='plate'?'helm':t===0?'hood':t<3?'cap':'helm';o.hood=a.cls==='Rogue'?'#2a3e28':a.cls==='Ranger'?'#6a5432':a.cls==='Druid'?'#4a5a2a':a.cls==='Bard'?'#7a2a5a':g.head.col;o.helmc=g.head.col}
+ if(g.head){const t=g.head.tier,ar=g.head.arm;o.hat=ar==='cloth'?'hood':ar==='leather'?'cap':ar==='plate'?'helm':t===0?'hood':t<3?'cap':'helm';o.hood=a.cls==='Rogue'?'#2a3e28':a.cls==='Ranger'?'#6a5432':a.cls==='Druid'?'#4a5a2a':a.cls==='Bard'?'#7a2a5a':a.cls==='Bonecaller'?'#2a2a36':g.head.col;o.helmc=g.head.col}
  else if(a.cls==='Mage'){o.hat='wizard';o.hatc='#2c4290'}
  if(g.back)o.cape=g.back.col;if(g.neck)o.amulet=g.neck.col;
  if(g.main){o.weapon=g.main.kind;o.wcol=g.main.col;o.orb='#9fe8ff'}
@@ -3354,6 +3400,8 @@ spr('trader',human({skin:'#b87a4a',hair:'#1e1418',body:'#2a7a6a',robe:1,trim:'#f
 spr('bard',p=>{human({skin:'#e0ac7e',hair:'#a0622c',body:'#7a3a8a',legs:'#3a3050',cape:'#c8a040',hat:'cap',helmc:'#2a6a4a'})(p);p('#b87838',4,9,4,3);p('#d89848',4,9,4,1);p('#3a2010',5,10,2,1);p('#7a5030',8,8,4,1);p('#4a3020',12,7,1,2)},1);
 spr('healer',human({skin:'#f0c8a0',body:'#e8e4f0',robe:1,trim:'#e8b840',hat:'hood',hood:'#f4f0f8',weapon:'staff',wcol:'#c8a060',orb:'#ffe9a8',amulet:'#ffd36a'}),1);
 spr('necro',human({skin:'#b8b4c0',body:'#2a1a3a',robe:1,trim:'#9a5aff',hat:'hood',hood:'#1a1028',weapon:'staff',wcol:'#3a2a3a',orb:'#b88aff',amulet:'#b88aff',eyes:'#c89aff'}),1);
+spr('morrow',human({skin:'#c8c0b0',hair:'#1a1a22',body:'#2a2a3a',legs:'#1a1a2a',robe:1,trim:'#7affc8',hat:'hood',hood:'#22222e',weapon:'staff',wcol:'#d8d2bc',orb:'#7affc8',amulet:'#e6e0cc',eyes:'#7affc8'}),1);
+spr('skelly',human({skin:'#e6e0cc',body:'#d8d2bc',legs:'#d8d2bc',ribs:1,eyes:'#7affc8'}),1);
 spr('ondine',p=>{human({skin:'#f0c8a8',hair:'#2a5a7a',body:'#3a6a8a',legs:'#2a3a50',robe:1,trim:'#9fe8ff',cape:'#5a9ab0'})(p);p('#b87838',4,9,4,3);p('#d89848',4,9,4,1);p('#3a2010',5,10,2,1);p('#7a5030',8,8,4,1);p('#4a3020',12,7,1,2)},1);
 spr('druid',human({skin:'#c8a080',hair:'#a05a2a',body:'#4a6a2a',robe:1,trim:'#8ae05a',hat:'hood',hood:'#3a4a20',weapon:'staff',wcol:'#6a4a2a',orb:'#8aff6a',amulet:'#7ad04a',eyes:'#8aff6a'}),1);
 spr('soul',human({skin:'#d8c0a8',body:'#3a2a20',robe:1,trim:'#ff9a3a',hat:'hood',hood:'#2a1c14',weapon:'staff',wcol:'#5a4a3a',orb:'#ffb35c',amulet:'#ff8000',eyes:'#ffd36a'}),1);
@@ -3377,6 +3425,7 @@ const ABSHAPE={
  arrows:(p,c)=>{for(const o of[-3,0,3]){for(let i=0;i<6;i++)p('#a8703c',5+i+o,12-i);p(c,10+o,6,2,1);p(c,11+o,6,1,2)}},
  eye:(p,c)=>{p(c,3,7,10,2);p(c,5,5,6,6);p(c,4,6,8,4);p('#1a1a2a',7,6,2,4);p('#ffffff',7,6,1,1);p(shade(c,-.3),3,9,10,1)},
  paw:(p,c)=>{p(c,5,8,6,5);p(c,6,13,4,1);p(c,3,5,2,3);p(c,6,3,2,3);p(c,9,3,2,3);p(c,12,5,2,3);p(shade(c,.4),6,9,2,1)},
+ skull:(p,c)=>{const k='#1a1014';p(c,4,3,8,7);p(c,5,2,6,1);p(c,5,10,6,2);p(shade(c,.4),5,3,3,1);p(k,5,6,2,2);p(k,9,6,2,2);p(k,7,9,2,1);p(k,6,11,1,1);p(k,9,11,1,1)},
  note:(p,c)=>{p(c,9,2,2,9);p(c,11,2,3,2);p(c,13,4,1,2);p(c,4,9,6,4);p(shade(c,.4),5,9,3,1);p(shade(c,-.3),4,12,6,1)},
  moon:(p,c)=>{p(c,5,3,5,2);p(c,3,5,4,6);p(c,5,11,5,2);p(shade(c,.4),4,6,1,4);p(c,10,12,2,1);p('#efe4c8',11,3,1,1);p('#efe4c8',12,7,1,1)},
  ring:(p,c)=>{p(c,4,4,8,2);p(c,4,10,8,2);p(c,3,5,2,6);p(c,11,5,2,6);p(shade(c,.4),5,4,4,1);p('#8a8a90',7,1,2,4)},
@@ -3394,7 +3443,7 @@ spr('homestone',p=>{p('#1a1014',0,0,16,16);p('#3a2048',1,1,14,14);p('#8a4ab0',5,
 // small: the icon and name. full: with what it does, and what it has brought in so far
 const traitChip=a=>{const t=TRAITS[a.trait];if(!t)return'';return `<span class="trait" style="--tc:${t.c}" data-tip="t:${a.id}" title=""><img src="${url('tr_'+a.trait)}" alt="">${a.trait}</span>`};
 const traitBox=a=>{const t=TRAITS[a.trait],v=Math.round(a.tval||0);if(!t)return'';return `<div class="traitbox" style="--tc:${t.c}"><img src="${url('tr_'+a.trait)}" alt=""><div><b>${a.trait}</b>${t.so&&v>0?` <span class="sub">${t.so(v.toLocaleString('en'))}</span>`:''}<div><span class="tup">▲ ${t.up}</span> <span class="tdn">▼ ${t.dn}</span></div>${t.party?'<div class="sub">Two of the same party perk don\'t add up.</div>':''}</div></div>`};
-const ABIC={chord:['note','#ffd36a'],reel:['arrows','#ffb84a'],anthem:['star','#ffb84a'],song:['note','#ffb84a'],sour:['note','#c8a0ff'],hush:['ring','#b07aff'],lullaby:['moon','#c8a0ff'],dirge:['note','#b07aff'],thorn:['arrow','#8ae05a'],tangle:['ring','#7ad04a'],growth:['star','#8aff6a'],bloom:['heart','#8aff6a'],maul:['paw','#e8c890'],roar:['eye','#ffb04a'],ursine:['paw','#c8a050'],hide:['shield','#a8784a'],aimed:['arrow','#e8d8b0'],backstab:['dagger','#e8ecf0'],blizzard:['flake','#ffffff'],bloodlust:['heart','#c8283a'],bulwark:['shield','#c8ccd4'],chill:['flake','#9fe8ff'],cleave:['sword','#ff6b57'],divine:['star','#ffffff'],fireball:['flame','#ff8a2a'],icelance:['arrow','#9fe8ff'],ignite:['flame','#ffd36a'],lucky:['coin','#7aff9a'],mend:['heart','#ffe27a'],multishot:['arrows','#e8d8b0'],nova:['star','#ff6a2a'],pack:['paw','#ffd36a'],pickpocket:['coin','#ffd36a'],poison:['drop','#8ae05a'],rampage:['flame','#ff3a2a'],rapid:['arrows','#4fe0b0'],shadowstep:['cloud','#b88aff'],smite:['star','#fff4c0'],smoke:['cloud','#b8b8c4'],snare:['ring','#c8a060'],turn:['eye','#fff4c0'],wall:['shield','#7ab8ff'],wolf:['paw','#c8c8d0'],zeal:['flame','#ffe27a'],bulwk:['shield','#ffb07a'],fury:['heart','#ff6b2a'],medic:['heart','#ffffff'],fervour:['drop','#ffe27a'],frostb:['drop','#9fe8ff'],kindle:['drop','#ff8a2a'],eagle:['eye','#4fe0b0'],loyal:['paw','#4fe0b0'],deadly:['dagger','#ff6a6a'],luck:['coin','#ffffff']};
+const ABIC={bonedart:['arrow','#e6e0cc'],raise:['skull','#7affc8'],legion:['skull','#e6e0cc'],harvest:['skull','#9ad8b0'],siphon:['drop','#ff5a6a'],pact:['heart','#c83a4a'],tide:['drop','#c83a4a'],thick:['shield','#8a2a3a'],chord:['note','#ffd36a'],reel:['arrows','#ffb84a'],anthem:['star','#ffb84a'],song:['note','#ffb84a'],sour:['note','#c8a0ff'],hush:['ring','#b07aff'],lullaby:['moon','#c8a0ff'],dirge:['note','#b07aff'],thorn:['arrow','#8ae05a'],tangle:['ring','#7ad04a'],growth:['star','#8aff6a'],bloom:['heart','#8aff6a'],maul:['paw','#e8c890'],roar:['eye','#ffb04a'],ursine:['paw','#c8a050'],hide:['shield','#a8784a'],aimed:['arrow','#e8d8b0'],backstab:['dagger','#e8ecf0'],blizzard:['flake','#ffffff'],bloodlust:['heart','#c8283a'],bulwark:['shield','#c8ccd4'],chill:['flake','#9fe8ff'],cleave:['sword','#ff6b57'],divine:['star','#ffffff'],fireball:['flame','#ff8a2a'],icelance:['arrow','#9fe8ff'],ignite:['flame','#ffd36a'],lucky:['coin','#7aff9a'],mend:['heart','#ffe27a'],multishot:['arrows','#e8d8b0'],nova:['star','#ff6a2a'],pack:['paw','#ffd36a'],pickpocket:['coin','#ffd36a'],poison:['drop','#8ae05a'],rampage:['flame','#ff3a2a'],rapid:['arrows','#4fe0b0'],shadowstep:['cloud','#b88aff'],smite:['star','#fff4c0'],smoke:['cloud','#b8b8c4'],snare:['ring','#c8a060'],turn:['eye','#fff4c0'],wall:['shield','#7ab8ff'],wolf:['paw','#c8c8d0'],zeal:['flame','#ffe27a'],bulwk:['shield','#ffb07a'],fury:['heart','#ff6b2a'],medic:['heart','#ffffff'],fervour:['drop','#ffe27a'],frostb:['drop','#9fe8ff'],kindle:['drop','#ff8a2a'],eagle:['eye','#4fe0b0'],loyal:['paw','#4fe0b0'],deadly:['dagger','#ff6a6a'],luck:['coin','#ffffff']};
 const abIcon=id=>{const[s,c]=ABIC[id];spr('ab_'+id,p=>{p('#1a1014',0,0,16,16);p(shade(c,-.7),1,1,14,14);ABSHAPE[s](p,c)});return'ab_'+id};
 // a Shapeshifter in a fight
 spr('bear',p=>{const c='#6a4a2a',d='#4a3018',l='#8a6038';p(d,1,7,1,2);p(c,2,6,10,6);p(l,3,6,8,2);p('#5a3e22',4,11,7,1);p(c,10,4,5,5);p(l,11,4,3,1);p(d,10,3,2,1);p(d,13,3,2,1);p('#c8a070',13,6,3,2);p('#1a1010',15,6);p('#1a1010',12,5);
@@ -3466,6 +3515,12 @@ const ABT={
  grow:(d,h)=>`For 6s, heals everyone for ${h(HERO.Druid.ult.heal)} a second`,
  maul:(d)=>`${d(ALT.Druid.quick.m)} damage`,
  roar:(d,h,t)=>`Taunts everything within 3 tiles for ${t(3)}`,
+ bdart:(d)=>`${d(HERO.Bonecaller.quick.m)} damage`,
+ raise:(d,h,t)=>`Raises ${HERO.Bonecaller.skill.n2} skeletons from fallen monsters for ${t(HERO.Bonecaller.skill.T)}`,
+ legion:(d,h,t)=>`Raises a skeleton from every fallen monster in the fight, up to 10, for ${t(HERO.Bonecaller.ult.T)}`,
+ siphon:(d)=>`${d(ALT.Bonecaller.quick.m)} damage. Heals self for half of it`,
+ pact:(d,h,t,a,u)=>`Pays <b>${num(u.max*ALT.Bonecaller.skill.cost)}</b> health to heal the worst hurt ally for <b>${num(u.max*ALT.Bonecaller.skill.cost*ALT.Bonecaller.skill.heal*(u.rk[ALT.Bonecaller.skill.n]||1))}</b>`,
+ tide:(d,h,t)=>`For ${t(ALT.Bonecaller.ult.T)}, ${d(ALT.Bonecaller.ult.m)} damage a second to everything within 4 tiles. Every ally heals for 30% of it`,
  chord:(d)=>`${d(HERO.Bard.quick.m)} damage to a monster and every monster beside it`,
  reel:(d,h,t)=>`Allies within 5 tiles attack ${Math.round(HERO.Bard.skill.v*100)}% faster for ${t(HERO.Bard.skill.T)}`,
  anthem:(d,h,t)=>`For ${t(HERO.Bard.ult.T)}, allies within 5 tiles recharge abilities ${Math.round((HERO.Bard.ult.cdr-1)*100)}% faster, and the song is twice as strong`,
@@ -3476,7 +3531,7 @@ const ABT={
 // what the class itself brings to a fight, whatever their level, gear or trait
 const statStrip=a=>{const k=kitOf(a);return`<div class="pst">${[[k.spd+'s','Attack Speed','Time between ordinary attacks'],[k.range,'Range','In tiles'],[Math.round(k.dodge*100)+'%','Ground Effect Dodge','Chance to step out of red ground in time: slams, crushing blows, charges, waves and fire'],[k.arm+'%','Defence Modifier','How much this class gets out of its Defence. The Equipment tab shows what they block']].map(([v,n,t])=>`<span title="${t}"><b>${v}</b> ${n}</span>`).join('')}</div>`};
 // what the passives are worth to this person
-const PAST={warchant:()=>'Plays one song to allies within 5 tiles in every fight.',dirge:()=>'Plays one song to monsters within 5 tiles in every fight.',beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>${pcA(WOLF.basic.m)}. Gets up and heals between fights.`,
+const PAST={grave:(a,u)=>`A monster slain within 5 tiles has a 40% chance to rise as a skeleton for 10s, up to 4 at once. Each has <b>${num(ENG.SKEL.hp*u.hpow/kitOf(a).pow)}</b> health and claws for <b>${num(u.pow*ENG.SKEL.pw*ENG.SKEL.basic.m)}</b>.`,warchant:()=>'Plays one song to allies within 5 tiles in every fight.',dirge:()=>'Plays one song to monsters within 5 tiles in every fight.',beast:(a,u)=>`A wolf with <b>${num(WOLF.hp*u.hpow/kitOf(a).pow)}</b> health that bites for <b>${num(u.pow*WOLF.basic.m)}</b>${pcA(WOLF.basic.m)}. Gets up and heals between fights.`,
  scoundrel:a=>`<b>${luckOf(a)}×</b> gold from piles and chests, instead of 1.5× from piles. Grows with Jackpot's rank.`};
 let pathView=null;   // the path being looked at, when it isn't their own
 // one ability in numbers: rank, how often, what it does and when it next grows. u: heroStats of b
@@ -3840,7 +3895,7 @@ const TS=48,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const newView=()=>({vt:0,fx:[],banner:null});
 const keyOf=u=>u.gm?'dm'+u.gm.id:u.temp?'dt'+u.id:u.pet?'dp'+u.owner.adv.id:'da'+u.adv.id;
 // wolves answering the call are drawn by the game like any other
-const packEnts=fl=>{const L=fights.get(fl.d);return L?L.F.u.filter(u=>u.temp&&!u.dead).map(u=>({k:'dt'+u.id,s:'wolf',e:u,sc:.8,al:1,pet:{hp:u.hp,maxhp:u.max}})):[]};
+const packEnts=fl=>{const L=fights.get(fl.d);return L?L.F.u.filter(u=>u.temp&&!u.dead).map(u=>({k:'dt'+u.id,s:u.skel?'skelly':'wolf',e:u,sc:u.skel?.9:.8,al:1,pet:{hp:u.hp,maxhp:u.max}})):[]};
 const at=u=>{const r=rpm.get(keyOf(u))||u;return{x:(r.x+.5)*TS,y:(r.y+.5)*TS}};
 const szOf=u=>(u.gm?((MLOOK[u.gm.n]||{}).s||1)*(u.gm.elite?1.25:1):1)*TS;
 function showEvent(L,e){
@@ -4236,7 +4291,7 @@ function statsHTML(){
  }
  return h;
 }
-const POPT={bard:'Pell the bard',necro:'Vesk the Necromancer',roster:'Delve',recruit:'Brannoc\'s recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',dice:'Nix the goblin',soul:'Ysra, the soul forger',druid:'Sorrel, the druid',ondine:'Ondine, the bard',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
+const POPT={bard:'Pell the bard',necro:'Vesk the Necromancer',roster:'Delve',recruit:'Brannoc\'s recruiting board',steward:'Wick, the steward',stash:'Stash',heal:'The healer',trade:'The trader',dice:'Nix the goblin',soul:'Ysra, the soul forger',druid:'Sorrel, the druid',ondine:'Ondine, the bard',morrow:'Morrow, the bonecaller',kitchen:'The kitchen',cal:'Calendar',stats:'Stats board',delve:'Back from the Deepwell',...Object.fromEntries(TRK.map(k=>[k,TRADES[k].n]))};
 let popFrom=null,lastPop='',lastPopTab=null;
 // 'roster' (or null) closes the popup; anything else opens that popup over the game
 function setTab(t){spareOk='';for(const k in LATER)if(LATER[k]===t&&hasMet(k))S.met[k]=2;const n=POPT[t]?t:null;if(n&&!tab)popFrom=document.activeElement;tab=n;dirty=true;if(!n&&popFrom&&popFrom.focus){try{popFrom.focus({preventScroll:true})}catch(e){}popFrom=null}}
@@ -4846,6 +4901,8 @@ const SIDE=[
  {id:'zone',t:'Somewhere new',when:()=>S.deepest>=11,say:'Every ten floors is a new part of the dungeon, with its own monsters and materials. Your artisans can\'t work the new materials until Wick upgrades them.',goals:[['See what Wick needs',()=>tab==='steward']],at:'steward',tab:'steward',more:['A waystone now links B1 to B11. The party uses it by themselves, both ways, and each guardian you beat opens another.','New gear is a big step up. Replace the old pieces as soon as you can.','Maren can brew a stronger potion from the new herb.','A banner names each new part of the dungeon, and says what is different there.']},
  {id:'rescue',t:'Someone to bring home',now:1,when:()=>!!(S.caps&&Object.values(S.caps).some(o=>o.st==='with')),say:'Beating that guardian freed someone it held in its hall. They follow the party now, and join the inn once everyone gets home. If the whole party falls first, they are dragged back to their chains, and the guardian must be beaten again.',goals:[],glow:'#runCard .runh',more:['The status card under the map says who the party is bringing home.','Some guardians hold someone, some don\'t. When a party walks into a guardian\'s hall, the log says who is chained there.','Recalling the party is the safest way to get them home.']},
  {id:'kitchen',t:'Feed the party',now:1,when:()=>hasMet('cook'),say:'Hilde is home and runs the kitchen now. Talk to her to serve one food and one drink to the whole party. Each gives a bonus for the day.',goals:[['Visit the kitchen',()=>tab==='kitchen']],at:'cook',tab:'kitchen',more:['A meal costs gold each day, so serve one once you can spare it.','New dishes open up as you reach new parts of the dungeon.']},
+ {id:'matron',t:'Vesk\'s apprentice',now:1,when:()=>S.deepest>=31&&S.deepest<41&&hasMet('necro')&&!hasMet('morrow'),say:'Vesk\'s old apprentice, Morrow, went down to learn more of the dead and never came back. The guardian of B40 keeps him in its hall. If your party beats it, bring him home.',goals:[],at:'necro',more:['Bring him home and he can send word to other bonecallers, who can then join you from the recruiting board.']},
+ {id:'morrow',t:'Raising the fallen',now:1,when:()=>hasMet('morrow'),say:'Morrow, the bonecaller your party freed on B40, stands in the crypt beside Vesk. Click him and send word to the bonecallers: from then on they can turn up on the recruiting board.',goals:[['Talk to Morrow',()=>S.met.morrow===2],['Send word to the bonecallers',()=>!!S.bones]],glow:'',more:['Gravecaller: raises skeletons where monsters fell. Each spot can only be raised once, by anyone.','Bloodbinder: drains life from monsters, and pays its own health to heal others with Blood Pact.','Bonecallers wear cloth and fight with staves and wands.']},
  {id:'tide',t:'A voice in the chapel',now:1,when:()=>S.deepest>=21&&S.deepest<31&&!hasMet('ondine'),say:'The guardian of B30 keeps a singer chained in its chapel: Ondine, who sang beside me for years. If your party beats it, please bring her home.',goals:[],at:'bard',more:['Bring her home and she can send word to other bards, who can then join you from the recruiting board.']},
  {id:'ondine',t:'A second voice',now:1,when:()=>hasMet('ondine'),say:'Ondine, the bard your party freed on B30, sits beside me now. Click her and send word to the bards: from then on they can turn up on the recruiting board.',goals:[['Talk to Ondine',()=>S.met.ondine===2],['Send word to the bards',()=>!!S.bards]],glow:'',more:['Every Bard plays one song in each fight, heard within 5 tiles. Pick it under Specialization.','Warchanter: songs that make allies stronger, Quickstep Reel to speed them up, and Anthem of the Deep, which recharges everyone\'s abilities 50% faster.','Dirgesinger: songs that weaken monsters, Hush to interrupt and silence one, and Lullaby to put a crowd to sleep.','Bards wear leather and fight with daggers and wands.']},
  {id:'druid',t:'A druid at the table',now:1,when:()=>hasMet('druid'),say:'Sorrel, the druid your party freed on B20, has taken a table in the common room. Click her and send word to the druids: from then on they can turn up on the recruiting board.',goals:[['Talk to Sorrel',()=>S.met.druid===2],['Send word to the druids',()=>!!S.druids]],glow:'',more:['Grovewarden: every Thorn Lash heals whoever is worst hurt, Entangle roots and interrupts a group, and Wild Growth heals everyone at once. Each of those heals also heals another 40% of its total over the next 3 seconds.','Shapeshifter: a bear that holds the front. Roar makes monsters nearby attack it, Ursine Form adds health that soaks up hits, and part of every hit taken comes back as health.','Druids wear leather and fight with staves and spears.']},
@@ -4917,7 +4974,7 @@ function drawTutArrow(ctx,over,T,ox,oy,now){
  ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#1a0a08';ctx.stroke();ctx.fillStyle='#ffd36a';ctx.fill();
 }
 // Pell's list, by subject. Every lesson but the first belongs in one of these
-const TUTG=[['Fighting',['sheet','watch','report','style','skill','ult','lead','hurt']],['Delving',['send','home','auto','b5','cap','death']],['Gear and supplies',['stash','craft','upgrade','healer','kitchen','kit','shop']],['The inn',['beds','hire','board','third','reserve','crew','staff','staff2','cal','stats','debt','dice']],['Guardians and beyond',['prep','boss','retry','end','zone','hazard','rescue','druid','tide','ondine','soul']]];
+const TUTG=[['Fighting',['sheet','watch','report','style','skill','ult','lead','hurt']],['Delving',['send','home','auto','b5','cap','death']],['Gear and supplies',['stash','craft','upgrade','healer','kitchen','kit','shop']],['The inn',['beds','hire','board','third','reserve','crew','staff','staff2','cal','stats','debt','dice']],['Guardians and beyond',['prep','boss','retry','end','zone','hazard','rescue','druid','tide','ondine','matron','morrow','soul']]];
 const tutMore=l=>`<ul class="tmore">${l.more.map(m=>`<li>${m}</li>`).join('')}</ul>`;
 function bardHTML(){
  const T=S.tut,l=tutNow();
@@ -4951,7 +5008,7 @@ function renderUI(){
    {const t=POPT[tab]+(tab==='recruit'?` (${S.recruits.length})`:tab==='stash'&&S.stash.length?` (${S.stash.length})`:'');if($('#popT').textContent!==t)$('#popT').textContent=t;const h=purseHTML(tab),ph=$('#popHave');if(ph.dataset.h!==h){ph.innerHTML=h;ph.dataset.h=h}const m=matsHTML(tab),pm=$('#popMats');if(pm.dataset.h!==m){pm.innerHTML=m;pm.dataset.h=m;pm.hidden=!m;pm.closest('.popbox').classList.toggle('wide',!!m)}if(opening)pm.scrollTop=pm.scrollLeft=0}
    const onOld=document.activeElement.matches('[data-old]');   // this checkbox redraws the list while it has the focus, and keeps it
    if(!pDown&&!(pb.contains(document.activeElement)&&!onOld&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName))){
-    const html=tab==='roster'?'':tab==='necro'?necroHTML():tab==='bard'?bardHTML():tab==='recruit'?recruitHTML():tab==='steward'?stewardHTML():tab==='stash'?stashHTML():tab==='cal'?calHTML():tab==='stats'?statsHTML():tab==='delve'?sumHTML():tab==='heal'?healHTML():tab==='trade'?tradeHTML():tab==='kitchen'?kitchenHTML():tab==='dice'?diceHTML():tab==='soul'?soulHTML():tab==='druid'?druidHTML():tab==='ondine'?ondineHTML():craftHTML(tab);
+    const html=tab==='roster'?'':tab==='necro'?necroHTML():tab==='bard'?bardHTML():tab==='recruit'?recruitHTML():tab==='steward'?stewardHTML():tab==='stash'?stashHTML():tab==='cal'?calHTML():tab==='stats'?statsHTML():tab==='delve'?sumHTML():tab==='heal'?healHTML():tab==='trade'?tradeHTML():tab==='kitchen'?kitchenHTML():tab==='dice'?diceHTML():tab==='soul'?soulHTML():tab==='druid'?druidHTML():tab==='ondine'?ondineHTML():tab==='morrow'?morrowHTML():craftHTML(tab);
     if(html!==lastPop){const st=pb.scrollTop;pb.innerHTML=html;pb.scrollTop=opening?0:st;lastPop=html;if(onOld){const c=pb.querySelector('[data-old]');if(c)c.focus({preventScroll:true})}}}
    if(opening){lastPopTab=tab;$('.popx').focus({preventScroll:true})}}}
  const maxF=Math.max(...Object.keys(S.floors).map(Number));
@@ -5050,7 +5107,7 @@ document.addEventListener('click',e=>{
  else if(act==='pcraft'){const p=PAT(b.dataset.p),pc=p&&p.cost;if(p&&knows(p)&&hasPro(tradeOf(p))&&S.gold>=p.g&&Object.entries(pc).every(([k,v])=>(S.mats[k]||0)>=v)){S.gold-=p.g;for(const k in pc)S.mats[k]-=pc[k];const it=craftPat(p);stat('craft'+it.q);S.stash.push(it);craftFanfare(it,tradeOf(p))}}
  else if(act==='pbuy'){const p=traderPat();if(p&&S.gold>=traderCost(p)){S.gold-=traderCost(p);learnPat(p)}}
  else if(act==='soulask'){soulAsk=+b.dataset.id}
- else if(act==='druids'){sendForDruids()}else if(act==='bards'){sendForBards()}
+ else if(act==='druids'){sendForDruids()}else if(act==='bards'){sendForBards()}else if(act==='bones'){sendForBones()}
  else if(act==='soulno'){soulAsk=null}
  else if(act==='soulgo'){reforge([...S.advs,...S.res].find(x=>x.id===+b.dataset.id))}
  else if(act==='nixbet'){if(!(nixRoll&&nixRoll.on)&&NIXB.some(x=>x[0]===b.dataset.v))nixS().bet=b.dataset.v}
