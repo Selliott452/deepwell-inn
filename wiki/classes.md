@@ -224,7 +224,7 @@ Heals with every strike, and holds monsters in place.
 | <img src="img/ability-thorn.png" width="32" alt=""> | **Thorn Lash** | 1 | A quick vine strike. The sap heals whoever is worst hurt. | 50%, heals 135% | Every 2 seconds |
 | <img src="img/ability-tangle.png" width="32" alt=""> | **Entangle** | 3 | Vines **interrupt** a group and root it in place for 3 seconds. | 80% to each | Every 7 seconds |
 | <img src="img/ability-growth.png" width="32" alt=""> | **Wild Growth** | 6 | For 6 seconds, every ally heals each second. | Heals 95% a second | Charged by healing |
-| <img src="img/ability-bloom.png" width="32" alt=""> | **Lifebloom** | 1 | Whoever the druid heals keeps healing for 3 more seconds, 40% more in all. | | Passive |
+| <img src="img/ability-bloom.png" width="32" alt=""> | **Lifebloom** | 1 | Each heal from the druid heals another 40% of its total over the next 3 seconds. | | Passive |
 
 A Grovewarden doesn't tend wounds [between fights](#between-fights).
 
