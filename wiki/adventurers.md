@@ -2,32 +2,34 @@
 
 ## What each level gives
 
-- **Health:** a quarter of the class's starting health, rounded up.
-- **Attack:** +1 at even levels, +2 at odd levels.
-- **Defence:** +1 every third level.
+- **Health:** a quarter of the class's starting health, rounded up. From level 19, about three quarters of that.
+- **Attack:** +1 at even levels, +2 at odd levels. From level 19, about +1.1 a level.
+- **Defence:** +1 every third level. From level 19, +1 about every fourth level.
+
+**Level 100 is the top**, reached around B50. Past that, people stop gaining experience and their party card shows their **gear level** instead: the average level of what they wear, with an empty slot counting as 0. Below B50, better [gear](gear.md#item-level) is what takes a party deeper.
 - **Abilities:** new ones at levels 1, 3 and 6, then higher ranks. See [Ability ranks](classes.md#ability-ranks).
 
 Health / attack / defence by level, before gear and traits:
 
-| Class | Level 1 | Level 10 | Level 17 | Level 33 | Level 50 | Level 100 | Level 150 |
+| Class | Level 1 | Level 10 | Level 17 | Level 33 | Level 50 | Level 75 | Level 100 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Warrior | 32 / 5 / 3 | 104 / 18 / 6 | 160 / 29 / 8 | 288 / 53 / 14 | 424 / 78 / 19 | 824 / 153 / 36 | 1224 / 228 / 53 |
-| Rogue | 22 / 5 / 1 | 76 / 18 / 4 | 118 / 29 / 6 | 214 / 53 / 12 | 316 / 78 / 17 | 616 / 153 / 34 | 916 / 228 / 51 |
-| Mage | 16 / 7 / 0 | 52 / 20 / 3 | 80 / 31 / 5 | 144 / 55 / 11 | 212 / 80 / 16 | 412 / 155 / 33 | 612 / 230 / 50 |
-| Cleric | 26 / 4 / 2 | 89 / 17 / 5 | 138 / 28 / 7 | 250 / 52 / 13 | 369 / 77 / 18 | 719 / 152 / 35 | 1069 / 227 / 52 |
-| Ranger | 22 / 5 / 1 | 76 / 18 / 4 | 118 / 29 / 6 | 214 / 53 / 12 | 316 / 78 / 17 | 616 / 153 / 34 | 916 / 228 / 51 |
+| Warrior | 32 / 5 / 3 | 104 / 18 / 6 | 160 / 29 / 8 | 256 / 46 / 12 | 355 / 65 / 16 | 502 / 93 / 22 | 648 / 120 / 29 |
+| Rogue | 22 / 5 / 1 | 76 / 18 / 4 | 118 / 29 / 6 | 190 / 46 / 10 | 264 / 65 / 14 | 374 / 93 / 20 | 484 / 120 / 27 |
+| Mage | 16 / 7 / 0 | 52 / 20 / 3 | 80 / 31 / 5 | 128 / 48 / 9 | 178 / 67 / 13 | 251 / 95 / 19 | 324 / 122 / 26 |
+| Cleric | 26 / 4 / 2 | 89 / 17 / 5 | 138 / 28 / 7 | 222 / 45 / 11 | 309 / 64 / 15 | 437 / 92 / 21 | 565 / 119 / 28 |
+| Ranger | 22 / 5 / 1 | 76 / 18 / 4 | 118 / 29 / 6 | 190 / 46 / 10 | 264 / 65 / 14 | 374 / 93 / 20 | 484 / 120 / 27 |
 
 ## Experience
 
 Whoever lands the killing blow gets the full experience. Party members within 10 tiles get 70% of it, so healers keep up.
 
-| Level | 1 | 3 | 6 | 10 | 15 | 20 | 30 | 50 | 75 | 100 | 150 |
-| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Experience to the next | 29 | 87 | 174 | 522 | 1,218 | 2,175 | 3,698 | 7,613 | 14,138 | 22,475 | 44,588 |
+| Level | 1 | 3 | 6 | 10 | 15 | 20 | 30 | 50 | 75 | 99 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Experience to the next | 29 | 87 | 174 | 522 | 1,218 | 2,012 | 2,324 | 4,236 | 7,266 | 10,843 |
 
 ### Outlevelling a floor
 
-Each floor has a level (B1 is 4, B10 is 18, B50 is 78, B100 is 153). You get full experience up to 5 levels above it. Past that it drops by a tenth for each level, and stops completely at 15 levels above. The party list shows the share they get, such as **80% XP**. Point at it to see which floor gives full experience.
+Each floor has a level (B1 is 4, B10 is 18, B30 is 59, B50 and below are 100). You get full experience up to 5 levels above it. Past that it drops by a tenth for each level, and stops completely at 15 levels above. The party list shows the share they get, such as **80% XP**. Point at it to see which floor gives full experience.
 
 ### When a floor is above you
 

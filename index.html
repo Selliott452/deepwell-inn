@@ -959,7 +959,7 @@ return{DT,HERO,ALT,KIT,FOE,kit,defTac,newFight,step,addWolf,ignite,emit,note,rec
 // ---------- paths & abilities ----------
 const{HERO,ALT,KIT,FOE,kit:kitOf}=ENG,WOLF=KIT.wolf,kitsOf=c=>[HERO[c],ALT[c]],slots=k=>[k.quick,k.skill,k.ult];
 // the quick ability comes at level 1, the skill at 3 and the ultimate at 6; after that one of the three goes up a rank at each of these levels, 6% stronger each time
-const LEARN=[1,3,6],RANKLV=[[10,15,20],[30,40,50],[65,80,95],[110,125,140]],ROM=['','I','II','III','IV','V'],UPS=6,upAt=r=>1+UPS/100*(Math.max(1,r)-1);
+const LEARN=[1,3,6],RANKLV=[[10,15,20],[32,45,58],[65,75,85],[80,90,100]],ROM=['','I','II','III','IV','V'],UPS=6,upAt=r=>1+UPS/100*(Math.max(1,r)-1);
 const rankAt=(l,i)=>l<LEARN[i]?0:1+RANKLV.filter(r=>l>=r[i]).length;
 // what a path still does outside a fight goes by the rank of one of its abilities; 0 if they aren't on that path, or haven't learned it yet
 const luckOf=a=>a.path==='scoundrel'?2+.25*Math.max(0,rankAt(skLv(a),2)-1):0,farSight=a=>a.path==='marksman'?2:0,isLight=a=>a.path==='light',hasWolf=a=>a.path==='beast';
@@ -1102,7 +1102,7 @@ function usersText(i){const u=whoUses(i);return u.length===5?'Any class':u.join(
 const WKIND={sword:'Longsword',axe:'Battleaxe',mace:'Mace',dagger:'Dagger',spear:'Spear',staff:'Staff',bow:'Shortbow',great:'Greatsword',twin:'Twin blades',wand:'Wand',xbow:'Hand crossbow'};
 // two-handed weapons and how hard they hit next to a longsword; wands and hand crossbows hit softer and lean on their off hand
 const TWOM={staff:1.3,bow:1.3,great:1.36,twin:1.34},TWO=Object.keys(TWOM),WOODEN=['staff','bow','wand','xbow'];
-const SMULT={chest:1,legs:.6,head:.5,off:.6,feet:.3,hands:.3};
+const ARMHP=1.8,SMULT={chest:1,legs:.6,head:.5,off:.6,feet:.3,hands:.3};
 const SWEIGHT=[['main',20],['chest',13],['head',10],['legs',10],['feet',8],['hands',8],['off',8],['back',6],['neck',6],['ring',6]];
 const STATN={atk:'atk',def:'def',hp:'HP',crit:'crit'};
 const KITS={Warrior:[['main',{kind:'sword'}],['off',{tier:1}],['chest',{tier:1}]],Rogue:[['main',{kind:'dagger'}],['head',{tier:0}],['chest',{tier:1}]],Mage:[['main',{kind:'staff'}],['chest',{tier:0}]],Cleric:[['main',{kind:'mace'}],['chest',{tier:0}],['neck',{}]],Ranger:[['main',{kind:'bow'}],['head',{tier:0}],['chest',{tier:1}],['feet',{tier:1}]]};
@@ -1200,7 +1200,7 @@ function mkAdv(cls,lvl,trait,q=1){
  const c=CL[cls];
  const a={id:S.nextId++,name:uniqName(),cls,q,lvl:1,xp:0,trait:trait||(Math.random()<NOTRAIT?null:pick(Object.keys(TRAITS))),maxhp:c.hp,hp:c.hp,atk:c.atk,def:c.def,gear:{},status:'inn',pots:noPots(),bag:newBag(),floor:0,x:0,y:0,ix:FRONT.x,iy:FRONT.y,goal:null,wait:0,target:1,en:0,cd:0,kills:0,trips:0,ret:null,act:'',path:pick(kitsOf(cls)).id,pet:null};
  a.maxhp=a.hp=Math.round(c.hp*trHp(a));
- for(let i=1;i<lvl;i++)levelUp(a,true);
+ for(let i=1;i<Math.min(lvl,MAXLV);i++)levelUp(a,true);
  kit(a,lvl);
  return a;
 }
@@ -1314,17 +1314,37 @@ function autoEquip(a){
  return n;
 }
 function levelUp(a,quiet){
- a.lvl++;const c=CL[a.cls];
- {const g=Math.ceil(c.hp*.25)*trHp(a);const up=Math.round(g*a.lvl)-Math.round(g*(a.lvl-1));a.maxhp+=up;a.hp=quiet?a.maxhp:a.hp+up}a.atk+=1+(a.lvl%2);if(a.lvl%3===0)a.def++;
+ if(a.lvl>=MAXLV)return;a.lvl++;const c=CL[a.cls];
+ {const g=Math.ceil(c.hp*.25)*trHp(a),l=a.lvl;let up;if(l<=18){up=Math.round(g*l)-Math.round(g*(l-1));a.atk+=1+(l%2);if(l%3===0)a.def++}
+  else{const s1=stL(l),s0=stL(l-1);up=Math.round(g*s1)-Math.round(g*s0);a.atk+=Math.round(1.5*s1)-Math.round(1.5*s0);a.def+=Math.floor(s1/3)-Math.floor(s0/3)}
+  a.maxhp+=up;a.hp=quiet?a.maxhp:a.hp+up}
  if(!quiet){const[up,r]=learned(a);log(`${a.name} reaches level ${a.lvl}!${up?r===1?` New ability: ${up.n}.`:` ${up.n} is now rank ${ROM[r]}.`:''}`,'good');if(up&&a.status==='dungeon')fx(a.floor,a.x,a.y-.8,`${up.n} ${r>1?ROM[r]:'learned'}`,up.c)}
 }
-// levels come slower past 6 and again past 15, so heroes grow with the dungeon rather than racing ahead of it
-const xpNeed=l=>Math.round(20*BAL.xp*l*(1+Math.min(BAL.climb,Math.max(0,l-6)/5)+Math.max(0,l-15)/20));
-// every floor has a level; heroes more than 5 levels above it learn less, and nothing at 15 above
-const floorLvl=d=>Math.round(d<=10?2+d*1.6:18+(d-10)*1.5);
+// a level's strength. Levels past 18 come faster than they used to, 2.05 a floor instead of 1.5, so each gives 1.5/2.05 of the old step:
+// level 100 at B50 is as strong as level 78 used to be there. stL turns a level into that older scale
+const SL=1.5/2.05,stL=l=>l<=18?l:18+(l-18)*SL;
+function oldUp(a,l,s){const g=Math.ceil(CL[a.cls].hp*.25)*trHp(a);a.maxhp+=s*(Math.round(g*l)-Math.round(g*(l-1)));a.atk+=s*(1+(l%2));if(l%3===0)a.def+=s}
+// levels come slower past 6 and again past 15, so heroes grow with the dungeon rather than racing ahead of it.
+// From level 18 a floor is worth more levels, so each level needs less: a floor takes as long to level through as before
+const xpOld=l=>20*BAL.xp*l*(1+Math.min(BAL.climb,Math.max(0,l-6)/5)+Math.max(0,l-15)/20);
+const xpRaw=l=>{if(l<=18)return xpOld(l);const k=1-(1-1.5/2.05)*clamp((l-18)/8,0,1);return xpOld(18+(l-18)*k)*k};
+const xpNeed=l=>{let m=0;for(let i=Math.max(1,l-8);i<=l;i++)m=Math.max(m,xpRaw(i));return Math.round(m)};   // never less than the level before
+// every floor has a level, up to 100 at B50: the most anyone can reach. Heroes more than 5 levels above a floor learn less, and nothing at 15 above
+const MAXLV=100;
+const floorLvl=d=>Math.min(MAXLV,Math.round(d<=10?2+d*1.6:18+(d-10)*2.05));
+// past B50 the depths grow on as if levels went on, 2 a floor; the gear found there makes up the difference
+const monLvl=d=>d<=50?floorLvl(d):Math.round(MAXLV+2*(d-50));   // the level of gear from a floor: 100 at B50, then 2 a floor
+const strAt=d=>Math.round(d<=10?2+d*1.6:18+(d-10)*1.5);   // the strength, on the old scale, monsters on a floor are measured against
+// an item's power by depth: .8 a floor to B50, then DEEP a floor, since below B50 gear is what makes people stronger
+const DEEP=1.9,dPow=d=>d<=50?d*.8:40+(d-50)*DEEP,powD=p=>p<=40?p/.8:50+(p-40)/DEEP;
+// how deep a hero's gear is, as the average level of what they wear: every slot they can fill counts, an empty one as 0
+const gearSlots=a=>SLOTS.map(s=>s[0]).filter(s=>s!=='off'||(!(a.gear.main&&a.gear.main.two)&&CUSE[a.cls].o.length));
+const gearLv=a=>{const s=gearSlots(a);return Math.round(s.reduce((t,k)=>t+(a.gear[k]?itemLv(a.gear[k]):0),0)/s.length)};
+// what a floor below B50 asks of the party's gear: about what drops a few floors up
+const gearNeed=d=>monLvl(Math.max(1,d-(isBossFloor(d)?3:5)));
 const xpMul=(l,d)=>{const g=l-floorLvl(d);return g<=5?1:g>=15?0:1-(g-5)/10};
 const fullXpFloor=l=>{for(let d=1;d<MAXD;d++)if(xpMul(l,d)>=1)return d;return MAXD};
-function gainXp(a,x){if(evIs('moon'))x=Math.round(x*1.5);x=Math.round(x*(1+mealBuf('xp')/100));
+function gainXp(a,x){if(a.lvl>=MAXLV){a.xp=0;return}if(evIs('moon'))x=Math.round(x*1.5);x=Math.round(x*(1+mealBuf('xp')/100));
  if(a.status==='dungeon'){const m=xpMul(a.lvl,a.floor);x=Math.round(x*m);
   if(m<=0&&!a.xpWarn){a.xpWarn=1;log(`${a.name} is too strong to learn anything on B${a.floor}: full XP from B${fullXpFloor(a.lvl)} down.`,'sys')}}
  {const w=a.status==='dungeon'&&x>0&&perkOn('Studious');if(w){const b=Math.floor(x*.1+Math.random());x+=b;trVal(w,b);w.tacc=(w.tacc||0)+b;if(w.tacc>0&&!(S.tick-(w.tshow||-1e9)<120)){fx(w.floor,w.x,w.y-.7,'Studious +'+w.tacc+' XP',TRAITS.Studious.c);w.tacc=0;w.tshow=S.tick}}}
@@ -1381,7 +1401,7 @@ function rollRecruits(fresh){
  if(waiting()&&!fresh){for(const a of S.recruits)a.cost=Math.min(a.cost,Math.max(0,S.gold-Math.max(0,S.advs.length+1-S.beds)*20));return}
  S.duo=0;
  S.recruits=[];const feast=evIs('feast');
- for(let i=0;i<(feast?5:3);i++){const top=S.deepest<=10?Math.ceil(S.deepest/2)+1:Math.round(floorLvl(S.deepest)*.65),lvl=clamp(R(Math.max(1,Math.round(top*.6)),top),1,200);const a=mkAdv(pick(Object.keys(CL)),lvl,null,fresh&&!i?Math.max(2,rollRar()):rollRar());a.cost=Math.round((15+lvl*22+lvl*lvl/3+R(0,10))*RARE.cost[a.q]*(feast?.6:1));S.recruits.push(a)}
+ for(let i=0;i<(feast?5:3);i++){const top=S.deepest<=10?Math.ceil(S.deepest/2)+1:Math.round(floorLvl(S.deepest)*.65),lvl=clamp(R(Math.max(1,Math.round(top*.6)),top),1,MAXLV);const a=mkAdv(pick(Object.keys(CL)),lvl,null,fresh&&!i?Math.max(2,rollRar()):rollRar());a.cost=Math.round((15+lvl*22+lvl*lvl/3+R(0,10))*RARE.cost[a.q]*(feast?.6:1));S.recruits.push(a)}
  {const b=S.recruits.reduce((x,y)=>y.q>x.q?y:x);if(b.q>2)log(`${RAR[b.q][2]} talent on the recruiting board: ${b.name} the ${b.cls}.`,'fest','i')}
  // an empty inn can always take someone on: one of the faces on the board settles for whatever is in the purse
  if(!S.advs.length&&!S.fallen.length&&!S.res.length){const a=S.recruits.reduce((x,y)=>y.cost<x.cost?y:x);a.cost=Math.min(a.cost,Math.max(0,S.gold-(S.beds?0:20)))}
@@ -1394,7 +1414,7 @@ function firstGift(fl){
 }
 function newGame(){
  sumDue=false;logStick={d:true,i:true};
- S={v:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},pros:{},met:{},board:1,duo:1,tut:{id:'meet',f:{},seen:[]},logTab:'t',deepest:1,floors:{},advs:[],res:[],dummy:0,recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
+ S={v:1,lvv:1,tick:0,day:1,gold:140,mats:noMats(),pots:[3,0,0,0,0,0,0,0,0,0],stash:[],beds:0,halls:{smith:1,leather:1,tailor:1,jewel:1},pros:{},met:{},board:1,duo:1,tut:{id:'meet',f:{},seen:[]},logTab:'t',deepest:1,floors:{},advs:[],res:[],dummy:0,recruits:[],dead:[],fallen:[],log:[],nextId:1,focus:null,view:1,sel:null,trophies:{},stats:{since:1,last:140}};
  // the starting gold covers two beds and the first two faces on the board, a Warrior and a Cleric, who wait there until both are hired
  const trs=Object.keys(TRAITS).sort(()=>Math.random()-.5);
  S.recruits=['Warrior','Cleric'].map((c,i)=>{const a=mkAdv(c,1,trs[i]);a.cost=R(38,46);a.path=HERO[c].id;return a});
@@ -1404,7 +1424,14 @@ function newGame(){
  dirty=true;logDirty=true;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='vis'?undefined:v))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1&&s.advs){S=s;S.res=S.res||[];return true}}catch(e){}return false}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1&&s.advs){S=s;S.res=S.res||[];if(!S.lvv)renumber();return true}}catch(e){}return false}
+// inns from before the level cap: everyone past 18 gets the level that is as strong on the new scale, up to 100; past that they lose what those levels gave. Gear is kept
+function renumber(){let n=0,top=0;
+ for(const a of [...S.advs,...S.res,...(S.recruits||[])]){if(!(a.lvl>18))continue;const L=a.lvl,f=a.xp/xpOld(L)||0,h=a.hp/a.maxhp;
+  for(let l=L;l>18;l--)oldUp(a,l,-1);a.lvl=18;const N=Math.min(MAXLV,Math.round(18+(L-18)/SL));while(a.lvl<N)levelUp(a,true);
+  a.hp=Math.max(1,Math.round(a.maxhp*h));a.xp=a.lvl<MAXLV?Math.floor(f*xpNeed(a.lvl)):0;n++;if(L>78)top++}
+ S.lvv=1;if(n)log(`Levels now go up to ${MAXLV}, reached around B50; below that, better gear is what takes a party deeper. Everyone's level is renumbered with the same strength${top?`, except ${top===1?'one adventurer':top+' adventurers'} past the new top, now level ${MAXLV}`:''}.`,'fest','i');
+}
 
 // ---------- items & loot ----------
 // rarity ceilings: drops can't beat the depth they come from (rare from B10, epic from B50, legendary from B70),
@@ -1418,7 +1445,7 @@ const affV=(st,base,tier)=>{const b=Math.max(1,Math.round(base*.4));return st===
 const lightArm=i=>ARMS.has(i.slot)&&i.arm!=='plate';
 function mkItem(d,bonus=0,slot,o={}){
  if(!slot){let r=Math.random()*95;for(const[s,w]of SWEIGHT){if((r-=w)<0){slot=s;break}}slot=slot||'main'}
- const P=o.tier??Math.max(0,Math.floor(d*.8)+R(-1,1)+bonus),tier=clamp(Math.floor(9*Math.sqrt(P/80)+.35),0,9),DV=P<=9?P:9+(P-9)*.4;
+ const P=o.tier??Math.max(0,Math.floor(dPow(d))+R(-1,1)+bonus),tier=clamp(Math.floor(9*Math.sqrt(P/80)+.35),0,9),DV=P<=9?P:9+(P-9)*.4;
  let q=o.q,lucky=0;if(q===undefined){const cap=o.cap??qCapD(d);q=rollQ(d,bonus);for(let t=0;q>cap&&t<50;t++)q=rollQ(d,bonus);q=Math.min(q,cap);if(q<cap&&perkOn('Lucky')&&Math.random()<.15){q++;lucky=1}}
  const base=Math.max(1,2+P*2+QB[q]);
  const it={id:S.nextId++,slot,q,tier,pw:P,atk:0,def:0,hp:0,crit:0};if(lucky)it.luck=1;
@@ -1444,6 +1471,7 @@ function mkItem(d,bonus=0,slot,o={}){
   const A=ARMT[at],m=A.mats[tier];it.col=m[1];nm=m[0]+' '+A.pc[slot].toLowerCase();
   // heavier armour always gives more: at the same level and rarity, leather beats cloth and plate beats leather, by at least 1 even where rounding would make them equal
   for(const w of['cloth','leather','plate']){it.def=Math.max(it.def+1,Math.round(Math.max(1,1+DV+QB[q])*SMULT[slot]*ARMT[w].mult));if(w===at)break}
+  if(P>40)it.hp=Math.round((P-40)*SMULT[slot]*A.mult*ARMHP);   // armour from below B50 gives health too, the heavier the more: it stands in for the levels past 100
   if(at==='cloth')it.atk=Math.round(base*SMULT[slot]*.25);
   if(at==='leather'&&(slot==='head'||slot==='hands'||slot==='feet'))it.crit=1+(tier>>2);
   if(slot==='hands')it.atk+=Math.round(base*.15);
@@ -1454,13 +1482,13 @@ function mkItem(d,bonus=0,slot,o={}){
  for(const[,st]of aff)it[st]+=affV(st,base,tier);
  nm=(RAR[q][0]?RAR[q][0]+' '+nm.toLowerCase():nm)+(aff.length?' '+aff[0][0]:'');
  it.n=nm[0].toUpperCase()+nm.slice(1);
- it.v=Math.round(score(it)**2*.7+6+q*10);
+ {const o=P>40?(2+2*(40+(P-40)*.8/DEEP))/(2+2*P):1;it.v=Math.round((score(it)*o)**2*.7+6+q*10)}   // deep gear is stronger, not dearer, than the old pace
  return it;
 }
 const score=i=>(i.atk||0)*1.2+(i.def||0)+(i.hp||0)/4+(i.crit||0)*.5;
 const statStr=i=>Object.keys(STATN).filter(k=>i[k]).map(k=>k==='crit'?`+${i[k]}% crit`:`+${i[k]} ${STATN[k]}`).join(' · ')+(i.res?` · ${RESN[i.res]}`:'');
 // an item's level is the level of adventurer its strength suits, whatever its rarity
-const lvPow=p=>floorLvl(p/.8),itemLv=i=>lvPow(i.pw??Math.max(0,80*((i.tier-.35)/9)**2));
+const lvPow=p=>monLvl(powD(p)),itemLv=i=>lvPow(i.pw??Math.max(0,80*((i.tier-.35)/9)**2));
 const itemStr=i=>`${i.n} (level ${itemLv(i)}: ${statStr(i)})`;
 // the party picks up everything in sight, so gold grows more slowly the deeper it lies
 // gold found below is trimmed: barely on B1, where every coin counts, and by a quarter from B5 down
@@ -1565,8 +1593,10 @@ const noisy=fl=>{const n=S.advs.filter(a=>a.status==='dungeon'&&a.floor===fl.d).
 function adjFree(fl,p){const o=DIRS.map(([dx,dy])=>({x:p.x+dx,y:p.y+dy})).filter(q=>fl.t[q.y*W+q.x]===1&&!fl.mons.some(m=>m.x===q.x&&m.y===q.y));return o.length?pick(o):null}
 // what a hero of each class has at a given level in plain shop gear; monsters on a floor are measured against that
 const refs={};
+// l is on the old scale (see stL), which has no cap
 function ref(l){l=clamp(Math.round(l),1,200);if(refs[l])return refs[l];const o={},id=S.nextId;
- for(const c in CL){const a=mkAdv(c,l,'Lucky');o[c]={hp:a.maxhp,atk:Math.max(1,a.atk+gsum(a,'atk')),def:Math.max(1,a.def+gsum(a,'def'))}}
+ for(const c in CL){const a=mkAdv(c,1,'Lucky');for(const s of Object.keys(a.gear))strip(a,s);for(let L=2;L<=l;L++)oldUp(a,L,1);a.hp=a.maxhp;kit(a,l);
+  o[c]={hp:a.maxhp,atk:Math.max(1,a.atk+gsum(a,'atk')),def:Math.max(1,a.def+gsum(a,'def'))}}
  S.nextId=id;return refs[l]=o}
 const hpK=c=>HERO[c].hp/ref(15)[c].hp,atkK=c=>HERO[c].pow/ref(15)[c].atk;
 const avgOf=f=>Object.keys(CL).reduce((t,c)=>t+f(c),0)/5;
@@ -1575,12 +1605,13 @@ const GEARUP=[[6,1,1,1],[10,1.15,1.12,1.7],[20,1.35,1.38,2.8],[30,1.46,1.65,3.1]
 function gearUp(d,k){let a=GEARUP[0];if(d<=a[0])return a[k];for(const b of GEARUP){if(d<=b[0])return a[k]+(b[k]-a[k])*(d-a[0])/(b[0]-a[0]);a=b}return a[k]}
 // people well below a floor's level are outmatched there: beyond the first 3 levels, each one costs 2% of the damage they deal and adds 2% to what they take
 const outBy=(a,d)=>clamp(floorLvl(d)-a.lvl-3,0,15),outK=a=>a.status==='dungeon'?outBy(a,a.floor)*.02:0;
-const lvlFloor=l=>l<=18?(l-2)/1.6:10+(l-18)/1.5;   // the floor a level belongs to
-const hpF=d=>gearUp(d,1)*avgOf(c=>ref(floorLvl(d))[c].hp*hpK(c)/HERO[c].hp),powF=d=>gearUp(d,2)*avgOf(c=>ref(floorLvl(d))[c].atk*atkK(c)/HERO[c].pow);
+const lvlFloor=l=>l<=18?(l-2)/1.6:l<MAXLV?10+(l-18)/2.05:50+(l-MAXLV)/2;   // the floor a level belongs to; past 100, a gear level
+const strFloor=s=>s<=18?(s-2)/1.6:10+(s-18)/1.5;   // and the floor an old-scale strength belongs to
+const hpF=d=>gearUp(d,1)*avgOf(c=>ref(strAt(d))[c].hp*hpK(c)/HERO[c].hp),powF=d=>gearUp(d,2)*avgOf(c=>ref(strAt(d))[c].atk*atkK(c)/HERO[c].pow);
 // how hard a floor is, against a party of the right level in ordinary gear
 const HARD={hp:1.3,pow:1.15,boss:1.1};
 // newcomers haven't learned their skills yet, so the first floors go easier on them
-const ease=d=>[1,.42,.5,.6,.75,.8,.85,.9,.95][d]||1+.3*clamp((d-10)/60,0,1)-.06*clamp((d-70)/10,0,1);   // and the depths keep up with heroes whose abilities have ranks
+const ease=d=>[1,.42,.5,.6,.75,.8,.85,.9,.95][d]||1+.3*clamp((d-10)/50,0,1)-.06*clamp((d-70)/10,0,1);   // and the depths keep up with heroes whose abilities have ranks
 // ---------- monsters come in groups, each with a job ----------
 const ZMON=z=>MON.filter(m=>m.z===z),byN=n=>MON.find(m=>m.n===n);
 function roster(d){const z=zoneOf(d);if(z){const[s,m,b,x]=ZMON(z);return{swarm:[s],archer:[m],shaman:[m],brute:[b],stalker:[x]}}
@@ -1942,10 +1973,14 @@ function actAdv(a){
 const guarded=d=>{const f=S.floors[d];return isBossFloor(d)&&!(f&&(f.bossDone||!bossOf(f)))};
 const deeper=d=>!S.noStop&&isBossFloor(d+1)&&!guarded(d+1)&&d+1<MAXD?d+2:d+1;   // the next floor to aim for: a beaten guardian's floor is skipped, by waystone
 const progLv=d=>Math.max(1,floorLvl(d)-(isBossFloor(d)?0:2)),crewLv=c=>c.reduce((t,b)=>t+b.lvl,0)/c.length;
-const progOk=(a,c,d)=>S.prog&&leaderOf(a)===a&&d<=MAXD&&!guarded(a.target)&&(S.noStop||!guarded(d))&&crewLv(c)>=progLv(d);
+const crewGear=c=>c.reduce((t,b)=>t+gearLv(b),0)/c.length;
+// what the next floor asks: a level down to B50, then a gear level
+const progNeed=(d,c)=>d<=50?{k:'level',n:progLv(d),v:crewLv(c)}:{k:'gear level',n:gearNeed(d),v:crewGear(c)};
+const needTxt=d=>d<=50?`level ${floorLvl(d)} or higher`:`gear level ${gearNeed(d)} or higher`;
+const progOk=(a,c,d)=>{if(!(S.prog&&leaderOf(a)===a&&d<=MAXD&&!guarded(a.target)&&(S.noStop||!guarded(d))))return false;const q=progNeed(d,c);return q.v>=q.n};
 function progTo(c,d,msg){
  for(const b of c)b.target=d;
- log(`${msg}${guarded(d+1)&&!S.noStop?` Auto progress stops there: the guardian of B${d+1} is next. Level ${floorLvl(d+1)} or higher and good gear are wise. Set the floor to B${d+1} when you want to fight it.`:''}`,'deep','d');dirty=true;
+ log(`${msg}${guarded(d+1)&&!S.noStop?` Auto progress stops there: the guardian of B${d+1} is next. ${d+1<=50?`Level ${floorLvl(d+1)} or higher and good gear are wise.`:`Gear level ${gearNeed(d+1)} or higher is wise.`} Set the floor to B${d+1} when you want to fight it.`:''}`,'deep','d');dirty=true;
 }
 function progTry(a,fl){
  // judged on whoever is down there: somebody resting at the inn doesn't hold the others up, unless that's most of the party
@@ -1963,8 +1998,8 @@ function progNote(a,crew){
  const d=deeper(a.target);
  if(guarded(a.target))return `Beat the B${a.target} guardian to go on`;
  if(d>MAXD)return 'This is the deepest floor';
- if(guarded(d)&&!S.noStop)return `Holding here: the B${d} guardian is best fought at level ${floorLvl(d)} or higher`;
- const w=crew.filter(b=>b.status==='dungeon'),n=progLv(d),v=crewLv(w.length?w:crew);return `B${d}${isBossFloor(d)?', a guardian,':''} ${v<n?`at average level ${n} (now ${Math.floor(v)})`:'is next'}`;
+ if(guarded(d)&&!S.noStop)return `Holding here: the B${d} guardian is best fought at ${needTxt(d)}`;
+ const w=crew.filter(b=>b.status==='dungeon'),q=progNeed(d,w.length?w:crew);return `B${d}${isBossFloor(d)?', a guardian,':''} ${q.v<q.n?`at average ${q.k} ${q.n} (now ${Math.floor(q.v)})`:'is next'}`;
 }
 // a party that stays to hunt draws company. Packs keep arriving, fight or no fight, each bigger than the last, until the party leaves (closeRuns quiets the floors again)
 function stirFloor(fl,advs){
@@ -2146,7 +2181,7 @@ function aoe(f,x,y,r,c,kind){fxs.push({f,aoe:1,x,y,r,c,kind:kind||'blast',t:0,li
 // health and strength on the new scale, for this hero's class and path
 const hk=a=>hpK(a.cls)*kitOf(a).hp/HERO[a.cls].hp;
 // defence scales a class's own armour, against ordinary shop gear for the level; each hit is then cut to 100/(100+armour)
-const defR=a=>clamp(defOf(a)/(ref(a.lvl)[a.cls].def*gearUp(lvlFloor(a.lvl),3)),.5,2),armOf=a=>Math.round(kitOf(a).arm*defR(a)),stopPc=a=>Math.round(100-1e4/(100+armOf(a)));
+const strOf=a=>a.lvl<MAXLV?stL(a.lvl):Math.max(stL(MAXLV),strAt(lvlFloor(Math.max(MAXLV,gearLv(a))))),defR=a=>clamp(defOf(a)/(ref(strOf(a))[a.cls].def*gearUp(strFloor(strOf(a)),3)),.5,2),armOf=a=>Math.round(kitOf(a).arm*defR(a)),stopPc=a=>Math.round(100-1e4/(100+armOf(a)));
 function heroStats(u,a){
  const H=kitOf(a),m=Math.round(a.maxhp*hk(a)),was=u.max;
  u.max=m;if(was!==undefined&&m>was)u.hp+=m-was;
@@ -2270,7 +2305,7 @@ const resting=a=>{const fl=S.floors[a.floor];if(!(fl.rest>S.tick))return false;c
 function busyAdv(a){if(fightOf(a))return true;if(!resting(a))return false;if(CL[a.cls].heal)return false;look(getFloor(a.floor),a);return true}
 const busyMon=(m,fl)=>{const L=fights.get(fl.d);return!!L&&L.m.has(m.id)};
 // the beastmaster's wolf keeps to their side, and licks its wounds once its owner has their third ability
-function mkPet(a){const hp=Math.round((16+a.lvl*7)*(1+.1*(rankAt(skLv(a),0)-1)));a.pet=hasWolf(a)?{oid:a.id,maxhp:hp,hp,f:a.floor,x:a.x,y:a.y,dead:false}:null}
+function mkPet(a){const hp=Math.round((16+strOf(a)*7)*(1+.1*(rankAt(skLv(a),0)-1)));a.pet=hasWolf(a)?{oid:a.id,maxhp:hp,hp,f:a.floor,x:a.x,y:a.y,dead:false}:null}
 function petAct(a,fl){
  const p=a.pet;if(!p||p.dead)return;
  if(p.f!==a.floor||cheb(p,a)>8){p.f=a.floor;p.x=a.x;p.y=a.y;return}
@@ -3944,8 +3979,8 @@ let flrDlg=null;
 function openFloors(a){
  if(flrDlg)return;const top=Math.min(MAXD,S.deepest+1),from=document.activeElement.closest('#panel')?'#panel':'#party';let g='';
  for(let z=0;z<=zoneOf(top);z++){const Z=ZONES[z];g+=`<h3 style="color:${Z.c}">${Z.n}</h3><div class="flg" style="--zc:${Z.c}">`;
-  for(let d=z*10+1;d<=Math.min(top,z*10+10);d++){const b=isBossFloor(d),t=`Level ${floorLvl(d)}${b?guarded(d)?', guardian':', guardian (beaten)':''}${d>S.deepest?', not explored yet':''}`;
-   g+=`<button data-f="${d}" aria-pressed="${d===a.target}" aria-label="B${d}. ${t}" title="${t}">B${d}${b?' ☠':''}<small>lv ${floorLvl(d)}</small></button>`}
+  for(let d=z*10+1;d<=Math.min(top,z*10+10);d++){const b=isBossFloor(d),t=`${d<=50?'Level '+floorLvl(d):'Gear level '+gearNeed(d)}${b?guarded(d)?', guardian':', guardian (beaten)':''}${d>S.deepest?', not explored yet':''}`;
+   g+=`<button data-f="${d}" aria-pressed="${d===a.target}" aria-label="B${d}. ${t}" title="${t}">B${d}${b?' ☠':''}<small>${d<=50?'lv '+floorLvl(d):'gear '+gearNeed(d)}</small></button>`}
   g+='</div>'}
  flrDlg=document.createElement('div');flrDlg.className='dlg flr';flrDlg.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Choose a floor"><div class="flh"><h2>Choose a floor</h2><button data-x>Close</button></div>${g}</div>`;document.body.append(flrDlg);flrDlg.from=from;
  const on=flrDlg.querySelector('[aria-pressed=true]')||flrDlg.querySelector('[data-x]');on.focus({preventScroll:true});on.scrollIntoView({block:'center'});
@@ -4274,9 +4309,9 @@ for(const p of PATS.filter(p=>p.base)){
 }
 const patLv=p=>p.lv||stnOf(tradeOf(p)),patD=p=>FORGE_D[patLv(p)-1],patZ=p=>p.z||zoneOf(patD(p)),patOld=p=>!!p.lv&&p.lv<stnOf(tradeOf(p));
 // the levels of gear a pattern can turn out
-const patPow=p=>Math.floor((patD(p)+2)*.8),patLvs=p=>{const P=patPow(p);return`${lvPow(P)}–${lvPow(P+2)}`};
+const patPow=p=>Math.floor(dPow(patD(p)+2)),patLvs=p=>{const P=patPow(p);return`${lvPow(P)}–${lvPow(P+2)}`};
 // what an artisan learns on reaching a level
-const stnLvs=L=>{const P=Math.floor((FORGE_D[L-1]+2)*.8);return`${lvPow(P)}–${lvPow(P+2)}`};
+const stnLvs=L=>{const P=Math.floor(dPow(FORGE_D[L-1]+2));return`${lvPow(P)}–${lvPow(P+2)}`};
 const learnsAt=(t,L)=>PATS.filter(p=>tradeOf(p)===t&&(p.base?p.first&&p.lv===L:p.z===L-3));
 const learnStr=(t,L)=>{const l=learnsAt(t,L).map(p=>p.n);return`${VERS[t][L-1]} versions of the basic patterns${l.length?', plus '+andList(l):''}`};
 for(const p of PATS){p.rc=p.cost;p.lg=p.g;Object.defineProperty(p,'g',{get(){return craftG(p)}});Object.defineProperty(p,'cost',{get(){return roleCost(p.rc,patZ(p),matK(p.z?p.z*10+1:patD(p)))}})}
@@ -4465,7 +4500,7 @@ const memTabs=a=>crewTab()?`<div class="mtabs${S.res.length?' many':''}" role="t
 // the whole party at a glance: sheet is 'party' while it shows. Click anyone to open their own tabs
 function povCard(a,lead){const g=G(a),up=a.status==='inn'?new Set(S.stash.filter(x=>better(a,x)).map(x=>x.slot)).size:0;
   return `<button class="pov" style="--cc:${CL[a.cls].c}" data-act="smember" data-id="${a.id}" data-mv="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-label="Open ${esc(a.name)}'s character sheet"><span class="grip" title="Drag to move" aria-hidden="true">⠿</span><img src="${url(advKey(a))}" alt=""><div><div class="povn">${!lead?'':'<span class="crown" title="Party leader">♛</span>'}<b${rarC(a)}>${esc(a.name)}</b>${traitChip(a)}${up?`<span class="up">▲ ${up} upgrade${up>1?'s':''}</span>`:''}</div><div class="sub">${a.cls} · ${kitOf(a).path} · Lv ${a.lvl} · ${esc(statusText(a))}</div></div>
-  <div><div class="povb">${hpLine(a)}<span>XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></div><div class="povt">${[[atkOf(a),'Attack'],[`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'Defence'],[Math.round(critOf(a)*100)+'%','Crit'],[g.length?Math.round(g.reduce((t,x)=>t+itemLv(x),0)/g.length):'–','Gear level']].map(([v,n])=>`<span><b>${v}</b>${n}</span>`).join('')}</div></div></button>`}
+  <div><div class="povb">${hpLine(a)}<span>${a.lvl>=MAXLV?`Max level · gear level ${gearLv(a)}`:`XP ${a.xp}/${xpNeed(a.lvl)}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}`}</span></div><div class="povt">${[[atkOf(a),'Attack'],[`${defOf(a)} <small>(${stopPc(a)}%)</small>`,'Defence'],[Math.round(critOf(a)*100)+'%','Crit'],[g.length?Math.round(g.reduce((t,x)=>t+itemLv(x),0)/g.length):'–','Gear level']].map(([v,n])=>`<span><b>${v}</b>${n}</span>`).join('')}</div></div></button>`}
 // the reserves, under the party
 function resHTML(c){
  if(!resN()&&!S.res.length)return'';
@@ -4549,7 +4584,7 @@ function partyHTML(){
  const pf=order.map((a,i)=>{
   const dun=a.status==='dungeon',dc=a.ret?'ret':dun?'dun':a.status==='leaving'?'go':'inn';
   const loc=dun||a.status==='leaving'?statusText(a):'Inn · '+statusText(a);
-  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?Math.floor(a.bag.gold/1e3)+'k':a.bag.gold+'g'}</span>`:''}${stoneIc(a)}</span><span class="bars">${hpLine(a)}<span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:dun&&outBy(a,a.floor)?`<span class="xpdr none" title="Outmatched: ${esc(a.name)} is level ${a.lvl} on a level ${floorLvl(a.floor)} floor, so they deal ${outBy(a,a.floor)*2}% less damage and take ${outBy(a,a.floor)*2}% more. ${a.xp}/${xpNeed(a.lvl)} XP so far.">Low level</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
+  return `<button class="pf${(dun?S.focus:S.sel)===a.id?' cur':''}" data-act="pf" data-id="${a.id}"${many?` data-drag="${a.id}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`:''} title="${(dun?S.focus:S.sel)===a.id?`Open ${esc(a.name)}'s character sheet`:dun?`Follow ${esc(a.name)}`:`Select ${esc(a.name)}`}${many?'. Drag to change the order':''}">${kitCol(a,packs[a.id])}<img src="${url(advKey(a))}" alt="">${many?'<span class="grip" title="Drag to change the order. Whoever is on top leads the party" aria-hidden="true">⠿</span>':''}<span class="who"><span class="nm">${many&&!i?'<span class="crown" title="Party leader: walks in front and picks the route" role="img" aria-label="Party leader">♛</span> ':''}<span${rarC(a)}>${esc(a.name)}</span></span><span class="cl"><span title="${CL[a.cls].role}">${a.cls} ${a.lvl}</span>${dun&&healMax(a)?` <span class="${healsLeft(a)?'':'out'}" title="Heals left this delve. They refill back at the inn">✚ ${healsLeft(a)}/${healMax(a)}</span>`:''}</span><span class="loc"><i class="dot ${dc}"></i><span>${esc(loc)}</span></span></span><span class="tline">${traitChip(a)}${a.status!=='inn'?`<span class="${bagLoad(a)>=packN()?'full':''}" title="Gear carried. The party heads home when everyone's pack is full. The leatherworker can make bigger packs">🎒 ${bagLoad(a)}/${packN()}</span><span class="gp" title="Gold carried: ${a.bag.gold}">${a.bag.gold>=1e4?Math.floor(a.bag.gold/1e3)+'k':a.bag.gold+'g'}</span>`:''}${stoneIc(a)}</span><span class="bars">${hpLine(a)}<span>${(()=>{const m=xpMul(a.lvl,a.floor);return dun&&m<1&&a.lvl<MAXLV?`<span class="xpdr${m<=0?' none':''}" title="${esc(a.name)} is level ${a.lvl}; B${a.floor} is a level ${floorLvl(a.floor)} floor. Full XP from B${fullXpFloor(a.lvl)} down. ${a.xp}/${xpNeed(a.lvl)} so far.">${m<=0?'No XP':Math.round(m*100)+'% XP'}</span>`:dun&&outBy(a,a.floor)?`<span class="xpdr none" title="Outmatched: ${esc(a.name)} is level ${a.lvl} on a level ${floorLvl(a.floor)} floor, so they deal ${outBy(a,a.floor)*2}% less damage and take ${outBy(a,a.floor)*2}% more. ${a.xp}/${xpNeed(a.lvl)} XP so far.">Low level</span>`:a.lvl>=MAXLV?`<span class="gl" title="Level ${MAXLV} is the most anyone can reach. Gear level is the average level of what ${esc(a.name)} wears.">Gear lv ${gearLv(a)}</span>`:`XP ${a.xp}/${xpNeed(a.lvl)}`})()}${a.lvl>=MAXLV?'':bar(a.xp,xpNeed(a.lvl),'#ffd36a')}</span></span></button>`;
  });
  for(let i=S.advs.length;i<MAXADV;i++)pf.push(i<S.beds?'<button class="pf empty" data-tab="recruit">Empty bed · hire someone</button>':'<button class="pf empty" data-tab="steward">No bed yet · build one</button>');
  return `<h2><span>Party</span><span class="sub">${S.advs.length}/${MAXADV}${below?' · '+below+' below':''}</span></h2>`+mealBar()+`<div class="plist" data-drop="1">${pf.join('')}</div>`+(()=>{const crew=partyOf(1);return crew.length?`<div class="dock" role="group" aria-label="Delve orders">${delveCtl(crew[0],crew,false)}</div>`:''})();
@@ -4616,6 +4651,7 @@ const SIDE=[
  {id:'shop',t:'The stall is open',when:()=>hasMet('trader'),say:'Sabira heard how deep you have been, and has set up outside the front door. Have a look at what she has brought.',goals:[['Visit the trader',()=>tab==='trade']],at:'trader',tab:'trade',more:['She brings new stock every fourth day. Once something is sold, it is gone until then.','Materials here can save you a trip when you are one short.']},
  {id:'retry',t:'The guardian won',now:1,when:()=>S.tut.lost>0&&!S.advs.some(a=>a.status==='dungeon')&&!(S.floors[S.tut.lost]||{}).bossDone,say:'Most parties lose their first try. Read the Battle report, under the map\'s zoom buttons, to see what hurt them. Then go back a few floors to level up and find better gear.',goals:[['Open the Battle report',()=>!!repDlg]],tab:'delve',glow:REPGLOW,more:['Hurt by Dread pulse? Bring someone who can interrupt, and set them to "Hold it to interrupt or shatter".','Hurt by Crushing blow? A Guardian braces for it, and Rogues, Rangers and Warriors are good at stepping out.','Hurt by its helpers? Bring more abilities that hit groups, and someone on "Healers and shooters first".','The floor list shows the level each guardian is meant for.']},
  {id:'hurt',t:'They came home hurt',when:()=>!!S.last&&/wounded|hurt/.test(S.last.why||'')&&!S.advs.some(a=>a.status==='dungeon'),say:'The party turned back because somebody was badly hurt and out of potions. It happens, and they kept what they found. If it keeps happening, spend a few days on a shallower floor, levelling up and finding better gear.',goals:[],more:['Let them rest in bed before you send them again.','Keep auto-brew on, and have Linnet the tailor sew potion belts once you have been to B4.','The Battle report, under the map\'s zoom buttons, shows what did the damage.','A Cleric tends wounds between fights, so the party lasts longer.']},
+ {id:'cap',t:'The top level',now:1,when:()=>S.advs.some(a=>a.lvl>=MAXLV),say:'Someone has reached level 100, the most anyone can. From here, gear is what makes them stronger. Their card now shows their gear level, the average level of what they wear. Below B50, gear levels keep climbing, about 2 a floor.',goals:[],glow:'#party .gl',more:['Gear from below B50 grows faster than gear above it, and its armour adds health.','Below B50, Auto progress goes deeper once the party\'s gear level is high enough, not their level.','An empty slot counts as 0, so fill every one.']},
  {id:'trap',t:'A trap went off',now:1,when:()=>!!(S.stats&&(S.stats.wounds||S.stats.alarms)),say:'Someone stepped on a hidden trap. What it took is a deep wound, the dark stripe at the end of their health bar: the Cleric can\'t heal it, only a potion or getting home. About a third of traps also ring an alarm, and a pack comes running.',goals:[],glow:'#party .wnd',more:['A Rogue disarms traps within 3 tiles before anyone steps on them.','Wounds add up over a delve, so a party that walks into several turns home sooner.','A sprung or disarmed trap shows on the map and is harmless from then on.']},
  {id:'skill',sh:1,t:'A new ability',when:()=>S.advs.some(a=>rankAt(skLv(a),1)>0),say:'At level 3, people learn their main ability. Some of these interrupt: used while a gold bar fills over a monster, they stop the move and leave it reeling, so it takes more damage.',goals:[['Look at it under Specialization',()=>sheetTab==='path'&&sheet>0&&rankAt(skLv(advOf(sheet)),1)>0]],at:'manager',glow:'#sheet [data-st=path]:not(.on)',more:['"Use it as soon as it is ready" does the most damage.','"Hold it to interrupt or shatter" keeps it for the moves that matter, or for a frozen monster. Good against healers, shooters and guardians.','With two people who interrupt, set one to hold and let the other use theirs freely.','Abilities that don\'t interrupt follow a rule of their own, written under them.']},
  {id:'ult',sh:1,t:'The first ultimate',when:()=>S.advs.some(a=>rankAt(skLv(a),2)>0),say:'At level 6, people learn an ultimate. It charges as they fight, and the charge carries over to the next fight. Under Specialization, choose when they use it.',goals:[['Look at it under Specialization',()=>sheetTab==='path'&&sheet>0&&rankAt(skLv(advOf(sheet)),2)>0]],at:'manager',glow:'#sheet [data-st=path]:not(.on)',more:['"When it matters most" waits for a crowd or a friend in trouble. The exact rule is written under it.','"Save for brutes and guardians" keeps the charge for the biggest monsters.','Ability ranks keep coming after this: one of the three goes up at level 10, 15, 20 and so on.']},
@@ -5067,10 +5103,10 @@ function tipStat(a,k){
  if(k==='hp'){const own=a.maxhp-gsum(a,'hp'),t=own/trHp(a),r=Math.round(t*rarM(a));nm='Health';v=a.maxhp;add(me,Math.round(t));add(rar,r-Math.round(t));add(a.trait,own-r);gear()}
  else if(k==='atk'){const r=Math.round(a.atk*rarM(a)),g=gsum(a,'atk'),m=mealBuf('atk');nm='Attack';v=atkOf(a);const b=m?Math.round((a.atk*rarM(a)+g)*(a.trait==='Bold'?1.15:a.trait==='Cautious'?.9:1)):v;add(me,a.atk);add(rar,r-a.atk);gear();add(a.trait,b-r-g);add('Meal',v-b)}
  else if(k==='def'){nm='Defence';v=defOf(a);add(me,a.def||0);add(rar,v-gsum(a,'def')-(a.def||0));gear();
-  end=`<div class="tpc"><div class="tpr"><span>${a.cls} Defence Modifier</span><b>${K.arm}%</b></div><div class="tpr"><span>Against ordinary gear for level ${a.lvl}</span><b>×${defR(a).toFixed(2)}</b></div><div class="tpr"><span>Stops</span><b>${stopPc(a)}% of each hit</b></div></div>`}
+  end=`<div class="tpc"><div class="tpr"><span>${a.cls} Defence Modifier</span><b>${K.arm}%</b></div><div class="tpr"><span>Against ordinary gear for ${a.lvl<MAXLV?'level '+a.lvl:'gear level '+Math.max(MAXLV,gearLv(a))}</span><b>×${defR(a).toFixed(2)}</b></div><div class="tpr"><span>Stops</span><b>${stopPc(a)}% of each hit</b></div></div>`}
  else if(k==='crit'){nm='Critical chance';v=Math.round(critOf(a)*100)+'%';add(a.cls,Math.round(K.crit*100));if(a.path==='assassin')add(K.pas.n,10);gear();add('Meal',mealBuf('crit'));if(a.status==='dungeon'&&zoneOf(a.floor)===6)add(ZONES[6].n,10)}
  else if(k==='range'){nm='Range';v=K.range;rows.push([a.cls,`${K.range} tile${K.range===1?'':'s'}`,''])}
- else{nm='Level';v=a.lvl;rows.push(['XP to level '+(a.lvl+1),`${Math.floor(a.xp)}/${xpNeed(a.lvl)}`,''])}
+ else{nm='Level';v=a.lvl;if(a.lvl<MAXLV)rows.push(['XP to level '+(a.lvl+1),`${Math.floor(a.xp)}/${xpNeed(a.lvl)}`,'']);else rows.push([`Level ${MAXLV} is the most anyone can reach`,'',''],['Gear level: the average level of what they wear',gearLv(a),''])}
  return `<div class="tph"><b>${nm}</b><span>${v}</span></div>`+rows.map(([n,x,c,q])=>`<div class="tpr"><span${q?` style="color:${q}"`:''}>${n}</span><b class="${c}">${x}</b></div>`).join('')+end;
 }
 function tipCraft(p){

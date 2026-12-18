@@ -25,9 +25,9 @@ They learn the first three at levels 1, 3 and 6. After that those take turns goi
 
 | Ability | Rank I | Rank II | Rank III | Rank IV | Rank V |
 | --- | --- | --- | --- | --- | --- |
-| Quick | Level 1 | Level 10 | Level 30 | Level 65 | Level 110 |
-| Main | Level 3 | Level 15 | Level 40 | Level 80 | Level 125 |
-| Ultimate | Level 6 | Level 20 | Level 50 | Level 95 | Level 140 |
+| Quick | Level 1 | Level 10 | Level 32 | Level 65 | Level 80 |
+| Main | Level 3 | Level 15 | Level 45 | Level 75 | Level 90 |
+| Ultimate | Level 6 | Level 20 | Level 58 | Level 85 | Level 100 |
 
 In the tables below, "power" compares an ability at rank I with that person's attack. An ordinary attack is 47% to 67%. [Combat](combat.md) explains interrupting, freezing and the rest.
 

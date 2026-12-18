@@ -39,12 +39,23 @@ Each floor has a level. A full party at that level can usually handle it, if the
 | B7 | 13 |
 | B9 | 16 |
 | B10 | 18 |
-| B15 | 26 |
-| B20 | 33 |
-| B30 | 48 |
-| B50 | 78 |
-| B70 | 108 |
-| B100 | 153 |
+| B15 | 28 |
+| B20 | 39 |
+| B30 | 59 |
+| B40 | 80 |
+| B50 | 100 |
+
+Level 100 is the top. Below B50, what counts is the party's **gear level**, the average level of what they wear:
+
+| Floor | Gear level |
+| --- | --: |
+| B55 | 100 |
+| B65 | 120 |
+| B75 | 140 |
+| B85 | 160 |
+| B95 | 180 |
+
+A guardian asks for a little more: gear from 3 floors above it, rather than 5.
 
 - If they keep turning back badly hurt, set a shallower floor for a while, and read the [battle report](combat.md#the-battle-report) to see why.
 - If nothing hurts them, go deeper. Floors far above their level teach them less.

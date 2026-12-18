@@ -64,6 +64,8 @@ The chest piece gives the most, then legs, then head, then gloves and boots. Glo
 
 Every piece shows its level, wherever you see it. **A level 24 item suits a level 24 adventurer**, though anyone can wear it. Level covers the piece’s basic strength only: rarity and special bonuses come on top.
 
+**Item levels go past 100.** Gear from B50 is about level 100, and each floor below adds 2, up to about 200 on B100. Gear from below B50 also grows twice as fast per floor, and its armor adds health, the heavier the more. Since people stop at level 100, this is what lets a party go deeper.
+
 ## Rarity
 
 | Rarity | Colour | Name starts with | Special bonuses |

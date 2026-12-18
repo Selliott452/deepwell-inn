@@ -2,18 +2,18 @@
 
 A guardian waits on every tenth floor and **blocks the stairs down** until it is dead. It is far tougher than anything above it. Expect to spend some days levelling and gearing up first.
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Guardian | Floor | Hall | Best at level | Health | Experience |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Guardian | Floor | Hall | Best at | Health | Experience |
 | :-: | --- | --: | --- | --: | --: | --: |
 | <img src="img/guardian-barrow-king.png" width="40" alt=""> | **Barrow King** | B10 | The Barrow Throne | 18+ | 17,101 | 900 |
-| <img src="img/guardian-sporemother.png" width="40" alt=""> | **Sporemother** | B20 | The Rotting Garden | 33+ | 31,950 | 2,982 |
-| <img src="img/guardian-tidecaller.png" width="40" alt=""> | **Tidecaller** | B30 | The Sunken Chapel | 48+ | 51,681 | 5,395 |
-| <img src="img/guardian-hollow-matron.png" width="40" alt=""> | **Hollow Matron** | B40 | The Weeping Hall | 63+ | 73,586 | 8,138 |
-| <img src="img/guardian-gorehorn.png" width="40" alt=""> | **Gorehorn** | B50 | The Slag Arena | 78+ | 99,177 | 11,212 |
-| <img src="img/guardian-rime-colossus.png" width="40" alt=""> | **Rime Colossus** | B60 | The Glacier Vault | 93+ | 127,976 | 14,616 |
-| <img src="img/guardian-prismatic-warden.png" width="40" alt=""> | **Prismatic Warden** | B70 | The Prism Hall | 108+ | 160,361 | 18,351 |
-| <img src="img/guardian-brood-queen.png" width="40" alt=""> | **Brood Queen** | B80 | The Silk Cathedral | 123+ | 179,157 | 22,416 |
-| <img src="img/guardian-ashen-wyrm.png" width="40" alt=""> | **Ashen Wyrm** | B90 | The Ash Furnace | 138+ | 205,526 | 26,811 |
-| <img src="img/guardian-deepwell-heart.png" width="40" alt=""> | **Deepwell Heart** | B100 | The Bottom of the Deepwell | 153+ | 280,841 | 31,537 |
+| <img src="img/guardian-sporemother.png" width="40" alt=""> | **Sporemother** | B20 | The Rotting Garden | 39+ | 31,950 | 2,982 |
+| <img src="img/guardian-tidecaller.png" width="40" alt=""> | **Tidecaller** | B30 | The Sunken Chapel | 59+ | 51,681 | 5,395 |
+| <img src="img/guardian-hollow-matron.png" width="40" alt=""> | **Hollow Matron** | B40 | The Weeping Hall | 80+ | 73,586 | 8,138 |
+| <img src="img/guardian-gorehorn.png" width="40" alt=""> | **Gorehorn** | B50 | The Slag Arena | 100+ | 99,177 | 11,212 |
+| <img src="img/guardian-rime-colossus.png" width="40" alt=""> | **Rime Colossus** | B60 | The Glacier Vault | gear 114+ | 127,976 | 14,616 |
+| <img src="img/guardian-prismatic-warden.png" width="40" alt=""> | **Prismatic Warden** | B70 | The Prism Hall | gear 134+ | 160,361 | 18,351 |
+| <img src="img/guardian-brood-queen.png" width="40" alt=""> | **Brood Queen** | B80 | The Silk Cathedral | gear 154+ | 179,157 | 22,416 |
+| <img src="img/guardian-ashen-wyrm.png" width="40" alt=""> | **Ashen Wyrm** | B90 | The Ash Furnace | gear 174+ | 205,526 | 26,811 |
+| <img src="img/guardian-deepwell-heart.png" width="40" alt=""> | **Deepwell Heart** | B100 | The Bottom of the Deepwell | gear 194+ | 280,841 | 31,537 |
 
 Health is on the same scale as the damage numbers you see in a fight.
 
@@ -66,7 +66,7 @@ Between these, a guardian takes turns between the crushing blow and the dread pu
 
 ## Getting ready
 
-1. **Reach the level in the table.** Auto progress waits on the floor above to give you time, unless you turn off [Stop before guardians](party-and-delving.md#auto-progress). Ten levels short usually means losing, because low-level people are [outmatched](adventurers.md#when-a-floor-is-above-you).
+1. **Reach the level in the table.** From B60 on, the table gives a [gear level](adventurers.md#what-each-level-gives) instead, since levels stop at 100. Auto progress waits on the floor above to give you time, unless you turn off [Stop before guardians](party-and-delving.md#auto-progress). Ten levels short usually means losing, because low-level people are [outmatched](adventurers.md#when-a-floor-is-above-you).
 2. **Bring four or five people**, with a Warrior and a Cleric among them, and someone who can [interrupt](combat.md#combinations).
 3. **Fill the belts** with the strongest [potions](supplies.md#potions) you can brew.
 4. **Put on every upgrade**, and craft something for the weakest slots. Gear counts as much as levels: pieces from about seven floors up give you a fair fight, pieces from the floor above make it comfortable, and pieces from twenty floors up usually lose it.

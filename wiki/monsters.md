@@ -27,7 +27,7 @@ From B4 down, about 1 brute in 8 is an elite, with a gold ring at its feet. It h
 
 ## Reading the tables
 
-**Health and experience grow on every floor**, so two numbers mean the first and last floor of the range. Health is on the same scale as the damage numbers you see in a fight. Monsters also hit harder the deeper you go, in step with the [level of the floor](getting-started.md#when-are-we-ready-to-go-deeper).
+**Health and experience grow on every floor**, so two numbers mean the first and last floor of the range. Health is on the same scale as the damage numbers you see in a fight. Monsters also hit harder the deeper you go, in step with the [level of the floor](getting-started.md#when-are-we-ready-to-go-deeper), and keep growing below B50, where gear has to keep up.
 
 ## The Cellars
 
