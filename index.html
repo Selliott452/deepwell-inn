@@ -1896,7 +1896,7 @@ function actAdv(a){
  if(a.hp<a.maxhp*(nearBoss?.5:.4)&&pN(a)>0){const t=bestPot(a);a.pots[t]--;stat('drunk');a.wound=0;const h=Math.round(potHeal(a,t));if(a.trait==='Hearty')trVal(a,Math.min(a.maxhp-a.hp,h)*.2);a.hp=Math.min(a.maxhp,a.hp+h);fx(fl.d,a.x,a.y,'+'+h,'#97d96f');sfx('chime',fl.d);a.act='drinking a potion';return}
  if(CL[a.cls].heal&&a.cd<=0&&healsLeft(a)>0){
   const lb=isLight(a);
-  const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=6&&b.hp<Math.min(b.maxhp*.7,healCap(b)-4)).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
+  const t=S.advs.filter(b=>b.status==='dungeon'&&b.floor===a.floor&&cheb(a,b)<=6&&needsHeal(b)).sort((p,q)=>p.hp/p.maxhp-q.hp/q.maxhp)[0];
   if(t){const h=Math.round((6+a.lvl*2)*(lb?1.75:1));t.hp=Math.min(healCap(t),t.hp+h);a.cd=14;a.healed=(a.healed||0)+1;stat('heals');if(!healsLeft(a)){fx(fl.d,a.x,a.y-.7,'out of heals','#ff9a8a');log(`${a.name} has no heals left for this delve.`)}burst(fl.d,t.x,t.y,'#ffe27a',6);sfx('chime',fl.d);fx(fl.d,t.x,t.y,'+'+h,'#ffe27a');if(t!==a)bolt(fl.d,a,t,'#ffe27a');a.act='healing '+(t===a?'their wounds':t.name);return}
  }
  if(!a.ret){
@@ -2255,7 +2255,7 @@ function endFight(L){
  if(weak)goHome(weak,'badly wounded');else if(hp<.45&&dry&&al.reduce((t,a)=>t+pN(a),0)<1)goHome(al[0],'too badly hurt for another fight');
 }
 // after a fight the party waits while its cleric still has wounds to tend
-const resting=a=>{const fl=S.floors[a.floor];if(!(fl.rest>S.tick))return false;const c=below(a.floor);if(c.some(b=>healsLeft(b)>0)&&c.some(b=>b.hp<b.maxhp*.7)){a.act=CL[a.cls].heal?a.act:'catching their breath';return true}fl.rest=0;return false};
+const resting=a=>{const fl=S.floors[a.floor];if(!(fl.rest>S.tick))return false;const c=below(a.floor);if(c.some(b=>healsLeft(b)>0)&&c.some(needsHeal)){a.act=CL[a.cls].heal?a.act:'catching their breath';return true}fl.rest=0;return false};
 function busyAdv(a){if(fightOf(a))return true;if(!resting(a))return false;if(CL[a.cls].heal)return false;look(getFloor(a.floor),a);return true}
 const busyMon=(m,fl)=>{const L=fights.get(fl.d);return!!L&&L.m.has(m.id)};
 // the beastmaster's wolf keeps to their side, and licks its wounds once its owner has their third ability
@@ -2309,6 +2309,7 @@ function pickup(a,fl){
 // That hurt is a deep wound: the Cleric can't heal it, only a potion or getting home. About a third of traps are also alarms, which bring a pack running
 const WOUND_MAX=.5,ALARM=.35;
 const healCap=a=>a.maxhp-(a.wound||0);
+const needsHeal=b=>b.hp<Math.min(b.maxhp*.7,healCap(b)-4);   // under 70%, and not just held down by a wound the Cleric can't heal: the party waits after a fight only for this
 function wound(a,d){a.wound=Math.min(Math.round(a.maxhp*WOUND_MAX),(a.wound||0)+d);a.hp=Math.min(a.hp,healCap(a));stat('wounds')}
 function alarm(fl,at){
  if(Math.random()>=ALARM)return;
