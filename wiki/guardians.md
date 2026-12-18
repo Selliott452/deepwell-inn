@@ -4,16 +4,16 @@ A guardian waits on every tenth floor and **blocks the stairs down** until it is
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Guardian | Floor | Hall | Best at | Health | Experience |
 | :-: | --- | --: | --- | --: | --: | --: |
-| <img src="img/guardian-barrow-king.png" width="40" alt=""> | **Barrow King** | B10 | The Barrow Throne | 18+ | 17,101 | 900 |
-| <img src="img/guardian-sporemother.png" width="40" alt=""> | **Sporemother** | B20 | The Rotting Garden | 39+ | 31,950 | 2,982 |
-| <img src="img/guardian-tidecaller.png" width="40" alt=""> | **Tidecaller** | B30 | The Sunken Chapel | 59+ | 51,681 | 5,395 |
-| <img src="img/guardian-hollow-matron.png" width="40" alt=""> | **Hollow Matron** | B40 | The Weeping Hall | 80+ | 73,586 | 8,138 |
-| <img src="img/guardian-gorehorn.png" width="40" alt=""> | **Gorehorn** | B50 | The Slag Arena | 100+ | 99,177 | 11,212 |
-| <img src="img/guardian-rime-colossus.png" width="40" alt=""> | **Rime Colossus** | B60 | The Glacier Vault | gear 114+ | 127,976 | 14,616 |
-| <img src="img/guardian-prismatic-warden.png" width="40" alt=""> | **Prismatic Warden** | B70 | The Prism Hall | gear 134+ | 160,361 | 18,351 |
-| <img src="img/guardian-brood-queen.png" width="40" alt=""> | **Brood Queen** | B80 | The Silk Cathedral | gear 154+ | 179,157 | 22,416 |
-| <img src="img/guardian-ashen-wyrm.png" width="40" alt=""> | **Ashen Wyrm** | B90 | The Ash Furnace | gear 174+ | 205,526 | 26,811 |
-| <img src="img/guardian-deepwell-heart.png" width="40" alt=""> | **Deepwell Heart** | B100 | The Bottom of the Deepwell | gear 194+ | 280,841 | 31,537 |
+| <img src="img/guardian-barrow-king.png" width="40" alt=""> | **Barrow King** | B10 | The Barrow Throne | 18+ | 17,101 | 1,799 |
+| <img src="img/guardian-sporemother.png" width="40" alt=""> | **Sporemother** | B20 | The Rotting Garden | 39+ | 31,950 | 12,870 |
+| <img src="img/guardian-tidecaller.png" width="40" alt=""> | **Tidecaller** | B30 | The Sunken Chapel | 59+ | 51,681 | 50,266 |
+| <img src="img/guardian-hollow-matron.png" width="40" alt=""> | **Hollow Matron** | B40 | The Weeping Hall | 80+ | 73,586 | 163,702 |
+| <img src="img/guardian-gorehorn.png" width="40" alt=""> | **Gorehorn** | B50 | The Slag Arena | 100+ | 99,177 | 486,901 |
+| <img src="img/guardian-rime-colossus.png" width="40" alt=""> | **Rime Colossus** | B60 | The Glacier Vault | gear 114+ | 127,976 | 634,735 |
+| <img src="img/guardian-prismatic-warden.png" width="40" alt=""> | **Prismatic Warden** | B70 | The Prism Hall | gear 134+ | 160,361 | 796,921 |
+| <img src="img/guardian-brood-queen.png" width="40" alt=""> | **Brood Queen** | B80 | The Silk Cathedral | gear 154+ | 179,157 | 973,459 |
+| <img src="img/guardian-ashen-wyrm.png" width="40" alt=""> | **Ashen Wyrm** | B90 | The Ash Furnace | gear 174+ | 205,526 | 1,164,348 |
+| <img src="img/guardian-deepwell-heart.png" width="40" alt=""> | **Deepwell Heart** | B100 | The Bottom of the Deepwell | gear 194+ | 280,841 | 1,369,590 |
 
 Health is on the same scale as the damage numbers you see in a fight.
 

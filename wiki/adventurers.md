@@ -25,11 +25,13 @@ Whoever lands the killing blow gets the full experience. Party members within 10
 
 | Level | 1 | 3 | 6 | 10 | 15 | 20 | 30 | 50 | 75 | 99 |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Experience to the next | 29 | 87 | 174 | 522 | 1,218 | 2,012 | 2,324 | 4,236 | 7,266 | 10,843 |
+| Experience to the next | 23 | 70 | 156 | 568 | 1,686 | 3,642 | 7,289 | 28,155 | 123,447 | 453,547 |
 
-### Outlevelling a floor
+### Learning fastest at the right depth
 
-Each floor has a level (B1 is 4, B10 is 18, B30 is 59, B50 and below are 100). You get full experience up to 5 levels above it. Past that it drops by a tenth for each level, and stops completely at 15 levels above. The party list shows the share they get, such as **80% XP**. Point at it to see which floor gives full experience.
+Each floor has a level (B1 is 4, B10 is 18, B30 is 59, B50 and below are 100). Every floor down, monsters give **8% more experience for their strength** than the floor above, and the levels that belong to that floor need 8% more too. So a level takes about as long anywhere at the right depth, but going back up doesn't pay: a floor 5 up gives about two thirds as much experience per kill, and a floor 10 up less than half. Easy kills come quicker, but not quick enough to make up for it.
+
+Levels up to 18 (B1 to B10) need a fifth less experience, easing back to the usual amount by level 28.
 
 ### When a floor is above you
 

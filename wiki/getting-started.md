@@ -58,7 +58,7 @@ Level 100 is the top. Below B50, what counts is the party's **gear level**, the 
 A guardian asks for a little more: gear from 3 floors above it, rather than 5.
 
 - If they keep turning back badly hurt, set a shallower floor for a while, and read the [battle report](combat.md#the-battle-report) to see why.
-- If nothing hurts them, go deeper. Floors far above their level teach them less.
+- If nothing hurts them, go deeper. Floors above their level teach them less for each kill.
 - Before a guardian, stop and prepare. The B10 guardian is best fought at level 18 or higher, with four or more people. See [Guardians](guardians.md).
 
 ## Things worth knowing early
