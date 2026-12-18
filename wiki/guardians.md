@@ -86,7 +86,7 @@ Between these, a guardian takes turns between the crushing blow and the dread pu
 2. **Bring four or five people**, with a Warrior and a Cleric among them, and someone who can [interrupt](combat.md#combinations).
 3. **Fill the belts** with the strongest [potions](supplies.md#potions) you can brew.
 4. **Put on every upgrade**, and craft something for the weakest slots. Gear counts as much as levels: pieces from about seven floors up give you a fair fight, pieces from the floor above make it comfortable, and pieces from twenty floors up usually lose it.
-5. **Serve a good meal** that day. See [The kitchen](kitchen.md).
+5. **Serve a good meal** that day, once Hilde is home. See [The kitchen](kitchen.md).
 6. **Check their [tactics](classes.md#tactics).** One person set to "Hold it to interrupt or shatter" stops far more dread pulses.
 7. Set the floor and send them. Near a guardian, people drink at half health, and fall back below 35% if they have no potions.
 
