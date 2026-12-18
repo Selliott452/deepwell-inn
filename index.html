@@ -1670,7 +1670,29 @@ const bands=d=>isBossFloor(d)?2:Math.min(5,2+Math.ceil(d/4));
 // a guardian left alone soon heals, so it has to be beaten in one go: come back stronger rather than sooner.
 const BOSSES=[{n:'Barrow King',c:'#7affe0',hall:'The Barrow Throne',tip:'It is said it can call its fallen back to their feet, unless someone stops it in time.'},{n:'Sporemother',c:'#e86ac8',hall:'The Rotting Garden',tip:'She plants spore pods that hatch within seconds. Kill them while they are closed.'},{n:'Tidecaller',c:'#4ac8ff',hall:'The Sunken Chapel',tip:'The water in the hall rises and falls. When the wave comes, only a few rows of it stay calm.'},{n:'Hollow Matron',c:'#c8a0ff',hall:'The Weeping Hall',tip:'When she laments, every spell and skill falls silent, and the dead come to listen.'},{n:'Gorehorn',c:'#ff7a3a',hall:'The Slag Arena',tip:'It charges whoever stands furthest away. Step aside, and it meets the wall.'},{n:'Rime Colossus',c:'#bfe8ff',hall:'The Glacier Vault',tip:'Its ice armour sheds monsters until it breaks. Fire and heavy blows crack it best.'},{n:'Prismatic Warden',c:'#5ee6ec',hall:'The Prism Hall',tip:'It splits into images of itself, and is hard to hurt while any of them stand.'},{n:'Brood Queen',c:'#c84a6a',hall:'The Silk Cathedral',tip:'She wraps people in silk. Cut the cocoon beside them to set them free.'},{n:'Ashen Wyrm',c:'#ff4a3a',hall:'The Ash Furnace',tip:'It sets the floor alight, and the floor stays alight.'},{n:'Deepwell Heart',c:'#ff3ad8',hall:'The Bottom of the Deepwell',tip:'It remembers every guardian that fell above it, and uses all their tricks, one after another.'}];   // one per ten floors; the last waits on B100
 const hallOf=b=>(BOSSES.find(o=>o.n===b.n)||{hall:'the guardian\'s hall'}).hall;
-function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} ${fl.bossDone?'is back on its throne':'waits on its throne before the stairs down'}.${(t=>t?' '+t:'')((BOSSES.find(o=>o.n===b.n)||{}).tip)}`,'deep')}}
+// ---- captives: someone a guardian holds in its hall. Beating it frees them; they walk home behind the party and join the inn when the party gets there.
+// If the party falls before then, they are dragged back to their chains, and the guardian has to be beaten again
+const CAPT={50:{k:'soul',n:'Ysra, a soul forger',join:'✦ Ysra the soul forger is home with the party. She takes a place by the far wall of the adventurers\' room, and can remake a level 100 adventurer into a rarer one, though they start again at level 1.'},
+ 60:{k:'nix',n:'Nix, a goblin with a pocketful of dice',join:'⚄ Nix the goblin is home with the party. She takes the end stool at the bar, and she likes to gamble.'}};
+const capOf=d=>{const c=CAPT[d];if(!c||hasMet(c.k))return null;S.caps=S.caps||{};return S.caps[c.k]||(S.caps[c.k]={st:'held'})};
+// where they are chained: a corner of the guardian's hall
+function capSpot(fl){const A=fl.arena;if(!A)return fl.down;for(let r=0;r<Math.max(A.w,A.h);r++)for(const[x,y]of[[A.x+A.w-1-r,A.y],[A.x+A.w-1,A.y+r],[A.x+r,A.y],[A.x,A.y+r]])if(fl.t[y*W+x]===1)return{x,y};return fl.down}
+function freeCap(fl,n){const c=capOf(fl.d);if(!c||c.st!=='held')return;
+ const who=S.advs.filter(b=>b.status==='dungeon'&&b.floor===fl.d);if(!who.length)return;const p=capSpot(fl);
+ Object.assign(c,{st:'with',who:who.map(b=>b.id),f:fl.d,x:p.x,y:p.y,trail:[],home:0});stat('freed');
+ burst(fl.d,p.x,p.y,'#ffd36a',18);fx(fl.d,p.x,p.y-.6,'freed!','#ffd36a');
+ log(`⛓ With the ${n} dead, the party breaks the chains of ${CAPT[fl.d].n}. They follow the party, and join the inn once everyone is home.`,'fest','d');dirty=true}
+// each tick: a freed captive walks a step or two behind the last of the party; once nobody is left below, they are home, or back in chains
+function capTick(){if(!S.caps)return;
+ for(const d in CAPT){const c=CAPT[d],o=S.caps[c.k];if(!o||o.st!=='with'||hasMet(c.k))continue;
+  const crew=S.advs.filter(b=>o.who.includes(b.id)&&b.status==='dungeon');
+  if(!crew.length){if(o.home){S.caps[c.k]={st:'home'};newFace(c.k,c.join)}else{S.caps[c.k]={st:'held'};log(`⛓ With nobody left to bring them home, ${CAPT[d].n.split(',')[0]} is dragged back to the chains on B${d}. Beat the guardian of B${d} again to free them.`,'bad','d')}dirty=true;continue}
+  const R=crew[crew.length-1];
+  if(R.floor!==o.f){o.f=R.floor;o.x=R.x;o.y=R.y;o.trail=[];continue}
+  const l=o.trail[o.trail.length-1];if(!l||l.x!==R.x||l.y!==R.y)o.trail.push({x:R.x,y:R.y});
+  while(o.trail.length>2){const q=o.trail.shift();o.x=q.x;o.y=q.y}}}
+const capWith=crew=>{if(!S.caps)return null;for(const d in CAPT){const o=S.caps[CAPT[d].k];if(o&&o.st==='with'&&crew.some(b=>o.who.includes(b.id)))return CAPT[d]}return null};
+function bossArrive(a){const fl=S.floors[a.floor],b=bossOf(fl);if(b&&!fl.hello){fl.hello=1;log(`${a.name} steps into ${hallOf(b)} on B${fl.d}. The ${b.n} ${fl.bossDone?'is back on its throne':'waits on its throne before the stairs down'}.${(c=>c&&c.st==='held'?` Chained in a corner of the hall: ${CAPT[fl.d].n}.`:'')(capOf(fl.d))}${(t=>t?' '+t:'')((BOSSES.find(o=>o.n===b.n)||{}).tip)}`,'deep')}}
 const isBossFloor=d=>d>0&&d%10===0;
 const bossOf=fl=>fl&&fl.mons.find(m=>m.boss);
 const sealed=fl=>!!(fl&&isBossFloor(fl.d)&&bossOf(fl));
@@ -1686,7 +1708,7 @@ function bossBack(fl){
 }
 function bossDown(a,m,fl){const again=fl.bossDone;
  for(const r of new Set(S.advs.filter(x=>x.status==='dungeon'&&x.floor===fl.d).map(runRec)))if(r)r.boss.push(m.n);
- fl.bossDone=1;S.bossKills=(S.bossKills||0)+1;
+ fl.bossDone=1;S.bossKills=(S.bossKills||0)+1;freeCap(fl,m.n);
  if(fl.d>=MAXD&&!S.won){S.won=S.day;log(`★ The Deepwell Heart is still. On day ${S.day} your adventurers have conquered the Deepwell, all ${MAXD} floors of it!`,'fest');bossBanner={d:fl.d,t:performance.now(),n:m.n,hall:'The Deepwell is conquered!',c:'#ffd36a',sub:`Day ${S.day}${a?` · ${a.name} struck the final blow`:''}`};sfx('level',fl.d)}
  const spots=DIRS.map(([dx,dy])=>({x:m.x+dx,y:m.y+dy})).filter(p=>fl.t[p.y*W+p.x]===1&&!lootAt(fl,p.y*W+p.x));
  const put=l=>{const p=spots.shift();if(p)fl.loot.push({...l,x:p.x,y:p.y})};
@@ -2148,7 +2170,6 @@ let soulAsk=null;   // the id of the one she is asking about
 const SOULG=[0,0,20000,40000,80000,150000],soulCost=a=>SOULG[rarQ(a)+1]||0;   // by the rarity they become: days of delving around B50, less deeper down
 const soulHere=a=>S.res.includes(a)||S.advs.includes(a)&&a.status==='inn';
 const soulCan=a=>a.lvl>=MAXLV&&rarQ(a)<RAR.length-1&&soulHere(a);
-function soulTick(){if(!hasMet('soul')&&[...S.advs,...S.res].some(a=>a.lvl>=MAXLV))newFace('soul','✦ Word that someone at the inn has reached level 100 brings Ysra, a soul forger, up from the road. She can remake an adventurer into a rarer one, though they start again at level 1.')}
 function reforge(a){
  if(!a||!soulCan(a))return;const g=soulCost(a);if(S.gold<g)return;S.gold-=g;const c=CL[a.cls],was=RAR[rarQ(a)][2];a.q=rarQ(a)+1;
  a.lvl=1;a.xp=0;a.atk=c.atk;a.def=c.def;a.maxhp=Math.round(c.hp*trHp(a))+gsum(a,'hp');a.hp=a.maxhp;a.pet=null;a.ult=0;soulAsk=null;stat('reforged');
@@ -2168,7 +2189,6 @@ function soulHTML(){
  return h;
 }
 function nixTick(){
- if(!hasMet('nix')&&(S.deepest>50||S.trophies&&S.trophies[BOSSES[4].n]>0))newFace('nix','⚄ Word of your win on B50 has reached some odd ears. Nix, a goblin with a pocketful of dice, takes the end stool at the bar. She will gamble with you for gold.');
  if(!(nixRoll&&nixRoll.on))nixPay(S);
 }
 const DIEP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
@@ -2478,6 +2498,7 @@ function starter(){
 // and Maren's auto-brew leaves that much alone until the first piece is made
 const spareFor=r=>{if(craftsN())return true;const n=starter();return Object.entries(r.cost).every(([k,v])=>(S.mats[k]||0)-v>=(n[k]||0))};
 function arrive(a,stone){
+ if(S.caps)for(const k in S.caps){const o=S.caps[k];if(o.st==='with'&&o.who.includes(a.id))o.home=1}
  const b=a.bag,parts=[],last=!S.advs.some(x=>x!==a&&x.status==='dungeon'),first=!S.met.healer;
  if(last&&!craftsN()){const n=starter();for(const k in n){const d=n[k]+(k==='herb'?4:0)-(S.mats[k]||0)-(b.mats[k]||0);if(d>0)b.mats[k]=(b.mats[k]||0)+d}}
  if(last&&first&&S.floors[1]){const l=S.floors[1].loot,i=l.findIndex(q=>q.gift);if(i>=0)b.items.push(l.splice(i,1)[0].it)}
@@ -2586,8 +2607,8 @@ const STAFF=[
  {k:'healer',s:'healer',name:'Sister Maren, the healer · potions, and revives the leader if everyone falls',x:5,y:14,spots:[[5,14],[2,14],[5,16],[2,16]],tab:'heal'},
  {k:'necro',s:'necro',name:'Vesk the necromancer · pays the dead a visit, for a price',x:21,y:22,spots:[[21,22],[21,20],[20,22],[22,20]],tab:'necro'},
  {k:'trader',s:'trader',name:'Sabira, the trader · gear for your party and crafting materials',x:16,y:24,spots:[[16,24],[16,24],[15,24],[17,24]],tab:'trade'},
- {k:'nix',s:'nix',name:'Nix, the goblin · roll dice for gold',x:1,y:22,spots:[[1,22]],seat:1,tab:'dice'},   // keeps the end stool at the bar
- {k:'soul',s:'soul',name:'Ysra, the soul forger · makes a level 100 adventurer rarer, back at level 1',x:20,y:10,spots:[[20,10],[19,10],[21,10],[20,11]],tab:'soul'},   // by the far wall of the adventurers' room
+ {k:'nix',s:'nix',name:'Nix, the goblin · roll dice for gold. Freed from the B60 guardian',x:1,y:22,spots:[[1,22]],seat:1,tab:'dice'},   // keeps the end stool at the bar
+ {k:'soul',s:'soul',name:'Ysra, the soul forger · makes a level 100 adventurer rarer, back at level 1. Freed from the B50 guardian',x:20,y:10,spots:[[20,10],[19,10],[21,10],[20,11]],tab:'soul'},   // by the far wall of the adventurers' room
  {k:'cat',s:'cat',name:'Ember, the inn cat',x:12,y:14,cat:1},
 ];
 const TOWN=[];let townN=0,townInit=false;
@@ -2656,7 +2677,7 @@ function innTick(){
   if(a.goal&&!(a.ix===a.goal.x&&a.iy===a.goal.y))stepI(a,'ix','iy');
   if(a.status==='leaving'&&a.ix===STAIRS.x&&a.iy===STAIRS.y)enterDungeon(a);
  });
- if(S.tick%20===0){nixTick();soulTick()}
+ if(S.tick%20===0)nixTick();capTick();
  resTick(t);staffTick(dn);townTick(dn,t);
 }
 // the reserves keep to the adventurers' room: a turn at the dummy, a seat, the boards on the wall, or a stroll
@@ -3639,6 +3660,7 @@ function drawDun(now){
  drawUnder(ctx,fl,T,ox,oy);
  const ents=packEnts(fl);
  for(const m of fl.mons){if(!m.id)m.id=S.nextId++;if(vis&&vis[m.y*W+m.x])ents.push({k:'dm'+m.id,s:monKey(m,now),e:m,sc:((MLOOK[m.n]||{}).s||1)*(m.elite?1.25:1),al:m.n==='wraith'?.85:1})}
+ if(S.caps)for(const d in CAPT){const c=CAPT[d],o=S.caps[c.k];if(!o||hasMet(c.k))continue;let p=null;if(o.st==='with'&&o.f===fl.d)p=o;else if(o.st==='held'&&+d===fl.d){p=capSpot(fl);if(!fl.seen[p.y*W+p.x])p=null}if(p)ents.push({k:'dc'+c.k,s:c.k,e:{x:p.x,y:p.y},sc:.9,al:o.st==='held'?.75:1,cap:o.st})}
  for(const a of advs){const o=stackOfs(fl,advs,a);ents.push({k:'da'+a.id,s:advKey(a),e:o?{x:a.x+o[0],y:a.y+o[1]}:a,sc:1,al:1,a});const p=a.pet;if(p&&!p.dead&&p.f===fl.d)ents.push({k:'dp'+a.id,s:'wolf',e:p,sc:.85,al:1,pet:p})}
  ents.sort((p,q)=>p.e.y-q.e.y);
  const engaged=new Set();
@@ -3657,6 +3679,7 @@ function drawDun(now){
  const over=[];for(const n of ents)over.push({...n,...drawEnt(ctx,n.s,n.k,n.e.x,n.e.y,T,ox,oy,n.sc,now,n.al)});
  for(const o of over){
   if(o.pet){hpBar(ctx,o.cx,o.top-2,T*.55,o.pet.hp,o.pet.maxhp,'#c8d8ff');continue}
+  if(o.cap){if(o.cap==='held'){ctx.strokeStyle='#9aa0a8';ctx.lineWidth=Math.max(1,T/14);for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(o.cx+s*T*.45,o.top);ctx.lineTo(o.cx+s*T*.2,o.top+T*.45);ctx.stroke()}if(T>=24)label(ctx,'⛓',o.cx,o.top-6,'#c8ccd4',12)}else if(T>=24)label(ctx,CAPT[Object.keys(CAPT).find(d=>CAPT[d].k===o.s)].n.split(',')[0],o.cx,o.top-6,'#ffd36a',12);continue}
   if(o.a){
    hpBar(ctx,o.cx,o.top-4,T*.7,o.a.hp,o.a.maxhp,'#97d96f');
    const busy=o.a.foe!=null&&fl.mons.some(m=>m.id===o.a.foe);
@@ -4112,9 +4135,9 @@ function runCard(crew){
   else if(boss){goal=`Searching for the ${boss.n}`;bar=seen/all;note=`${Math.round(seen/all*100)}% explored`}
   else{goal=`Exploring B${d}`;bar=seen/all;note=`${Math.round(seen/all*100)}% explored`}
  }
- const hp=w.reduce((s,b)=>s+b.hp,0)/w.reduce((s,b)=>s+b.maxhp,0);
+ const hp=w.reduce((s,b)=>s+b.hp,0)/w.reduce((s,b)=>s+b.maxhp,0),cw=capWith(crew);
  const st=[[`${Math.round(hp*100)}%`,'health',hp<.5?'var(--bad)':''],[`${w.reduce((s,b)=>s+bagLoad(b),0)}/${w.length*packN()}`,'packed'],[w.reduce((s,b)=>s+pN(b),0),'potions']];
- return `<div class="runc" role="status" title="They come home when every pack is full, when someone is badly hurt with no potions left, or when the hunt is over"><b>${goal}${fights.has(d)&&!boss?' <small class="fightn">· fighting</small>':''}</b>${bar!=null?`<i class="runb"><b style="width:${Math.round(bar*100)}%"></b></i>`:''}${note?`<span class="sub">${note}</span>`:''}${hold?`<span class="runh">${hold}</span>`:''}<span class="runs">${st.map(([v,n,c])=>`<span><b${c?` style="color:${c}"`:''}>${v}</b> ${n}</span>`).join('')}</span></div>`;
+ return `<div class="runc" role="status" title="They come home when every pack is full, when someone is badly hurt with no potions left, or when the hunt is over"><b>${goal}${fights.has(d)&&!boss?' <small class="fightn">· fighting</small>':''}</b>${bar!=null?`<i class="runb"><b style="width:${Math.round(bar*100)}%"></b></i>`:''}${note?`<span class="sub">${note}</span>`:''}${hold?`<span class="runh">${hold}</span>`:''}${cw?`<span class="runh">⛓ Bringing ${cw.n.split(',')[0]} home</span>`:''}<span class="runs">${st.map(([v,n,c])=>`<span><b${c?` style="color:${c}"`:''}>${v}</b> ${n}</span>`).join('')}</span></div>`;
 }
 function delveCtl(a,crew,follow=true){
   const dun=crew.find(x=>x.status==='dungeon'),L=crew.find(x=>x.status==='dungeon'&&x===crew[0])||dun;
@@ -4686,8 +4709,9 @@ const SIDE=[
  {id:'kit',t:'Upgrades for everyone',when:()=>S.deepest>=5&&proN()>0,say:'Each artisan can make something for the whole party. Look for "For the whole party" at the top of their workshop.',goals:[['Look in a workshop',()=>TRK.includes(tab)]],at:()=>TRK.find(hasPro),more:['Linnet, the tailor: potion belts, so everyone carries more potions. Get these first if they keep coming home hurt.','Tove, the leatherworker: bigger packs, so more loot comes home each delve.','Ozric, the jeweler: homeward stones, which teleport the party home once it turns back.','Garrick, the blacksmith: a training dummy, which lets you keep extra adventurers in reserve.','They cover people you hire later too. Each can be improved again deeper down.']},
  {id:'reserve',sh:1,t:'People in reserve',when:()=>S.dummy>0,say:'You can now hire more people than the party holds. Reserves stay at the inn. Open the party overview and drag someone between the party and the reserves to swap them.',goals:[['Open the party overview',()=>sheet==='party']],at:'manager',more:['Reserves need no bed, board or meals, but they earn no XP.','You can only swap while the party is at the inn.','Keep someone with a different path for a guardian that needs it.']},
  {id:'zone',t:'Somewhere new',when:()=>S.deepest>=11,say:'Every ten floors is a new part of the dungeon, with its own monsters and materials. Your artisans can\'t work the new materials until Wick upgrades them.',goals:[['See what Wick needs',()=>tab==='steward']],at:'steward',tab:'steward',more:['A waystone now links B1 to B11. The party uses it by themselves, both ways, and each guardian you beat opens another.','New gear is a big step up. Replace the old pieces as soon as you can.','Maren can brew a stronger potion from the new herb.','A banner names each new part of the dungeon, and says what is different there.']},
- {id:'soul',t:'The soul forger',now:1,when:()=>hasMet('soul'),say:'Someone reaching level 100 brought Ysra, a soul forger, to the inn. Click her in the adventurers\' room. She can remake a level 100 adventurer one rarity higher, for a high price: stronger for good, and quicker to learn abilities, but back at level 1.',goals:[['Talk to Ysra',()=>S.met.soul===2]],glow:'',more:['Gear, trait and path are kept; levels, experience and ability ranks are not.','Her price rises with the rarity: 20,000g for Uncommon up to 150,000g for Legendary.','Each rarity up gives more health, attack and defence, and learns abilities earlier.','Legendary is the rarest. Nobody goes past it.']},
- {id:'dice',t:'A goblin at the bar',when:()=>hasMet('nix'),say:'Word of your win on B50 brought Nix to the bar, and she likes to gamble. Pick how much to bet, then call what two dice will add up to: under 7, exactly 7 or over 7.',goals:[['Talk to Nix',()=>tab==='dice'],['Pick a bet and a call, or walk away',()=>!!S.tut.f[0]&&tab!=='dice'||!!(S.nix&&(S.nix.won||S.nix.lost))&&!(nixRoll&&nixRoll.on)]],at:()=>S.tut.f[0]?null:'nix',tab:'dice',glow:'#pop .nixc button:not(:disabled)',more:['Under 7 and Over 7 win as much as you bet. Exactly 7 wins four times your bet, but comes up less often.','A wrong call loses the whole bet. The odds are a little in her favor, so do not bet what you need.','The stats board keeps count of what you have won and lost to her.']},
+ {id:'rescue',t:'Someone to bring home',now:1,when:()=>!!(S.caps&&Object.values(S.caps).some(o=>o.st==='with')),say:'Beating that guardian freed someone it held in its hall. They follow the party now, and join the inn once everyone gets home. If the whole party falls first, they are dragged back to their chains, and the guardian must be beaten again.',goals:[],glow:'#runCard .runh',more:['The status card under the map says who the party is bringing home.','Some guardians hold someone, some don\'t. When a party walks into a guardian\'s hall, the log says who is chained there.','Recalling the party is the safest way to get them home.']},
+ {id:'soul',t:'The soul forger',now:1,when:()=>hasMet('soul'),say:'Ysra, the soul forger your party freed on B50, has settled in. Click her in the adventurers\' room. She can remake a level 100 adventurer one rarity higher, for a high price: stronger for good, and quicker to learn abilities, but back at level 1.',goals:[['Talk to Ysra',()=>S.met.soul===2]],glow:'',more:['Gear, trait and path are kept; levels, experience and ability ranks are not.','Her price rises with the rarity: 20,000g for Uncommon up to 150,000g for Legendary.','Each rarity up gives more health, attack and defence, and learns abilities earlier.','Legendary is the rarest. Nobody goes past it.']},
+ {id:'dice',t:'A goblin at the bar',when:()=>hasMet('nix'),say:'Nix, the goblin your party freed on B60, has taken the end stool at the bar, and she likes to gamble. Pick how much to bet, then call what two dice will add up to: under 7, exactly 7 or over 7.',goals:[['Talk to Nix',()=>tab==='dice'],['Pick a bet and a call, or walk away',()=>!!S.tut.f[0]&&tab!=='dice'||!!(S.nix&&(S.nix.won||S.nix.lost))&&!(nixRoll&&nixRoll.on)]],at:()=>S.tut.f[0]?null:'nix',tab:'dice',glow:'#pop .nixc button:not(:disabled)',more:['Under 7 and Over 7 win as much as you bet. Exactly 7 wins four times your bet, but comes up less often.','A wrong call loses the whole bet. The odds are a little in her favor, so do not bet what you need.','The stats board keeps count of what you have won and lost to her.']},
  {id:'hazard',t:'Cold, webs and fire',when:()=>S.deepest>=51,say:'From here down, some parts of the dungeon have a danger of their own. Your artisans can make a piece of gear that protects its wearer from each one.',goals:[],more:['The Frozen Deep: hits can freeze people for a moment. A Frostward Cloak stops it.','The Webbed Dark: webs hold whoever walks in. A Silkspinner Band stops it.','The Infernal Furnace: hits set people alight. A Salamander Charm stops it.','The Abyss: monsters heal by hurting you. A Voidheart Band stops it.','Upgrade the artisan to work that part\'s materials, and they learn the pattern.']},
 ];
 const tutOn=()=>!!(S.tut&&!S.tut.off&&(!S.tut.end||S.tut.side)),lessonOf=id=>TUT.find(l=>l.id===id)||SIDE.find(l=>l.id===id);
@@ -4754,7 +4778,7 @@ function drawTutArrow(ctx,over,T,ox,oy,now){
  ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#1a0a08';ctx.stroke();ctx.fillStyle='#ffd36a';ctx.fill();
 }
 // Pell's list, by subject. Every lesson but the first belongs in one of these
-const TUTG=[['Fighting',['sheet','watch','report','style','skill','ult','lead','hurt']],['Delving',['send','home','auto','b5','cap','death']],['Gear and supplies',['stash','craft','upgrade','healer','kitchen','kit','shop']],['The inn',['beds','hire','board','third','reserve','crew','staff','staff2','cal','stats','debt','dice']],['Guardians and beyond',['prep','boss','retry','end','zone','hazard','soul']]];
+const TUTG=[['Fighting',['sheet','watch','report','style','skill','ult','lead','hurt']],['Delving',['send','home','auto','b5','cap','death']],['Gear and supplies',['stash','craft','upgrade','healer','kitchen','kit','shop']],['The inn',['beds','hire','board','third','reserve','crew','staff','staff2','cal','stats','debt','dice']],['Guardians and beyond',['prep','boss','retry','end','zone','hazard','rescue','soul']]];
 const tutMore=l=>`<ul class="tmore">${l.more.map(m=>`<li>${m}</li>`).join('')}</ul>`;
 function bardHTML(){
  const T=S.tut,l=tutNow();

@@ -17,6 +17,20 @@ A guardian waits on every tenth floor and **blocks the stairs down** until it is
 
 Health is on the same scale as the damage numbers you see in a fight.
 
+## Captives
+
+Some guardians hold someone in chains in a corner of their hall. When a party walks in, the log says who is there.
+
+| Guardian | Floor | Holds | Who they are |
+| --- | --: | --- | --- |
+| Gorehorn | B50 | Ysra | A [soul forger](the-inn.md#the-soul-forger) |
+| Rime Colossus | B60 | Nix | A goblin who [plays dice](the-inn.md#dice-with-nix) |
+
+1. **Beat the guardian** and the party breaks the chains.
+2. **The captive follows** a step or two behind the last of the party, and doesn't fight. The status card under the map says who they are bringing home.
+3. **They join the inn** once everyone from that party is home, by stairs, waystone or recall.
+4. **If the whole party falls first**, the captive is dragged back to the chains, and the guardian has to be beaten again.
+
 ## What they do
 
 | Move | What happens | What helps |

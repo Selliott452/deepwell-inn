@@ -16,8 +16,8 @@ Anyone or anything with a blue outline can be clicked.
 | <img src="img/staff-healer.png" width="32" alt=""> | Sister Maren | Healer | After your first delve | Brews potions, and revives the party leader if everyone falls |
 | <img src="img/staff-trader.png" width="32" alt=""> | Sabira | Trader | After a party reaches B3 and comes home | Sells gear and materials from a stall outside |
 | <img src="img/staff-necro.png" width="32" alt=""> | Vesk | Necromancer | After your first death | Raises the fallen for a price |
-| <img src="img/staff-nix.png" width="32" alt=""> | Nix | Goblin | After you beat the guardian of B50 | [Rolls dice with you for gold](#dice-with-nix), from the end stool at the bar |
-| <img src="img/staff-soul.png" width="32" alt=""> | Ysra | Soul forger | After someone reaches level 100 | [Makes a level 100 adventurer one rarity higher](#the-soul-forger) for gold, back at level 1 |
+| <img src="img/staff-nix.png" width="32" alt=""> | Nix | Goblin | [Rescued](guardians.md#captives) from the guardian of B60 | [Rolls dice with you for gold](#dice-with-nix), from the end stool at the bar |
+| <img src="img/staff-soul.png" width="32" alt=""> | Ysra | Soul forger | [Rescued](guardians.md#captives) from the guardian of B50 | [Makes a level 100 adventurer one rarity higher](#the-soul-forger) for gold, back at level 1 |
 
 Ember, the inn cat, also lives here, and mostly naps by the hearth.
 
@@ -71,7 +71,7 @@ The ten plaques on the wall of the adventurers' room show your proudest kills, g
 
 ## Dice with Nix
 
-Nix turns up once the guardian of B50 has fallen. Click her at the bar to play.
+Nix is held by the guardian of B60. Once a party [brings her home](guardians.md#captives), click her at the bar to play.
 
 Choose a bet: 100, 1,000 or 10,000 gold, half of what you have, or all of it. Then call what two dice will add up to.
 
@@ -85,7 +85,7 @@ A wrong call loses the bet. Over many rolls you lose about 17 gold for every 100
 
 ## The soul forger
 
-Ysra turns up the first time anyone at the inn reaches level 100. She stands by the far wall of the adventurers' room.
+Ysra is held by the guardian of B50. Once a party [brings her home](guardians.md#captives), she stands by the far wall of the adventurers' room.
 
 She remakes a level 100 adventurer **one rarity higher**: Common to Uncommon, up to Legendary. Her price depends on the rarity they become:
 
