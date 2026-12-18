@@ -2043,30 +2043,40 @@ function sfx(k,f){
  const now=performance.now();if(now-(lastS[k]||0)<(speed>2?110:55))return;lastS[k]=now;
  try{SFX[k]()}catch(e){}
 }
-// background music: one file, fetched only if music is on. Most browsers allow it to start only after a click or key press.
-// The track opens very quietly, so the first time it starts SKIP seconds in, where it can be heard; repeats play it whole
-// Two players take turns: the next one fades in under the last seconds of the one before, so there is no gap where it starts over
-{const el=id=>document.getElementById(id),put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},OVER=7,IN=3,OUT=5,SKIP=8;
- const pl=[0,1].map(()=>{const au=new Audio('music/deepwell-inn.mp3');au.preload='none';return{au,g:null}});let cur=0,clock=0;
+// background music: fetched only if music is on. Most browsers allow it to start only after a click or key press.
+// The inn's track opens very quietly, so the first time it starts SKIP seconds in, where it can be heard; repeats play it whole
+// Each track has two players that take turns: the next one fades in under the last seconds of the one before, so there is no gap where it starts over.
+// While the party is in the Crystal Caverns its own track takes over: one fades out as the other fades in, and back again when they leave
+{const el=id=>document.getElementById(id),put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},OVER=7,IN=3,OUT=5,SKIP=8,SWAP=4000;
+ const mkT=(src,w)=>({w,pl:[0,1].map(()=>{const au=new Audio(src);au.preload='none';return{au,g:null}}),cur:0});
+ const T=[mkT('music/deepwell-inn.mp3',1),mkT('music/hope.mp3',0)],pl=T.flatMap(t=>t.pl);let clock=0,last=0;
+ const want=()=>{const w=typeof partyOf==='function'&&S&&partyOf(1).filter(b=>b.status==='dungeon');return w&&w.length&&zoneOf(w[0].floor)===6?1:0};   // which track: 1 for the Crystal Caverns
  let on=!muted,touched=false;try{const m=localStorage.getItem('deepwell-music');if(m)on=m==='1'}catch(e){}   // someone who plays with sound off starts with music off too
- pl[0].au.currentTime=SKIP;if(on)pl[0].au.preload='auto';let born=0;pl[0].au.addEventListener('playing',()=>born=performance.now(),{once:true});
- const probe=pl[1].au;probe.volume=.5;const fixed=probe.volume!==.5;   // iPhones ignore the volume of a file, so there the music goes through the synthesizer's mixer
+ T[0].pl[0].au.currentTime=SKIP;if(on)T[0].pl[0].au.preload='auto';let born=0;T[0].pl[0].au.addEventListener('playing',()=>born=performance.now(),{once:true});
+ const probe=T[0].pl[1].au;probe.volume=.5;const fixed=probe.volume!==.5;   // iPhones ignore the volume of a file, so there the music goes through the synthesizer's mixer
  const left=p=>p.au.duration-p.au.currentTime,curve=x=>Math.sin(Math.PI/2*clamp(x,0,1));
- const level=()=>{if(master)master.gain.value=sfxVol();for(const p of pl){const l=left(p),v=musVol()*curve(p.au.currentTime/IN)*(l>=0?curve((l-OVER+OUT)/OUT):1)*(born?clamp((performance.now()-born)/700,0,1):0);if(p.g)p.g.gain.value=v;else if(!fixed)p.au.volume=Math.min(1,v)}};
+ const level=()=>{if(master)master.gain.value=sfxVol();for(const t of T)for(const p of t.pl){const l=left(p),v=musVol()*curve(t.w)*curve(p.au.currentTime/IN)*(l>=0?curve((l-OVER+OUT)/OUT):1)*(born?clamp((performance.now()-born)/700,0,1):0);if(p.g)p.g.gain.value=v;else if(!fixed)p.au.volume=Math.min(1,v)}};
  const start=p=>{p.au.play().catch(()=>{})};
- const turn=()=>{const p=pl[cur];if(p.au.ended||left(p)<=OVER){cur=1-cur;pl[cur].au.currentTime=0;level();start(pl[cur])}level()};
+ const live=t=>t.w>0;
+ const turn=()=>{const now=performance.now(),dt=last?now-last:50;last=now;const k=want();
+  T.forEach((t,i)=>{const goal=i===k?1:0;
+   if(goal&&!live(t)){t.pl[t.cur].au.preload='auto';start(t.pl[t.cur])}   // coming back in: pick up where it stopped
+   t.w=goal?Math.min(1,t.w+dt/SWAP):Math.max(0,t.w-dt/SWAP);
+   if(!live(t)){for(const p of t.pl)if(!p.au.paused)p.au.pause();return}
+   const p=t.pl[t.cur];if(p.au.ended||left(p)<=OVER){t.cur=1-t.cur;t.pl[t.cur].au.currentTime=0;level();start(t.pl[t.cur])}});
+  level()};
  const sync=()=>{
-  if(!on||!touched||document.hidden){for(const p of pl)p.au.pause();clearInterval(clock);clock=0;return}
+  if(!on||!touched||document.hidden){for(const p of pl)p.au.pause();clearInterval(clock);clock=0;last=0;return}
   if(fixed){initAudio();if(!actx)return;if(actx.state!=='running')actx.resume();
-   if(!pl[0].g)for(const p of pl){p.g=actx.createGain();p.g.gain.value=0;actx.createMediaElementSource(p.au).connect(p.g).connect(actx.destination);if(p!==pl[cur])p.au.play().then(()=>{if(p!==pl[cur]){p.au.pause();p.au.currentTime=0}}).catch(()=>{})}}   // and a player has to be started once by a tap before it can start by itself
-  level();for(const p of pl)if(p.au.paused&&!p.au.ended&&(p===pl[cur]||p.au.currentTime>0))start(p);
+   if(!pl[0].g)for(const t of T)for(const p of t.pl){p.g=actx.createGain();p.g.gain.value=0;actx.createMediaElementSource(p.au).connect(p.g).connect(actx.destination);if(!(live(t)&&p===t.pl[t.cur]))p.au.play().then(()=>{if(!(live(t)&&p===t.pl[t.cur])){p.au.pause();if(!live(t)||p!==t.pl[t.cur])p.au.currentTime=t===T[0]&&p===T[0].pl[0]?SKIP:0}}).catch(()=>{})}}   // and a player has to be started once by a tap before it can start by itself
+  level();for(const t of T)if(live(t))for(const p of t.pl)if(p.au.paused&&!p.au.ended&&(p===t.pl[t.cur]||p.au.currentTime>0))start(p);
   if(!clock)clock=setInterval(turn,50)};
  el('sfxOn').checked=!muted;el('musOn').checked=on;el('sfxVol').value=VOL.sfx;el('musVol').value=VOL.music;level();
  el('sfxOn').addEventListener('change',e=>{muted=!e.target.checked;put('deepwell-mute',muted?'1':'0');if(!muted){initAudio();if(actx)actx.resume()}});
  el('musOn').addEventListener('change',e=>{on=e.target.checked;touched=true;put('deepwell-music',on?'1':'0');sync()});
  for(const k in VOL)el(k==='sfx'?'sfxVol':'musVol').addEventListener('input',e=>{VOL[k]=+e.target.value;put('deepwell-vol-'+k,VOL[k]);level()});
  el('sfxVol').addEventListener('change',()=>sfx('chime'));   // so they can hear how loud it is
- for(const t of fixed?['click','keydown']:['pointerdown','pointerup','click','keydown'])addEventListener(t,()=>{if(touched&&clock&&!pl[cur].au.paused)return;touched=true;sync()},true);
+ for(const t of fixed?['click','keydown']:['pointerdown','pointerup','click','keydown'])addEventListener(t,()=>{if(touched&&clock&&T.some(t=>live(t)&&!t.pl[t.cur].au.paused))return;touched=true;sync()},true);
  if(!fixed&&on){touched=true;sync()}   // some browsers let a page they know start by itself; the rest wait for the first click
  document.addEventListener('visibilitychange',sync)}
 function optMenu(open){document.getElementById('optMenu').hidden=!open;document.getElementById('optBtn').setAttribute('aria-expanded',String(open))}
