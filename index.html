@@ -3961,7 +3961,7 @@ function necroHTML(){
  if(!room)h+=`<p style="color:var(--bad)">Every bed is taken${resN()?' and the reserves are full':''}. ${S.beds<MAXADV?'Build another or dismiss someone':'Dismiss someone'} before raising anyone.</p>`;
  h+=`<div class="drows">`+S.fallen.map(a=>{const c=raiseCost(a),ok=room&&S.gold>=c;
   return `<div class="drow"><img class="ic" src="${url(advKey(a))}" alt="" style="filter:grayscale(.7) brightness(.8)"><span class="grow"><b>${esc(a.name)}</b> <small>${a.cls} ${a.lvl}</small><br><span class="sub">killed by ${esc(a.diedBy||'the dungeon')} on B${a.diedD||'?'}, day ${a.diedDay||'?'} · ${G(a).length} piece${G(a).length===1?'':'s'} of gear</span></span>`+
-   `<div class="dact"><button class="go" data-act="raise" data-id="${a.id}" ${ok?'':'disabled'}>${c?`Raise · ${c}g`:'Raise · free'}</button><button data-act="rest" data-id="${a.id}" title="Bury ${esc(a.name)} for good; their gear goes to the stash">Lay to rest</button></div></div>`}).join('')+`</div>`;
+   `<div class="dact" style="margin-left:auto"><button class="go" data-act="raise" data-id="${a.id}" ${ok?'':'disabled'}>${c?`Raise · ${c}g`:'Raise · free'}</button><button data-act="rest" data-id="${a.id}" title="Bury ${esc(a.name)} for good; their gear goes to the stash">Lay to rest</button></div></div>`}).join('')+`</div>`;
  return h;
 }
 function calHTML(){
