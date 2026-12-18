@@ -3720,7 +3720,7 @@ function drawDun(now){
  const ents=packEnts(fl);
  for(const m of fl.mons){if(!m.id)m.id=S.nextId++;if(vis&&vis[m.y*W+m.x])ents.push({k:'dm'+m.id,s:monKey(m,now),e:m,sc:((MLOOK[m.n]||{}).s||1)*(m.elite?1.25:1),al:m.n==='wraith'?.85:1})}
  if(S.caps)for(const d in CAPT){const c=CAPT[d],o=S.caps[c.k];if(!o||hasMet(c.k))continue;let p=null;if(o.st==='with'&&o.f===fl.d)p=o;else if(o.st==='held'&&+d===fl.d){p=capSpot(fl);if(!fl.seen[p.y*W+p.x])p=null}if(p)ents.push({k:'dc'+c.k,s:c.k,e:{x:p.x,y:p.y},sc:.9,al:o.st==='held'?.75:1,cap:o.st})}
- for(const a of advs){const o=stackOfs(fl,advs,a),bu=a.path==='shifter';ents.push({k:'da'+a.id,s:bu?'bear':advKey(a),e:o?{x:a.x+o[0],y:a.y+o[1]}:a,sc:bu?1.45:1,al:1,a});const p=a.pet;if(p&&!p.dead&&p.f===fl.d)ents.push({k:'dp'+a.id,s:'wolf',e:p,sc:.85,al:1,pet:p})}
+ for(const a of advs){const o=stackOfs(fl,advs,a),bu=a.path==='shifter'&&!!fightOf(a);ents.push({k:'da'+a.id,s:bu?'bear':advKey(a),e:o?{x:a.x+o[0],y:a.y+o[1]}:a,sc:bu?1.45:1,al:1,a});const p=a.pet;if(p&&!p.dead&&p.f===fl.d)ents.push({k:'dp'+a.id,s:'wolf',e:p,sc:.85,al:1,pet:p})}
  ents.sort((p,q)=>p.e.y-q.e.y);
  const engaged=new Set();
  for(const a of advs){if(a.foe==null)continue;const m=fl.mons.find(o=>o.id===a.foe);if(!m||!(vis&&vis[m.y*W+m.x])||cheb(a,m)>kitOf(a).range+1)continue;engaged.add(m.id);
