@@ -17,6 +17,7 @@ Anyone or anything with a blue outline can be clicked.
 | <img src="img/staff-trader.png" width="32" alt=""> | Sabira | Trader | After a party reaches B3 and comes home | Sells gear and materials from a stall outside |
 | <img src="img/staff-necro.png" width="32" alt=""> | Vesk | Necromancer | After your first death | Raises the fallen for a price |
 | <img src="img/staff-nix.png" width="32" alt=""> | Nix | Goblin | After you beat the guardian of B50 | [Rolls dice with you for gold](#dice-with-nix), from the end stool at the bar |
+| <img src="img/staff-soul.png" width="32" alt=""> | Ysra | Soul forger | After someone reaches level 100 | [Makes a level 100 adventurer one rarity higher](#the-soul-forger), back at level 1 |
 
 Ember, the inn cat, also lives here, and mostly naps by the hearth.
 
@@ -81,6 +82,16 @@ Choose a bet: 100, 1,000 or 10,000 gold, half of what you have, or all of it. Th
 | Over 7 | 42% | As much as you bet |
 
 A wrong call loses the bet. Over many rolls you lose about 17 gold for every 100 you bet, whichever you call. The stats board keeps count of what you have won and lost.
+
+## The soul forger
+
+Ysra turns up the first time anyone at the inn reaches level 100. She stands by the far wall of the adventurers' room.
+
+She remakes a level 100 adventurer **one rarity higher**, for free: Common to Uncommon, up to Legendary. In return they go back to **level 1**, with no experience and no ability ranks. They keep their gear, their trait and their path, and the extra health, attack and defence of their new rarity apply from then on. See [Recruit rarity](adventurers.md#recruit-rarity) for what each rarity gives.
+
+- They must be at the inn or in the reserves, not in the dungeon.
+- She asks before she starts. It can't be undone.
+- Legendary is the rarest. Nobody goes past it.
 
 ## Running costs
 

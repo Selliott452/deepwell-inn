@@ -80,7 +80,7 @@ A new inn starts with a **Warrior** and a **Cleric** on the board, who wait unti
 
 ### Recruit rarity
 
-Adventurers come in the same rarities as gear. Someone's rarity never changes.
+Adventurers come in the same rarities as gear. Someone's rarity only changes if [Ysra the soul forger](the-inn.md#the-soul-forger) reforges them, once they reach level 100.
 
 | Rarity | Health, attack and defence | Learns abilities | Price to hire |
 | --- | --: | --- | --: |
