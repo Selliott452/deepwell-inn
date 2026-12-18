@@ -23,6 +23,7 @@ Some guardians hold someone in chains in a corner of their hall. When a party wa
 
 | Guardian | Floor | Holds | Who they are |
 | --- | --: | --- | --- |
+| Barrow King | B10 | Hilde | A cook who [serves the party food and drink](kitchen.md) |
 | Sporemother | B20 | Sorrel | A [druid](the-inn.md#sorrel-the-druid), who can bring druids to the recruiting board |
 | Gorehorn | B50 | Ysra | A [soul forger](the-inn.md#the-soul-forger) |
 | Rime Colossus | B60 | Nix | A goblin who [plays dice](the-inn.md#dice-with-nix) |
