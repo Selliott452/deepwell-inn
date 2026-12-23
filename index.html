@@ -2118,6 +2118,7 @@ function actAdv(a){
  goHome(a,sealed(fl)&&a.floor<a.target?`${TXT('actAdv.the-name-bars-the',{name:bossOf(fl).n})}`:`finished exploring B${a.floor}`);
 }
 // ---- auto progress: once the target floor is clear and the party is strong enough for the next, they aim one deeper.
+// S.noReq drops the level and gear part: a clear floor is enough.
 // It holds on the floor before a guardian, so that fight is the player's call, unless S.noStop: then guardian floors are like any other
 const guarded=d=>{const f=S.floors[d];return isBossFloor(d)&&!(f&&(f.bossDone||!bossOf(f)))};
 const deeper=d=>!S.noStop&&isBossFloor(d+1)&&!guarded(d+1)&&d+1<MAXD?d+2:d+1;   // the next floor to aim for: a beaten guardian's floor is skipped, by waystone
@@ -2126,7 +2127,7 @@ const crewGear=c=>c.reduce((t,b)=>t+gearLv(b),0)/c.length;
 // what the next floor asks: a level down to B50, then a gear level
 const progNeed=(d,c)=>d<=50?{k:'level',n:progLv(d),v:crewLv(c)}:{k:'gear level',n:gearNeed(d),v:crewGear(c)};
 const needTxt=d=>d<=50?`${TXT('needTxt.level-floorlvl-or-higher',{floorLvl:floorLvl(d)})}`:`${TXT('needTxt.gear-level-gearneed-or',{gearNeed:gearNeed(d)})}`;
-const progOk=(a,c,d)=>{if(!(S.prog&&leaderOf(a)===a&&d<=MAXD&&!guarded(a.target)&&(S.noStop||!guarded(d))))return false;const q=progNeed(d,c);return q.v>=q.n};
+const progOk=(a,c,d)=>{if(!(S.prog&&leaderOf(a)===a&&d<=MAXD&&!guarded(a.target)&&(S.noStop||!guarded(d))))return false;if(S.noReq)return true;const q=progNeed(d,c);return q.v>=q.n};
 function progTo(c,d,msg){
  for(const b of c)b.target=d;
  log(`${msg}${guarded(d+1)&&!S.noStop?` ${TXT('progTo.auto-progress-stops-there',{d:d+1,part:d+1<=50?`${TXT('progTo.level-floorlvl-or-higher',{floorLvl:floorLvl(d+1)})}`:`${TXT('progTo.gear-level-gearneed-or',{gearNeed:gearNeed(d+1)})}`})}`:''}`,'deep','d');dirty=true;
@@ -2148,7 +2149,7 @@ function progNote(a,crew){
  if(guarded(a.target))return `${TXT('progNote.beat-the-target-guardian',{target:a.target})}`;
  if(d>MAXD)return TXT('progNote.this-is-the-deepest');
  if(guarded(d)&&!S.noStop)return `${TXT('progNote.holding-here-the-guardian',{d:d,needTxt:needTxt(d)})}`;
- const w=crew.filter(b=>b.status==='dungeon'),q=progNeed(d,w.length?w:crew);return `B${d}${isBossFloor(d)?', a guardian,':''} ${q.v<q.n?`${TXT('progNote.at-average-name-now',{k:q.k,name:q.n,v:Math.floor(q.v)})}`:'is next'}`;
+ const w=crew.filter(b=>b.status==='dungeon'),q=progNeed(d,w.length?w:crew);return `B${d}${isBossFloor(d)?', a guardian,':''} ${!S.noReq&&q.v<q.n?`${TXT('progNote.at-average-name-now',{k:q.k,name:q.n,v:Math.floor(q.v)})}`:'is next'}`;
 }
 // a party that stays to hunt draws company. Packs keep arriving, fight or no fight, each bigger than the last, until the party leaves (closeRuns quiets the floors again)
 function stirFloor(fl,advs){
@@ -4338,7 +4339,7 @@ function delveCtl(a,crew,follow=true){
   const acts=dun?`${follow?`<button data-act="follow" data-id="${L.id}">${crew.some(x=>x.id===S.focus)?'Following':'Follow'}</button>`:''}<button data-act="recall" data-id="${L.id}" ${crew.every(x=>x.status!=='dungeon'||x.ret)?'disabled':''} title="Come home now">Recall</button>`
    :crew.some(x=>x.status==='leaving')?`<button data-act="cancel" data-id="${a.id}">Stay</button>`
    :`<button class="go" data-act="send" data-id="${a.id}">${crew.length>1?TXT('delveCtl.send-party-down'):'Send down'}</button>`;
-  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><button class="flb" data-act="floors" data-id="${a.id}" aria-haspopup="dialog" aria-label="Floor B${a.target}. Choose a floor" title="Choose a floor">B${a.target}<i aria-hidden="true">▾</i></button><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div><div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough"><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>${S.prog?`<button class="progb sub2" role="checkbox" aria-checked="${!S.noStop}" data-act="gstop" title="On: the party waits on the floor before a guardian, and takes the waystone past one you have beaten. Off: they go on to fight guardians by themselves once their average level is high enough"><i aria-hidden="true">${S.noStop?'':'✓'}</i><span>${TXT('delveCtl.stop-before-guardians')}</span></button>`:''}`;
+  return `<div class="step" title="Deepest floor to delve to"><button data-act="tgt" data-id="${a.id}" data-v="-1" aria-label="Shallower">−</button><button class="flb" data-act="floors" data-id="${a.id}" aria-haspopup="dialog" aria-label="Floor B${a.target}. Choose a floor" title="Choose a floor">B${a.target}<i aria-hidden="true">▾</i></button><button data-act="tgt" data-id="${a.id}" data-v="1" aria-label="Deeper">+</button></div><div class="dact">${acts}</div><button class="progb" role="checkbox" aria-checked="${!!S.prog}" data-act="prog" title="Go one floor deeper each time a floor is clear, or fills every pack, and the party is strong enough"><i aria-hidden="true">${S.prog?'✓':''}</i><span>Auto progress${S.prog?`<small>${progNote(a,crew)}</small>`:''}</span></button>${S.prog?`<button class="progb sub2" role="checkbox" aria-checked="${!S.noStop}" data-act="gstop" title="On: the party waits on the floor before a guardian, and takes the waystone past one you have beaten. Off: they go on to fight guardians by themselves${S.noReq?'':', once their average level or gear level is high enough'}"><i aria-hidden="true">${S.noStop?'':'✓'}</i><span>${TXT('delveCtl.stop-before-guardians')}</span></button><button class="progb sub2" role="checkbox" aria-checked="${!!S.noReq}" data-act="noreq" title="${TXT('delveCtl.ignore-tip')}"><i aria-hidden="true">${S.noReq?'✓':''}</i><span>${TXT('delveCtl.ignore-level-and-gear')}</span></button>`:''}`;
 }
 function rosterHTML(){
  // the party panel shows health, gear and abilities; this tab is just for giving orders
@@ -4880,7 +4881,7 @@ const TUT=[
  {id:'crew',sh:1,t:TXT('TUT.crew.t'),say:TXT('TUT.crew.say'),goals:[[TXT('TUT.crew.goals'),()=>sheet==='party'||S.advs.length<2&&sheet>0]],at:'manager',more:[TXT('TUT.crew.more'),TXT('TUT.crew.more.there-means-the-stash'),TXT('TUT.crew.more.you-can-drag-people')]},
  {id:'third',t:TXT('TUT.third.t'),say:TXT('TUT.third.say'),goals:[[TXT('TUT.third.goals'),()=>S.advs.length>=3,()=>`${Math.min(3,S.advs.length)}/3`]],at:()=>S.beds>S.advs.length+S.fallen.length?[9,7]:'steward',more:[TXT('TUT.third.more'),TXT('TUT.third.more.bring-someone-who-can'),TXT('TUT.third.more.warrior-in-front-cleric'),TXT('TUT.third.more.the-party-holds-five')]},
  {id:'cal',t:TXT('TUT.cal.t'),say:TXT('TUT.cal.say'),goals:[[TXT('TUT.cal.goals'),()=>tab==='cal']],at:[8,7],more:[TXT('TUT.cal.more'),TXT('TUT.cal.more.you-are-told-the')]},
- {id:'b5',t:'Reach B5',say:TXT('TUT.b5.say'),goals:[[TXT('TUT.b5.goals'),()=>!!S.prog||S.deepest>=5],['Reach B5',()=>S.deepest>=5,()=>`B${Math.min(5,S.deepest)}/B5`]],glow:'#party .dock [data-act=prog][aria-checked=false]',more:[TXT('TUT.b5.more'),TXT('TUT.b5.more.it-stops-before-each'),TXT('TUT.b5.more.deeper-floors-hold-more'),TXT('TUT.b5.more.chests-and-elites-give'),TXT('TUT.b5.more.traps-hurt-rogue-disarms'),TXT('TUT.b5.more.when-someone-dies-what')]},
+ {id:'b5',t:'Reach B5',say:TXT('TUT.b5.say'),goals:[[TXT('TUT.b5.goals'),()=>!!S.prog||S.deepest>=5],['Reach B5',()=>S.deepest>=5,()=>`B${Math.min(5,S.deepest)}/B5`]],glow:'#party .dock [data-act=prog][aria-checked=false]',more:[TXT('TUT.b5.more'),TXT('TUT.b5.more.it-stops-before-each'),TXT('TUT.b5.more.ignore-level-and-gear'),TXT('TUT.b5.more.deeper-floors-hold-more'),TXT('TUT.b5.more.chests-and-elites-give'),TXT('TUT.b5.more.traps-hurt-rogue-disarms'),TXT('TUT.b5.more.when-someone-dies-what')]},
  {id:'board',t:TXT('TUT.board.t'),say:TXT('TUT.board.say'),goals:[[TXT('TUT.board.goals'),()=>boardLv()>=2]],at:'keeper',tab:'recruit',glow:'#pop [data-r=board]:not(:disabled)',more:[TXT('TUT.board.more'),TXT('TUT.board.more.rarer-adventurers-have-more'),TXT('TUT.board.more.each-upgrade-brings-new'),TXT('TUT.board.more.short-on-gold-send'),TXT('TUT.board.more.each-later-upgrade-waits')]},
  {id:'staff2',t:TXT('TUT.staff2.t'),say:TXT('TUT.staff2.say'),goals:[[TXT('TUT.staff2.goals'),()=>proN()>=2,()=>`${Math.min(2,proN())}/2`]],at:'steward',tab:'steward',glow:'#pop [data-act=hirepro]:not(:disabled)',more:[TXT('TUT.staff2.more')]},
  {id:'upgrade',t:'Upgrade a workshop',say:TXT('TUT.upgrade.say'),goals:[[TXT('TUT.upgrade.goals'),()=>TRK.some(k=>stnOf(k)>=2)]],at:'steward',tab:'steward',glow:'#pop [data-act=craft][data-r^=up_]:not(:disabled)',more:[TXT('TUT.upgrade.more'),TXT('TUT.upgrade.more.the-window-shows-how')]},
@@ -5055,6 +5056,7 @@ document.addEventListener('click',e=>{
  if(act==='tutoff'){S.tut.off=1;S.tut.side=null;if(tab==='bard')setTab(null);log(TXT('general.pell-goes-back-to'),'sys');dirty=true;return}
  if(act==='tuton'){tutStart();return}
  if(act==='tutopen'){tutOpen=tutOpen===b.dataset.l?null:b.dataset.l;dirty=true;return}
+ if(act==='noreq'){S.noReq=S.noReq?0:1;dirty=true;return}
  if(act==='gstop'){S.noStop=S.noStop?0:1;dirty=true;return}
  if(act==='prog'){S.prog=S.prog?0:1;dirty=true;return}
  if(act==='stattab'){statTab=b.dataset.v;dirty=true;return}

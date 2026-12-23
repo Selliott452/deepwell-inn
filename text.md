@@ -1008,6 +1008,8 @@ searching-for-the-name: Searching for the {name}
 
 send-party-down: Send party down
 stop-before-guardians: Stop before guardians
+ignore-level-and-gear: Ignore level and gear
+ignore-tip: On: the party goes deeper as soon as a floor is clear, whatever their level or gear level. Off: they wait until they are strong enough for the next floor
 
 ## rosterHTML
 
@@ -1367,6 +1369,7 @@ b5.say: With a bigger party, push deeper. Tick Auto progress under the party lis
 b5.goals: Turn on Auto progress
 b5.more: Keep adding people as you can afford the beds. Four or five make the deeper floors much safer.
 b5.more.it-stops-before-each: It stops before each guardian, so that fight is your call. Untick "Stop before guardians" to let them go on by themselves.
+b5.more.ignore-level-and-gear: It also waits until the party is strong enough for the next floor. Tick "Ignore level and gear" to go deeper as soon as a floor is clear. It is riskier.
 b5.more.deeper-floors-hold-more: Deeper floors hold more monsters, not just stronger ones. Abilities that hit groups matter more and more.
 b5.more.chests-and-elites-give: Chests and elites give the best loot. Elites are tougher than the rest of their pack.
 b5.more.traps-hurt-rogue-disarms: Traps hurt. A Rogue disarms the ones they spot.

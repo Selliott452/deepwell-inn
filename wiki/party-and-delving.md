@@ -77,6 +77,8 @@ A note under the button says what it is waiting for.
 | **On**, as it starts | They wait on the floor before a guardian you haven't beaten. They skip the floor of one you have beaten: they come home, then take the waystone past it |
 | **Off** | They go on and fight the guardian, beaten before or not, once their average level reaches the [level for that floor](guardians.md). If they win, they carry on deeper |
 
+**Ignore level and gear** sits below that, and starts off. Tick it and the party no longer waits for a level or gear level: a cleared floor, or a delve home with every pack full and nobody lost, is enough to go deeper. They still need to be above 60% health to press on during a delve, and **Stop before guardians** still holds them if it is on.
+
 ## Packs
 
 - A pack holds **8 pieces of gear** to start. Tove can make [bigger ones](supplies.md#bigger-packs).
